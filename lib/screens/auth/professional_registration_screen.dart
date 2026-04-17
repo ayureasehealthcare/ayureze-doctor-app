@@ -51,12 +51,9 @@ class _ProfessionalRegistrationScreenState extends State<ProfessionalRegistratio
   final ImagePicker _picker = ImagePicker();
   bool _isLoading = false;
 
-  // Dropdown Data
-  List<dynamic> _treatments = [];
-  List<dynamic> _categories = [];
-  
-  String? _selectedTreatmentId;
-  String? _selectedCategoryId;
+  // Set fixed values as they are removed from UI
+  String? _selectedTreatmentId = "1"; // Default or null if backend allows
+  String? _selectedCategoryId = "1"; // Default or null if backend allows
 
   final SupabaseService _supabaseService = SupabaseService();
 
@@ -115,36 +112,11 @@ class _ProfessionalRegistrationScreenState extends State<ProfessionalRegistratio
   }
 
   Future<void> _fetchTreatments() async {
-    try {
-      final response = await RestClient(await RetroApi().dioData(context)).treatmentRequest();
-      if (response.success == true) {
-        setState(() {
-          _treatments = response.data!;
-        });
-      }
-    } catch (e) {
-      if (e is DioException) {
-        print("Fetch Treatments Error Response: ${e.response?.data}");
-      }
-      print("Error fetching treatments: $e");
-      Fluttertoast.showToast(msg: "Failed to load treatments. Please check your connection.");
-    }
+    // Removed treatment fetching as Clinical Expertise is removed from UI
   }
 
   Future<void> _fetchCategories(String id) async {
-    try {
-      final response = await RestClient(await RetroApi().dioData(context)).categoryRequest(int.tryParse(id));
-      if (response.success == true) {
-        setState(() {
-          _categories = response.categoriesData!;
-        });
-      }
-    } catch (e) {
-      if (e is DioException) {
-        print("Error fetching categories response: ${e.response?.data}");
-      }
-      print("Error fetching categories: $e");
-    }
+    // Removed category fetching
   }
 
   Future<void> _pickImage(bool isCertificate) async {
@@ -164,8 +136,6 @@ class _ProfessionalRegistrationScreenState extends State<ProfessionalRegistratio
 
   Future<void> _submitData() async {
     if (!_formKey.currentState!.validate() || 
-        _selectedTreatmentId == null || 
-        _selectedCategoryId == null || 
         _licenseController.text.isEmpty || 
         _videoFeesController.text.isEmpty) {
       Fluttertoast.showToast(msg: "Please fill all required fields");
@@ -383,29 +353,13 @@ class _ProfessionalRegistrationScreenState extends State<ProfessionalRegistratio
                     ],
                   ),
 
-                  const SizedBox(height: 35),
-                  _buildSectionHeader("Clinical Expertise", Icons.medical_services_outlined),
-                  const SizedBox(height: 15),
-                  _buildLabel("Medical Treatment"),
-                  _buildDropdown(_treatments, (val) {
-                    setState(() {
-                      _selectedTreatmentId = val;
-                      _categories = [];
-                      _selectedCategoryId = null;
-                    });
-                    _fetchCategories(val!);
-                  }, _selectedTreatmentId),
-                  const SizedBox(height: 15),
-                  _buildLabel("Clinical Category"),
-                  _buildDropdown(_categories, (val) {
-                    setState(() => _selectedCategoryId = val);
-                  }, _selectedCategoryId),
+                  const SizedBox(height: 10),
                   
                   const SizedBox(height: 35),
                   _buildSectionHeader("Professional Credentials", Icons.badge_outlined),
                   const SizedBox(height: 15),
                   _buildTextField("Medical Registration / License Number", _licenseController, Icons.verified_user_outlined),
-                  _buildTextField("Medical Education (e.g. MBBS, MD)", _educationController, Icons.school_outlined),
+                  _buildTextField("Medical Education (e.g. BAMS, MD)", _educationController, Icons.school_outlined),
                   _buildTextField("Years of Experience", _experienceController, Icons.history, isNumber: true),
                   
                   const SizedBox(height: 35),
@@ -413,9 +367,9 @@ class _ProfessionalRegistrationScreenState extends State<ProfessionalRegistratio
                   const SizedBox(height: 15),
                   Row(
                     children: [
-                      Expanded(child: _buildTextField("In-clinic Fee (₹)", _feesController, Icons.home_work_outlined, isNumber: true)),
+                      Expanded(child: _buildTextField("Audio call fee (₹)", _feesController, Icons.phone_android_outlined, isNumber: true)),
                       const SizedBox(width: 15),
-                      Expanded(child: _buildTextField("Video Fee (₹)", _videoFeesController, Icons.videocam_outlined, isNumber: true)),
+                      Expanded(child: _buildTextField("Video call fee (₹)", _videoFeesController, Icons.videocam_outlined, isNumber: true)),
                     ],
                   ),
 

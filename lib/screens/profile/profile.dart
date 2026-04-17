@@ -1344,7 +1344,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                               CrossAxisAlignment.start,
                                           children: [
                                             Text(
-                                              "Video Appointment Fees",
+                                              "Video call fee",
                                               style: TextStyle(
                                                   fontSize: width! * 0.038,
                                                   color: hintColor),
@@ -1396,7 +1396,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                               CrossAxisAlignment.start,
                                           children: [
                                             Text(
-                                              "Audio Call Appointment Fees",
+                                              "Audio call fee",
                                               style: TextStyle(
                                                   fontSize: width! * 0.038,
                                                   color: hintColor),
@@ -1439,165 +1439,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                           ],
                                         ),
                                       ),
-                                      Container(
-                                        alignment: Alignment.topLeft,
-                                        margin:
-                                            EdgeInsets.only(top: width! * 0.02),
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              getTranslated(
-                                                      context,
-                                                      AppString
-                                                          .profile_treatment)
-                                                  .toString(),
-                                              style: TextStyle(
-                                                  fontSize: width! * 0.038,
-                                                  color: hintColor),
-                                            ),
-                                            DropdownButtonFormField<
-                                                TreatmentData>(
-                                              value: _valueTreatment,
-                                              isExpanded: true,
-                                              focusColor: red,
-                                              iconSize: 35,
-                                              items: treatmentReq.length > 1
-                                                  ? treatmentReq.map(
-                                                      (TreatmentData item) {
-                                                      return DropdownMenuItem(
-                                                        child: Text(item.name!,
-                                                            style: TextStyle(
-                                                                color:
-                                                                    hintColor)),
-                                                        value: item,
-                                                      );
-                                                    }).toList()
-                                                  : treatmentReq.map(
-                                                      (TreatmentData item) {
-                                                      return DropdownMenuItem(
-                                                        child: Text(item.name!,
-                                                            style: TextStyle(
-                                                                color:
-                                                                    hintColor)),
-                                                        value: item,
-                                                      );
-                                                    }).toList(),
-                                              onChanged: (value) {
-                                                _valueTreatment = value;
-                                                categoryReq.clear();
-                                                expertReq.clear();
-                                                _valueCategories = null;
-                                                _valueExpertise = null;
-                                                setState(() {});
-                                                FutureBuilder<
-                                                    BaseModel<Categories>>(
-                                                  future:
-                                                      category(value!.id, 0, 0),
-                                                  builder: (context, snapshot) {
-                                                    if (snapshot
-                                                            .connectionState !=
-                                                        ConnectionState.done) {
-                                                      return Container(
-                                                        child:
-                                                            CircularProgressIndicator(),
-                                                      );
-                                                    } else {
-                                                      categoryReq.addAll(
-                                                          snapshot.data!.data!
-                                                              .categoriesData!);
-                                                      var data = snapshot.data;
-
-                                                      if (data != null) {
-                                                        return Container();
-                                                      } else {
-                                                        return Container();
-                                                      }
-                                                    }
-                                                  },
-                                                );
-                                              },
-                                              hint: Text(getTranslated(
-                                                      context,
-                                                      AppString
-                                                          .profile_treatment_hint)
-                                                  .toString()),
-                                              validator: (value) {
-                                                if (_valueTreatment == null) {
-                                                  return getTranslated(
-                                                          context,
-                                                          AppString
-                                                              .please_select_treatment)
-                                                      .toString();
-                                                }
-                                                return null;
-                                              },
-                                            ),
-                                          ],
-                                        ),
                                       ),
-                                      Container(
-                                        alignment: Alignment.topLeft,
-                                        margin:
-                                            EdgeInsets.only(top: width! * 0.02),
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              getTranslated(
-                                                      context,
-                                                      AppString
-                                                          .profile_categories)
-                                                  .toString(),
-                                              style: TextStyle(
-                                                  fontSize: width! * 0.038,
-                                                  color: hintColor),
-                                            ),
-                                            DropdownButtonFormField<
-                                                CategoriesData>(
-                                              value: _valueCategories,
-                                              isExpanded: true,
-                                              focusColor: red,
-                                              iconSize: 35,
-                                              items: categoryReq.length > 1
-                                                  ? categoryReq.map(
-                                                      (CategoriesData item) {
-                                                      return DropdownMenuItem<
-                                                          CategoriesData>(
-                                                        child: Text(item.name!,
-                                                            style: TextStyle(
-                                                                color:
-                                                                    hintColor)),
-                                                        value: item,
-                                                      );
-                                                    }).toList()
-                                                  : categoryReq.map(
-                                                      (CategoriesData item) {
-                                                      return DropdownMenuItem<
-                                                          CategoriesData>(
-                                                        child: Text(item.name!,
-                                                            style: TextStyle(
-                                                                color:
-                                                                    hintColor)),
-                                                        value: item,
-                                                      );
-                                                    }).toList(),
-                                              onChanged:
-                                                  (CategoriesData? value) {
-                                                setState(() {
-                                                  _valueCategories = value;
-                                                  FutureBuilder<
-                                                      BaseModel<Expertise>>(
-                                                    future:
-                                                        expertise(value!.id, 0),
-                                                    builder:
-                                                        (context, snapshot) {
-                                                      if (snapshot
-                                                              .connectionState !=
-                                                          ConnectionState
-                                                              .done) {
                                                         return Center(
                                                           child:
                                                               CircularProgressIndicator(),
@@ -2233,9 +2075,9 @@ class _ProfileScreen extends State<ProfileScreen> {
     newDateApiPass = DateUtilForPass().formattedDate(DateTime.parse('$temp'));
     Map<String, dynamic> body = {
       "name": _pName.text,
-      "treatment_id": _valueTreatment!.id,
-      "category_id": _valueCategories!.id,
-      "expertise_id": _valueExpertise!.id,
+      "treatment_id": 1, // Default value as it is removed from UI
+      "category_id": 1,
+      "expertise_id": 1,
       "hospital_id": hospitalIds,
       "dob": newDateApiPass,
       "gender": _genderSelect,
@@ -2372,14 +2214,7 @@ class _ProfileScreen extends State<ProfileScreen> {
         }
       }
 
-      for (int i = 0; i < treatmentReq.length; i++) {
-        if (response.data!.treatmentId == treatmentReq[i].id) {
-          _valueTreatment = treatmentReq[i];
-          category(_valueTreatment!.id, response.data!.categoryId,
-              response.data!.expertiseId);
-          setState(() {});
-        }
-      }
+      // Removed treatment settings as it is removed from UI
 
       setState(() {});
     } catch (error, stacktrace) {
