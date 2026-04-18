@@ -10,6 +10,10 @@ import 'package:doctro/retrofit/server_error.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:pinput/pinput.dart';
+import 'package:provider/provider.dart';
+import 'package:doctro/chat/providers/auth_provider.dart';
+import 'package:doctro/constant/prefConstatnt.dart';
+import 'package:doctro/constant/preferences.dart';
 
 class PhoneVerificationScreen extends StatefulWidget {
   final OtpData? data;
@@ -195,6 +199,7 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
       response = await RestClient(await RetroApi().dioData(context))
           .otpVerifyRequest(body);
       if (response.success == true) {
+        _saveUserData(response);
         Navigator.pushReplacementNamed(context, "loginHome");
         Fluttertoast.showToast(
           msg: response.msg!,
@@ -232,5 +237,29 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;
+  }
+
+  void _saveUserData(OtpVerify response) {
+    if (response.data == null) return;
+    
+    final data = response.data!;
+    SharedPreferenceHelper.setBoolean(Preferences.is_logged_in, true);
+    SharedPreferenceHelper.setString(Preferences.name, data.name ?? "");
+    SharedPreferenceHelper.setString(Preferences.phone_no, data.phone ?? "");
+    SharedPreferenceHelper.setString(Preferences.email, data.email ?? "");
+    SharedPreferenceHelper.setString(Preferences.image, data.image ?? "");
+    SharedPreferenceHelper.setString(Preferences.doctorId, data.id?.toString() ?? "");
+    
+    if (data.token != null && data.token!.isNotEmpty) {
+      SharedPreferenceHelper.setString(Preferences.auth_token, data.token!);
+    }
+    
+    // Notify auth provider for chat
+    try {
+      final authProvider = Provider.of<AuthProvider>(context, listen: false);
+      authProvider.handleSignIn();
+    } catch (e) {
+      debugPrint("Auth Provider notification error: $e");
+    }
   }
 }
