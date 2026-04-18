@@ -243,11 +243,22 @@ class _ProfessionalRegistrationScreenState extends State<ProfessionalRegistratio
       } else {
         Fluttertoast.showToast(msg: response.msg ?? "Registration failed");
       }
-    } catch (e) {
+    } catch (e, stack) {
       if (e is DioException) {
-        print("Registration Error Response: ${e.response?.data}");
+        debugPrint("Registration Request Data: ${e.requestOptions.data}");
+        debugPrint("Registration Error Status: ${e.response?.statusCode}");
+        debugPrint("Registration Error Response: ${e.response?.data}");
+        
+        String errorMsg = "Registration failed";
+        if (e.response?.data is Map) {
+          errorMsg = e.response?.data['msg'] ?? e.response?.data['message'] ?? errorMsg;
+        }
+        Fluttertoast.showToast(msg: errorMsg);
+      } else {
+        debugPrint("Non-Dio Error during registration: $e");
+        debugPrint("Stacktrace: $stack");
+        Fluttertoast.showToast(msg: "An unexpected error occurred: $e");
       }
-      Fluttertoast.showToast(msg: "Error during registration: $e");
     } finally {
       setState(() => _isLoading = false);
     }
@@ -301,11 +312,22 @@ class _ProfessionalRegistrationScreenState extends State<ProfessionalRegistratio
       } else {
         Fluttertoast.showToast(msg: response.msg ?? "Update failed");
       }
-    } catch (e) {
+    } catch (e, stack) {
       if (e is DioException) {
-        print("Update Profile Error Response: ${e.response?.data}");
+        debugPrint("Update Request Data: ${e.requestOptions.data}");
+        debugPrint("Update Error Status: ${e.response?.statusCode}");
+        debugPrint("Update Error Response: ${e.response?.data}");
+        
+        String errorMsg = "Profile update failed";
+        if (e.response?.data is Map) {
+          errorMsg = e.response?.data['msg'] ?? e.response?.data['message'] ?? errorMsg;
+        }
+        Fluttertoast.showToast(msg: errorMsg);
+      } else {
+        debugPrint("Non-Dio Error during update: $e");
+        debugPrint("Stacktrace: $stack");
+        Fluttertoast.showToast(msg: "An error occurred: $e");
       }
-      Fluttertoast.showToast(msg: "An error occurred: $e");
     } finally {
       setState(() => _isLoading = false);
     }
