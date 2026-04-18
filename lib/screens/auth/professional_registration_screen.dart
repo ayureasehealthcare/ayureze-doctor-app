@@ -63,10 +63,23 @@ class _ProfessionalRegistrationScreenState extends State<ProfessionalRegistratio
     _fetchTreatments();
     
     if (widget.personalData != null) {
+      String rawDob = widget.personalData!['dob'] ?? "";
+      if (rawDob.isNotEmpty) {
+        try {
+          // If signup passes yyyy-MM-dd reformat it
+          if (rawDob.contains("-") && rawDob.indexOf("-") == 4) {
+             DateTime d = DateFormat('yyyy-MM-dd').parse(rawDob);
+             _dobController.text = DateFormat('dd-MM-yyyy').format(d);
+          } else {
+             _dobController.text = rawDob;
+          }
+        } catch (e) {
+          _dobController.text = rawDob;
+        }
+      }
       _nameController.text = widget.personalData!['name'] ?? "";
       _emailController.text = widget.personalData!['email'] ?? "";
       _phoneController.text = widget.personalData!['phone'] ?? "";
-      _dobController.text = widget.personalData!['dob'] ?? "";
       _genderSelect = widget.personalData!['gender'];
     }
 
@@ -232,12 +245,13 @@ class _ProfessionalRegistrationScreenState extends State<ProfessionalRegistratio
         }
 
         // 6. Save Preferences & Navigate
-        if (response.data != null) {
+        if (response.success == true) {
           _savePreferences(response);
-          Navigator.pushAndRemoveUntil(
+          _showSuccessDialog(
             context,
-            MaterialPageRoute(builder: (context) => ProfileCompleteScreen()),
-            (route) => false,
+            name: combinedData['name'] ?? '',
+            email: combinedData['email'] ?? '',
+            uniqueId: response.data?.uniqueId ?? uniqueId,
           );
         }
       } else {
@@ -598,8 +612,118 @@ class _ProfessionalRegistrationScreenState extends State<ProfessionalRegistratio
     );
     if (picked != null) {
       setState(() {
-        _dobController.text = "${picked.year}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}";
+        _dobController.text = "${picked.day.toString().padLeft(2, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.year}";
       });
     }
+  }
+
+  void _showSuccessDialog(BuildContext context, {required String name, required String email, required String uniqueId}) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          elevation: 0,
+          backgroundColor: Colors.transparent,
+          child: Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.rectangle,
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: const [
+                BoxShadow(color: Colors.black26, blurRadius: 10.0, offset: Offset(0.0, 10.0)),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 80,
+                  height: 80,
+                  decoration: const BoxDecoration(
+                    color: Colors.green,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.check, color: Colors.white, size: 50),
+                ),
+                const SizedBox(height: 24),
+                const Text(
+                  "Registration Successful!",
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  "Your professional profile has been created. Please keep your credentials safe.",
+                  style: TextStyle(color: Colors.grey),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 24),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.grey[50],
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Colors.grey[200]!),
+                  ),
+                  child: Column(
+                    children: [
+                      _buildDetailRow("Doctor ID", uniqueId, isBold: true),
+                      const Divider(height: 24),
+                      _buildDetailRow("Name", name),
+                      const SizedBox(height: 8),
+                      _buildDetailRow("Email", email),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 32),
+                SizedBox(
+                  width: double.infinity,
+                  height: 50,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.pushAndRemoveUntil(
+                         context,
+                         MaterialPageRoute(builder: (context) => const ProfileCompleteScreen()),
+                         (route) => false,
+                      );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: purple,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                    child: const Text("Continue", style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildDetailRow(String label, String value, {bool isBold = false}) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label, style: const TextStyle(color: Colors.grey, fontSize: 13)),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            value,
+            style: TextStyle(
+              fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+              fontSize: 14,
+              color: isBold ? purple : Colors.black87,
+            ),
+            textAlign: TextAlign.right,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
+    );
   }
 }

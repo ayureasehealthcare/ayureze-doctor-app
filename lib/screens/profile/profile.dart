@@ -2054,6 +2054,15 @@ class _ProfileScreen extends State<ProfileScreen> {
         _pDesc.text = response.data!.desc!;
       }
 
+      if (response.data!.dob != null) {
+        try {
+          DateTime parsedDate = DateFormat('yyyy-MM-dd').parse(response.data!.dob!);
+          _dob.text = DateFormat('dd-MM-yyyy').format(parsedDate);
+        } catch (e) {
+          _dob.text = response.data!.dob ?? "";
+        }
+      }
+
       _pTimeSlot.text = response.data!.timeslot!;
       _pStartTime.text = response.data!.startTime!;
       _pEndTime.text = response.data!.endTime!;
