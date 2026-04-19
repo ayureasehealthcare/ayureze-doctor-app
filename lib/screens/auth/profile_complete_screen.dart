@@ -3,6 +3,8 @@ import 'package:doctro/constant/color_constant.dart';
 import 'package:doctro/screens/home%20page/login_home.dart';
 
 class ProfileCompleteScreen extends StatelessWidget {
+  const ProfileCompleteScreen({Key? key}) : super(key: key);
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
