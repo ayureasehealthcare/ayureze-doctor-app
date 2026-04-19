@@ -2057,9 +2057,9 @@ class _ProfileScreen extends State<ProfileScreen> {
       if (response.data!.dob != null) {
         try {
           DateTime parsedDate = DateFormat('yyyy-MM-dd').parse(response.data!.dob!);
-          _dob.text = DateFormat('dd-MM-yyyy').format(parsedDate);
+          _pDob.text = DateFormat('dd-MM-yyyy').format(parsedDate);
         } catch (e) {
-          _dob.text = response.data!.dob ?? "";
+          _pDob.text = response.data!.dob ?? "";
         }
       }
 

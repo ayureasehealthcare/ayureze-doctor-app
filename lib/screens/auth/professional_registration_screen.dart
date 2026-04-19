@@ -14,6 +14,7 @@ import 'package:doctro/services/supabase_service.dart';
 import 'package:doctro/constant/preferences.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/model/register.dart';
+import 'package:intl/intl.dart';
 
 class ProfessionalRegistrationScreen extends StatefulWidget {
   final Map<String, dynamic>? personalData;
