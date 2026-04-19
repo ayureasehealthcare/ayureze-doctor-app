@@ -687,7 +687,7 @@ class _ProfessionalRegistrationScreenState extends State<ProfessionalRegistratio
                     onPressed: () {
                       Navigator.pushAndRemoveUntil(
                          context,
-                         MaterialPageRoute(builder: (context) => const ProfileCompleteScreen()),
+                         MaterialPageRoute(builder: (context) => ProfileCompleteScreen()),
                          (route) => false,
                       );
                     },
