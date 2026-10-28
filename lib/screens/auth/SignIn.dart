@@ -321,7 +321,9 @@ class _SignInState extends State<SignIn> {
 
         CommonFunction.hideDialog(context);
 
-        if (response.success == true && response.data != null) {
+        if (response.success == true &&
+            response.data != null &&
+            (response.token ?? '').isNotEmpty) {
           _saveUserData(response);
           SharedPreferenceHelper.setBoolean(Preferences.is_logged_in, true);
           Navigator.pushNamedAndRemoveUntil(
@@ -330,6 +332,8 @@ class _SignInState extends State<SignIn> {
             (route) => false,
           );
         } else {
+          // Doctro doesn't know this Google account as a doctor yet.
+          await SharedPreferenceHelper.clearDoctroSession();
           Navigator.push(
             context,
             MaterialPageRoute(
@@ -344,6 +348,7 @@ class _SignInState extends State<SignIn> {
         }
       } catch (e) {
         CommonFunction.hideDialog(context);
+        await SharedPreferenceHelper.clearDoctroSession();
         Navigator.push(
           context,
           MaterialPageRoute(

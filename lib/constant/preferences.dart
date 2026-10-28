@@ -1,4 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:doctro/constant/prefConstatnt.dart';
 
 class SharedPreferenceHelper {
   static Future<SharedPreferences> get _instance async => _preferences ??= await SharedPreferences.getInstance();
@@ -31,6 +32,22 @@ class SharedPreferenceHelper {
   static int getInt(String key) => _preferences?.getInt(key) ?? 0;
 
   static String getString(String key) => _preferences?.getString(key) ?? 'N_A';
+
+  /// Signed in to Doctro: marked signed in *and* holding the session token
+  /// Doctro returned. A Google sign-in that Doctro refused has no token.
+  static bool hasDoctroSession() {
+    final token = _preferences?.getString(Preferences.auth_token) ?? '';
+    return getBoolean(Preferences.is_logged_in) &&
+        token.isNotEmpty &&
+        token != 'N_A';
+  }
+
+  /// Clears a half-finished sign-in (Google accepted, Doctro refused).
+  static Future<void> clearDoctroSession() async {
+    await _preferences?.setBool(Preferences.is_logged_in, false);
+    await _preferences?.remove(Preferences.auth_token);
+    await _preferences?.remove(Preferences.refresh_token);
+  }
 
   static List<String> getStringList(String key) => _preferences?.getStringList(key) ?? [];
 

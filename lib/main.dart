@@ -664,7 +664,7 @@ class _MyAppState extends State<MyApp> {
                     title: "Ayureze",
                     debugShowCheckedModeBanner: false,
                     theme: themeProvider.theme,
-                    home: SharedPreferenceHelper.getBoolean(Preferences.is_logged_in)
+                    home: SharedPreferenceHelper.hasDoctroSession()
                         ? LoginHomeScreen(chat: "")
                         : SignIn(),
                     locale: _locale,

@@ -173,7 +173,8 @@ class AuthProvider extends ChangeNotifier {
              await prefs.setString(Preferences.image, userChat.photoUrl);
              await prefs.setString(Preferences.name, userChat.nickname);
           }
-          SharedPreferenceHelper.setBoolean(Preferences.is_logged_in, true);
+          // Not signed in yet: the caller marks the doctor signed in only
+          // after Doctro accepts the login and returns a session token.
           _status = Status.authenticated;
           notifyListeners();
           return user;
