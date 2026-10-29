@@ -22,6 +22,11 @@
     <!-- The Agora SDK requires Bluetooth permissions in case users are using Bluetooth devices.-->
     <uses-permission android:name="android.permission.BLUETOOTH" />
     <application
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:usesCleartextTraffic="false"
+        tools:replace="android:allowBackup"
         android:label="Ayureze For Doctor"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
