@@ -21,6 +21,7 @@ import 'package:doctro/screens/auth/forgotpassword.dart';
 import 'package:doctro/screens/auth/phoneverification.dart';
 import 'package:doctro/screens/home%20page/login_home.dart';
 import 'package:doctro/model/setting.dart';
+import 'package:doctro/services/doctor_google_sign_in.dart';
 import 'package:doctro/services/supabase_service.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/osler_button.dart';
@@ -306,49 +307,7 @@ class _SignInState extends State<SignIn> {
   Future<void> _handleGoogleSignIn() async {
     User? user = await authProvider.signInWithGoogle();
     if (user != null) {
-      try {
-        CommonFunction.onLoading(context);
-        final loginBody = {
-          "email": user.email,
-          "password": "GOOGLE_USER_AUTH",
-          "device_token":
-              SharedPreferenceHelper.getString(Preferences.messageToken)
-        };
-
-        final response =
-            await RestClient(await RetroApi().dioData(context))
-                .loginRequest(loginBody);
-
-        CommonFunction.hideDialog(context);
-
-        if (response.success == true &&
-            response.data != null &&
-            (response.token ?? '').isNotEmpty) {
-          _saveUserData(response);
-          SharedPreferenceHelper.setBoolean(Preferences.is_logged_in, true);
-          Navigator.pushNamedAndRemoveUntil(
-            context,
-            'loginHome',
-            (route) => false,
-          );
-        } else {
-          // Doctro doesn't know this Google account as a doctor yet.
-          await SharedPreferenceHelper.clearDoctroSession();
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => CreateAccount(
-                prefillData: {
-                  "name": user.displayName,
-                  "email": user.email,
-                },
-              ),
-            ),
-          );
-        }
-      } catch (e) {
-        CommonFunction.hideDialog(context);
-        await SharedPreferenceHelper.clearDoctroSession();
+      void openSignUp() {
         Navigator.push(
           context,
           MaterialPageRoute(
@@ -360,6 +319,44 @@ class _SignInState extends State<SignIn> {
             ),
           ),
         );
+      }
+
+      try {
+        CommonFunction.onLoading(context);
+        // The server checks the Google sign-in itself; no shared password.
+        final idToken = await user.getIdToken();
+        final response = await doctorGoogleSignIn(idToken ?? '',
+            deviceToken:
+                SharedPreferenceHelper.getString(Preferences.messageToken));
+        CommonFunction.hideDialog(context);
+        _saveUserData(response);
+        SharedPreferenceHelper.setBoolean(Preferences.is_logged_in, true);
+        Navigator.pushNamedAndRemoveUntil(
+          context,
+          'loginHome',
+          (route) => false,
+        );
+      } on DoctorGoogleSignInException catch (e) {
+        CommonFunction.hideDialog(context);
+        await SharedPreferenceHelper.clearDoctroSession();
+        if (e.reason == DoctorGoogleRefusal.noAccount) {
+          // Doctro doesn't know this Google account as a doctor yet.
+          openSignUp();
+        } else if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(e.message),
+            backgroundColor: AyurezeTheme.remoteRed100,
+          ));
+        }
+      } catch (e) {
+        CommonFunction.hideDialog(context);
+        await SharedPreferenceHelper.clearDoctroSession();
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text("Couldn't reach AyurEze. Check the internet and try again."),
+            backgroundColor: AyurezeTheme.remoteRed100,
+          ));
+        }
       }
     } else {
       String errorText = "Google Sign In Failed or Canceled";
