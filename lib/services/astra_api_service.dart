@@ -580,7 +580,8 @@ class AstraApiService {
   /// AI-powered doctor summary generation
   Future<Map<String, dynamic>> generateDoctorSummary(Map<String, dynamic> data) async {
     try {
-      final response = await _dio.post('/api/v1/brain/doctor-summary', data: data);
+      // Astra's address uses an underscore (the engine's own uses a hyphen).
+      final response = await _dio.post('/api/v1/brain/doctor_summary', data: data);
       return response.data;
     } catch (e) {
       throw _handleError(e);

@@ -36,6 +36,7 @@ import '../../chat/pages/chat_page.dart';
 import '../videoCall/video_Call.dart';
 import 'package:doctro/screens/astra/prescription_screen.dart';
 import 'package:doctro/widgets/astra_fill_display.dart';
+import 'package:doctro/widgets/pre_visit_summary.dart';
 import 'package:doctro/services/astra_service.dart';
 
 class patientDetailsScreen extends StatefulWidget {
@@ -877,6 +878,17 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                       patientId: userId.toString(),
                                       preloadedData: _astraFillData,
                                     ),
+                                  PreVisitSummaryCard(
+                                    key: ValueKey(_astraFillData.hashCode ^ (illness ?? '').hashCode),
+                                    notes: previsitNotes(
+                                      age: age,
+                                      visitFor: appointment,
+                                      illness: illness,
+                                      drugEffect: drugEffect,
+                                      note: note,
+                                      intake: _astraFillData,
+                                    ),
+                                  ),
                                   
                                   SizedBox(height: 8),
                                   
