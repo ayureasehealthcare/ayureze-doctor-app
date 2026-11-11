@@ -36,6 +36,7 @@ import '../../chat/pages/chat_page.dart';
 import '../videoCall/video_Call.dart';
 import 'package:doctro/screens/astra/prescription_screen.dart';
 import 'package:doctro/widgets/astra_fill_display.dart';
+import 'package:doctro/widgets/patient_readings.dart';
 import 'package:doctro/widgets/pre_visit_summary.dart';
 import 'package:doctro/services/astra_service.dart';
 
@@ -890,6 +891,10 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                     ),
                                   ),
                                   
+                                  PatientReadingsCard(
+                                    key: ValueKey('readings-$phoneNo'),
+                                    phone: phoneNo,
+                                  ),
                                   SizedBox(height: 8),
                                   
                                   // Original illness information section
