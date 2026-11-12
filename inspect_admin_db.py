@@ -4,7 +4,8 @@ import pymysql
 DB_CONFIG = {
     'host': os.environ.get('DB_HOST', '82.25.125.50'),
     'user': os.environ.get('DB_USER', 'u656934180_ayureze_admin'),
-    'password': os.environ.get('DB_PASSWORD', 'nemke2-zokroj-Fibfez'), # IMPORTANT: It is strongly recommended to remove the fallback password and set it strictly via environment variables.
+    # No fallback: the password must come from the environment.
+    'password': os.environ['DB_PASSWORD'],
     'database': os.environ.get('DB_NAME', 'u656934180_ayureze'),
     'port': int(os.environ.get('DB_PORT', 3306))
 }
