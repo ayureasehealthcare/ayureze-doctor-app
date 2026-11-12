@@ -49,7 +49,11 @@ class _VideoCallState extends State<VideoCall> {
   bool _localUserJoined = false;
   bool muted = false;
   bool mutedVideo = false;
-  late RtcEngine _engine;
+  // Null until initAgora() succeeds; never created for a declined call.
+  RtcEngine? _engine;
+  // Set once this screen is leaving, so we pop it only once.
+  bool _closing = false;
+  bool _historyRecorded = false;
   String? appId;
   int uid = 0;
   String? token;
@@ -64,12 +68,62 @@ class _VideoCallState extends State<VideoCall> {
   String? callTime = "";
   String? callDate = "";
 
+  /// A declined call (notification "Decline" action) opens this screen with
+  /// callEnd / flag "Cut". It must never set up Agora or join the channel.
+  bool get _isDeclined => widget.callEnd || widget.flag == "Cut";
+
   @override
   void initState() {
     log("Call End : ${widget.callEnd}\tID : ${widget.id}\tFlag : ${widget.flag}");
     super.initState();
-    settingRequest();
     offset = const Offset(20.0, 50.0);
+    if (_isDeclined) {
+      _declineCall();
+    } else {
+      settingRequest();
+    }
+  }
+
+  /// Tells the server about the declined call (a zero-length call history
+  /// entry; there is no separate decline endpoint) and leaves the screen.
+  Future<void> _declineCall() async {
+    final now = DateTime.now();
+    callTime = DateFormat('h:mm a').format(now);
+    callDate = DateFormat('yyyy-MM-dd').format(now);
+    callDuration = 0;
+    doctorId = int.tryParse(SharedPreferenceHelper.doctorIdOrNull() ?? '');
+    if (widget.id != null) {
+      await callApiAddVideoCallHistory();
+    }
+    if (!mounted) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _leaveScreen());
+  }
+
+  /// Pops this call screen once. When it is the only route (it replaced
+  /// the previous screen), go to the home screen instead of a black screen.
+  void _leaveScreen() {
+    if (!mounted || _closing) return;
+    _closing = true;
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      navigator.pop();
+    } else {
+      navigator.pushReplacement(MaterialPageRoute(
+          builder: (context) => LoginHomeScreen(chat: "")));
+    }
+  }
+
+  /// Records the call once; only when the patient actually joined.
+  void _recordHistoryOnce() {
+    if (_historyRecorded || callTime == "" || callDate == "") return;
+    _historyRecorded = true;
+    callApiAddVideoCallHistory();
+  }
+
+  void _showSetupError(String message) {
+    if (!mounted) return;
+    OslerToast.error(context, message);
+    _leaveScreen();
   }
 
   Offset offset = Offset.zero;
@@ -163,54 +217,70 @@ class _VideoCallState extends State<VideoCall> {
   }
 
   void _onToggleVideo() {
+    final engine = _engine;
+    if (engine == null) return;
     setState(() {
       mutedVideo = !mutedVideo;
-      _engine.muteLocalVideoStream(mutedVideo);
     });
+    engine.muteLocalVideoStream(mutedVideo);
   }
+
   void _onCallEnd(BuildContext context) {
     try {
       setState(() {
         _localUserJoined = false;
         _remoteUid = null;
-        _engine.leaveChannel();
       });
+      _engine?.leaveChannel();
     } catch (e) {
       logger.e(e);
     }
-    Navigator.pop(context);
+    if (widget.flag == "OutGoing") {
+      // onLeaveChannel may not fire once the screen is gone.
+      _recordHistoryOnce();
+    }
+    _leaveScreen();
   }
 
   void _onToggleMute() {
+    final engine = _engine;
+    if (engine == null) return;
     setState(() {
       muted = !muted;
-      _engine.muteLocalAudioStream(muted);
     });
+    engine.muteLocalAudioStream(muted);
   }
 
   void _onSwitchCamera() {
-    setState(() {
-      _engine.switchCamera();
-    });
+    _engine?.switchCamera();
   }
 
   Future<void> initAgora() async {
+    if (_isDeclined || _engine != null) return;
+    var statuses = await [
+      Permission.camera,
+      Permission.microphone,
+    ].request();
+    if (statuses[Permission.camera] != PermissionStatus.granted ||
+        statuses[Permission.microphone] != PermissionStatus.granted) {
+      _showSetupError("Camera and microphone access are needed for the call.");
+      return;
+    }
+    if (!mounted) return;
+    RtcEngine? engine;
     try {
-      var statuses = await [
-        Permission.camera,
-        Permission.microphone,
-      ].request();
-      if (statuses[Permission.camera] != PermissionStatus.granted ||
-          statuses[Permission.microphone] != PermissionStatus.granted) {
-        throw Exception('Camera or Microphone permission not granted');
-      }
-      _engine = await createAgoraRtcEngine();
-      await _engine.initialize(RtcEngineContext(
+      engine = createAgoraRtcEngine();
+      await engine.initialize(RtcEngineContext(
           appId: appId != null
               ? appId
               : SharedPreferenceHelper.getString(Preferences.agoraAppId)));
-      await _engine.enableVideo();
-      await _engine.setVideoEncoderConfiguration(
+      if (!mounted) {
+        await engine.release();
+        return;
+      }
+      _engine = engine;
+      await engine.enableVideo();
+      await engine.setVideoEncoderConfiguration(
         const VideoEncoderConfiguration(
           dimensions: VideoDimensions(width: 640, height: 360),
           frameRate: 15,
@@ -219,10 +289,11 @@ class _VideoCallState extends State<VideoCall> {
         ),
       );
 
-      _engine.registerEventHandler(
+      engine.registerEventHandler(
         RtcEngineEventHandler(
           onJoinChannelSuccess: (RtcConnection connection, int elapsed) {
             log("Local user uid : ${connection.localUid} joined the channel");
+            if (!mounted) return;
             setState(() {
               _localUserJoined = true;
             });
@@ -232,52 +303,49 @@ class _VideoCallState extends State<VideoCall> {
             DateTime now = DateTime.now();
             callTime = DateFormat('h:mm a').format(now);
             callDate = DateFormat('yyyy-MM-dd').format(now);
+            if (!mounted) return;
             setState(() {
               _remoteUid = remoteUid;
             });
           },
           onUserOffline: (RtcConnection connection, int remoteUid,
               UserOfflineReasonType reason) {
+            _engine?.leaveChannel();
+            if (!mounted) return;
             setState(() {
               _remoteUid = null;
-              _engine.leaveChannel();
-              OslerToast.info(context, "Call Ended");
             });
+            OslerToast.info(context, "Call Ended");
           },
           onLeaveChannel: (RtcConnection connection, RtcStats details) {
-            setState(() {
-              if (widget.flag == "OutGoing") {
-                callDuration = details.duration;
-                OverlayService().removeVideosOverlay(
-                    context,
-                    VideoCall(
-                      id: widget.id,
-                      callEnd: false,
-                    ));
-              } else {
-                callDuration = details.duration;
-                if (callTime != "" &&
-                    callDate != "" &&
-                    widget.callEnd == false) {
-                  callApiAddVideoCallHistory();
-                  Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(
-                          builder: (context) => LoginHomeScreen(chat: "")));
-                } else {
-                  Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(
-                          builder: (context) => LoginHomeScreen(chat: "")));
-                }
-              }
-            });
+            callDuration = details.duration;
+            if (widget.flag == "OutGoing") {
+              // The patient left (or we hung up): record it and close the
+              // call screen instead of leaving the doctor on a dead call.
+              _recordHistoryOnce();
+              if (!mounted) return;
+              OverlayService().removeVideosOverlay(
+                  context,
+                  VideoCall(
+                    id: widget.id,
+                    callEnd: false,
+                  ));
+              _leaveScreen();
+            } else {
+              _recordHistoryOnce();
+              if (!mounted || _closing) return;
+              _closing = true;
+              Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                      builder: (context) => LoginHomeScreen(chat: "")));
+            }
           },
         ),
       );
       if (token != null && channelName != null && token!.isNotEmpty && channelName!.isNotEmpty) {
-        await _engine.startPreview();
-        _engine.joinChannel(
+        await engine.startPreview();
+        await engine.joinChannel(
           token: '$token',
           channelId: '$channelName',
           uid: uid,
@@ -286,18 +354,38 @@ class _VideoCallState extends State<VideoCall> {
       }
     } catch (e) {
       logger.e(e);
+      if (_engine == null && engine != null) {
+        try {
+          await engine.release();
+        } catch (_) {}
+      }
+      _showSetupError("Couldn't start the video call. Please try again.");
     }
   }
 
   @override
-  void dispose() async {
+  void dispose() {
+    final engine = _engine;
+    _engine = null;
+    if (engine != null) {
+      // Leave and release before the State goes away; not awaited because
+      // dispose() must be synchronous.
+      engine.leaveChannel().catchError((_) {}).whenComplete(() {
+        engine.release().catchError((_) {});
+      });
+    }
     super.dispose();
-    await _engine.leaveChannel();
-    await _engine.release();
   }
 
   @override
   Widget build(BuildContext context) {
+    if (_isDeclined) {
+      // Only shown for the moment it takes to report the decline and leave.
+      return const Scaffold(
+        backgroundColor: Color(0xFF1A1A1A),
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
     double width = MediaQuery.of(context).size.width;
     double height = MediaQuery.of(context).size.height;
 
@@ -411,7 +499,7 @@ class _VideoCallState extends State<VideoCall> {
         doctorId = response.data!.id;
         await initAgora();
       }
-      setState(() {});
+      if (mounted) setState(() {});
     } catch (error, stacktrace) {
       log("Exception occur: $error stackTrace: $stacktrace");
       return BaseModel()..setException(ServerError.withError(error: error));
@@ -429,15 +517,14 @@ class _VideoCallState extends State<VideoCall> {
       if (response.success == true) {
         channelName = response.data!.cn;
         token = response.data!.token;
+        doctorId = int.tryParse(SharedPreferenceHelper.doctorIdOrNull() ?? '');
         await initAgora();
-        setState(() {});
+        if (mounted) setState(() {});
       } else {
-        OslerToast.error(context, "Failed to call the patient! Unable to connect!");
-        Navigator.pop(context);
+        _showSetupError("Failed to call the patient! Unable to connect!");
       }
-    } catch (error, stacktrace) {
-      OslerToast.error(context, "Failed to call the patient! Unable to connect!");
-      Navigator.pop(context);
+    } catch (error) {
+      _showSetupError("Failed to call the patient! Unable to connect!");
     }
   }
 
@@ -448,12 +535,13 @@ class _VideoCallState extends State<VideoCall> {
           await RestClient(await RetroApi().dioData(context)).settingRequest();
 
       appId = response.data!.agoraAppId;
+      if (!mounted) return BaseModel()..data = response;
       if (widget.flag != "OutGoing") {
         await doctorProfile();
       } else {
         await agoraTokenGenerateDoctor();
       }
-      setState(() {});
+      if (mounted) setState(() {});
     } catch (error, stacktrace) {
       logger.e("Exception occur: $error stackTrace: $stacktrace");
       return BaseModel()..setException(ServerError.withError(error: error));
@@ -482,9 +570,11 @@ class _VideoCallState extends State<VideoCall> {
   }
 
   Widget _localPreview() {
+    final engine = _engine;
+    if (engine == null) return const SizedBox.shrink();
     return AgoraVideoView(
       controller: VideoViewController(
-        rtcEngine: _engine,
+        rtcEngine: engine,
         canvas: const VideoCanvas(
           uid: 0,
           renderMode: RenderModeType.renderModeHidden,
@@ -495,10 +585,11 @@ class _VideoCallState extends State<VideoCall> {
 
   Widget _remoteVideo() {
 
-    if (_remoteUid != null) {
+    final engine = _engine;
+    if (_remoteUid != null && engine != null) {
       return AgoraVideoView(
         controller: VideoViewController.remote(
-          rtcEngine: _engine,
+          rtcEngine: engine,
           canvas: VideoCanvas(
             uid: _remoteUid,
             renderMode: RenderModeType.renderModeHidden,
