@@ -39,6 +39,7 @@ import 'package:doctro/widgets/astra_fill_display.dart';
 import 'package:doctro/widgets/patient_readings.dart';
 import 'package:doctro/widgets/pre_visit_summary.dart';
 import 'package:doctro/services/astra_service.dart';
+import 'package:doctro/services/patient_intake_resolver.dart';
 
 class patientDetailsScreen extends StatefulWidget {
   final int? id;
@@ -65,6 +66,9 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
   final AstraService _astraService = AstraService();
   Map<String, dynamic>? _astraFillData;
   bool _isLoadingAstraFill = false;
+  // True when Astra couldn't be reached; shows an error card, not "no data".
+  bool _astraFillFailed = false;
+  int _astraFillRequest = 0;
 
   //Pdf Pass Data
   String? valueDays;
@@ -122,8 +126,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
     homeProvider = Provider.of(context, listen: false);
     id = widget.id;
     Future.delayed(Duration.zero, () {
+      // Loads the Astra intake too, once the patient's phone is known.
       appointmentDetail = appointmentDetails();
-      _loadAstraFillData(); // Load patient's health intake from Astra
 
       tabList.add(new Tab(
         text: getTranslated(context, AppString.patient_information).toString(),
@@ -142,49 +146,57 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
     });
   }
 
-  /// Load Astra Fill data (health intake submitted by patient)
-  Future<void> _loadAstraFillData({String? patientId, String? searchPhone}) async {
-    final targetId = patientId ?? userId?.toString();
-    final targetPhone = searchPhone ?? phoneNo;
-    
-    if (targetId == null && targetPhone == null) return;
-    
-    setState(() => _isLoadingAstraFill = true);
-    try {
-      Map<String, dynamic> data = {};
-      
-      // 1. Try loading by ID if available
-      if (targetId != null) {
-        data = await _astraService.getLatestAstraFill(targetId);
-      }
-      
-      // 2. Fallback: If no data or loading by ID failed, try searching by phone in Astra
-      if ((data == null || data.isEmpty) && targetPhone != null && targetPhone.isNotEmpty) {
-        // Clean phone number (remove +, spaces, etc. for search)
-        String cleanPhone = targetPhone.replaceAll(RegExp(r'\D'), '');
-        final searchResults = await _astraService.searchPatients(cleanPhone);
-        
-        if (searchResults.isNotEmpty) {
-          // Found matching patient in Astra! Use their Astra ID
-          final astraPatient = searchResults[0];
-          final astraId = astraPatient['id']?.toString() ?? astraPatient['uid']?.toString();
-          if (astraId != null) {
-            data = await _astraService.getLatestAstraFill(astraId);
-          }
-        }
-      }
+  /// Load Astra Fill data (health intake submitted by patient).
+  ///
+  /// The appointment's user id is a Laravel id, not an Astra id, so it is
+  /// never used to look up the intake: that could show another patient's
+  /// record. The Astra patient is found by phone and used only if the phone
+  /// matches; otherwise nothing is shown.
+  Future<void> _loadAstraFillData() async {
+    final int request = ++_astraFillRequest;
+    if (!mounted) return;
+    setState(() {
+      _isLoadingAstraFill = true;
+      _astraFillFailed = false;
+    });
+    final result = await resolvePatientIntake(
+      phone: phoneNo,
+      searchByPhone: _astraService.searchPatientsOrThrow,
+      latestIntake: _astraService.getLatestAstraFillOrThrow,
+    );
+    // A newer load started (or the screen closed) while this one ran.
+    if (!mounted || request != _astraFillRequest) return;
+    setState(() {
+      _astraFillData = result.intake;
+      _astraFillFailed = result.failed;
+      _isLoadingAstraFill = false;
+    });
+  }
 
-      if (mounted) {
-        setState(() {
-          _astraFillData = data;
-          _isLoadingAstraFill = false;
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() => _isLoadingAstraFill = false);
-      }
-    }
+  Widget _astraFillErrorCard() {
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            Icon(Icons.error_outline, color: AyurezeTheme.remoteRed100),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                "Couldn't load the patient's health intake.",
+                style: TextStyle(color: AyurezeTheme.textSecondary),
+              ),
+            ),
+            TextButton(
+              onPressed: _isLoadingAstraFill ? null : _loadAstraFillData,
+              child: const Text("Retry"),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Map<String, String> body = {};
@@ -874,8 +886,16 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                               child: Column(
                                 children: [
                                   // NEW: Astra Fill Widget - Shows health intake from patient's app
-                                  if (userId != null)
+                                  // Only data resolved by phone (see
+                                  // _loadAstraFillData); never loaded by
+                                  // the Laravel user id.
+                                  if (_astraFillFailed)
+                                    _astraFillErrorCard()
+                                  else if (userId != null &&
+                                      _astraFillData != null &&
+                                      _astraFillData!.isNotEmpty)
                                     AstraFillDisplayWidget(
+                                      key: ValueKey(_astraFillData.hashCode),
                                       patientId: userId.toString(),
                                       preloadedData: _astraFillData,
                                     ),
@@ -1140,6 +1160,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
     try {
       response = await RestClient(await RetroApi().dioData(context))
           .doctorStatusChangeRequest(body);
+      if (!mounted) return BaseModel()..data = response;
       setState(() {
         if (status == 'approve') {
           appointmentStatus = 'approve';
@@ -1150,10 +1171,11 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
         }
 
         hideButton = false;
-        setState(() {});
-
-        OslerToast.success(context, response.msg!);
       });
+      final msg = response.msg;
+      if (msg != null && msg.isNotEmpty) {
+        OslerToast.success(context, msg);
+      }
     } catch (error, stacktrace) {
       // print("Exception occur: $error stackTrace: $stacktrace");
       return BaseModel()..setException(ServerError.withError(error: error));
@@ -1187,34 +1209,45 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
     try {
       response = await RestClient(await RetroApi().dioData(context))
           .appointmentDetails(id);
+      if (!mounted) return BaseModel()..data = response;
+      final data = response.data;
+      if (data == null) {
+        return BaseModel()..data = response;
+      }
+      // Parse outside setState so a bad value can't throw mid-update.
+      final double? parsedAmount = double.tryParse('${data.amount ?? ''}');
+      final DateTime? parsedDate = DateTime.tryParse(data.date ?? '');
+      final String formattedDate =
+          parsedDate != null ? DateUtil().formattedDate(parsedDate) : '';
       setState(() {
-        name = response.data!.patientName;
-        age = response.data!.age;
-        amount = double.parse(response.data!.amount!);
-        date = DateUtil().formattedDate(DateTime.parse(response.data!.date!));
-        phoneNo = response.data!.phoneNo;
-        patientAddress = response.data!.patientAddress;
-        illness = response.data!.illnessInformation;
-        note = response.data!.note;
-        appointmentId = response.data!.appointmentId;
-        drugEffect = response.data!.drugEffect;
-        time = response.data!.time;
-        fullImage = response.data!.user!.fullImage;
-        appointment = response.data!.appointmentFor;
-        appointmentType = response.data!.appointmentType;
-        appointmentStatus = response.data!.appointmentStatus;
-        userId = response.data!.userId;
-        pdf = response.data!.pdf;
-        reportImages.addAll(response.data!.reportImage!);
-        isInsured = response.data!.isInsured!;
-        policyInsurerName = response.data!.policyInsurerName ?? "";
-        policyNumber = response.data!.policyNumber ?? "";
+        name = data.patientName;
+        age = data.age;
+        amount = parsedAmount;
+        date = formattedDate;
+        phoneNo = data.phoneNo;
+        patientAddress = data.patientAddress;
+        illness = data.illnessInformation;
+        note = data.note;
+        appointmentId = data.appointmentId;
+        drugEffect = data.drugEffect;
+        time = data.time;
+        fullImage = data.user?.fullImage;
+        appointment = data.appointmentFor;
+        appointmentType = data.appointmentType;
+        appointmentStatus = data.appointmentStatus;
+        userId = data.userId;
+        pdf = data.pdf;
+        reportImages
+          ..clear()
+          ..addAll(data.reportImage ?? const []);
+        isInsured = data.isInsured ?? 0;
+        policyInsurerName = data.policyInsurerName ?? "";
+        policyNumber = data.policyNumber ?? "";
         appointmentStatus == 'Approve' ? hideButton = false : hideButton = true;
         appointmentStatus == 'pending' ? hideButton = true : hideButton = false;
-        
-        // After loading appointment details, refresh Astra Fill data with resolved IDs
-        _loadAstraFillData(patientId: userId.toString(), searchPhone: phoneNo);
       });
+      // Now that the patient's phone is known, load their Astra intake.
+      _loadAstraFillData();
     } catch (error, stacktrace) {
       // print("Exception occur: $error stackTrace: $stacktrace");
       return BaseModel()..setException(ServerError.withError(error: error));
