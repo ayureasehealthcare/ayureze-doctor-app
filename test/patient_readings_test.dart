@@ -41,4 +41,10 @@ void main() {
     expect(find.textContaining('Blood sugar: 140 mg/dL'), findsOneWidget);
     expect(find.textContaining('10 Nov  Blood sugar 150'), findsOneWidget);
   });
+
+  test('readings requests time out after 15 seconds', () {
+    final options = readingsOptions();
+    expect(options.connectTimeout, const Duration(seconds: 15));
+    expect(options.receiveTimeout, const Duration(seconds: 15));
+  });
 }

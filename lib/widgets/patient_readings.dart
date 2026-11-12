@@ -37,6 +37,13 @@ class PatientReading {
   }
 }
 
+/// A slow network shouldn't leave the card spinning forever.
+BaseOptions readingsOptions() => BaseOptions(
+      baseUrl: Apis.astraBaseUrl,
+      connectTimeout: const Duration(seconds: 15),
+      receiveTimeout: const Duration(seconds: 15),
+    );
+
 /// The patient's readings from Swastu, found by the phone number they signed
 /// in with. Only doctors can ask for them: the gate checks the doctor login.
 Future<List<PatientReading>> loadPatientReadings(String phone, {Dio? dio}) async {
@@ -44,7 +51,7 @@ Future<List<PatientReading>> loadPatientReadings(String phone, {Dio? dio}) async
   if (digits.length < 10) return const [];
   final token = SharedPreferenceHelper.getString(Preferences.auth_token);
   if (token.isEmpty || token == 'N_A') return const [];
-  final client = dio ?? Dio(BaseOptions(baseUrl: Apis.astraBaseUrl));
+  final client = dio ?? Dio(readingsOptions());
   final r = await client.get('api/v1/swastu/readings',
       queryParameters: {'phone': digits.substring(digits.length - 10)},
       options: Options(headers: {'Authorization': 'Bearer $token'}));
