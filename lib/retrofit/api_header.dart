@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 import '../helpers/logger.dart';
+import 'session_expiry.dart';
 
 class RetroApi {
   Future<Dio> dioData(BuildContext context) async {
@@ -25,7 +26,9 @@ class RetroApi {
         SharedPreferenceHelper.getString(Preferences.refresh_token);
     final expiresIn = SharedPreferenceHelper.getInt(Preferences.expiresIn);
     final savedAt = SharedPreferenceHelper.getInt('token_saved_at');
-    logger.w('token: $token, refreshToken: $refreshToken, expiresIn: $expiresIn, savedAt: $savedAt');
+    logger.w('token set: ${token != 'N_A' && token.isNotEmpty}, '
+        'refresh token set: ${refreshToken != 'N_A' && refreshToken.isNotEmpty}, '
+        'expiresIn: $expiresIn, savedAt: $savedAt');
     
     final isLoggedIn = SharedPreferenceHelper.getBoolean(Preferences.is_logged_in);
 
@@ -51,12 +54,7 @@ class RetroApi {
                   SharedPreferenceHelper.getString(Preferences.refresh_token);
 
               if (refreshToken == 'N_A' || refreshToken.isEmpty) {
-                SharedPreferenceHelper.clearPref();
-                final navigator = Navigator.of(context);
-                final current = ModalRoute.of(context)?.settings.name;
-                if (navigator.canPop() && current != 'SignIn') {
-                  navigator.pushNamedAndRemoveUntil('SignIn', (route) => false);
-                }
+                await SessionExpiry.handle();
                 return handler.reject(e);
               }
 
@@ -79,23 +77,12 @@ class RetroApi {
                 return handler.resolve(clonedRequest);
               } else {
                 // Refresh failed, force logout
-                SharedPreferenceHelper.clearPref();
-
-                final navigator = Navigator.of(context);
-                final current = ModalRoute.of(context)?.settings.name;
-                if (navigator.canPop() && current != 'SignIn') {
-                  navigator.pushNamedAndRemoveUntil('SignIn', (route) => false);
-                }
+                await SessionExpiry.handle();
                 return handler.reject(e);
               }
             } catch (err) {
               logger.w('Token refresh error: $err');
-              SharedPreferenceHelper.clearPref();
-              final navigator = Navigator.of(context);
-              final current = ModalRoute.of(context)?.settings.name;
-              if (navigator.canPop() && current != 'SignIn') {
-                navigator.pushNamedAndRemoveUntil('SignIn', (route) => false);
-              }
+              await SessionExpiry.handle();
               return handler.reject(e);
             }
           }

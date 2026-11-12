@@ -7,6 +7,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:doctro/chat/pages/chat_page.dart' show ChatPage;
 import 'package:doctro/constant/preferences.dart';
 import 'package:doctro/helpers/logger.dart';
+import 'package:doctro/helpers/navigator_key.dart';
 import 'package:doctro/helpers/notification.dart' show NotificationHandler;
 import 'package:doctro/localization/language_localization.dart';
 import 'package:doctro/model/setting.dart';
@@ -61,7 +62,6 @@ import 'screens/review/rate&review.dart';
 import 'screens/videoCall/video_Call.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
-final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
