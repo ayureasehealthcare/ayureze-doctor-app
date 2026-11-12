@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
 // import 'package:onesignal_flutter/onesignal_flutter.dart';
+import 'package:doctro/helpers/appointment_time.dart';
 import 'package:doctro/chat/constants/firestore_constants.dart';
 import 'package:doctro/chat/pages/chat_page.dart';
 import 'package:doctro/chat/providers/auth_provider.dart' as provider;
@@ -37,7 +38,6 @@ import 'package:doctro/widgets/osler_alert.dart';
 import 'package:doctro/widgets/osler_toast.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../model/setting.dart';
@@ -636,28 +636,22 @@ Widget _buildAppointmentCard(dynamic app) {
         final tomorrowList = response.data?.tomorrow ?? <Tomorrow>[];
         final upcomingList = response.data?.upcoming ?? <Upcoming>[];
 
-        DateTime parseTimeSafe(String? value) {
-          final today = DateTime.now().toString().split(" ")[0];
-          final time = (value ?? "00:00 AM").toUpperCase();
-          try {
-            return DateFormat("yyyy-MM-dd h:mm a").parse("$today $time");
-          } catch (_) {
-            return DateTime(1970, 1, 1);
-          }
-        }
-
+        // Sort by full date + time: upcoming spans several days.
         if (todayList.isNotEmpty) {
-          todayList.sort((a, b) => parseTimeSafe(a.time).compareTo(parseTimeSafe(b.time)));
+          todayList.sort((a, b) => appointmentDateTime(a.date, a.time)
+              .compareTo(appointmentDateTime(b.date, b.time)));
           todayAppointments.addAll(todayList);
         }
 
         if (tomorrowList.isNotEmpty) {
-          tomorrowList.sort((a, b) => parseTimeSafe(a.time).compareTo(parseTimeSafe(b.time)));
+          tomorrowList.sort((a, b) => appointmentDateTime(a.date, a.time)
+              .compareTo(appointmentDateTime(b.date, b.time)));
           tomorrowAppointments.addAll(tomorrowList);
         }
 
         if (upcomingList.isNotEmpty) {
-          upcomingList.sort((a, b) => parseTimeSafe(a.time).compareTo(parseTimeSafe(b.time)));
+          upcomingList.sort((a, b) => appointmentDateTime(a.date, a.time)
+              .compareTo(appointmentDateTime(b.date, b.time)));
           upcomingAppointments.addAll(upcomingList);
         }
 
