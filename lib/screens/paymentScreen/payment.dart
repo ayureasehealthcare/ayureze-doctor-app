@@ -16,6 +16,8 @@ import 'package:doctro/screens/auth/SignIn.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/modern_drawer.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:doctro/chat/providers/auth_provider.dart' as chat;
 import 'package:flutter_svg/svg.dart';
 
 class PaymentScreen extends StatefulWidget {
@@ -422,7 +424,12 @@ class _PaymentScreen extends State<PaymentScreen> {
   bool _searching() => _search.text.isNotEmpty;
 
   Future<void> logoutUser() async {
-    SharedPreferenceHelper.clearPref();
+    // Sign out of Firebase/Google too, or the next Google sign-in silently
+    // reuses this account.
+    await Provider.of<chat.AuthProvider>(context, listen: false)
+        .handleSignOut();
+    await SharedPreferenceHelper.clearPref();
+    if (!mounted) return;
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (BuildContext context) => SignIn()),

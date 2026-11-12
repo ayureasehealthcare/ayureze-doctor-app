@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:doctro/chat/providers/auth_provider.dart' as chat;
 import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/color_constant.dart';
 import 'package:doctro/constant/preferences.dart';
@@ -168,9 +170,15 @@ class ModernDrawer extends StatelessWidget {
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: Text(getTranslated(context, AppString.cancel_button).toString())),
           TextButton(
-            onPressed: () {
-              SharedPreferenceHelper.clearPref();
-              Navigator.pushNamedAndRemoveUntil(context, 'SignIn', (route) => false);
+            onPressed: () async {
+              final navigator = Navigator.of(context);
+              final authProvider =
+                  Provider.of<chat.AuthProvider>(context, listen: false);
+              // Sign out of Firebase/Google too, or the next Google sign-in
+              // silently reuses this account.
+              await authProvider.handleSignOut();
+              await SharedPreferenceHelper.clearPref();
+              navigator.pushNamedAndRemoveUntil('SignIn', (route) => false);
             },
             child: Text(getTranslated(context, AppString.logout_button).toString(), style: const TextStyle(color: Colors.red)),
           ),

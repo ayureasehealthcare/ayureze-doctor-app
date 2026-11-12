@@ -86,7 +86,7 @@ class HomePageState extends State<HomePage> {
   }
 
   Future<void> handleSignOut() async {
-    authProvider.handleSignOut();
+    await authProvider.handleSignOut();
   }
 
   @override
