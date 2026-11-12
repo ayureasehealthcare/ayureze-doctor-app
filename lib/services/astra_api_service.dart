@@ -42,16 +42,12 @@ class AstraApiService {
       receiveTimeout: const Duration(seconds: 90),
     ));
 
-    // Mobile network/TLS resilience for Astra endpoints
+    // Normal certificate validation: no badCertificateCallback.
     if (_dio.httpClientAdapter is IOHttpClientAdapter) {
       final adapter = _dio.httpClientAdapter as IOHttpClientAdapter;
       adapter.createHttpClient = () {
         final client = HttpClient();
         client.connectionTimeout = const Duration(seconds: 45);
-        client.badCertificateCallback = (cert, host, port) {
-          // Trust all certificates for Astra domain to bypass SSL/TLS handshake issues
-          return host.contains('astra.ayureze.in') || host.contains('82.25.105.156');
-        };
         return client;
       };
     }
@@ -1119,23 +1115,27 @@ class AstraApiService {
     return dio.get(path);
   }
 
+  /// Same Astra URL, but the TCP connection goes to the host's IPv4
+  /// address (for networks with broken IPv6/DNS). TLS still runs against
+  /// the real host name, so the certificate is validated normally.
   Future<Dio> _createIpv4Dio() async {
-    final Uri uri = Uri.parse(baseUrl);
+    String sanitizedBaseUrl = baseUrl;
+    if (!sanitizedBaseUrl.endsWith('/')) {
+      sanitizedBaseUrl += '/';
+    }
+    final Uri uri = Uri.parse(sanitizedBaseUrl);
     final String host = uri.host;
     final List<InternetAddress> addresses =
         await InternetAddress.lookup(host, type: InternetAddressType.IPv4);
     if (addresses.isEmpty) {
       throw Exception('No IPv4 address resolved for Astra server.');
     }
+    final InternetAddress ipv4 = addresses.first;
 
-    final String ipBaseUrl = '${uri.scheme}://${addresses.first.address}';
     final Dio fallbackDio = Dio(BaseOptions(
-      baseUrl: ipBaseUrl,
+      baseUrl: sanitizedBaseUrl,
       connectTimeout: const Duration(seconds: 45),
       receiveTimeout: const Duration(seconds: 90),
-      headers: {
-        'Host': host,
-      },
     ));
 
     if (fallbackDio.httpClientAdapter is IOHttpClientAdapter) {
@@ -1143,7 +1143,17 @@ class AstraApiService {
       adapter.createHttpClient = () {
         final client = HttpClient();
         client.connectionTimeout = const Duration(seconds: 45);
-        client.badCertificateCallback = (cert, _, __) => true;
+        client.connectionFactory = (Uri url, String? proxyHost, int? proxyPort) async {
+          final int port = url.hasPort
+              ? url.port
+              : (url.isScheme('https') ? 443 : 80);
+          final ConnectionTask<Socket> task =
+              await Socket.startConnect(ipv4, port);
+          final Future<Socket> socket = url.isScheme('https')
+              ? task.socket.then((raw) => SecureSocket.secure(raw, host: url.host))
+              : task.socket;
+          return ConnectionTask.fromSocket(socket, task.cancel);
+        };
         return client;
       };
     }
@@ -1170,7 +1180,6 @@ class AstraApiService {
         if (options.headers['Content-Type'] == null) {
           options.headers['Content-Type'] = 'application/json';
         }
-        options.headers['Host'] = host;
         return handler.next(options);
       },
     ));
