@@ -4,10 +4,10 @@ import 'dart:io';
 import 'package:flutter/foundation.dart' show kDebugMode;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:doctro/chat/pages/chat_page.dart' show ChatPage;
 import 'package:doctro/constant/preferences.dart';
 import 'package:doctro/helpers/logger.dart';
 import 'package:doctro/helpers/navigator_key.dart';
+import 'package:doctro/helpers/push_notifications.dart';
 import 'package:doctro/helpers/notification.dart' show NotificationHandler;
 import 'package:doctro/localization/language_localization.dart';
 import 'package:doctro/model/setting.dart';
@@ -59,7 +59,6 @@ import 'screens/notification/notifications.dart';
 import 'screens/paymentScreen/payment.dart';
 import 'screens/profile/profile.dart' hide Container;
 import 'screens/review/rate&review.dart';
-import 'screens/videoCall/video_Call.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 
@@ -113,6 +112,9 @@ Future<void> main() async {
     await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
     firebaseInitialized = true;
     
+    // Show data-only messages (e.g. calls) while in the background/killed.
+    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+
     // Subscribe to topic in background, don't await it
     FirebaseMessaging.instance.subscribeToTopic("all").catchError((e) {
       debugPrint("Failed to subscribe to topic: $e");
@@ -144,13 +146,7 @@ Future<void> main() async {
 
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
     FlutterLocalNotificationsPlugin();
-const AndroidNotificationChannel channel = AndroidNotificationChannel(
-    'high_importance_channel', // id
-    'High Importance Notifications', // title
-    importance: Importance.max,
-    showBadge: true,
-    playSound: true,
-    enableVibration: true);
+const AndroidNotificationChannel channel = highImportanceChannel;
 
 class MyHttpOverrides extends HttpOverrides {
   @override
@@ -195,42 +191,33 @@ class _MyAppState extends State<MyApp> {
   String doctorToken = "";
 
   Future<void> initApp() async {
-    Future.delayed(const Duration(seconds: 2), () {
-      FirebaseMessaging.instance
-          .getInitialMessage()
-          .then((RemoteMessage? message) {
-        if (message != null) {
-          final Map<String, dynamic> dataValue = message.data;
-          msgImage = dataValue['doctorImage'].toString();
-          msgName = dataValue['doctorName'].toString();
-          msgId = dataValue['doctorId'].toString();
-          doctorToken = dataValue['doctorToken'].toString();
-          if (SharedPreferenceHelper.getBoolean(Preferences.is_logged_in) ==
-              true) {
-            Navigator.of(context).pushReplacement(MaterialPageRoute(
-              builder: (context) => ChatPage(
-                peerId: dataValue['doctorId'].toString(),
-                peerAvatar: dataValue['doctorImage'].toString(),
-                peerNickname: dataValue['doctorName'].toString(),
-                token: dataValue['doctorToken'].toString(),
-                isNavigate: "",
-              ),
-            ));
-          } else {
-            Navigator.of(context).pushReplacement(MaterialPageRoute(
-              builder: (context) => SignIn(),
-            ));
-          }
-        }
-      });
+    void handleTap() {
+      final response = NotificationHandler.notificationResponse.value;
+      if (response != null) {
+        NotificationHandler.notificationResponse.value = null; // reset
+        _processNotificationResponse(response);
+      }
+    }
 
-      NotificationHandler.notificationResponse.addListener(() {
-        final response = NotificationHandler.notificationResponse.value;
-        if (response != null) {
-          _processNotificationResponse(response);
-          NotificationHandler.notificationResponse.value = null; // reset
+    // Listen right away so an early tap isn't lost.
+    NotificationHandler.notificationResponse.addListener(handleTap);
+    WidgetsBinding.instance.addPostFrameCallback((_) => handleTap());
+
+    Future.delayed(const Duration(seconds: 2), () async {
+      // App launched from a terminated state by tapping a notification:
+      // an FCM one, or a local one shown by the background handler.
+      final RemoteMessage? message =
+          await FirebaseMessaging.instance.getInitialMessage();
+      if (message != null) {
+        openNotification(message.data);
+      } else {
+        final launch = await flutterLocalNotificationsPlugin
+            .getNotificationAppLaunchDetails();
+        final response = launch?.notificationResponse;
+        if ((launch?.didNotificationLaunchApp ?? false) && response != null) {
+          openLocalNotification(response);
         }
-      });
+      }
     });
 
     const initializationSettingsAndroid =
@@ -255,101 +242,18 @@ class _MyAppState extends State<MyApp> {
       final data = message.data;
 
       logger.i(data);
-      flutterLocalNotificationsPlugin.show(
-        DateTime.now().millisecondsSinceEpoch ~/ 1000,
-        data['title'],
-        data['body'],
-        NotificationDetails(
-          android: AndroidNotificationDetails(
-            channel.id,
-            channel.name,
-            icon: "@mipmap/ic_launcher",
-            importance: Importance.max,
-            priority: Priority.high,
-            actions: data['action_type'] == 'call_notification'
-                ? <AndroidNotificationAction>[
-                    AndroidNotificationAction(
-                      'accept_action',
-                      'Accept',
-                      showsUserInterface: true,
-                      cancelNotification: true,
-                    ),
-                    AndroidNotificationAction(
-                      'decline_action',
-                      'Decline',
-                      showsUserInterface: true,
-                      cancelNotification: true,
-                    ),
-                  ]
-                : null,
-          ),
-        ),
-        payload: jsonEncode(data),
+      showDataNotification(
+        flutterLocalNotificationsPlugin,
+        data,
+        fallbackTitle: message.notification?.title,
+        fallbackBody: message.notification?.body,
       );
     });
 
+    // App in the background, FCM notification tapped.
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
       logger.i("Notification tapped: ${message.data}");
-      // Map<String, dynamic> data = message.data;
-      // logger.e(data);
-      // ScaffoldMessenger.of(context).showSnackBar(
-      //   SnackBar(
-      //     content: Text('$data'),
-      //     duration: Duration(seconds: 10),
-      //   ),
-      // );
-      // String? actionId = data['actionId'];
-      // String? doctorId = data['id'];
-      //
-      // if (actionId == "decline_action") {
-      //   if (doctorId != null)
-      //     Navigator.push(
-      //       context,
-      //       MaterialPageRoute(
-      //         builder: (context) => VideoCall(
-      //           id: int.tryParse('$doctorId'),
-      //           flag: "Cut",
-      //           callEnd: true,
-      //         ),
-      //       ),
-      //     );
-      // }
-      // else if (actionId == "accept_action") {
-      //   logger.i('accept id = $doctorId');
-      //   if (doctorId != null)
-      //     Navigator.pushReplacement(
-      //       context,
-      //       MaterialPageRoute(
-      //         builder: (context) => VideoCall(
-      //           id: int.parse('${doctorId}'),
-      //           flag: "InComming",
-      //           callEnd: false,
-      //         ),
-      //       ),
-      //     );
-      // }
-      // else {
-      //   Navigator.pushReplacement(
-      //     context,
-      //     MaterialPageRoute(
-      //       builder: (context) => PhoneScreen(data),
-      //     ),
-      //   );
-      // }
-
-      // final RemoteNotification? notification = message.notification;
-      // final AndroidNotification? android = message.notification?.android;
-      // if (notification != null && android != null) {
-      //   Navigator.of(context).pushReplacement(MaterialPageRoute(
-      //     builder: (context) => ChatPage(
-      //       peerId: msgId,
-      //       peerAvatar: msgImage,
-      //       peerNickname: msgName,
-      //       doctorToken: doctorToken,
-      //       where: "",
-      //     ),
-      //   ));
-      // }
+      openNotification(message.data);
     });
     if (Platform.isAndroid) {
       final permission = await Permission.notification.request();
@@ -359,56 +263,10 @@ class _MyAppState extends State<MyApp> {
     }
   }
 
-  void _processNotificationResponse(NotificationResponse payload) async {
-    final actionId = payload.actionId;
-    final doctorId = jsonDecode(payload.payload ?? '{}')['id'];
-    if (doctorId == null) return;
-
-    if (actionId == 'accept_action') {
-      // Handle accept
-      // print('Call Accepted');
-      if (doctorId != null)
-        navigatorKey.currentState?.pushReplacement(
-          MaterialPageRoute(
-            builder: (context) => VideoCall(
-              id: int.parse('${doctorId}'),
-              flag: "InComming",
-              callEnd: false,
-            ),
-          ),
-        );
-      // Navigate or call accept logic
-      return;
-    } else if (actionId == 'decline_action') {
-      // Handle decline
-      // print('Call Declined');
-      if (doctorId != null)
-        navigatorKey.currentState?.pushReplacement(
-          MaterialPageRoute(
-            builder: (context) => VideoCall(
-              id: int.tryParse('$doctorId'),
-              flag: "Cut",
-              callEnd: true,
-            ),
-          ),
-        );
-      return;
-    } /*else if (jsonDecode('${payload.payload}')['screen'] != null) {
-      if (messageId.isNotEmpty &&
-          msgName.isNotEmpty &&
-          msgImage.isNotEmpty &&
-          SharedPreferenceHelper.getBoolean(Preferences.is_logged_in) == true) {
-        Navigator.of(context).pushReplacement(MaterialPageRoute(
-          builder: (context) => ChatPage(
-            peerId: messageId,
-            peerAvatar: msgImage,
-            peerNickname: msgName,
-            token: doctorToken,
-            isNavigate: "",
-          ),
-        ));
-      }
-    }*/
+  /// A local notification (or one of its Accept / Decline buttons) was
+  /// tapped: route by payload type via the root navigator.
+  void _processNotificationResponse(NotificationResponse payload) {
+    openLocalNotification(payload);
   }
 
   Future<void> onSelectNotification(NotificationResponse payload) async {
