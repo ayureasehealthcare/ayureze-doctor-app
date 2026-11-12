@@ -321,24 +321,31 @@ class _SignInState extends State<SignIn> {
         );
       }
 
+      bool loading = false;
       try {
         CommonFunction.onLoading(context);
+        loading = true;
         // The server checks the Google sign-in itself; no shared password.
         final idToken = await user.getIdToken();
         final response = await doctorGoogleSignIn(idToken ?? '',
             deviceToken:
                 SharedPreferenceHelper.getString(Preferences.messageToken));
+        // Store the server's doctor id before the chat record is written.
+        await _saveUserData(response);
+        await SharedPreferenceHelper.setBoolean(Preferences.is_logged_in, true);
+        if (!mounted) return;
         CommonFunction.hideDialog(context);
-        _saveUserData(response);
-        SharedPreferenceHelper.setBoolean(Preferences.is_logged_in, true);
+        loading = false;
         Navigator.pushNamedAndRemoveUntil(
           context,
           'loginHome',
           (route) => false,
         );
       } on DoctorGoogleSignInException catch (e) {
-        CommonFunction.hideDialog(context);
+        if (loading && mounted) CommonFunction.hideDialog(context);
         await SharedPreferenceHelper.clearDoctroSession();
+        // Doctro refused: don't leave Firebase/Google signed in.
+        await authProvider.handleSignOut();
         if (e.reason == DoctorGoogleRefusal.noAccount) {
           // Doctro doesn't know this Google account as a doctor yet.
           openSignUp();
@@ -349,8 +356,9 @@ class _SignInState extends State<SignIn> {
           ));
         }
       } catch (e) {
-        CommonFunction.hideDialog(context);
+        if (loading && mounted) CommonFunction.hideDialog(context);
         await SharedPreferenceHelper.clearDoctroSession();
+        await authProvider.handleSignOut();
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
             content: Text("Couldn't reach AyurEze. Check the internet and try again."),
@@ -377,7 +385,7 @@ class _SignInState extends State<SignIn> {
     }
   }
 
-  void _saveUserData(LoginResponse response) {
+  Future<void> _saveUserData(LoginResponse response) async {
     SharedPreferenceHelper.setString(Preferences.name, response.data!.name ?? '');
     SharedPreferenceHelper.setString(
       Preferences.phone_no,
@@ -428,12 +436,13 @@ class _SignInState extends State<SignIn> {
       Preferences.user_name,
       response.data!.name ?? '',
     );
-    SharedPreferenceHelper.setString(
+    await SharedPreferenceHelper.setString(
       Preferences.doctorId,
-      response.data!.id.toString(),
+      response.data!.id?.toString() ?? '',
     );
 
-    authProvider.handleSignIn();
+    // Writes the chat record with the doctor id saved above.
+    await authProvider.handleSignIn();
   }
 
   Future<BaseModel<LoginResponse>> callApiForLogin() async {
@@ -454,7 +463,7 @@ class _SignInState extends State<SignIn> {
       CommonFunction.hideDialog(context);
 
       if (response.success == true) {
-        _saveUserData(response);
+        await _saveUserData(response);
         OslerToast.success(context, response.msg!);
 
         if (response.data!.verify == 0) {

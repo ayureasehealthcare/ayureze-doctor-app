@@ -98,12 +98,15 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
 
     try {
       final user = FirebaseAuth.instance.currentUser;
-      final String fallbackUserId =
-          SharedPreferenceHelper.getString(Preferences.uniqueId) != 'N_A'
-              ? SharedPreferenceHelper.getString(Preferences.uniqueId)
-              : SharedPreferenceHelper.getString(Preferences.doctorId);
+      final String uniqueId =
+          SharedPreferenceHelper.getString(Preferences.uniqueId);
+      // "0" / "N_A" / empty are placeholders, never a real doctor id.
+      final String? fallbackUserId =
+          SharedPreferenceHelper.isUsableDoctorId(uniqueId)
+              ? uniqueId.trim()
+              : SharedPreferenceHelper.doctorIdOrNull();
       final String effectiveUserId =
-          user?.uid ?? (fallbackUserId == 'N_A' ? 'doctor_app_user' : fallbackUserId);
+          user?.uid ?? fallbackUserId ?? 'doctor_app_user';
 
       // Prepare history for memory (last 10 messages)
       List<Map<String, String>> history = _messages

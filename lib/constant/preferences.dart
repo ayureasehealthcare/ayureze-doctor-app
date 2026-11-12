@@ -49,6 +49,19 @@ class SharedPreferenceHelper {
     await _preferences?.remove(Preferences.refresh_token);
   }
 
+  /// A doctor id the server actually issued. Empty, "N_A" (unset), "0"
+  /// (the old chat placeholder) and "null" are treated as missing.
+  static bool isUsableDoctorId(String? id) {
+    final value = id?.trim() ?? '';
+    return value.isNotEmpty && value != 'N_A' && value != '0' && value != 'null';
+  }
+
+  /// The signed-in doctor's server id, or null when there isn't a real one.
+  static String? doctorIdOrNull() {
+    final id = getString(Preferences.doctorId);
+    return isUsableDoctorId(id) ? id.trim() : null;
+  }
+
   static List<String> getStringList(String key) => _preferences?.getStringList(key) ?? [];
 
   //deletes..
@@ -59,7 +72,7 @@ class SharedPreferenceHelper {
     return await _preferences!.remove(key);
   }
 
-  static void clearPref() {
-    _preferences?.clear();
+  static Future<void> clearPref() async {
+    await (_preferences ??= await _instance).clear();
   }
 }

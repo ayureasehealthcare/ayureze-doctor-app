@@ -9,7 +9,6 @@ import 'package:doctro/widgets/osler_dropdown.dart';
 import 'package:doctro/widgets/osler_modal.dart';
 import 'package:doctro/widgets/osler_alert.dart';
 import 'package:doctro/constant/preferences.dart';
-import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/widgets/astra_fill_display.dart';
 import 'dart:async';
 import 'dart:typed_data';
@@ -222,10 +221,12 @@ const SizedBox(height: 10),
 
     setState(() => _isLoading = true);
     try {
-      final String doctorId = (widget.doctorId != null && widget.doctorId!.isNotEmpty)
-          ? widget.doctorId!
-          : SharedPreferenceHelper.getString(Preferences.doctorId);
-      if (doctorId.isEmpty || doctorId == 'N_A') {
+      // "0" / "N_A" / empty are placeholders, never a real doctor id.
+      final String? doctorId =
+          SharedPreferenceHelper.isUsableDoctorId(widget.doctorId)
+              ? widget.doctorId!.trim()
+              : SharedPreferenceHelper.doctorIdOrNull();
+      if (doctorId == null) {
         throw Exception("Doctor ID missing. Please re-login once.");
       }
 
