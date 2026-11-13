@@ -530,10 +530,10 @@ class AstraFillCompactWidget extends StatelessWidget {
                   ),
               ],
             ),
-            if (symptoms != null) ...[
+            if (symptoms.isNotEmpty) ...[
               SizedBox(height: 8),
               Text(
-                "Symptoms: ${symptoms is List ? symptoms.join(', ') : symptoms.toString()}",
+                "Symptoms: ${symptoms.join(', ')}",
                 style: TextStyle(fontSize: 13, color: cardText),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
