@@ -52,6 +52,92 @@ class CopilotBrief {
   }
 }
 
+/// The patient's 90-day lifestyle programme from Swastu: name, week, the
+/// weekly Swastu Score and the key measures at the start against the latest.
+class ProgrammeMeasureRow {
+  final String label;
+  final String unit;
+  final String? baseline;
+  final String? latest;
+
+  /// better | worse | same | "" (not both known).
+  final String trend;
+
+  const ProgrammeMeasureRow(this.label, this.unit, this.baseline, this.latest, this.trend);
+}
+
+class PatientProgramme {
+  final String name;
+
+  /// active | maintain | done
+  final String status;
+  final int week;
+  final int weeksTotal;
+  final int day;
+  final String? started;
+
+  /// (week, score), oldest first.
+  final List<(int, int)> scores;
+  final List<ProgrammeMeasureRow> measures;
+
+  /// Review days (30, 60, 90) already due.
+  final List<int> reviewsDue;
+
+  const PatientProgramme({
+    required this.name,
+    this.status = 'active',
+    this.week = 1,
+    this.weeksTotal = 13,
+    this.day = 1,
+    this.started,
+    this.scores = const [],
+    this.measures = const [],
+    this.reviewsDue = const [],
+  });
+
+  int? get latestScore => scores.isEmpty ? null : scores.last.$2;
+  int? get firstScore => scores.isEmpty ? null : scores.first.$2;
+
+  /// "Week 5 of 13", "Finished, maintain mode", "Finished".
+  String get progress => switch (status) {
+        'active' => 'Week $week of $weeksTotal',
+        'maintain' => 'Finished · maintain mode',
+        _ => 'Finished',
+      };
+
+  /// Null when the patient has no programme.
+  static PatientProgramme? fromJson(Object? data) {
+    final map = data is Map ? data['programme'] : null;
+    if (map is! Map || map['name'] is! String) return null;
+    int n(Object? v, int d) => v is int ? v : d;
+    final scores = <(int, int)>[];
+    for (final s in (map['scores'] is List ? map['scores'] as List : const [])) {
+      if (s is Map && s['week'] is int && s['score'] is int) scores.add((s['week'] as int, s['score'] as int));
+    }
+    final measures = <ProgrammeMeasureRow>[];
+    for (final m in (map['measures'] is List ? map['measures'] as List : const [])) {
+      if (m is! Map || m['label'] is! String) continue;
+      measures.add(ProgrammeMeasureRow('${m['label']}', '${m['unit'] ?? ''}',
+          m['baseline'] == null ? null : '${m['baseline']}', m['latest'] == null ? null : '${m['latest']}',
+          '${m['trend'] ?? ''}'));
+    }
+    return PatientProgramme(
+      name: map['name'] as String,
+      status: '${map['status'] ?? 'active'}',
+      week: n(map['week'], 1),
+      weeksTotal: n(map['weeks_total'], 13),
+      day: n(map['day'], 1),
+      started: map['started'] is String ? map['started'] as String : null,
+      scores: scores,
+      measures: measures,
+      reviewsDue: [
+        for (final r in (map['reviews'] is List ? map['reviews'] as List : const []))
+          if (r is Map && r['due'] == true && r['day'] is int) r['day'] as int
+      ],
+    );
+  }
+}
+
 /// One prescription item Swastu drafted from the doctor's words.
 class DraftMedicine {
   /// The name as the doctor said it.
@@ -326,6 +412,12 @@ class CopilotService {
             data: {'transcript': transcript, 'formulary': formulary.take(3000).toList(), 'language': language},
             options: await _auth());
         return NoteDraft.fromJson(r.data, transcript: transcript);
+      });
+
+  /// The patient's 90-day programme (null when they have none).
+  Future<PatientProgramme?> programme(String patient) => _call(() async {
+        final r = await _dio.get('api/v1/doctor/patients/$patient/programme', options: await _auth());
+        return PatientProgramme.fromJson(r.data);
       });
 
   Future<List<FollowupPatient>> followups() => _call(() async {
