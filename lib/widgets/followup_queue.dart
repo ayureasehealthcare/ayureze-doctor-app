@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 
 /// "Patients who may need you" on the doctor's home: their recent patients
 /// with Swastu signals in the last 14 days (alerts, out-of-range readings,
-/// missed doses, no check-in for a week, a report shared), most urgent first.
+/// missed doses, no check-in for a week, a report shared, a medicine check
+/// flagged and not yet reviewed), most urgent first.
 class FollowupQueueCard extends StatefulWidget {
   final Future<List<FollowupPatient>> Function()? load;
   final void Function(FollowupPatient patient) onOpen;
@@ -96,7 +97,9 @@ class _FollowupQueueCardState extends State<FollowupQueueCard> {
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 backgroundColor: i < p.reasonKinds.length && p.reasonKinds[i] == 'emergency'
                     ? AyurezeTheme.remoteRed50.withValues(alpha: 0.15)
-                    : Colors.white,
+                    : i < p.reasonKinds.length && p.reasonKinds[i] == 'medicine_check'
+                        ? AyurezeTheme.sunshineYellow10
+                        : Colors.white,
               ),
           ]),
           Row(mainAxisAlignment: MainAxisAlignment.end, children: [

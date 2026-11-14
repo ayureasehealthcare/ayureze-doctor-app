@@ -317,6 +317,115 @@ void main() {
     expect(find.text('AyurEze Ashwagandha Capsules 60'), findsOneWidget);
     expect(find.text('Needed: dose, how often, duration, before/after food'), findsOneWidget);
   });
+
+  group('medicine check', () {
+    const medicinesJson = {
+      'other': ['Warfarin', 'Crocin', ''],
+      'flags': [
+        {
+          'a': 'Warfarin',
+          'b': 'Haridra Khand',
+          'kind': 'interaction',
+          'severity': 'high',
+          'reason': 'Turmeric in medicine or supplement amounts may add to the blood-thinning effect.',
+          'day': '12 Nov',
+          'reviewed': false,
+        },
+        {'a': 'Crocin', 'b': 'Dolo 650', 'kind': 'duplicate', 'severity': 'moderate', 'reason': 'Both contain paracetamol.'},
+        {'a': 5},
+      ],
+      'pending': 2,
+    };
+
+    test('the brief carries the other medicines and flagged pairs', () {
+      final brief = CopilotBrief.fromJson({
+        'bullets': ['Blood sugar 230 mg/dL'],
+        'medicines': medicinesJson,
+      });
+      final meds = brief.medicines;
+      expect(meds.other, ['Warfarin', 'Crocin']);
+      expect(meds.flags.length, 2);
+      expect(meds.flags.first.high, isTrue);
+      expect(meds.flags.last.kind, 'duplicate');
+      expect(meds.pending, 2);
+      expect(CopilotBrief.fromJson({'bullets': []}).medicines.isEmpty, isTrue);
+    });
+
+    test('mark reviewed goes to the gate as the doctor', () async {
+      final gate = FakeGate((o) => (
+            200,
+            {
+              'reviewed': 1,
+              'medicines': {...medicinesJson, 'pending': 0}
+            }
+          ));
+      final meds = await serviceWith(gate).markMedicinesReviewed('9876543210');
+      expect(gate.asked.single.method, 'POST');
+      expect(gate.asked.single.path, 'api/v1/doctor/patients/9876543210/medicines/reviewed');
+      expect(gate.asked.single.headers['Authorization'], 'Bearer doctor-token');
+      expect(meds.pending, 0);
+    });
+
+    testWidgets('the brief shows the medicines and the doctor marks them reviewed', (tester) async {
+      String? marked;
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: ListView(children: [
+            PreVisitBriefCard(
+              patient: '9876543210',
+              load: (p, {bool refresh = false}) async => CopilotBrief.fromJson({
+                'bullets': ['Medicine check flagged (high): Warfarin + Haridra Khand'],
+                'medicines': medicinesJson,
+              }),
+              markReviewed: (p) async {
+                marked = p;
+                return PatientMedicines.fromJson({...medicinesJson, 'pending': 0});
+              },
+            ),
+          ]),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.text('Also takes: Warfarin, Crocin'), findsOneWidget);
+      expect(find.text('High'), findsOneWidget);
+      expect(find.textContaining('Warfarin + Haridra Khand: Turmeric'), findsOneWidget);
+      expect(find.textContaining('(same ingredient)'), findsOneWidget);
+      await tester.tap(find.text('Mark reviewed'));
+      await tester.pumpAndSettle();
+      expect(marked, '9876543210');
+      expect(find.text('Mark reviewed'), findsNothing);
+      expect(find.textContaining('Your doctor reviewed this'), findsOneWidget);
+    });
+
+    testWidgets('the follow-up queue shows a flagged medicine check', (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: ListView(children: [
+            FollowupQueueCard(
+              load: () async => FollowupPatient.listFrom({
+                'patients': [
+                  {
+                    'patient': '9876543210',
+                    'appointment_id': 21,
+                    'name': 'Asha Rao',
+                    'reasons': [
+                      {'kind': 'medicine_check', 'label': 'Medicine check flagged'},
+                    ],
+                  }
+                ]
+              }),
+              onOpen: (_) {},
+              onContact: (_) {},
+            ),
+          ]),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.text('Medicine check flagged'), findsOneWidget);
+      final chip = tester.widget<Chip>(find.widgetWithText(Chip, 'Medicine check flagged'));
+      expect(chip.backgroundColor, isNot(Colors.white));
+    });
+  });
 }
 
 class FakeRecorder implements NoteRecorder {
@@ -334,4 +443,5 @@ class FakeRecorder implements NoteRecorder {
 
   @override
   Future<void> dispose() async {}
+
 }

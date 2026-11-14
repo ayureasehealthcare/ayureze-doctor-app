@@ -10,8 +10,9 @@ class PreVisitBriefCard extends StatefulWidget {
   /// The patient for the gate (phone or Doctro user id); null hides the card.
   final String? patient;
   final Future<CopilotBrief> Function(String patient, {bool refresh})? load;
+  final Future<PatientMedicines> Function(String patient)? markReviewed;
 
-  const PreVisitBriefCard({super.key, required this.patient, this.load});
+  const PreVisitBriefCard({super.key, required this.patient, this.load, this.markReviewed});
 
   @override
   State<PreVisitBriefCard> createState() => _PreVisitBriefCardState();
@@ -21,6 +22,8 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
   CopilotBrief? _brief;
   String? _error;
   bool _loading = false;
+  PatientMedicines? _medicines;
+  bool _marking = false;
 
   @override
   void initState() {
@@ -38,12 +41,103 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
     try {
       final load = widget.load ?? CopilotService().brief;
       final brief = await load(patient, refresh: refresh);
-      if (mounted) setState(() => _brief = brief);
+      if (mounted) {
+        setState(() {
+          _brief = brief;
+          _medicines = brief.medicines;
+        });
+      }
     } catch (e) {
       if (mounted) setState(() => _error = '$e');
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  Future<void> _markReviewed() async {
+    final patient = widget.patient;
+    if (patient == null || patient.isEmpty) return;
+    setState(() => _marking = true);
+    try {
+      final mark = widget.markReviewed ?? CopilotService().markMedicinesReviewed;
+      final meds = await mark(patient);
+      if (mounted) setState(() => _medicines = meds);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text('$e')));
+      }
+    } finally {
+      if (mounted) setState(() => _marking = false);
+    }
+  }
+
+  /// The patient's other medicines and the pairs their app flagged.
+  Widget _medicinesSection(PatientMedicines meds) {
+    return Container(
+      margin: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: meds.pending > 0 ? AyurezeTheme.sunshineYellow10 : AyurezeTheme.healingGreen10,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(Icons.medication_outlined, size: 18, color: AyurezeTheme.forestDeep),
+          const SizedBox(width: 6),
+          const Expanded(child: Text('Other medicines and medicine check', style: TextStyle(fontWeight: FontWeight.w700))),
+        ]),
+        if (meds.other.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text('Also takes: ${meds.other.join(', ')}', style: const TextStyle(fontSize: 14)),
+          ),
+        for (final f in meds.flags)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Container(
+                margin: const EdgeInsets.only(top: 1, right: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                decoration: BoxDecoration(
+                  color: f.high ? AyurezeTheme.danger : AyurezeTheme.warning,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(f.high ? 'High' : 'Moderate',
+                    style: const TextStyle(fontSize: 11, color: Colors.white, fontWeight: FontWeight.w700)),
+              ),
+              Expanded(
+                child: Text(
+                    '${f.a} + ${f.b}${f.kind == 'duplicate' ? ' (same ingredient)' : ''}: ${f.reason}'
+                    '${f.day.isNotEmpty ? ' (${f.day})' : ''}${f.reviewed ? ' · reviewed' : ''}',
+                    style: TextStyle(fontSize: 14, color: f.reviewed ? AyurezeTheme.textSecondary : null)),
+              ),
+            ]),
+          ),
+        if (meds.flags.isNotEmpty)
+          const Padding(
+            padding: EdgeInsets.only(top: 6),
+            child: Text(
+                "Flagged by the patient's app from a curated rules list (draft, under review); not a diagnosis. "
+                'The patient was told only to check with you before taking them together.',
+                style: TextStyle(fontSize: 12, color: Colors.black54)),
+          ),
+        if (meds.pending > 0)
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: _marking ? null : _markReviewed,
+              icon: const Icon(Icons.task_alt, size: 18),
+              label: Text(_marking ? 'Marking…' : 'Mark reviewed'),
+            ),
+          )
+        else if (meds.flags.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text('Reviewed. The patient sees "Your doctor reviewed this".',
+                style: TextStyle(fontSize: 12, color: AyurezeTheme.forestDeep)),
+          ),
+      ]),
+    );
   }
 
   String _sinceLabel(String? since) {
@@ -108,6 +202,7 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
                     ),
                   ]),
                 ),
+              if (_medicines != null && !_medicines!.isEmpty) _medicinesSection(_medicines!),
               const SizedBox(height: 8),
               Text(
                   brief.source == 'model'

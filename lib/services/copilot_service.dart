@@ -21,6 +21,62 @@ String? copilotPatientRef({String? phone, int? userId}) {
   return null;
 }
 
+/// One pair the patient's medicine safety check flagged (from the curated,
+/// doctor-reviewed rules in the patient app; never from a model).
+class MedicineFlag {
+  final String a;
+  final String b;
+
+  /// duplicate | interaction
+  final String kind;
+
+  /// high | moderate
+  final String severity;
+  final String reason;
+  final String day;
+  final bool reviewed;
+
+  const MedicineFlag(this.a, this.b,
+      {this.kind = 'interaction', this.severity = 'moderate', this.reason = '', this.day = '', this.reviewed = false});
+
+  bool get high => severity == 'high';
+}
+
+/// The patient's other medicines (not prescribed by AyurEze) and the pairs
+/// their app flagged, with whether a doctor has reviewed them.
+class PatientMedicines {
+  final List<String> other;
+  final List<MedicineFlag> flags;
+  final int pending;
+
+  const PatientMedicines({this.other = const [], this.flags = const [], this.pending = 0});
+
+  bool get isEmpty => other.isEmpty && flags.isEmpty;
+
+  static PatientMedicines fromJson(Object? data) {
+    final map = data is Map ? data : const {};
+    final other = map['other'];
+    final flags = map['flags'];
+    return PatientMedicines(
+      other: [
+        for (final o in (other is List ? other : const []))
+          if (o is String && o.trim().isNotEmpty) o.trim()
+      ],
+      flags: [
+        for (final f in (flags is List ? flags : const []))
+          if (f is Map && f['a'] is String && f['b'] is String)
+            MedicineFlag('${f['a']}', '${f['b']}',
+                kind: '${f['kind'] ?? 'interaction'}',
+                severity: f['severity'] == 'high' ? 'high' : 'moderate',
+                reason: '${f['reason'] ?? ''}',
+                day: '${f['day'] ?? ''}',
+                reviewed: f['reviewed'] == true)
+      ],
+      pending: map['pending'] is num ? (map['pending'] as num).toInt() : 0,
+    );
+  }
+}
+
 /// The pre-visit brief: 5-8 plain, factual bullets.
 class CopilotBrief {
   final List<String> bullets;
@@ -31,7 +87,15 @@ class CopilotBrief {
   final List<String> flagged;
   final bool cached;
 
-  const CopilotBrief(this.bullets, {this.source = 'rules', this.since, this.flagged = const [], this.cached = false});
+  /// Other medicines and flagged pairs (always fresh from the gate).
+  final PatientMedicines medicines;
+
+  const CopilotBrief(this.bullets,
+      {this.source = 'rules',
+      this.since,
+      this.flagged = const [],
+      this.cached = false,
+      this.medicines = const PatientMedicines()});
 
   bool get isEmpty => bullets.isEmpty;
 
@@ -48,6 +112,7 @@ class CopilotBrief {
       since: map['since'] is String ? map['since'] as String : null,
       flagged: [for (final f in (flagged is List ? flagged : const [])) '$f'],
       cached: map['cached'] == true,
+      medicines: PatientMedicines.fromJson(map['medicines']),
     );
   }
 }
@@ -412,6 +477,14 @@ class CopilotService {
             data: {'transcript': transcript, 'formulary': formulary.take(3000).toList(), 'language': language},
             options: await _auth());
         return NoteDraft.fromJson(r.data, transcript: transcript);
+      });
+
+  /// The doctor has looked at the medicine pairs the patient's app flagged:
+  /// the patient's app then says "Your doctor reviewed this".
+  Future<PatientMedicines> markMedicinesReviewed(String patient) => _call(() async {
+        final r = await _dio.post('api/v1/doctor/patients/$patient/medicines/reviewed', options: await _auth());
+        final data = r.data;
+        return PatientMedicines.fromJson(data is Map ? data['medicines'] : null);
       });
 
   /// The patient's 90-day programme (null when they have none).
