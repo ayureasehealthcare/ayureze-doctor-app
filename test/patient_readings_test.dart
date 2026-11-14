@@ -42,6 +42,31 @@ void main() {
     expect(find.textContaining('10 Nov  Blood sugar 150'), findsOneWidget);
   });
 
+  test('values saved from a lab report photo have names and units', () {
+    final list = PatientReading.listFrom({
+      'readings': [
+        {'kind': 'sugar_fasting', 'value': '132', 'at': 1762828800},
+        {'kind': 'ldl', 'value': '96', 'at': 1762828800},
+        {'kind': 'tsh', 'value': '2.1', 'at': 1762828800},
+        {'kind': 'hb', 'value': '11.2', 'at': 1762828800},
+        {'kind': 'vitamin_d', 'value': '18', 'at': 1762828800},
+        {'kind': 'b12', 'value': '450', 'at': 1762828800},
+        {'kind': 'uric_acid', 'value': '6.1', 'at': 1762828800},
+      ]
+    });
+    expect(list.map((r) => '${r.label}: ${r.display}'), [
+      'Fasting blood sugar: 132 mg/dL',
+      'LDL cholesterol: 96 mg/dL',
+      'TSH: 2.1 µIU/mL',
+      'Haemoglobin: 11.2 g/dL',
+      'Vitamin D: 18 ng/mL',
+      'Vitamin B12: 450 pg/mL',
+      'Uric acid: 6.1 mg/dL',
+    ]);
+    expect(list.first.fromReport, isTrue);
+    expect(PatientReading('sugar', '140', DateTime(2026)).fromReport, isFalse);
+  });
+
   test('readings requests time out after 15 seconds', () {
     final options = readingsOptions();
     expect(options.connectTimeout, const Duration(seconds: 15));

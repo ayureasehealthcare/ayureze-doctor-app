@@ -22,7 +22,35 @@ class PatientReading {
     'cholesterol': ('Cholesterol', 'mg/dL'),
     'sleep': ('Sleep', 'hours'),
     'prakriti': ('Prakriti (self-assessed)', ''),
+    // Saved from a lab report photo (Swastu read it, the patient checked it).
+    'sugar_fasting': ('Fasting blood sugar', 'mg/dL'),
+    'ldl': ('LDL cholesterol', 'mg/dL'),
+    'hdl': ('HDL cholesterol', 'mg/dL'),
+    'triglycerides': ('Triglycerides', 'mg/dL'),
+    'tsh': ('TSH', 'µIU/mL'),
+    'hb': ('Haemoglobin', 'g/dL'),
+    'creatinine': ('Creatinine', 'mg/dL'),
+    'vitamin_d': ('Vitamin D', 'ng/mL'),
+    'b12': ('Vitamin B12', 'pg/mL'),
+    'uric_acid': ('Uric acid', 'mg/dL'),
   };
+
+  /// Kinds that come from a lab report photo rather than a home reading.
+  static const labKinds = {
+    'sugar_fasting',
+    'ldl',
+    'hdl',
+    'triglycerides',
+    'tsh',
+    'hb',
+    'creatinine',
+    'vitamin_d',
+    'b12',
+    'uric_acid'
+  };
+
+  /// Read from a lab report photo (not taken at home).
+  bool get fromReport => labKinds.contains(kind);
 
   String get label => _labels[kind]?.$1 ?? kind;
   String get display =>
@@ -37,8 +65,8 @@ class PatientReading {
     return [
       for (final r in (rows is List ? rows : const []))
         if (r is Map && r['kind'] != null && r['value'] != null && r['at'] is num)
-          PatientReading('${r['kind']}', '${r['value']}',
-              DateTime.fromMillisecondsSinceEpoch((r['at'] as num).toInt() * 1000))
+          PatientReading(
+              '${r['kind']}', '${r['value']}', DateTime.fromMillisecondsSinceEpoch((r['at'] as num).toInt() * 1000))
     ];
   }
 }
@@ -55,15 +83,15 @@ class PrakritiReading {
 
   const PrakritiReading(this.type, this.vata, this.pitta, this.kapha, this.lately);
 
-  static final _pattern = RegExp(
-      r'^([A-Za-z-]+(?: \(mixed\))?): V(\d{1,3}) P(\d{1,3}) K(\d{1,3}); now: (Vata|Pitta|Kapha|balanced)$');
+  static final _pattern =
+      RegExp(r'^([A-Za-z-]+(?: \(mixed\))?): V(\d{1,3}) P(\d{1,3}) K(\d{1,3}); now: (Vata|Pitta|Kapha|balanced)$');
 
   static PrakritiReading? parse(String value) {
     final m = _pattern.firstMatch(value.trim());
     if (m == null) return null;
     final now = m.group(5)!;
-    return PrakritiReading(m.group(1)!, int.parse(m.group(2)!), int.parse(m.group(3)!),
-        int.parse(m.group(4)!), now == 'balanced' ? null : now);
+    return PrakritiReading(m.group(1)!, int.parse(m.group(2)!), int.parse(m.group(3)!), int.parse(m.group(4)!),
+        now == 'balanced' ? null : now);
   }
 
   /// "Vata-Pitta (Vata 45%, Pitta 35%, Kapha 20%)".
@@ -159,7 +187,10 @@ class _PatientReadingsCardState extends State<PatientReadingsCard> {
                   style: TextStyle(fontWeight: FontWeight.w700, color: AyurezeTheme.forestDeep)),
             ]),
             const SizedBox(height: 4),
-            const Text('What the patient told Swastu at home. Self-reported: confirm before relying on it.',
+            const Text(
+                'What the patient told Swastu at home, and values Swastu read from a lab report photo '
+                'that the patient checked (the report itself is in their documents). Self-reported: '
+                'confirm before relying on it.',
                 style: TextStyle(fontSize: 12, color: Colors.black54)),
             const SizedBox(height: 10),
             if (_failed)
@@ -171,7 +202,8 @@ class _PatientReadingsCardState extends State<PatientReadingsCard> {
               Wrap(spacing: 8, runSpacing: 8, children: [
                 for (final r in latest.values)
                   Chip(
-                    label: Text('${r.label}: ${r.display}  ·  ${day.format(r.at)}'),
+                    label: Text(
+                        '${r.label}: ${r.display}  ·  ${day.format(r.at)}${r.fromReport ? '  ·  lab report' : ''}'),
                     visualDensity: VisualDensity.compact,
                   ),
               ]),
@@ -180,8 +212,7 @@ class _PatientReadingsCardState extends State<PatientReadingsCard> {
                 for (final r in numbers.take(12))
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
-                    child: Text('${day.format(r.at)}  ${r.label} ${r.display}',
-                        style: const TextStyle(fontSize: 13)),
+                    child: Text('${day.format(r.at)}  ${r.label} ${r.display}', style: const TextStyle(fontSize: 13)),
                   ),
               ],
             ],
