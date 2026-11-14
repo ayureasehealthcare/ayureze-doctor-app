@@ -101,6 +101,57 @@ class PrakritiReading {
   String get latelyLine => lately == null ? 'Lately: in balance' : 'Lately: $lately raised';
 }
 
+/// One 7-day average from the patient's watch (steps, sleep, resting heart
+/// rate), worked out by the gate with the week before for the trend.
+class WatchAverage {
+  final String kind;
+  final String label;
+  final String unit;
+  final num avg;
+  final int days;
+  final num? before;
+
+  /// "↑", "↓", "→" or "" (no week before).
+  final String trend;
+
+  const WatchAverage(this.kind, this.label, this.unit, this.avg, this.days, this.before, this.trend);
+
+  static String _grouped(num n) {
+    final s = n is int || n == n.roundToDouble() ? '${n.round()}' : '$n';
+    final m = RegExp(r'^(\d+)(\d{3})$').firstMatch(s);
+    return m == null ? s : '${m.group(1)},${m.group(2)}';
+  }
+
+  String _value(num v) => kind == 'steps' ? '${_grouped(v)}/day' : '$v $unit';
+
+  /// "Steps 6,420/day ↓ from 7,100".
+  String get line {
+    var text = '$label ${_value(avg)}';
+    if (trend.isNotEmpty && trend != '→' && before != null) {
+      text += ' $trend from ${kind == 'steps' ? _grouped(before!) : before}';
+    } else if (trend == '→') {
+      text += ' →';
+    }
+    return text;
+  }
+
+  static List<WatchAverage> listFrom(Object? data) {
+    final rows = data is Map ? data['watch'] : null;
+    return [
+      for (final r in (rows is List ? rows : const []))
+        if (r is Map && r['kind'] is String && r['avg'] is num)
+          WatchAverage(
+              '${r['kind']}',
+              '${r['label'] ?? r['kind']}',
+              '${r['unit'] ?? ''}',
+              r['avg'] as num,
+              r['days'] is num ? (r['days'] as num).toInt() : 0,
+              r['before'] is num ? r['before'] as num : null,
+              '${r['trend'] ?? ''}')
+    ];
+  }
+}
+
 /// A slow network shouldn't leave the card spinning forever.
 BaseOptions readingsOptions() => BaseOptions(
       baseUrl: Apis.astraBaseUrl,
@@ -110,24 +161,36 @@ BaseOptions readingsOptions() => BaseOptions(
 
 /// The patient's readings from Swastu, found by the phone number they signed
 /// in with. Only doctors can ask for them: the gate checks the doctor login.
-Future<List<PatientReading>> loadPatientReadings(String phone, {Dio? dio}) async {
+Future<List<PatientReading>> loadPatientReadings(String phone, {Dio? dio}) async =>
+    (await loadPatientReadingsAndWatch(phone, dio: dio)).readings;
+
+/// The readings and the watch's 7-day averages, in one request.
+typedef PatientReadingsAndWatch = ({List<PatientReading> readings, List<WatchAverage> watch});
+
+Future<PatientReadingsAndWatch> loadPatientReadingsAndWatch(String phone, {Dio? dio}) async {
   final digits = phone.replaceAll(RegExp(r'\D'), '');
-  if (digits.length < 10) return const [];
+  if (digits.length < 10) return (readings: const <PatientReading>[], watch: const <WatchAverage>[]);
   final token = SharedPreferenceHelper.getString(Preferences.auth_token);
-  if (token.isEmpty || token == 'N_A') return const [];
+  if (token.isEmpty || token == 'N_A') return (readings: const <PatientReading>[], watch: const <WatchAverage>[]);
   final client = dio ?? Dio(readingsOptions());
   final r = await client.get('api/v1/swastu/readings',
       queryParameters: {'phone': digits.substring(digits.length - 10)},
       options: Options(headers: {'Authorization': 'Bearer $token'}));
-  return PatientReading.listFrom(r.data);
+  return (readings: PatientReading.listFrom(r.data), watch: WatchAverage.listFrom(r.data));
 }
 
-/// "Readings from Swastu": the latest of each kind, then the recent list.
+/// "Readings from Swastu": the watch's 7-day averages, the latest of each
+/// kind, then the recent list.
 class PatientReadingsCard extends StatefulWidget {
   final String? phone;
+
+  /// Readings only (no watch averages).
   final Future<List<PatientReading>> Function(String phone)? load;
 
-  const PatientReadingsCard({super.key, required this.phone, this.load});
+  /// Readings and the watch's averages (the default).
+  final Future<PatientReadingsAndWatch> Function(String phone)? loadAll;
+
+  const PatientReadingsCard({super.key, required this.phone, this.load, this.loadAll});
 
   @override
   State<PatientReadingsCard> createState() => _PatientReadingsCardState();
@@ -135,6 +198,7 @@ class PatientReadingsCard extends StatefulWidget {
 
 class _PatientReadingsCardState extends State<PatientReadingsCard> {
   List<PatientReading>? _readings;
+  List<WatchAverage> _watch = const [];
   bool _failed = false;
 
   @override
@@ -150,8 +214,16 @@ class _PatientReadingsCardState extends State<PatientReadingsCard> {
       return;
     }
     try {
-      final list = await (widget.load ?? loadPatientReadings)(phone);
-      if (mounted) setState(() => _readings = list);
+      final load = widget.load;
+      final got = load != null
+          ? (readings: await load(phone), watch: const <WatchAverage>[])
+          : await (widget.loadAll ?? loadPatientReadingsAndWatch)(phone);
+      if (mounted) {
+        setState(() {
+          _readings = got.readings;
+          _watch = got.watch;
+        });
+      }
     } catch (_) {
       if (mounted) setState(() => _failed = true);
     }
@@ -160,7 +232,7 @@ class _PatientReadingsCardState extends State<PatientReadingsCard> {
   @override
   Widget build(BuildContext context) {
     final list = _readings;
-    if (!_failed && list != null && list.isEmpty) return const SizedBox.shrink();
+    if (!_failed && list != null && list.isEmpty && _watch.isEmpty) return const SizedBox.shrink();
     final latest = <String, PatientReading>{};
     final numbers = <PatientReading>[];
     PatientReading? prakriti;
@@ -198,6 +270,7 @@ class _PatientReadingsCardState extends State<PatientReadingsCard> {
             else if (list == null)
               const LinearProgressIndicator(minHeight: 2)
             else ...[
+              if (_watch.isNotEmpty) _WatchBlock(watch: _watch),
               if (prakriti != null) _PrakritiBlock(reading: prakriti),
               Wrap(spacing: 8, runSpacing: 8, children: [
                 for (final r in latest.values)
@@ -218,6 +291,47 @@ class _PatientReadingsCardState extends State<PatientReadingsCard> {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// "From the patient's watch": 7-day averages of steps, sleep and resting
+/// heart rate with the trend against the week before.
+class _WatchBlock extends StatelessWidget {
+  final List<WatchAverage> watch;
+
+  const _WatchBlock({required this.watch});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF1F6F2),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            Icon(Icons.watch_outlined, size: 18, color: AyurezeTheme.forestDeep),
+            const SizedBox(width: 6),
+            Text('From the patient\'s watch, 7-day average',
+                style: TextStyle(fontWeight: FontWeight.w700, color: AyurezeTheme.forestDeep)),
+          ]),
+          const SizedBox(height: 4),
+          for (final w in watch)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text('${w.line}  ·  ${w.days} day${w.days == 1 ? '' : 's'}', style: const TextStyle(fontSize: 13)),
+            ),
+          const SizedBox(height: 4),
+          const Text('Read from Health Connect with the patient\'s permission (sleep includes check-ins).',
+              style: TextStyle(fontSize: 12, color: Colors.black54)),
+        ],
       ),
     );
   }

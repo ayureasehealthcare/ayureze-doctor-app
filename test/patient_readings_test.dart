@@ -121,4 +121,67 @@ void main() {
     expect(find.textContaining('Weight: 72 kg'), findsOneWidget);
     expect(find.textContaining('now: '), findsNothing); // never the raw value
   });
+
+  test('the watch\'s 7-day averages from the gate read as one line each', () {
+    final watch = WatchAverage.listFrom({
+      'readings': [],
+      'watch': [
+        {
+          'kind': 'steps',
+          'label': 'Steps',
+          'unit': '/day',
+          'avg': 6420,
+          'days': 7,
+          'before': 7100,
+          'trend': '↓'
+        },
+        {
+          'kind': 'sleep',
+          'label': 'Sleep',
+          'unit': 'h',
+          'avg': 6.5,
+          'days': 5,
+          'before': null,
+          'trend': ''
+        },
+        {
+          'kind': 'resting_hr',
+          'label': 'Resting HR',
+          'unit': 'bpm',
+          'avg': 64,
+          'days': 7,
+          'before': 63,
+          'trend': '→'
+        },
+        {'kind': 'steps'}, // incomplete rows are skipped
+      ]
+    });
+    expect(watch.map((w) => w.line),
+        ['Steps 6,420/day ↓ from 7,100', 'Sleep 6.5 h', 'Resting HR 64 bpm →']);
+    expect(WatchAverage.listFrom({'readings': []}), isEmpty);
+  });
+
+  testWidgets('the card shows the watch averages, even with no other readings',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: ListView(children: [
+          PatientReadingsCard(
+            phone: '9876543210',
+            loadAll: (_) async => (
+              readings: const <PatientReading>[],
+              watch: const [
+                WatchAverage('steps', 'Steps', '/day', 8000, 6, 6000, '↑')
+              ],
+            ),
+          ),
+        ]),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Readings from Swastu'), findsOneWidget);
+    expect(find.textContaining('7-day average'), findsOneWidget);
+    expect(find.textContaining('Steps 8,000/day ↑ from 6,000  ·  6 days'),
+        findsOneWidget);
+  });
 }
