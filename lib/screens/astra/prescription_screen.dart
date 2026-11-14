@@ -23,6 +23,13 @@ class PrescriptionScreen extends StatefulWidget {
   final String? prescriptionId;
   final Map<String, dynamic>? astraFillData;
 
+  /// Items the doctor kept from a dictated note (formulary items only).
+  /// Anything the doctor didn't say is empty and must be filled in here.
+  final List<Map<String, dynamic>>? initialMedicines;
+
+  /// The doctor's own assessment from a dictated note.
+  final String? initialDiagnosis;
+
   const PrescriptionScreen({
     Key? key,
     required this.patientId,
@@ -31,6 +38,8 @@ class PrescriptionScreen extends StatefulWidget {
     this.doctorId,
     this.prescriptionId,
     this.astraFillData,
+    this.initialMedicines,
+    this.initialDiagnosis,
   }) : super(key: key);
 
   @override
@@ -61,6 +70,11 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
     } else {
       _loadPatientData();
     }
+    for (final m in widget.initialMedicines ?? const <Map<String, dynamic>>[]) {
+      _medicines.add(Map<String, dynamic>.from(m));
+    }
+    final diagnosis = widget.initialDiagnosis?.trim() ?? '';
+    if (diagnosis.isNotEmpty) _diagnosisController.text = diagnosis;
   }
 
   void _processAstraFillData(Map<String, dynamic> astraFill) {
@@ -68,7 +82,9 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
       dynamic symptoms = astraFill['extracted_symptoms'];
       if (symptoms != null) {
         String symptomsText = (symptoms is List) ? symptoms.join(', ') : symptoms.toString();
-        _diagnosisController.text = "Possible condition related to: $symptomsText";
+        if ((widget.initialDiagnosis ?? '').trim().isEmpty) {
+          _diagnosisController.text = "Possible condition related to: $symptomsText";
+        }
       }
     }
   }
@@ -135,7 +151,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
     final TextEditingController dosageController =
         TextEditingController(text: (med['dosage'] ?? '1 tablet').toString());
     final TextEditingController durationController =
-        TextEditingController(text: (med['duration_days'] ?? 5).toString());
+        TextEditingController(text: (med['duration_days'] ?? '').toString());
     final Map<String, String> frequencyLabelToValue = const {
       'Once daily': 'once_daily',
       'Twice daily': 'twice_daily',
@@ -148,6 +164,8 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
     };
     final rawFrequency = (med['frequency'] ?? 'twice_daily').toString().toLowerCase();
     String frequencyLabel = frequencyValueToLabel[rawFrequency] ?? 'Twice daily';
+    const foodLabels = ['Before Food', 'After Food', 'With Food'];
+    String foodLabel = foodLabels.contains(med['timing']) ? med['timing'] as String : 'After Food';
 
     await showDialog(
       context: context,
@@ -176,6 +194,18 @@ const SizedBox(height: 10),
                     },
                   ),
                   const SizedBox(height: 10),
+                  OslerDropdown(
+                    label: '',
+                    hint: "Before or after food",
+                    value: foodLabel,
+                    items: foodLabels,
+                    onChanged: (v) {
+                      if (v != null) {
+                        setLocalState(() => foodLabel = v);
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 10),
                   TextField(
                     controller: durationController,
                     keyboardType: TextInputType.number,
@@ -189,13 +219,13 @@ const SizedBox(height: 10),
             TextButton(onPressed: () => Navigator.pop(context), child: const Text("Cancel")),
             TextButton(
               onPressed: () {
-                final int parsedDays = int.tryParse(durationController.text.trim()) ?? 5;
+                final int? parsedDays = int.tryParse(durationController.text.trim());
                 setState(() {
-                  _medicines[index]['dosage'] = dosageController.text.trim().isEmpty
-                      ? '1 tablet'
-                      : dosageController.text.trim();
+                  // Left empty, it stays empty: the doctor fills it in before sending.
+                  _medicines[index]['dosage'] = dosageController.text.trim();
                   _medicines[index]['frequency'] = frequencyLabelToValue[frequencyLabel] ?? 'twice_daily';
-                  _medicines[index]['duration_days'] = parsedDays < 1 ? 1 : parsedDays;
+                  _medicines[index]['duration_days'] = parsedDays == null ? null : (parsedDays < 1 ? 1 : parsedDays);
+                  _medicines[index]['timing'] = foodLabel;
                 });
                 Navigator.pop(context);
               },
@@ -211,6 +241,15 @@ const SizedBox(height: 10),
   Future<void> _submitPrescription() async {
     if (_medicines.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Please add at least one medicine")));
+      return;
+    }
+
+    final incomplete = _medicines.where((m) => prescriptionMissing(m).isNotEmpty).toList();
+    if (incomplete.isNotEmpty) {
+      final m = incomplete.first;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text("Fill in ${prescriptionMissing(m).join(', ')} for ${m['medicine_name'] ?? 'a medicine'} "
+              "(tap the pencil).")));
       return;
     }
 
@@ -365,8 +404,13 @@ const SizedBox(height: 10),
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                "${med['dosage']} | ${((med['frequency'] ?? '').toString().replaceAll('_', ' '))} | ${med['duration_days']} days",
+                                "${med['dosage']} | ${((med['frequency'] ?? '').toString().replaceAll('_', ' '))} | ${med['duration_days'] ?? '-'} days",
                               ),
+                              if (prescriptionMissing(med).isNotEmpty)
+                                Text(
+                                  "Needed: ${prescriptionMissing(med).join(', ')}",
+                                  style: TextStyle(color: AyurezeTheme.danger, fontSize: 12, fontWeight: FontWeight.w600),
+                                ),
                               Row(
                                 children: [
                                   IconButton(
@@ -459,6 +503,18 @@ const SizedBox(height: 10),
             ),
     );
   }
+}
+
+/// What a prescription row still lacks before it can be sent: a dictated
+/// item carries only what the doctor said.
+List<String> prescriptionMissing(Map med) {
+  String v(String k) => '${med[k] ?? ''}'.trim();
+  return [
+    if (v('dosage').isEmpty) 'dose',
+    if (v('frequency').isEmpty) 'how often',
+    if (int.tryParse(v('duration_days')) == null) 'duration',
+    if (v('timing').isEmpty) 'before/after food',
+  ];
 }
 
 class SearchMedicineSheet extends StatefulWidget {

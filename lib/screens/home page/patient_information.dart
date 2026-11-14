@@ -40,6 +40,9 @@ import 'package:doctro/widgets/patient_readings.dart';
 import 'package:doctro/widgets/pre_visit_summary.dart';
 import 'package:doctro/services/astra_service.dart';
 import 'package:doctro/services/patient_intake_resolver.dart';
+import 'package:doctro/services/copilot_service.dart';
+import 'package:doctro/widgets/copilot_brief.dart';
+import 'package:doctro/screens/copilot/dictate_notes_screen.dart';
 
 class patientDetailsScreen extends StatefulWidget {
   final int? id;
@@ -499,6 +502,25 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                           ],
                         ),
                       ),
+                      // Swastu's "since last visit" brief and the visit
+                      // notes dictation, at the top of the patient page.
+                      PreVisitBriefCard(
+                        key: ValueKey('brief-${_copilotPatient ?? ''}'),
+                        patient: _copilotPatient,
+                      ),
+                      if (_copilotPatient != null)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: OutlinedButton.icon(
+                              onPressed: _openDictation,
+                              icon: Icon(Icons.mic_none, color: AyurezeTheme.forestDeep),
+                              label: Text("Dictate notes",
+                                  style: TextStyle(color: AyurezeTheme.forestDeep)),
+                            ),
+                          ),
+                        ),
                       new Container(
                         margin: EdgeInsets.only(top: 20),
                         color: divider,
@@ -1255,8 +1277,28 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
     return BaseModel()..data = response;
   }
 
-  _addVideoOverlay(BuildContext context) {
+  /// The patient for the co-pilot: the visit's phone, else the user id.
+  String? get _copilotPatient => copilotPatientRef(phone: phoneNo, userId: userId);
+
+  void _openDictation() {
+    final patient = _copilotPatient;
+    if (patient == null) return;
     Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => DictateNotesScreen(
+          patient: patient,
+          patientId: userId.toString(),
+          patientName: name ?? "Patient",
+          patientPhone: phoneNo,
+          appointmentId: id?.toString(),
+        ),
+      ),
+    );
+  }
+
+  _addVideoOverlay(BuildContext context) async {
+    await Navigator.push(
         context,
         MaterialPageRoute(
             builder: (context) => VideoCall(
@@ -1264,6 +1306,13 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                   callEnd: false,
                   flag: "OutGoing",
                 )));
+    // The call ended: offer to dictate the visit notes while they're fresh.
+    if (!mounted || _copilotPatient == null) return;
+    ScaffoldMessenger.of(this.context).showSnackBar(SnackBar(
+      content: const Text("Call ended. Dictate the visit notes now?"),
+      duration: const Duration(seconds: 12),
+      action: SnackBarAction(label: "Dictate notes", onPressed: _openDictation),
+    ));
     // OverlayService().addVideosOverlay(
     //   context,
     //   VideoCall(

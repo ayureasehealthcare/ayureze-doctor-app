@@ -39,6 +39,8 @@ import 'package:doctro/widgets/osler_toast.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:doctro/widgets/followup_queue.dart';
 
 import '../../model/setting.dart';
 
@@ -201,6 +203,14 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> with SingleTickerProv
   int reviewCount = 0;
   int patientCount = 0;
 
+  // Bumped on pull-to-refresh so the follow-up queue loads again.
+  int _followupRefresh = 0;
+
+  Future<void> _refreshHome() async {
+    setState(() => _followupRefresh++);
+    await todayAppointmentsFunction();
+  }
+
   bool todayView = false;
   bool tomorrowView = false;
   bool upcomingView = false;
@@ -252,7 +262,7 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> with SingleTickerProv
           ],
         ),
         body: RefreshIndicator(
-          onRefresh: todayAppointmentsFunction,
+          onRefresh: _refreshHome,
           color: AyurezeTheme.healingGreen100,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -268,6 +278,35 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> with SingleTickerProv
                     _buildStatsGrid(),
                     const SizedBox(height: 25),
                     _buildQuickActions(),
+                    const SizedBox(height: 25),
+                    FollowupQueueCard(
+                      key: ValueKey('followups-$_followupRefresh'),
+                      onOpen: (p) => Navigator.push(context,
+                          MaterialPageRoute(builder: (context) => patientDetailsScreen(id: p.appointmentId))),
+                      onContact: (p) => showModalBottomSheet(
+                        context: context,
+                        builder: (sheet) => SafeArea(
+                          child: Wrap(children: [
+                            ListTile(
+                              leading: const Icon(Icons.call_outlined),
+                              title: Text("Call ${p.name}"),
+                              onTap: () {
+                                Navigator.pop(sheet);
+                                launchUrl(Uri.parse("tel:${p.phone}"));
+                              },
+                            ),
+                            ListTile(
+                              leading: const Icon(Icons.sms_outlined),
+                              title: Text("Message ${p.name}"),
+                              onTap: () {
+                                Navigator.pop(sheet);
+                                launchUrl(Uri.parse("sms:${p.phone}"));
+                              },
+                            ),
+                          ]),
+                        ),
+                      ),
+                    ),
                     const SizedBox(height: 25),
                     _buildSectionTitle(getTranslated(context, AppString.home_title).toString(), todayAppointments.length),
                     const SizedBox(height: 15),
