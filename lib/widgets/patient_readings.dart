@@ -33,7 +33,15 @@ class PatientReading {
     'vitamin_d': ('Vitamin D', 'ng/mL'),
     'b12': ('Vitamin B12', 'pg/mL'),
     'uric_acid': ('Uric acid', 'mg/dL'),
+    // Shared by the patient from Swastu's Manas companion (only if they chose
+    // to share): the day's mood and the weekly screening scores.
+    'mood': ('Mood (patient, 1-5)', 'of 5'),
+    'phq2': ('PHQ-2 screen', 'of 6'),
+    'gad2': ('GAD-2 screen', 'of 6'),
   };
+
+  /// Kinds shown in the "Mood and weekly check" block, not as chips.
+  static const manasKinds = {'mood', 'phq2', 'gad2'};
 
   /// Kinds that come from a lab report photo rather than a home reading.
   static const labKinds = {
@@ -152,6 +160,62 @@ class WatchAverage {
   }
 }
 
+/// What the patient chose to share from Swastu's Manas companion: the mood's
+/// 7-day average (1 very low .. 5 great) with the week before, and the latest
+/// PHQ-2 and GAD-2 (0-6). Screening scores, never a diagnosis.
+class ManasShared {
+  final num? moodAvg;
+  final int moodDays;
+  final num? moodBefore;
+  final String moodTrend;
+  final ({int value, DateTime at})? phq2;
+  final ({int value, DateTime at})? gad2;
+
+  const ManasShared({this.moodAvg, this.moodDays = 0, this.moodBefore, this.moodTrend = '', this.phq2, this.gad2});
+
+  static const none = ManasShared();
+
+  bool get isEmpty => moodAvg == null && phq2 == null && gad2 == null;
+
+  /// Either screen at 3 or more: the usual point to talk it through.
+  bool get atCutOff => (phq2?.value ?? 0) >= 3 || (gad2?.value ?? 0) >= 3;
+
+  /// "Mood 3.4 / 5, 7-day average ↓ from 4.1 · 5 days".
+  String? get moodLine {
+    final a = moodAvg;
+    if (a == null) return null;
+    var text = 'Mood $a / 5, 7-day average';
+    if ((moodTrend == '↑' || moodTrend == '↓') && moodBefore != null) {
+      text += ' $moodTrend from $moodBefore';
+    } else if (moodTrend == '→') {
+      text += ' →';
+    }
+    return '$text  ·  $moodDays day${moodDays == 1 ? '' : 's'}';
+  }
+
+  static ManasShared from(Object? data) {
+    final m = data is Map ? data['manas'] : null;
+    if (m is! Map) return none;
+    ({int value, DateTime at})? score(Object? j, int max) {
+      if (j is! Map || j['value'] is! int || j['at'] is! num) return null;
+      final v = j['value'] as int;
+      if (v < 0 || v > max) return null;
+      return (value: v, at: DateTime.fromMillisecondsSinceEpoch((j['at'] as num).toInt() * 1000));
+    }
+
+    final mood = m['mood'];
+    final avg = mood is Map && mood['avg'] is num ? mood['avg'] as num : null;
+    return ManasShared(
+      moodAvg: avg != null && avg >= 1 && avg <= 5 ? avg : null,
+      moodDays: mood is Map && mood['days'] is num ? (mood['days'] as num).toInt() : 0,
+      moodBefore: mood is Map && mood['before'] is num ? mood['before'] as num : null,
+      moodTrend: mood is Map ? '${mood['trend'] ?? ''}' : '',
+      phq2: score(m['phq2'], 6),
+      gad2: score(m['gad2'], 6),
+    );
+  }
+}
+
 /// A slow network shouldn't leave the card spinning forever.
 BaseOptions readingsOptions() => BaseOptions(
       baseUrl: Apis.astraBaseUrl,
@@ -165,18 +229,27 @@ Future<List<PatientReading>> loadPatientReadings(String phone, {Dio? dio}) async
     (await loadPatientReadingsAndWatch(phone, dio: dio)).readings;
 
 /// The readings and the watch's 7-day averages, in one request.
-typedef PatientReadingsAndWatch = ({List<PatientReading> readings, List<WatchAverage> watch});
+typedef PatientReadingsAndWatch = ({
+  List<PatientReading> readings,
+  List<WatchAverage> watch,
+  ManasShared manas,
+});
 
 Future<PatientReadingsAndWatch> loadPatientReadingsAndWatch(String phone, {Dio? dio}) async {
   final digits = phone.replaceAll(RegExp(r'\D'), '');
-  if (digits.length < 10) return (readings: const <PatientReading>[], watch: const <WatchAverage>[]);
+  const none = (readings: <PatientReading>[], watch: <WatchAverage>[], manas: ManasShared.none);
+  if (digits.length < 10) return none;
   final token = SharedPreferenceHelper.getString(Preferences.auth_token);
-  if (token.isEmpty || token == 'N_A') return (readings: const <PatientReading>[], watch: const <WatchAverage>[]);
+  if (token.isEmpty || token == 'N_A') return none;
   final client = dio ?? Dio(readingsOptions());
   final r = await client.get('api/v1/swastu/readings',
       queryParameters: {'phone': digits.substring(digits.length - 10)},
       options: Options(headers: {'Authorization': 'Bearer $token'}));
-  return (readings: PatientReading.listFrom(r.data), watch: WatchAverage.listFrom(r.data));
+  return (
+    readings: PatientReading.listFrom(r.data),
+    watch: WatchAverage.listFrom(r.data),
+    manas: ManasShared.from(r.data),
+  );
 }
 
 /// "Readings from Swastu": the watch's 7-day averages, the latest of each
@@ -199,6 +272,7 @@ class PatientReadingsCard extends StatefulWidget {
 class _PatientReadingsCardState extends State<PatientReadingsCard> {
   List<PatientReading>? _readings;
   List<WatchAverage> _watch = const [];
+  ManasShared _manas = ManasShared.none;
   bool _failed = false;
 
   @override
@@ -216,12 +290,13 @@ class _PatientReadingsCardState extends State<PatientReadingsCard> {
     try {
       final load = widget.load;
       final got = load != null
-          ? (readings: await load(phone), watch: const <WatchAverage>[])
+          ? (readings: await load(phone), watch: const <WatchAverage>[], manas: ManasShared.none)
           : await (widget.loadAll ?? loadPatientReadingsAndWatch)(phone);
       if (mounted) {
         setState(() {
           _readings = got.readings;
           _watch = got.watch;
+          _manas = got.manas;
         });
       }
     } catch (_) {
@@ -232,7 +307,9 @@ class _PatientReadingsCardState extends State<PatientReadingsCard> {
   @override
   Widget build(BuildContext context) {
     final list = _readings;
-    if (!_failed && list != null && list.isEmpty && _watch.isEmpty) return const SizedBox.shrink();
+    if (!_failed && list != null && list.isEmpty && _watch.isEmpty && _manas.isEmpty) {
+      return const SizedBox.shrink();
+    }
     final latest = <String, PatientReading>{};
     final numbers = <PatientReading>[];
     PatientReading? prakriti;
@@ -241,6 +318,7 @@ class _PatientReadingsCardState extends State<PatientReadingsCard> {
         prakriti ??= r;
         continue;
       }
+      if (PatientReading.manasKinds.contains(r.kind)) continue;
       latest.putIfAbsent(r.kind, () => r);
       numbers.add(r);
     }
@@ -271,6 +349,7 @@ class _PatientReadingsCardState extends State<PatientReadingsCard> {
               const LinearProgressIndicator(minHeight: 2)
             else ...[
               if (_watch.isNotEmpty) _WatchBlock(watch: _watch),
+              if (!_manas.isEmpty) _ManasBlock(manas: _manas),
               if (prakriti != null) _PrakritiBlock(reading: prakriti),
               Wrap(spacing: 8, runSpacing: 8, children: [
                 for (final r in latest.values)
@@ -330,6 +409,61 @@ class _WatchBlock extends StatelessWidget {
             ),
           const SizedBox(height: 4),
           const Text('Read from Health Connect with the patient\'s permission (sleep includes check-ins).',
+              style: TextStyle(fontSize: 12, color: Colors.black54)),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Mood and weekly check (shared by the patient)": the mood's 7-day average
+/// and the latest PHQ-2 / GAD-2, labelled as screening, not a diagnosis.
+class _ManasBlock extends StatelessWidget {
+  final ManasShared manas;
+
+  const _ManasBlock({required this.manas});
+
+  @override
+  Widget build(BuildContext context) {
+    final day = DateFormat('d MMM');
+    final mood = manas.moodLine;
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF3F1F8),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            Icon(Icons.self_improvement, size: 18, color: AyurezeTheme.forestDeep),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text('Mood and weekly check (shared by the patient)',
+                  style: TextStyle(fontWeight: FontWeight.w700, color: AyurezeTheme.forestDeep)),
+            ),
+          ]),
+          const SizedBox(height: 4),
+          if (mood != null) Text(mood, style: const TextStyle(fontSize: 13)),
+          if (manas.phq2 != null)
+            Text('PHQ-2 ${manas.phq2!.value} / 6  ·  ${day.format(manas.phq2!.at)}',
+                style: const TextStyle(fontSize: 13)),
+          if (manas.gad2 != null)
+            Text('GAD-2 ${manas.gad2!.value} / 6  ·  ${day.format(manas.gad2!.at)}',
+                style: const TextStyle(fontSize: 13)),
+          if (manas.atCutOff)
+            const Padding(
+              padding: EdgeInsets.only(top: 2),
+              child: Text('At or above the usual cut-off (3): worth a gentle conversation.',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            ),
+          const SizedBox(height: 4),
+          const Text(
+              'Self-reported in Swastu with the patient\'s consent. Screening scores, not a diagnosis; '
+              'mood is 1 (very low) to 5 (great).',
               style: TextStyle(fontSize: 12, color: Colors.black54)),
         ],
       ),

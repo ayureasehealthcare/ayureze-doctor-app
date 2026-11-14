@@ -173,6 +173,7 @@ void main() {
               watch: const [
                 WatchAverage('steps', 'Steps', '/day', 8000, 6, 6000, '↑')
               ],
+              manas: ManasShared.none,
             ),
           ),
         ]),
@@ -183,5 +184,64 @@ void main() {
     expect(find.textContaining('7-day average'), findsOneWidget);
     expect(find.textContaining('Steps 8,000/day ↑ from 6,000  ·  6 days'),
         findsOneWidget);
+  });
+
+  test('the shared mood and weekly check are read strictly', () {
+    final m = ManasShared.from({
+      'manas': {
+        'mood': {'avg': 2.4, 'days': 6, 'before': 3.6, 'trend': '↓'},
+        'phq2': {'value': 3, 'at': 1763100000},
+        'gad2': {'value': 9, 'at': 1763100000},
+      }
+    });
+    expect(m.moodLine, 'Mood 2.4 / 5, 7-day average ↓ from 3.6  ·  6 days');
+    expect(m.phq2!.value, 3);
+    expect(m.gad2, isNull); // out of range
+    expect(m.atCutOff, isTrue);
+    expect(ManasShared.from({'readings': []}).isEmpty, isTrue);
+    expect(
+        ManasShared.from({
+          'manas': {
+            'mood': {'avg': 9}
+          }
+        }).isEmpty,
+        isTrue);
+    expect(PatientReading('phq2', '3', DateTime(2026)).label, 'PHQ-2 screen');
+    expect(PatientReading('mood', '4', DateTime(2026)).display, '4 of 5');
+  });
+
+  testWidgets(
+      'the card shows the shared mood and scores, labelled, not as chips',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: ListView(children: [
+          PatientReadingsCard(
+            phone: '9876543210',
+            loadAll: (_) async => (
+              readings: [PatientReading('mood', '4', DateTime(2026, 11, 14))],
+              watch: const <WatchAverage>[],
+              manas: ManasShared(
+                  moodAvg: 3.4,
+                  moodDays: 5,
+                  moodBefore: 4.1,
+                  moodTrend: '↓',
+                  phq2: (value: 1, at: DateTime(2026, 11, 14)),
+                  gad2: (value: 2, at: DateTime(2026, 11, 14))),
+            ),
+          ),
+        ]),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Mood and weekly check (shared by the patient)'),
+        findsOneWidget);
+    expect(find.text('Mood 3.4 / 5, 7-day average ↓ from 4.1  ·  5 days'),
+        findsOneWidget);
+    expect(find.text('PHQ-2 1 / 6  ·  14 Nov'), findsOneWidget);
+    expect(find.text('GAD-2 2 / 6  ·  14 Nov'), findsOneWidget);
+    expect(find.textContaining('not a diagnosis'), findsOneWidget);
+    expect(find.textContaining('usual cut-off'), findsNothing);
+    expect(find.byType(Chip), findsNothing);
   });
 }
