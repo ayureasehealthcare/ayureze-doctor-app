@@ -21,10 +21,16 @@ class PatientReading {
     'hba1c': ('HbA1c', '%'),
     'cholesterol': ('Cholesterol', 'mg/dL'),
     'sleep': ('Sleep', 'hours'),
+    'prakriti': ('Prakriti (self-assessed)', ''),
   };
 
   String get label => _labels[kind]?.$1 ?? kind;
-  String get display => '$value ${_labels[kind]?.$2 ?? ''}'.trim();
+  String get display =>
+      kind == 'prakriti' && prakriti != null ? prakriti!.summary : '$value ${_labels[kind]?.$2 ?? ''}'.trim();
+
+  /// A Prakriti reading ("Vata-Pitta: V45 P35 K20; now: Vata") taken apart;
+  /// null for other kinds or a value that doesn't read.
+  PrakritiReading? get prakriti => kind == 'prakriti' ? PrakritiReading.parse(value) : null;
 
   static List<PatientReading> listFrom(Object? data) {
     final rows = data is Map ? data['readings'] : null;
@@ -35,6 +41,36 @@ class PatientReading {
               DateTime.fromMillisecondsSinceEpoch((r['at'] as num).toInt() * 1000))
     ];
   }
+}
+
+/// The patient's Prakriti from Swastu's questionnaire: a self-assessment the
+/// doctor confirms, never a diagnosis.
+class PrakritiReading {
+  /// "Vata", "Vata-Pitta", "Tridosha", "Vata (mixed)".
+  final String type;
+  final int vata, pitta, kapha;
+
+  /// The dosha raised lately, or null when in balance.
+  final String? lately;
+
+  const PrakritiReading(this.type, this.vata, this.pitta, this.kapha, this.lately);
+
+  static final _pattern = RegExp(
+      r'^([A-Za-z-]+(?: \(mixed\))?): V(\d{1,3}) P(\d{1,3}) K(\d{1,3}); now: (Vata|Pitta|Kapha|balanced)$');
+
+  static PrakritiReading? parse(String value) {
+    final m = _pattern.firstMatch(value.trim());
+    if (m == null) return null;
+    final now = m.group(5)!;
+    return PrakritiReading(m.group(1)!, int.parse(m.group(2)!), int.parse(m.group(3)!),
+        int.parse(m.group(4)!), now == 'balanced' ? null : now);
+  }
+
+  /// "Vata-Pitta (Vata 45%, Pitta 35%, Kapha 20%)".
+  String get summary => '$type (Vata $vata%, Pitta $pitta%, Kapha $kapha%)';
+
+  /// "Lately: Vata raised" / "Lately: in balance".
+  String get latelyLine => lately == null ? 'Lately: in balance' : 'Lately: $lately raised';
 }
 
 /// A slow network shouldn't leave the card spinning forever.
@@ -98,8 +134,15 @@ class _PatientReadingsCardState extends State<PatientReadingsCard> {
     final list = _readings;
     if (!_failed && list != null && list.isEmpty) return const SizedBox.shrink();
     final latest = <String, PatientReading>{};
+    final numbers = <PatientReading>[];
+    PatientReading? prakriti;
     for (final r in list ?? const <PatientReading>[]) {
+      if (r.kind == 'prakriti') {
+        prakriti ??= r;
+        continue;
+      }
       latest.putIfAbsent(r.kind, () => r);
+      numbers.add(r);
     }
     final day = DateFormat('d MMM');
     return Card(
@@ -124,6 +167,7 @@ class _PatientReadingsCardState extends State<PatientReadingsCard> {
             else if (list == null)
               const LinearProgressIndicator(minHeight: 2)
             else ...[
+              if (prakriti != null) _PrakritiBlock(reading: prakriti),
               Wrap(spacing: 8, runSpacing: 8, children: [
                 for (final r in latest.values)
                   Chip(
@@ -131,9 +175,9 @@ class _PatientReadingsCardState extends State<PatientReadingsCard> {
                     visualDensity: VisualDensity.compact,
                   ),
               ]),
-              if (list.length > latest.length) ...[
+              if (numbers.length > latest.length) ...[
                 const SizedBox(height: 8),
-                for (final r in list.take(12))
+                for (final r in numbers.take(12))
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
                     child: Text('${day.format(r.at)}  ${r.label} ${r.display}',
@@ -143,6 +187,48 @@ class _PatientReadingsCardState extends State<PatientReadingsCard> {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// "Prakriti (self-assessed)": the type, the three doshas and how the
+/// patient has been lately.
+class _PrakritiBlock extends StatelessWidget {
+  final PatientReading reading;
+
+  const _PrakritiBlock({required this.reading});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = reading.prakriti;
+    final day = DateFormat('d MMM yyyy').format(reading.at);
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF1F6F2),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Prakriti (self-assessed)',
+              style: TextStyle(fontWeight: FontWeight.w700, color: AyurezeTheme.forestDeep)),
+          const SizedBox(height: 4),
+          if (p == null)
+            Text(reading.value)
+          else ...[
+            Text(p.type, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 4),
+            Text('Vata ${p.vata}%  ·  Pitta ${p.pitta}%  ·  Kapha ${p.kapha}%'),
+            Text(p.latelyLine),
+          ],
+          const SizedBox(height: 4),
+          Text('Patient questionnaire, $day. Please confirm in consultation.',
+              style: const TextStyle(fontSize: 12, color: Colors.black54)),
+        ],
       ),
     );
   }

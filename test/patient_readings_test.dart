@@ -47,4 +47,53 @@ void main() {
     expect(options.connectTimeout, const Duration(seconds: 15));
     expect(options.receiveTimeout, const Duration(seconds: 15));
   });
+
+  test('a Prakriti reading is taken apart and labelled self-assessed', () {
+    final r = PatientReading('prakriti', 'Vata-Pitta: V45 P35 K20; now: Vata',
+        DateTime(2026, 11, 14));
+    expect(r.label, 'Prakriti (self-assessed)');
+    expect(r.display, 'Vata-Pitta (Vata 45%, Pitta 35%, Kapha 20%)');
+    expect(r.prakriti!.latelyLine, 'Lately: Vata raised');
+    expect(
+        PrakritiReading.parse('Tridosha: V35 P35 K30; now: balanced')!
+            .latelyLine,
+        'Lately: in balance');
+    expect(
+        PrakritiReading.parse('Kapha (mixed): V30 P25 K45; now: Pitta')!.type,
+        'Kapha (mixed)');
+    expect(PrakritiReading.parse('nonsense'), isNull);
+    expect(PatientReading('weight', '72', DateTime(2026)).prakriti, isNull);
+  });
+
+  testWidgets(
+      'the card shows the latest Prakriti on its own, apart from the numbers',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: ListView(children: [
+          PatientReadingsCard(
+            phone: '9876543210',
+            load: (_) async => [
+              PatientReading('prakriti', 'Vata-Pitta: V45 P35 K20; now: Pitta',
+                  DateTime(2026, 11, 14)),
+              PatientReading('weight', '72', DateTime(2026, 11, 13)),
+              PatientReading(
+                  'prakriti',
+                  'Vata-Pitta: V45 P35 K20; now: balanced',
+                  DateTime(2026, 11, 1)),
+            ],
+          ),
+        ]),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Prakriti (self-assessed)'), findsOneWidget);
+    expect(find.text('Vata-Pitta'), findsOneWidget);
+    expect(find.text('Vata 45%  ·  Pitta 35%  ·  Kapha 20%'), findsOneWidget);
+    expect(find.text('Lately: Pitta raised'), findsOneWidget);
+    expect(
+        find.textContaining('Please confirm in consultation'), findsOneWidget);
+    expect(find.textContaining('Weight: 72 kg'), findsOneWidget);
+    expect(find.textContaining('now: '), findsNothing); // never the raw value
+  });
 }
