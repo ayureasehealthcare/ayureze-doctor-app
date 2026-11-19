@@ -11,8 +11,10 @@ class PreVisitBriefCard extends StatefulWidget {
   final String? patient;
   final Future<CopilotBrief> Function(String patient, {bool refresh})? load;
   final Future<PatientMedicines> Function(String patient)? markReviewed;
+  final Future<List<VisitNote>> Function(String patient)? markNotesSeen;
 
-  const PreVisitBriefCard({super.key, required this.patient, this.load, this.markReviewed});
+  const PreVisitBriefCard(
+      {super.key, required this.patient, this.load, this.markReviewed, this.markNotesSeen});
 
   @override
   State<PreVisitBriefCard> createState() => _PreVisitBriefCardState();
@@ -24,6 +26,8 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
   bool _loading = false;
   PatientMedicines? _medicines;
   bool _marking = false;
+  List<VisitNote> _notes = const [];
+  bool _markingNotes = false;
 
   @override
   void initState() {
@@ -45,6 +49,7 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
         setState(() {
           _brief = brief;
           _medicines = brief.medicines;
+          _notes = brief.visitNotes;
         });
       }
     } catch (e) {
@@ -69,6 +74,71 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
     } finally {
       if (mounted) setState(() => _marking = false);
     }
+  }
+
+  Future<void> _markNotesSeen() async {
+    final patient = widget.patient;
+    if (patient == null || patient.isEmpty) return;
+    setState(() => _markingNotes = true);
+    try {
+      final mark = widget.markNotesSeen ?? CopilotService().markVisitNotesSeen;
+      final notes = await mark(patient);
+      if (mounted) setState(() => _notes = notes);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text('$e')));
+      }
+    } finally {
+      if (mounted) setState(() => _markingNotes = false);
+    }
+  }
+
+  /// "Patient's notes for this visit": what the patient wrote for the
+  /// doctor, as written, newest first.
+  Widget _notesSection(List<VisitNote> notes) {
+    final unseen = notes.where((n) => !n.seen).length;
+    return Container(
+      key: const ValueKey('brief-visit-notes'),
+      margin: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: unseen > 0 ? AyurezeTheme.sunshineYellow10 : AyurezeTheme.healingGreen10,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(Icons.edit_note_outlined, size: 18, color: AyurezeTheme.forestDeep),
+          const SizedBox(width: 6),
+          const Expanded(
+              child: Text("Patient's notes for this visit", style: TextStyle(fontWeight: FontWeight.w700))),
+        ]),
+        for (final n in notes)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text.rich(TextSpan(children: [
+              TextSpan(text: '"${n.text}"', style: const TextStyle(fontSize: 14)),
+              TextSpan(
+                  text: '${n.day.isNotEmpty ? ' (${n.day})' : ''}${n.seen ? ' · seen' : ''}',
+                  style: TextStyle(fontSize: 12, color: AyurezeTheme.textSecondary)),
+            ])),
+          ),
+        const Padding(
+          padding: EdgeInsets.only(top: 6),
+          child: Text("In the patient's own words, from their app. Not checked by anyone.",
+              style: TextStyle(fontSize: 12, color: Colors.black54)),
+        ),
+        if (unseen > 0)
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              key: const ValueKey('brief-notes-seen'),
+              onPressed: _markingNotes ? null : _markNotesSeen,
+              icon: const Icon(Icons.done_all, size: 18),
+              label: Text(_markingNotes ? 'Marking…' : 'Mark seen'),
+            ),
+          ),
+      ]),
+    );
   }
 
   /// The patient's other medicines and the pairs their app flagged.
@@ -202,6 +272,7 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
                     ),
                   ]),
                 ),
+              if (_notes.isNotEmpty) _notesSection(_notes),
               if (_medicines != null && !_medicines!.isEmpty) _medicinesSection(_medicines!),
               const SizedBox(height: 8),
               Text(

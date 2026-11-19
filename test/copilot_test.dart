@@ -426,6 +426,87 @@ void main() {
       expect(chip.backgroundColor, isNot(Colors.white));
     });
   });
+
+  group("patient's notes for the visit", () {
+    final notesJson = [
+      {'id': 2, 'text': 'Sleeping better', 'day': '18 Nov', 'appointment_id': '21', 'seen': false},
+      {'id': 1, 'text': 'Acidity after the churna', 'day': '17 Nov', 'appointment_id': '21', 'seen': false},
+    ];
+
+    test('the brief reads the notes, and marking them seen posts for the patient', () async {
+      final brief = CopilotBrief.fromJson({
+        'bullets': ['Doses: 18 of 24 taken'],
+        'visit_notes': [
+          ...notesJson,
+          {'text': '   '},
+          'junk',
+        ],
+      });
+      expect(brief.visitNotes.map((n) => n.text), ['Sleeping better', 'Acidity after the churna']);
+      expect(brief.visitNotes.first.day, '18 Nov');
+      expect(brief.visitNotes.first.appointmentId, '21');
+      expect(CopilotBrief.fromJson({'bullets': []}).visitNotes, isEmpty);
+
+      final gate = FakeGate((o) => (
+            200,
+            {
+              'seen': 2,
+              'visit_notes': [for (final n in notesJson) {...n, 'seen': true}]
+            }
+          ));
+      final notes = await serviceWith(gate).markVisitNotesSeen('9876543210');
+      expect(gate.asked.single.method, 'POST');
+      expect(gate.asked.single.path, 'api/v1/doctor/patients/9876543210/visit-notes/seen');
+      expect(gate.asked.single.headers['Authorization'], 'Bearer doctor-token');
+      expect(notes.every((n) => n.seen), isTrue);
+    });
+
+    testWidgets('the brief card shows the notes, newest first, and the doctor marks them seen', (tester) async {
+      String? marked;
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: ListView(children: [
+            PreVisitBriefCard(
+              patient: '9876543210',
+              load: (p, {bool refresh = false}) async => CopilotBrief.fromJson({
+                'bullets': ['Doses: 18 of 24 taken'],
+                'visit_notes': notesJson,
+              }),
+              markNotesSeen: (p) async {
+                marked = p;
+                return VisitNote.listFrom([for (final n in notesJson) {...n, 'seen': true}]);
+              },
+            ),
+          ]),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.text("Patient's notes for this visit"), findsOneWidget);
+      final first = tester.getTopLeft(find.textContaining('Sleeping better')).dy;
+      final second = tester.getTopLeft(find.textContaining('Acidity after the churna')).dy;
+      expect(first, lessThan(second));
+      expect(find.textContaining('(18 Nov)'), findsOneWidget);
+      expect(find.textContaining('· seen'), findsNothing);
+      await tester.tap(find.text('Mark seen'));
+      await tester.pumpAndSettle();
+      expect(marked, '9876543210');
+      expect(find.text('Mark seen'), findsNothing);
+      expect(find.textContaining('· seen'), findsNWidgets(2));
+    });
+
+    testWidgets('no notes, no section', (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: PreVisitBriefCard(
+            patient: '9876543210',
+            load: (p, {bool refresh = false}) async => const CopilotBrief(['Doses: 18 of 24 taken']),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.text("Patient's notes for this visit"), findsNothing);
+    });
+  });
 }
 
 class FakeRecorder implements NoteRecorder {

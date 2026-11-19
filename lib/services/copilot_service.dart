@@ -77,6 +77,27 @@ class PatientMedicines {
   }
 }
 
+/// One note the patient wrote for their doctor before a visit ("Tell my
+/// doctor" in the patient app), as written; the gate has taken out phone
+/// numbers, emails and links.
+class VisitNote {
+  final String text;
+  final String day;
+  final String? appointmentId;
+  final bool seen;
+
+  const VisitNote(this.text, {this.day = '', this.appointmentId, this.seen = false});
+
+  static List<VisitNote> listFrom(Object? data) => [
+        for (final n in (data is List ? data : const []))
+          if (n is Map && n['text'] is String && (n['text'] as String).trim().isNotEmpty)
+            VisitNote((n['text'] as String).trim(),
+                day: '${n['day'] ?? ''}',
+                appointmentId: n['appointment_id'] == null ? null : '${n['appointment_id']}',
+                seen: n['seen'] == true)
+      ];
+}
+
 /// The pre-visit brief: 5-8 plain, factual bullets.
 class CopilotBrief {
   final List<String> bullets;
@@ -90,12 +111,16 @@ class CopilotBrief {
   /// Other medicines and flagged pairs (always fresh from the gate).
   final PatientMedicines medicines;
 
+  /// The patient's notes for this visit, newest first (always fresh).
+  final List<VisitNote> visitNotes;
+
   const CopilotBrief(this.bullets,
       {this.source = 'rules',
       this.since,
       this.flagged = const [],
       this.cached = false,
-      this.medicines = const PatientMedicines()});
+      this.medicines = const PatientMedicines(),
+      this.visitNotes = const []});
 
   bool get isEmpty => bullets.isEmpty;
 
@@ -113,6 +138,7 @@ class CopilotBrief {
       flagged: [for (final f in (flagged is List ? flagged : const [])) '$f'],
       cached: map['cached'] == true,
       medicines: PatientMedicines.fromJson(map['medicines']),
+      visitNotes: VisitNote.listFrom(map['visit_notes']),
     );
   }
 }
@@ -485,6 +511,14 @@ class CopilotService {
         final r = await _dio.post('api/v1/doctor/patients/$patient/medicines/reviewed', options: await _auth());
         final data = r.data;
         return PatientMedicines.fromJson(data is Map ? data['medicines'] : null);
+      });
+
+  /// The doctor has read the patient's notes for the visit: they show as
+  /// seen (to the patient too). Returns the notes as they are now.
+  Future<List<VisitNote>> markVisitNotesSeen(String patient) => _call(() async {
+        final r = await _dio.post('api/v1/doctor/patients/$patient/visit-notes/seen', options: await _auth());
+        final data = r.data;
+        return VisitNote.listFrom(data is Map ? data['visit_notes'] : null);
       });
 
   /// The patient's 90-day programme (null when they have none).
