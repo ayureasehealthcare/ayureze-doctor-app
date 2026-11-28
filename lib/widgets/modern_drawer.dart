@@ -1,3 +1,4 @@
+import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:doctro/chat/providers/auth_provider.dart' as chat;
@@ -50,21 +51,8 @@ class ModernDrawer extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 18),
-                  Container(
-                    width: 76,
-                    height: 76,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: AyurezeTheme.healingGreen50, width: 2),
-                      image: DecorationImage(
-                        image: (dFullImage != null && dFullImage!.isNotEmpty)
-                            ? NetworkImage(dFullImage!)
-                            : const AssetImage("assets/images/no_image.jpg")
-                                as ImageProvider,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                  ),
+                  PersonAvatar(
+                      name: dName, imageUrl: dFullImage, size: 76),
                   const SizedBox(height: 16),
                   Text(
                     "Dr. ${dName ?? "Doctor"}",
@@ -84,7 +72,7 @@ class ModernDrawer extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
-                      color: AyurezeTheme.healingGreen50,
+                      color: AyurezeTheme.healingGreen10,
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
@@ -152,8 +140,8 @@ class ModernDrawer extends StatelessWidget {
           ),
         ),
         trailing: Icon(
-          Icons.arrow_forward_ios_rounded,
-          size: 14,
+          Icons.chevron_right_rounded,
+          size: 21,
           color: isDestructive ? AyurezeTheme.remoteRed50.withOpacity(0.7) : AyurezeTheme.textSecondary,
         ),
         onTap: onTap,

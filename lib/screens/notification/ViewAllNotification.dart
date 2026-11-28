@@ -151,26 +151,7 @@ class _ViewAllAppointmentState extends State<ViewAllNotification> {
         decoration: AyurezeTheme.panelDecoration(),
         child: Row(
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: Image.network(
-                item.user?.fullImage ?? "",
-                width: 58,
-                height: 58,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    width: 58,
-                    height: 58,
-                    color: AyurezeTheme.surfaceMuted,
-                    child: Icon(
-                      AppIcons.profile,
-                      color: AyurezeTheme.textSecondary,
-                    ),
-                  );
-                },
-              ),
-            ),
+            PersonAvatar(name: item.user?.name, imageUrl: item.user?.fullImage, size: 52),
             const SizedBox(width: 14),
             Expanded(
               child: Column(

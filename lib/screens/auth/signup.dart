@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:country_picker/country_picker.dart';
 import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/app_string.dart';
-import 'package:doctro/constant/color_constant.dart';
 import 'package:doctro/constant/common_function.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/constant/preferences.dart';
@@ -384,24 +383,6 @@ class _CreateAccountState extends State<CreateAccount> {
       initialDate: _selectedDate != null ? _selectedDate! : DateTime.now().subtract(const Duration(days: 365 * 25)),
       firstDate: DateTime(1950, 1),
       lastDate: DateTime.now(),
-      builder: (context, child) {
-        return Theme(
-          data: ThemeData.light().copyWith(
-            primaryColor: loginButton,
-            colorScheme: ColorScheme.light(
-              primary: loginButton,
-              onPrimary: Colors.white,
-              surface: Colors.white,
-              onSurface: loginButton,
-            ),
-            dialogBackgroundColor: Colors.white,
-            textButtonTheme: TextButtonThemeData(
-              style: TextButton.styleFrom(foregroundColor: loginButton),
-            ),
-          ),
-          child: child!,
-        );
-      },
     );
     if (newSelectedDate != null) {
       _selectedDate = newSelectedDate;

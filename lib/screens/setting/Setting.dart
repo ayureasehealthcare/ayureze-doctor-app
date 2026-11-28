@@ -408,8 +408,8 @@ class _SettingScreenState extends State<SettingScreen> {
         ),
       ),
       trailing: Icon(
-        Icons.arrow_forward_ios_rounded,
-        size: 14,
+        Icons.chevron_right_rounded,
+        size: 21,
         color: AyurezeTheme.textSecondary,
       ),
     );

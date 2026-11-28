@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:core';
 import 'dart:io';
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/color_constant.dart';
@@ -30,6 +29,7 @@ import 'package:doctro/widgets/osler_dropdown.dart';
 import 'package:doctro/widgets/osler_checkbox.dart';
 import 'package:doctro/widgets/osler_modal.dart';
 import 'package:doctro/widgets/osler_toast.dart';
+import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -237,7 +237,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
                                       border: Border.all(
-                                        color: AyurezeTheme.healingGreen50,
+                                        color: Colors.white,
                                         width: 2,
                                       ),
                                     ),
@@ -249,35 +249,11 @@ class _ProfileScreen extends State<ProfileScreen> {
                                       ),
                                     ),
                                   )
-                                : Container(
-                                    width: 82,
-                                    height: 82,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: AyurezeTheme.healingGreen50,
-                                        width: 2,
-                                      ),
-                                    ),
-                                    child: CachedNetworkImage(
-                                      imageUrl: SharedPreferenceHelper
-                                          .getString(Preferences.image),
-                                      imageBuilder: (context, imageProvider) =>
-                                          CircleAvatar(
-                                        backgroundColor: colorWhite,
-                                        child: CircleAvatar(
-                                          radius: 36,
-                                          backgroundImage: imageProvider,
-                                        ),
-                                      ),
-                                      placeholder: (context, url) =>
-                                          const CircularProgressIndicator(
-                                        color: AyurezeTheme.healingGreen50,
-                                      ),
-                                      errorWidget: (context, url, error) =>
-                                          Image.asset("images/no_image.png"),
-                                    ),
-                                  ),
+                                : PersonAvatar(
+                                    name: name,
+                                    imageUrl: SharedPreferenceHelper.getString(
+                                        Preferences.image),
+                                    size: 82),
                             Positioned(
                               top: 56,
                               left: 58,
@@ -285,12 +261,19 @@ class _ProfileScreen extends State<ProfileScreen> {
                                 onTap: () {
                                   chooseProfileImage();
                                 },
-                                child: CircleAvatar(
-                                  backgroundColor: AyurezeTheme.healingGreen50,
-                                  radius: 14,
+                                child: Container(
+                                  width: 28,
+                                  height: 28,
+                                  decoration: BoxDecoration(
+                                    color: Clay.orange,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                        color: Colors.white, width: 2),
+                                  ),
                                   child: const Icon(
                                     Icons.add_rounded,
-                                    color: AyurezeTheme.forestDeep,
+                                    size: 16,
+                                    color: Colors.white,
                                   ),
                                 ),
                               ),
@@ -351,6 +334,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                   children: [
                     Expanded(
                       child: Stepper(
+                        elevation: 0,
                         type: stepperType,
                         physics: ScrollPhysics(),
                         onStepCancel: null,
@@ -2288,24 +2272,6 @@ class _ProfileScreen extends State<ProfileScreen> {
       initialDate: _selectedDate != null ? _selectedDate! : DateTime.now().subtract(const Duration(days: 365 * 25)),
       firstDate: DateTime(1950, 1),
       lastDate: DateTime.now(),
-      builder: (context, child) {
-        return Theme(
-          data: ThemeData.light().copyWith(
-            primaryColor: AyurezeTheme.healingGreen100,
-            colorScheme: ColorScheme.light(
-              primary: AyurezeTheme.healingGreen100,
-              onPrimary: Colors.white,
-              surface: AyurezeTheme.surface,
-              onSurface: AyurezeTheme.textPrimary,
-            ),
-            dialogBackgroundColor: AyurezeTheme.surface,
-            textButtonTheme: TextButtonThemeData(
-              style: TextButton.styleFrom(foregroundColor: AyurezeTheme.healingGreen100),
-            ),
-          ),
-          child: child!,
-        );
-      },
     );
     if (newSelectedDate != null) {
       _selectedDate = newSelectedDate;

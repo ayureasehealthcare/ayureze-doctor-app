@@ -1,9 +1,6 @@
 import 'dart:async';
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:doctro/constant/app_string.dart';
-import 'package:doctro/constant/color_constant.dart';
-import 'package:doctro/constant/common_function.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/constant/preferences.dart';
 import 'package:doctro/localization/localization_constant.dart';
@@ -12,11 +9,9 @@ import 'package:doctro/retrofit/api_header.dart';
 import 'package:doctro/retrofit/base_model.dart';
 import 'package:doctro/retrofit/network_api.dart';
 import 'package:doctro/retrofit/server_error.dart';
-import 'package:doctro/screens/auth/SignIn.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:doctro/widgets/modern_drawer.dart';
-import 'package:doctro/theme/ayureze_theme.dart';
+import 'package:doctro/widgets/clay_ui.dart';
 import 'package:intl/intl.dart';
 
 class CancelAppointmentScreen extends StatefulWidget {
@@ -82,496 +77,133 @@ class _CancelAppointmentScreen extends State<CancelAppointmentScreen> {
         child: Scaffold(
           key: _scaffoldKey,
           drawer: const ModernDrawer(),
-          appBar: PreferredSize(
-              preferredSize: Size(20, 150),
-              child: SafeArea(
-                  top: true,
-                  child: Column(children: [
-                    Column(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Container(
-                          margin: EdgeInsets.only(
-                              left: width * 0.06,
-                              right: width * 0.06,
-                              top: height * 0.01),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Container(
-                                    child: Text(
-                                      getTranslated(
-                                              context,
-                                              AppString
-                                                  .cancel_appointment_heading)
-                                          .toString(),
-                                       style: TextStyle(
-                                           fontSize: width * 0.05,
-                                           color: AyurezeTheme.textPrimary),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              Container(
-                                margin: EdgeInsets.only(),
-                                child: IconButton(
-                                  onPressed: () {
-                                    _scaffoldKey.currentState!.openDrawer();
-                                  },
-                                  icon: SvgPicture.asset(
-                                    "assets/icons/dMenuBar.svg",
-                                    height: 16.0,
-                                    fit: BoxFit.fill,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    Container(
-                      margin: EdgeInsets.only(top: height * 0.01),
-                      padding: EdgeInsets.all(10),
-                      child: Card(
-                        color: AyurezeTheme.surface,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        child: Container(
-                            alignment: AlignmentDirectional.center,
-                            margin: EdgeInsets.only(
-                                left: width * 0.05, right: width * 0.05),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Container(
-                                  // height: height * 0.06,
-                                  width: width * 0.7,
-                                  child: TextField(
-                                    controller: _search,
-                                    decoration: InputDecoration(
-                                      border: InputBorder.none,
-                                      hintText: getTranslated(
-                                              context,
-                                              AppString
-                                                  .search_cancel_appointment)
-                                          .toString(),
-                                      hintStyle: TextStyle(
-                                        fontSize: width * 0.045,
-                                        color: AyurezeTheme.textSecondary.withOpacity(0.3),
-                                      ),
-                                    ),
-                                    onChanged: onSearchTextChanged,
-                                    textAlign: TextAlign.left,
-                                  ),
-                                ),
-                                Container(
-                                  child: SvgPicture.asset(
-                                    'assets/icons/dSearch.svg',
-                                    height: 20,
-                                  ),
-                                ),
-                              ],
-                            )),
-                      ),
-                    ),
-                  ]))),
+          appBar: AppBar(
+            leading: IconButton(
+              tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
+              onPressed: () => _scaffoldKey.currentState!.openDrawer(),
+              icon: const Icon(Icons.menu_rounded, size: 22),
+            ),
+            title: Text(
+              getTranslated(context, AppString.cancel_appointment_heading)
+                  .toString(),
+            ),
+          ),
           body: FutureBuilder(
               future: cancelAppointment,
               builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.done) {
-                  return GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () {
-                      FocusScope.of(context).requestFocus(new FocusNode());
-                    },
-                    child: SingleChildScrollView(
-                      physics: AlwaysScrollableScrollPhysics(),
-                      child: Center(
-                        child: Column(
-                          children: [
-                            cancelAppointmentReq.length == 0
-                                ? Container(
-                                    margin: EdgeInsets.only(top: height * 0.2),
-                                    child: Container(
-                                      child: Image.asset(
-                                          "assets/images/no-data.png"),
-                                    ),
-                                  )
-                                : Container(
-                                    color: AyurezeTheme.surfaceMuted,
-                                    width: width * 1.0,
-                                    padding: EdgeInsets.all(15),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Container(
-                                          margin: EdgeInsets.symmetric(
-                                              horizontal: width * 0.04),
-                                          child: Text(
-                                            getTranslated(
-                                                    context,
-                                                    AppString
-                                                        .cancel_appointment_heading)
-                                                .toString(),
-                                            style: TextStyle(
-                                                fontSize: 16, color: AyurezeTheme.textPrimary),
-                                          ),
-                                        ),
-                                        Text(
-                                          getTranslated(
-                                                      context,
-                                                      AppString
-                                                          .cancel_appointment_length)
-                                                  .toString() +
-                                              " ${cancelAppointmentReq.length} ",
-                                          style: TextStyle(
-                                               fontSize: 13,
-                                               color: AyurezeTheme.forestDeep),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                            _search.text.isNotEmpty
-                                ? _searchResult.length > 0
-                                    ? ListView.builder(
-                                        scrollDirection: Axis.vertical,
-                                        shrinkWrap: true,
-                                        physics: NeverScrollableScrollPhysics(),
-                                        itemCount: _searchResult.length,
-                                        itemBuilder: (context, i) {
-                                          return Column(
-                                            children: [
-                                              Row(
-                                                children: [
-                                                  Column(
-                                                    children: [
-                                                      Container(
-                                                        margin: EdgeInsets.only(
-                                                            left: width * 0.06,
-                                                            right:
-                                                                width * 0.02),
-                                                        child: Text(
-                                                           DateUtil().formattedDate(
-                                                               DateTime.parse(
-                                                                   _searchResult[
-                                                                           i]
-                                                                       .date!)),
-                                                           style: TextStyle(
-                                                               fontSize: 14,
-                                                               color:
-                                                                   AyurezeTheme.forestDeep),
-                                                        ),
-                                                      ),
-                                                      Container(
-                                                        margin: EdgeInsets.only(
-                                                            left: width * 0.06,
-                                                            right:
-                                                                width * 0.02),
-                                                        child: Text(
-                                                           _searchResult[i]
-                                                               .time!,
-                                                           style: TextStyle(
-                                                               fontSize: 14,
-                                                               color:
-                                                                   AyurezeTheme.forestDeep),
-                                                        ),
-                                                      )
-                                                    ],
-                                                  ),
-                                                  Expanded(
-                                                    child: Container(
-                                                        margin: EdgeInsets.only(
-                                                            left: width * 0.02,
-                                                            right:
-                                                                width * 0.02),
-                                                        height: 100,
-                                                        child: Card(
-                                                            shape:
-                                                                RoundedRectangleBorder(
-                                                              borderRadius:
-                                                                  BorderRadius
-                                                                      .circular(
-                                                                          15.0),
-                                                            ),
-                                                            child: Column(
-                                                                children: <Widget>[
-                                                                  Container(
-                                                                    child:
-                                                                        ListTile(
-                                                                      isThreeLine:
-                                                                          true,
-                                                                      leading:
-                                                                          SizedBox(
-                                                                        height:
-                                                                            70,
-                                                                        width:
-                                                                            60,
-                                                                        child:
-                                                                            ClipRRect(
-                                                                          borderRadius:
-                                                                              BorderRadius.circular(10),
-                                                                          child:
-                                                                              Container(decoration: new BoxDecoration(image: new DecorationImage(fit: BoxFit.fitHeight, image: NetworkImage(_searchResult[i].user!.fullImage!)))),
-                                                                        ),
-                                                                      ),
-                                                                      title:
-                                                                          Container(
-                                                                        alignment:
-                                                                            AlignmentDirectional.topStart,
-                                                                        margin:
-                                                                            EdgeInsets.only(
-                                                                          top: height *
-                                                                              0.01,
-                                                                        ),
-                                                                        child:
-                                                                            Text(
-                                                                          _searchResult[i]
-                                                                              .patientName!,
-                                                                          style:
-                                                                              TextStyle(fontSize: 16.0),
-                                                                          overflow:
-                                                                              TextOverflow.ellipsis,
-                                                                          maxLines:
-                                                                              1,
-                                                                        ),
-                                                                      ),
-                                                                      trailing:
-                                                                          Container(
-                                                                              child: Text(
-                                                                        SharedPreferenceHelper.getString(Preferences.currency_symbol) +
-                                                                            _searchResult[i].amount.toString(),
-                                                                        style: TextStyle(
-                                                                            fontSize:
-                                                                                16,
-                                                                            color:
-                                                                                hintColor),
-                                                                      )),
-                                                                      subtitle:
-                                                                          Column(
-                                                                        children: <Widget>[
-                                                                          Container(
-                                                                              alignment: AlignmentDirectional.topStart,
-                                                                              child: Text(
-                                                                                getTranslated(context, AppString.home_age_data).toString() + ":" + _searchResult[i].age.toString(),
-                                                                                style: TextStyle(fontSize: 12, color: hintColor),
-                                                                              )),
-                                                                          Container(
-                                                                            width:
-                                                                                width * 0.6,
-                                                                            alignment:
-                                                                                AlignmentDirectional.topStart,
-                                                                            child:
-                                                                                Text(
-                                                                              _searchResult[i].patientAddress!,
-                                                                              style: TextStyle(fontSize: 12, color: passwordVisibility),
-                                                                              overflow: TextOverflow.ellipsis,
-                                                                              maxLines: 2,
-                                                                            ),
-                                                                          ),
-                                                                        ],
-                                                                      ),
-                                                                    ),
-                                                                  )
-                                                                ]))),
-                                                  ),
-                                                ],
-                                              ),
-                                            ],
-                                          );
-                                        },
-                                      )
-                                    : Container(
-                                        height: height / 1.5,
-                                        child: Center(
-                                            child: Container(
-                                          margin: EdgeInsets.only(
-                                              top: height * 0.02),
-                                          child: Text(getTranslated(context,
-                                                  AppString.result_not_found)
-                                              .toString()),
-                                        )))
-                                : ListView.builder(
-                                    itemCount: cancelAppointmentReq.length,
-                                    physics: NeverScrollableScrollPhysics(),
-                                    shrinkWrap: true,
-                                    reverse: true,
-                                    scrollDirection: Axis.vertical,
-                                    itemBuilder: (context, index) {
-                                      return Column(
-                                        children: [
-                                          Row(
-                                            children: [
-                                              Column(
-                                                children: [
-                                                  Container(
-                                                    margin: EdgeInsets.only(
-                                                        left: width * 0.06,
-                                                        right: width * 0.02),
-                                                    child: Text(
-                                                      DateUtil().formattedDate(
-                                                          DateTime.parse(
-                                                              cancelAppointmentReq[
-                                                                      index]
-                                                                  .date!)),
-                                                      style: TextStyle(
-                                                          fontSize: 14,
-                                                          color:
-                                                              passwordVisibility),
-                                                    ),
-                                                  ),
-                                                  Container(
-                                                    margin: EdgeInsets.only(
-                                                        left: width * 0.06,
-                                                        right: width * 0.02),
-                                                    child: Text(
-                                                      cancelAppointmentReq[
-                                                              index]
-                                                          .time!,
-                                                      style: TextStyle(
-                                                          fontSize: 14,
-                                                          color:
-                                                              passwordVisibility),
-                                                    ),
-                                                  )
-                                                ],
-                                              ),
-                                              Expanded(
-                                                child: Container(
-                                                    margin: EdgeInsets.only(
-                                                        left: width * 0.02,
-                                                        right: width * 0.02),
-                                                    height: 100,
-                                                    child: Card(
-                                                        shape:
-                                                            RoundedRectangleBorder(
-                                                          borderRadius:
-                                                              BorderRadius
-                                                                  .circular(
-                                                                      15.0),
-                                                        ),
-                                                        child: Column(
-                                                            children: <Widget>[
-                                                              Container(
-                                                                child: ListTile(
-                                                                  isThreeLine:
-                                                                      true,
-                                                                  leading:
-                                                                      SizedBox(
-                                                                    height: 70,
-                                                                    width: 60,
-                                                                    child:
-                                                                        ClipRRect(
-                                                                      borderRadius:
-                                                                          BorderRadius.circular(
-                                                                              10),
-                                                                      child: Container(
-                                                                          decoration:
-                                                                              new BoxDecoration(image: new DecorationImage(fit: BoxFit.fitHeight, image: NetworkImage(cancelAppointmentReq[index].user!.fullImage!)))),
-                                                                    ),
-                                                                  ),
-                                                                  title:
-                                                                      Container(
-                                                                    alignment:
-                                                                        AlignmentDirectional
-                                                                            .topStart,
-                                                                    margin:
-                                                                        EdgeInsets
-                                                                            .only(
-                                                                      top: height *
-                                                                          0.01,
-                                                                    ),
-                                                                    child: Text(
-                                                                        cancelAppointmentReq[index]
-                                                                            .patientName!,
-                                                                        style: TextStyle(
-                                                                            fontSize:
-                                                                                16.0),
-                                                                        overflow:
-                                                                            TextOverflow
-                                                                                .ellipsis,
-                                                                        maxLines:
-                                                                            1),
-                                                                  ),
-                                                                  trailing:
-                                                                      Container(
-                                                                          child:
-                                                                              Text(
-                                                                    SharedPreferenceHelper.getString(Preferences
-                                                                            .currency_symbol) +
-                                                                        cancelAppointmentReq[index]
-                                                                            .amount
-                                                                            .toString(),
-                                                                    style: TextStyle(
-                                                                        fontSize:
-                                                                            16,
-                                                                        color:
-                                                                            hintColor),
-                                                                  )),
-                                                                  subtitle:
-                                                                      Column(
-                                                                    children: <Widget>[
-                                                                      Container(
-                                                                          alignment: AlignmentDirectional
-                                                                              .topStart,
-                                                                          child:
-                                                                              Text(
-                                                                            getTranslated(context, AppString.home_age_data).toString() +
-                                                                                ":" +
-                                                                                cancelAppointmentReq[index].age.toString(),
-                                                                            style:
-                                                                                TextStyle(fontSize: 12, color: hintColor),
-                                                                          )),
-                                                                      Container(
-                                                                        width: width *
-                                                                            0.6,
-                                                                        alignment:
-                                                                            AlignmentDirectional.topStart,
-                                                                        child:
-                                                                            Text(
-                                                                          cancelAppointmentReq[index]
-                                                                              .patientAddress!,
-                                                                          style: TextStyle(
-                                                                              fontSize: 12,
-                                                                              color: passwordVisibility),
-                                                                          overflow:
-                                                                              TextOverflow.ellipsis,
-                                                                          maxLines:
-                                                                              2,
-                                                                        ),
-                                                                      ),
-                                                                    ],
-                                                                  ),
-                                                                ),
-                                                              )
-                                                            ]))),
-                                              ),
-                                            ],
-                                          ),
-                                        ],
-                                      );
-                                    }),
-                          ],
+                if (snapshot.connectionState != ConnectionState.done) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                final searching = _search.text.isNotEmpty;
+                final list = searching
+                    ? _searchResult
+                    : cancelAppointmentReq.reversed.toList();
+                return GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => FocusScope.of(context).unfocus(),
+                  child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                    children: [
+                      TextField(
+                        controller: _search,
+                        onChanged: onSearchTextChanged,
+                        decoration: InputDecoration(
+                          hintText: getTranslated(
+                                  context, AppString.search_cancel_appointment)
+                              .toString(),
+                          prefixIcon:
+                              const Icon(Icons.search_rounded, size: 21),
                         ),
                       ),
-                    ),
-                  );
-                } else {
-                  return Center(child: CircularProgressIndicator());
-                }
+                      const SizedBox(height: 14),
+                      if (cancelAppointmentReq.isEmpty)
+                        ClayEmptyState(
+                            icon: 'calendar',
+                            message: getTranslated(context,
+                                    AppString.cancel_appointment_heading)
+                                .toString())
+                      else ...[
+                        ClaySectionTitle(
+                          getTranslated(
+                                  context, AppString.cancel_appointment_heading)
+                              .toString(),
+                          action: getTranslated(context,
+                                      AppString.cancel_appointment_length)
+                                  .toString() +
+                              " ${cancelAppointmentReq.length}",
+                        ),
+                        if (searching && list.isEmpty)
+                          ClayEmptyState(
+                              icon: 'calendar',
+                              message: getTranslated(
+                                      context, AppString.result_not_found)
+                                  .toString())
+                        else
+                          for (final item in list) _buildRow(item),
+                      ],
+                    ],
+                  ),
+                );
               }),
         ),
       ),
     );
   }
 
+  /// One cancelled visit: who, when, where, and the amount.
+  Widget _buildRow(AppointmentCancel item) {
+    return GlassCard(
+      margin: const EdgeInsets.only(bottom: 12),
+      radius: 22,
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          PersonAvatar(
+              name: item.patientName, imageUrl: item.user?.fullImage, size: 48),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(item.patientName ?? '',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Clay.text(15.5, weight: FontWeight.w700)),
+                const SizedBox(height: 3),
+                Text(
+                    getTranslated(context, AppString.home_age_data)
+                            .toString() +
+                        ": " +
+                        item.age.toString(),
+                    style: Clay.text(13, color: Clay.muted)),
+                if ((item.patientAddress ?? '').isNotEmpty)
+                  Text(item.patientAddress!,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Clay.text(13, color: Clay.muted)),
+                const SizedBox(height: 8),
+                Wrap(spacing: 8, runSpacing: 6, children: [
+                  ClayChip(
+                      DateUtil().formattedDate(DateTime.parse(item.date!)),
+                      icon: Icons.calendar_today_rounded),
+                  if (item.time != null)
+                    ClayChip(item.time!, icon: Icons.schedule_rounded),
+                ]),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            SharedPreferenceHelper.getString(Preferences.currency_symbol) +
+                item.amount.toString(),
+            style: Clay.text(15.5, color: Clay.deep, weight: FontWeight.w700),
+          ),
+        ],
+      ),
+    );
+  }
 
   Future<BaseModel<CancelAppointment>> cancelAppointmentRequest() async {
     CancelAppointment response;

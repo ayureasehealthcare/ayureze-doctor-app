@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 
 import 'package:doctro/constant/app_icons.dart';
-import 'package:doctro/constant/color_constant.dart';
 import 'package:doctro/widgets/osler_button.dart';
 import 'package:doctro/widgets/osler_toast.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
@@ -760,24 +759,6 @@ class _ProfessionalRegistrationScreenState
           : DateTime.now().subtract(const Duration(days: 365 * 25)),
       firstDate: DateTime(1900),
       lastDate: DateTime.now(),
-      builder: (context, child) {
-        return Theme(
-          data: ThemeData.light().copyWith(
-            primaryColor: purple,
-            colorScheme: ColorScheme.light(
-              primary: AyurezeTheme.healingGreen100,
-              onPrimary: Colors.white,
-              surface: AyurezeTheme.surface,
-              onSurface: AyurezeTheme.textPrimary,
-            ),
-            dialogBackgroundColor: AyurezeTheme.surface,
-            textButtonTheme: TextButtonThemeData(
-              style: TextButton.styleFrom(foregroundColor: purple),
-            ),
-          ),
-          child: child!,
-        );
-      },
     );
     if (picked != null) {
       setState(() {

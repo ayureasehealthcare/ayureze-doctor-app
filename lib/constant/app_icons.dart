@@ -29,7 +29,7 @@ class AppIcons {
 
   static IconData get back => Icons.arrow_back_ios_new_rounded;
 
-  static IconData get forward => Icons.arrow_forward_ios_rounded;
+  static IconData get forward => Icons.chevron_right_rounded;
 
   static IconData get add => Icons.add_circle_rounded;
   static IconData get addFilled => Icons.add_circle_rounded;

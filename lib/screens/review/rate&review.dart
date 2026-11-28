@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
@@ -279,31 +278,7 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
         children: [
           Row(
             children: [
-              ClipOval(
-                child: SizedBox(
-                  width: 48,
-                  height: 48,
-                  child: (image != null && image.isNotEmpty)
-                      ? CachedNetworkImage(
-                          imageUrl: image,
-                          fit: BoxFit.cover,
-                          errorWidget: (c, u, e) => Container(
-                            color: AyurezeTheme.surfaceMuted,
-                            child: Icon(
-                              Icons.person_rounded,
-                              color: AyurezeTheme.textSecondary,
-                            ),
-                          ),
-                        )
-                      : Container(
-                          color: AyurezeTheme.surfaceMuted,
-                          child: Icon(
-                            Icons.person_rounded,
-                            color: AyurezeTheme.textSecondary,
-                          ),
-                        ),
-                ),
-              ),
+              PersonAvatar(name: name, imageUrl: image, size: 48),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -324,7 +299,7 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
                       rating: rate,
                       itemBuilder: (context, index) => Icon(
                         Icons.star_rounded,
-                        color: AyurezeTheme.forestDeep,
+                        color: Clay.orange,
                       ),
                       itemCount: 5,
                       itemSize: 16,

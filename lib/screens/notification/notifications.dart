@@ -69,11 +69,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             onPressed: () {
               _scaffoldKey.currentState!.openDrawer();
             },
-            icon: SvgPicture.asset(
-              "assets/icons/dMenuBar.svg",
-              height: 16,
-              color: AyurezeTheme.forestDeep,
-            ),
+            icon: const Icon(Icons.menu_rounded, size: 22),
           ),
         ],
       ),
@@ -204,26 +200,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         decoration: AyurezeTheme.panelDecoration(),
         child: Row(
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: Image.network(
-                item.user?.fullImage ?? "",
-                width: 58,
-                height: 58,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    width: 58,
-                    height: 58,
-                    color: AyurezeTheme.surfaceMuted,
-                    child: Icon(
-                      AppIcons.profile,
-                      color: AyurezeTheme.textSecondary,
-                    ),
-                  );
-                },
-              ),
-            ),
+            PersonAvatar(name: item.user?.name, imageUrl: item.user?.fullImage, size: 52),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
