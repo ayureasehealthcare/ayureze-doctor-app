@@ -38,7 +38,8 @@ class CommonFunction {
         toastLength: Toast.LENGTH_SHORT,
         gravity: ToastGravity.BOTTOM,
         //timeInSecForIosWeb: 1,
-        backgroundColor: blackOpacity,
+        // The AyurEze toast: forest green, white text (as the snackbars).
+        backgroundColor: card,
         textColor: colorWhite,
         fontSize: 16.0);
   }
@@ -59,6 +60,8 @@ class CommonFunction {
         msg: "No Internet",
         toastLength: Toast.LENGTH_SHORT,
         gravity: ToastGravity.BOTTOM,
+        backgroundColor: card,
+        textColor: colorWhite,
       );
       return false;
     }

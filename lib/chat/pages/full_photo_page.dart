@@ -1,4 +1,3 @@
-import 'package:doctro/chat/constants/colors.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/localization/localization_constant.dart';
 import 'package:flutter/material.dart';
@@ -13,25 +12,17 @@ class FullPhotoPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: ColorConstants.greyColor2,
-        elevation: 0,
         title: Text(
           getTranslated(context, AppString.full_photo).toString(),
-          style: TextStyle(color: ColorConstants.primaryColor),
         ),
-        centerTitle: true,
-        leading: InkWell(
-          onTap: () {
-            Navigator.pop(context);
-          },
-          child: Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: ColorConstants.black,
-          ),
+        leading: IconButton(
+          onPressed: () => Navigator.pop(context),
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
         ),
       ),
       body: PhotoView(
         imageProvider: NetworkImage(url),
+        backgroundDecoration: const BoxDecoration(color: Colors.transparent),
       ),
     );
   }

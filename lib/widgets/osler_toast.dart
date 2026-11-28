@@ -27,7 +27,7 @@ class OslerToast {
         break;
       case OslerToastType.warning:
         backgroundColor = AyurezeTheme.sunshineYellow100;
-        textColor = AyurezeTheme.lightTextPrimary;
+        textColor = Colors.white;
         icon = Icons.warning_amber_rounded;
         break;
       case OslerToastType.info:
@@ -58,7 +58,7 @@ class OslerToast {
         ),
         backgroundColor: backgroundColor,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         duration: duration,
         margin: const EdgeInsets.all(16),
       ),

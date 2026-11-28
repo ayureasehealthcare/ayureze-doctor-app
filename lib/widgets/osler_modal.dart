@@ -77,7 +77,7 @@ class OslerModal extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: AyurezeTheme.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: SafeArea(
         child: Padding(
@@ -123,7 +123,7 @@ class OslerModal extends StatelessWidget {
               const SizedBox(height: 16),
               Text(
                 title,
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: AyurezeTheme.textPrimary),
+                style: TextStyle(fontFamily: AyurezeTheme.fontSerif, fontSize: 24, fontWeight: FontWeight.w500, color: AyurezeTheme.textPrimary),
                 textAlign: TextAlign.center,
               ),
               if (subtitle != null || message != null) ...[

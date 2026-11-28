@@ -248,7 +248,7 @@ class ChatPageState extends State<ChatPage> {
                     width: 200,
                     decoration: BoxDecoration(
                         color: ColorConstants.greyColor2,
-                        borderRadius: BorderRadius.circular(8)),
+                        borderRadius: BorderRadius.circular(18)),
                     margin: EdgeInsets.only(
                         bottom: isLastMessageRight(index) ? 20 : 10, right: 10),
                   )
@@ -266,7 +266,7 @@ class ChatPageState extends State<ChatPage> {
                                   decoration: const BoxDecoration(
                                     color: ColorConstants.greyColor2,
                                     borderRadius: BorderRadius.all(
-                                      Radius.circular(8),
+                                      Radius.circular(16),
                                     ),
                                   ),
                                   width: 200,
@@ -298,7 +298,7 @@ class ChatPageState extends State<ChatPage> {
                                     fit: BoxFit.cover,
                                   ),
                                   borderRadius: const BorderRadius.all(
-                                    Radius.circular(8),
+                                    Radius.circular(16),
                                   ),
                                   clipBehavior: Clip.hardEdge,
                                 );
@@ -308,7 +308,7 @@ class ChatPageState extends State<ChatPage> {
                               fit: BoxFit.cover,
                             ),
                             borderRadius:
-                                const BorderRadius.all(Radius.circular(8)),
+                                const BorderRadius.all(Radius.circular(16)),
                             clipBehavior: Clip.hardEdge,
                           ),
                           onPressed: () {
@@ -397,7 +397,7 @@ class ChatPageState extends State<ChatPage> {
                           width: 200,
                           decoration: BoxDecoration(
                               color: ColorConstants.primaryColor,
-                              borderRadius: BorderRadius.circular(8)),
+                              borderRadius: BorderRadius.circular(18)),
                           margin: const EdgeInsets.only(left: 10),
                         )
                       : messageChat.type == TypeMessage.image
@@ -414,7 +414,7 @@ class ChatPageState extends State<ChatPage> {
                                         decoration: const BoxDecoration(
                                           color: ColorConstants.greyColor2,
                                           borderRadius: BorderRadius.all(
-                                            Radius.circular(8),
+                                            Radius.circular(16),
                                           ),
                                         ),
                                         width: 200,
@@ -447,7 +447,7 @@ class ChatPageState extends State<ChatPage> {
                                         fit: BoxFit.cover,
                                       ),
                                       borderRadius: const BorderRadius.all(
-                                        Radius.circular(8),
+                                        Radius.circular(16),
                                       ),
                                       clipBehavior: Clip.hardEdge,
                                     ),
@@ -456,7 +456,7 @@ class ChatPageState extends State<ChatPage> {
                                     fit: BoxFit.cover,
                                   ),
                                   borderRadius: const BorderRadius.all(
-                                      Radius.circular(8)),
+                                      Radius.circular(16)),
                                   clipBehavior: Clip.hardEdge,
                                 ),
                                 onPressed: () {
