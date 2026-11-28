@@ -715,3 +715,44 @@ class ClayPageTransitionsBuilder extends PageTransitionsBuilder {
         ClayBackground(child: child));
   }
 }
+
+/// An empty list: a clay object icon on a glass card with a short line.
+class ClayEmptyState extends StatelessWidget {
+  /// A clay icon name (assets/clay/<icon>.svg).
+  final String icon;
+  final String message;
+
+  /// Sit on a glass card (lists) or plainly (inside a card already).
+  final bool card;
+  const ClayEmptyState(
+      {super.key, required this.icon, required this.message, this.card = true});
+
+  @override
+  Widget build(BuildContext context) {
+    final body = Column(mainAxisSize: MainAxisSize.min, children: [
+      Container(
+        width: 84,
+        height: 84,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: Clay.mint,
+          borderRadius: BorderRadius.circular(28),
+        ),
+        child: ClayIcon(icon, size: 54),
+      ),
+      const SizedBox(height: 14),
+      Text(message,
+          textAlign: TextAlign.center,
+          style: Clay.text(14.5, color: Clay.muted, weight: FontWeight.w600)),
+    ]);
+    if (!card) {
+      return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 28),
+          child: Center(child: body));
+    }
+    return GlassCard(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
+      child: SizedBox(width: double.infinity, child: body),
+    );
+  }
+}

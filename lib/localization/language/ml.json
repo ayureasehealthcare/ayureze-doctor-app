@@ -357,5 +357,6 @@
     "info_message":  "സന്ദേശം",
     "rx_add_medicine":  "മരുന്ന് ചേർക്കുക",
     "rx_clear_signature":  "ഒപ്പ് മായ്ക്കുക",
-    "rx_submit":  "പ്രിസ്ക്രിപ്ഷൻ അയയ്ക്കുക (PDF + WhatsApp)"
+    "rx_submit":  "പ്രിസ്ക്രിപ്ഷൻ അയയ്ക്കുക (PDF + WhatsApp)",
+    "video_calls_empty": "ഇതുവരെ വീഡിയോ കോളുകളില്ല."
 }

@@ -15,6 +15,7 @@ import 'package:doctro/retrofit/server_error.dart';
 import 'package:doctro/screens/auth/SignIn.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/modern_drawer.dart';
+import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:doctro/chat/providers/auth_provider.dart' as chat;
@@ -170,10 +171,11 @@ class _PaymentScreen extends State<PaymentScreen> {
           const Text(
             "Track patient payments in one calm ledger.",
             style: TextStyle(
+ fontFamily: AyurezeTheme.fontSerif,
               color: Colors.white,
-              fontSize: 24,
-              height: 1.05,
-              fontWeight: FontWeight.w800,
+              fontSize: 26,
+              height: 1.1,
+              fontWeight: FontWeight.w500,
             ),
           ),
           const SizedBox(height: 8),
@@ -402,21 +404,9 @@ class _PaymentScreen extends State<PaymentScreen> {
   }
 
   Widget _buildEmptyState() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 36),
-      decoration: AyurezeTheme.panelDecoration(),
-      child: Column(
-        children: [
-          Image.asset("assets/images/no-data.png", height: 88),
-          const SizedBox(height: 10),
-          Text(
-            getTranslated(context, AppString.no_user).toString(),
-            style: TextStyle(color: AyurezeTheme.textSecondary),
-          ),
-        ],
-      ),
-    );
+    return ClayEmptyState(
+        icon: 'wallet',
+        message: getTranslated(context, AppString.no_user).toString());
   }
 
   bool _searching() => _search.text.isNotEmpty;

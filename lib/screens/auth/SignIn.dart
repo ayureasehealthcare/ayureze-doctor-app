@@ -147,9 +147,10 @@ class _SignInState extends State<SignIn> {
                                             context, AppString.login_heading)
                                         .toString(),
                                     style: const TextStyle(
-                                        fontSize: 30,
-                                        height: 1.05,
-                                        fontWeight: FontWeight.w800,
+ fontFamily: AyurezeTheme.fontSerif,
+                                        fontSize: 32,
+                                        height: 1.1,
+                                        fontWeight: FontWeight.w500,
                                         color: Colors.white),
                                   ),
                                   const SizedBox(height: 10),

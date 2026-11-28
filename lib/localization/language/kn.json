@@ -357,5 +357,6 @@
     "info_message":  "ಸಂದೇಶ",
     "rx_add_medicine":  "ಔಷಧ ಸೇರಿಸಿ",
     "rx_clear_signature":  "ಸಹಿ ಅಳಿಸಿ",
-    "rx_submit":  "ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್ ಕಳುಹಿಸಿ (PDF + WhatsApp)"
+    "rx_submit":  "ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್ ಕಳುಹಿಸಿ (PDF + WhatsApp)",
+    "video_calls_empty": "ಇನ್ನೂ ಯಾವುದೇ ವೀಡಿಯೊ ಕರೆಗಳಿಲ್ಲ."
 }

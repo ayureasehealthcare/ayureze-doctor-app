@@ -16,6 +16,7 @@ import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/modern_drawer.dart';
 import 'package:doctro/widgets/osler_button.dart';
 import 'package:doctro/widgets/osler_card.dart';
+import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:intl/intl.dart';
@@ -169,10 +170,11 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
               Text(
                 average.toStringAsFixed(1),
                 style: const TextStyle(
+ fontFamily: AyurezeTheme.fontSerif,
                   color: Colors.white,
-                  fontSize: 40,
+                  fontSize: 42,
                   height: 1.0,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
               const SizedBox(width: 8),
@@ -234,21 +236,7 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
     return SizedBox(
       height: height * 0.45,
       child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Image.asset("assets/images/no-data.png", height: 100),
-            const SizedBox(height: 10),
-            Text(
-              "No reviews yet",
-              style: TextStyle(
-                color: AyurezeTheme.textSecondary,
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
+        child: const ClayEmptyState(icon: 'star', message: "No reviews yet"),
       ),
     );
   }

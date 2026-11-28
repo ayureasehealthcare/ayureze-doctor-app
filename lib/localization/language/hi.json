@@ -357,5 +357,6 @@
     "info_message":  "संदेश",
     "rx_add_medicine":  "दवा जोड़ें",
     "rx_clear_signature":  "हस्ताक्षर मिटाएँ",
-    "rx_submit":  "प्रिस्क्रिप्शन भेजें (PDF + WhatsApp)"
+    "rx_submit":  "प्रिस्क्रिप्शन भेजें (PDF + WhatsApp)",
+    "video_calls_empty": "अभी तक कोई वीडियो कॉल नहीं।"
 }

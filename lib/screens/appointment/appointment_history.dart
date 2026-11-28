@@ -16,6 +16,7 @@ import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/modern_drawer.dart';
 import 'package:doctro/widgets/osler_card.dart';
 import 'package:doctro/widgets/osler_status_badge.dart';
+import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
 
 class AppointmentHistoryScreen extends StatefulWidget {
@@ -191,10 +192,11 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
           Text(
             "$total total appointments",
             style: const TextStyle(
+ fontFamily: AyurezeTheme.fontSerif,
               color: Colors.white,
-              fontSize: 24,
-              height: 1.05,
-              fontWeight: FontWeight.w800,
+              fontSize: 26,
+              height: 1.1,
+              fontWeight: FontWeight.w500,
             ),
           ),
           const SizedBox(height: 8),
@@ -263,20 +265,9 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: AyurezeTheme.mutedPanelDecoration(),
+      // Colours, the raised green indicator and Inter labels: tabBarTheme.
       child: TabBar(
         controller: _tabController,
-        labelColor: Colors.white,
-        unselectedLabelColor: AyurezeTheme.textSecondary,
-        indicator: BoxDecoration(
-          color: AyurezeTheme.forestDeep,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        indicatorSize: TabBarIndicatorSize.tab,
-        dividerColor: Colors.transparent,
-        labelStyle: const TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w800,
-        ),
         tabs: [
           Tab(
               text: getTranslated(context, AppString.upcoming_appointment)
@@ -324,21 +315,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
     return SizedBox(
       height: height * 0.35,
       child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Image.asset("assets/images/no-data.png", height: 90),
-            const SizedBox(height: 10),
-            Text(
-              text,
-              style: TextStyle(
-                color: AyurezeTheme.textSecondary,
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
+        child: ClayEmptyState(icon: 'calendar', message: text),
       ),
     );
   }

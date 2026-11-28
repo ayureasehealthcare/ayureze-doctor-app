@@ -481,4 +481,5 @@ class AppString {
   static const String rx_add_medicine = "rx_add_medicine";
   static const String rx_clear_signature = "rx_clear_signature";
   static const String rx_submit = "rx_submit";
+  static const String video_calls_empty = "video_calls_empty";
 }

@@ -70,7 +70,8 @@ class ModernDrawer extends StatelessWidget {
                     "Dr. ${dName ?? "Doctor"}",
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800),
+                    style: const TextStyle(
+ fontFamily: AyurezeTheme.fontSerif,color: Colors.white, fontSize: 22, fontWeight: FontWeight.w500),
                   ),
                   const SizedBox(height: 6),
                   Text(

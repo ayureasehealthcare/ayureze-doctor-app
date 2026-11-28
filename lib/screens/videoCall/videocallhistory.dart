@@ -9,6 +9,7 @@ import 'package:doctro/retrofit/api_header.dart';
 import 'package:doctro/retrofit/base_model.dart';
 import 'package:doctro/retrofit/network_api.dart';
 import 'package:doctro/retrofit/server_error.dart';
+import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
 
 import '../subscription/SubscriptionHistory.dart';
@@ -252,7 +253,13 @@ class _VideoCallHistoryState extends State<VideoCallHistory> {
                       },
                     )
                   : Center(
-                      child: Image.asset("assets/images/no-data.png"),
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: ClayEmptyState(
+                            icon: 'video',
+                            message: tr(context, AppString.video_calls_empty,
+                                'No video calls yet.')),
+                      ),
                     );
             } else {
               return Center(

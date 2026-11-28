@@ -357,5 +357,6 @@
   "info_message": "Message",
   "rx_add_medicine": "Add medicine",
   "rx_clear_signature": "Clear signature",
-  "rx_submit": "Send prescription (PDF + WhatsApp)"
+  "rx_submit": "Send prescription (PDF + WhatsApp)",
+  "video_calls_empty": "No video calls yet."
 }

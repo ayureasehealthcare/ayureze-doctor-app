@@ -112,7 +112,8 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                           const SizedBox(height: 14),
                           const Text(
                             "Set your desk hours.",
-                            style: TextStyle(color: Colors.white, fontSize: 24, height: 1.05, fontWeight: FontWeight.w800),
+                            style: TextStyle(
+ fontFamily: AyurezeTheme.fontSerif,color: Colors.white, fontSize: 26, height: 1.1, fontWeight: FontWeight.w500),
                           ),
                           const SizedBox(height: 8),
                           Text(

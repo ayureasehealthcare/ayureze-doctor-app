@@ -306,10 +306,11 @@ class _ProfileScreen extends State<ProfileScreen> {
                             const Text(
                               "Doctor profile",
                               style: TextStyle(
+ fontFamily: AyurezeTheme.fontSerif,
                                 color: Colors.white,
-                                fontSize: 24,
-                                fontWeight: FontWeight.w800,
-                                height: 1.05,
+                                fontSize: 26,
+                                fontWeight: FontWeight.w500,
+                                height: 1.1,
                               ),
                             ),
                             const SizedBox(height: 6),

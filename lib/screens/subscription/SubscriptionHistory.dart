@@ -9,6 +9,7 @@ import 'package:doctro/retrofit/server_error.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/osler_card.dart';
 import 'package:doctro/widgets/osler_tag.dart';
+import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -123,10 +124,11 @@ class _SubscriptionHistoryState extends State<SubscriptionHistory> {
           const Text(
             "Review every clinic subscription in one place.",
             style: TextStyle(
+ fontFamily: AyurezeTheme.fontSerif,
               color: Colors.white,
-              fontSize: 24,
-              height: 1.05,
-              fontWeight: FontWeight.w800,
+              fontSize: 26,
+              height: 1.1,
+              fontWeight: FontWeight.w500,
             ),
           ),
           const SizedBox(height: 8),
@@ -297,21 +299,8 @@ class _SubscriptionHistoryState extends State<SubscriptionHistory> {
   }
 
   Widget _buildEmptyState() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 36),
-      decoration: AyurezeTheme.panelDecoration(),
-      child: Column(
-        children: [
-          Image.asset("assets/images/no-data.png", height: 88),
-          const SizedBox(height: 10),
-          Text(
-            "No subscription history yet.",
-            style: TextStyle(color: AyurezeTheme.textSecondary),
-          ),
-        ],
-      ),
-    );
+    return const ClayEmptyState(
+        icon: 'coins', message: "No subscription history yet.");
   }
 
   Future<BaseModel<FinanceDetails>> purchaseDetailsFunction() async {

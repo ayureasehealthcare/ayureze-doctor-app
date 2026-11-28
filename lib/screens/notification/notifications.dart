@@ -11,6 +11,7 @@ import 'package:doctro/retrofit/network_api.dart';
 import 'package:doctro/retrofit/server_error.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/modern_drawer.dart';
+import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -153,10 +154,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           const Text(
             "Keep patient alerts visible and calm.",
             style: TextStyle(
+ fontFamily: AyurezeTheme.fontSerif,
               color: Colors.white,
-              fontSize: 24,
-              height: 1.05,
-              fontWeight: FontWeight.w800,
+              fontSize: 26,
+              height: 1.1,
+              fontWeight: FontWeight.w500,
             ),
           ),
           const SizedBox(height: 8),
@@ -309,21 +311,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   Widget _buildEmptyState() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 36),
-      decoration: AyurezeTheme.panelDecoration(),
-      child: Column(
-        children: [
-          Image.asset("assets/images/no-data.png", height: 88),
-          const SizedBox(height: 10),
-          Text(
-            "No notifications yet.",
-            style: TextStyle(color: AyurezeTheme.textSecondary),
-          ),
-        ],
-      ),
-    );
+    return const ClayEmptyState(
+        icon: 'bell', message: "No notifications yet.");
   }
 
   Future<BaseModel<Notifications>> bookNotifications() async {

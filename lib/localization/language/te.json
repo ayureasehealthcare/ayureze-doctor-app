@@ -357,5 +357,6 @@
     "info_message":  "సందేశం",
     "rx_add_medicine":  "మందు జోడించండి",
     "rx_clear_signature":  "సంతకం తుడిచివేయండి",
-    "rx_submit":  "ప్రిస్క్రిప్షన్ పంపండి (PDF + WhatsApp)"
+    "rx_submit":  "ప్రిస్క్రిప్షన్ పంపండి (PDF + WhatsApp)",
+    "video_calls_empty": "ఇంకా వీడియో కాల్స్ లేవు."
 }

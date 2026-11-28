@@ -304,5 +304,6 @@
   "video_call": "مكالمة فيديو",
   "view_all_payment": "عرض الكل",
   "view_more": "عرض المزيد...",
-  "view_pdf_button": "عرض Pdf"
+  "view_pdf_button": "عرض Pdf",
+  "video_calls_empty": "لا توجد مكالمات فيديو بعد."
 }

@@ -357,5 +357,6 @@
     "info_message":  "செய்தி",
     "rx_add_medicine":  "மருந்து சேர்",
     "rx_clear_signature":  "கையொப்பத்தை அழி",
-    "rx_submit":  "பரிந்துரையை அனுப்பு (PDF + WhatsApp)"
+    "rx_submit":  "பரிந்துரையை அனுப்பு (PDF + WhatsApp)",
+    "video_calls_empty": "இதுவரை வீடியோ அழைப்புகள் இல்லை."
 }

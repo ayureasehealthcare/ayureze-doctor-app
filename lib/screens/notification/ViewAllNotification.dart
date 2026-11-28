@@ -9,6 +9,7 @@ import 'package:doctro/retrofit/base_model.dart';
 import 'package:doctro/retrofit/network_api.dart';
 import 'package:doctro/retrofit/server_error.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
+import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
 
 class ViewAllNotification extends StatefulWidget {
@@ -97,10 +98,11 @@ class _ViewAllAppointmentState extends State<ViewAllNotification> {
                       const Text(
                         "Every patient notification, in one scroll.",
                         style: TextStyle(
+ fontFamily: AyurezeTheme.fontSerif,
                           color: Colors.white,
-                          fontSize: 24,
-                          height: 1.05,
-                          fontWeight: FontWeight.w800,
+                          fontSize: 26,
+                          height: 1.1,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ],
@@ -108,21 +110,8 @@ class _ViewAllAppointmentState extends State<ViewAllNotification> {
                 ),
                 const SizedBox(height: 18),
                 if (patientNotification.isEmpty)
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: 36),
-                    decoration: AyurezeTheme.panelDecoration(),
-                    child: Column(
-                      children: [
-                        Image.asset("assets/images/no-data.png", height: 88),
-                        const SizedBox(height: 10),
-                        Text(
-                          "No notifications yet.",
-                          style: TextStyle(color: AyurezeTheme.textSecondary),
-                        ),
-                      ],
-                    ),
-                  )
+                  const ClayEmptyState(
+                      icon: 'bell', message: "No notifications yet.")
                 else
                   ...patientNotification.map((item) => _buildNotificationCard(item)),
               ],

@@ -282,10 +282,11 @@ class _SettingScreenState extends State<SettingScreen> {
           const Text(
             "Tune how your Ayureze desk behaves day to day.",
             style: TextStyle(
+ fontFamily: AyurezeTheme.fontSerif,
               color: Colors.white,
-              fontSize: 24,
-              height: 1.05,
-              fontWeight: FontWeight.w800,
+              fontSize: 26,
+              height: 1.1,
+              fontWeight: FontWeight.w500,
             ),
           ),
           const SizedBox(height: 8),

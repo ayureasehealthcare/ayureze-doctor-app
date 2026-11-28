@@ -121,7 +121,8 @@ class _CreateAccountState extends State<CreateAccount> {
                     children: [
                       Text(
                         getTranslated(context, AppString.register_heading).toString(),
-                        style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800, color: Colors.white, letterSpacing: -0.5),
+                        style: const TextStyle(
+ fontFamily: AyurezeTheme.fontSerif,fontSize: 34, fontWeight: FontWeight.w500, color: Colors.white, letterSpacing: -0.5),
                       ),
                       const SizedBox(height: 10),
                       Text(

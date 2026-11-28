@@ -584,11 +584,19 @@ class AyurezeTheme {
     );
   }
 
+  /// A quieter glass panel (switch tracks, inset rows).
   static BoxDecoration mutedPanelDecoration() {
+    if (_isDark) {
+      return BoxDecoration(
+        color: surfaceMuted,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: border),
+      );
+    }
     return BoxDecoration(
-      color: surfaceMuted,
-      borderRadius: BorderRadius.circular(24),
-      border: Border.all(color: border),
+      color: const Color(0xB8FFFFFF),
+      borderRadius: BorderRadius.circular(22),
+      border: Border.all(color: Colors.white, width: 1.2),
     );
   }
 
