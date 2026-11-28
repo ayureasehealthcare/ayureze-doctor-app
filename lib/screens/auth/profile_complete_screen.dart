@@ -70,7 +70,7 @@ class ProfileCompleteScreen extends StatelessWidget {
           width: 150,
           height: 150,
           decoration: BoxDecoration(
-            color: Colors.green.withOpacity(0.1),
+            color: AyurezeTheme.clayGreen.withOpacity(0.1),
             shape: BoxShape.circle,
           ),
         ),
@@ -78,7 +78,7 @@ class ProfileCompleteScreen extends StatelessWidget {
           width: 120,
           height: 120,
           decoration: BoxDecoration(
-            color: Colors.green.withOpacity(0.2),
+            color: AyurezeTheme.clayGreen.withOpacity(0.2),
             shape: BoxShape.circle,
           ),
         ),
@@ -86,11 +86,11 @@ class ProfileCompleteScreen extends StatelessWidget {
           width: 90,
           height: 90,
           decoration: BoxDecoration(
-            color: Colors.green,
+            color: AyurezeTheme.clayGreen,
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                color: Colors.green.withOpacity(0.4),
+                color: AyurezeTheme.clayGreen.withOpacity(0.4),
                 blurRadius: 20,
                 spreadRadius: 5,
               ),

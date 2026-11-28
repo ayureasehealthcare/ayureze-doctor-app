@@ -79,8 +79,6 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
         title: Text(
           getTranslated(context, AppString.review_heading).toString(),
           style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
             color: AyurezeTheme.textPrimary,
           ),
         ),

@@ -54,8 +54,6 @@ class _ChangePasswordState extends State<ChangePassword> {
         title: Text(
           getTranslated(context, AppString.change_password_heading).toString(),
           style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
             color: AyurezeTheme.textPrimary,
           ),
         ),

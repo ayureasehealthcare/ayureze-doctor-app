@@ -69,14 +69,12 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_rounded, color: AyurezeTheme.forestDeep, size: 20),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: AyurezeTheme.forestDeep, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           getTranslated(context, AppString.schedule_heading).toString(),
           style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
             color: AyurezeTheme.textPrimary,
           ),
         ),

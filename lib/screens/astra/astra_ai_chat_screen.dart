@@ -290,7 +290,7 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
                       width: 8,
                       height: 8,
                       decoration: BoxDecoration(
-                        color: _isBrainOnline ? Colors.green : AyurezeTheme.warning,
+                        color: _isBrainOnline ? AyurezeTheme.clayGreen : AyurezeTheme.warning,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -303,7 +303,7 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
           ],
         ),
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_rounded, color: AyurezeTheme.textPrimary, size: 20),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: AyurezeTheme.textPrimary, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
@@ -371,7 +371,7 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
               message.text,
               style: TextStyle(
                 color: message.isError 
-                    ? Colors.red 
+                    ? AyurezeTheme.remoteRed50 
                     : (message.isSystem
                         ? AyurezeTheme.forestDeep
                         : (message.isMe ? Colors.white : AyurezeTheme.textPrimary)),
@@ -410,7 +410,7 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
               child: Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: _isRecording ? Colors.red : AyurezeTheme.surfaceMuted,
+                  color: _isRecording ? AyurezeTheme.remoteRed50 : AyurezeTheme.surfaceMuted,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(

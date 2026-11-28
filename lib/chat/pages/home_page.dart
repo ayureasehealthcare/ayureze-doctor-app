@@ -102,7 +102,7 @@ class HomePageState extends State<HomePage> {
                   MaterialPageRoute(
                       builder: (context) => LoginHomeScreen(chat: "")));
             },
-            child: Icon(Icons.arrow_back_rounded)),
+            child: Icon(Icons.arrow_back_ios_new_rounded)),
         backgroundColor: colorWhite,
         title: Text(
           getTranslated(context, AppString.chats).toString(),

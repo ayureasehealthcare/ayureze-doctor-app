@@ -107,8 +107,6 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
           getTranslated(context, AppString.appointment_history_heading)
               .toString(),
           style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
             color: AyurezeTheme.textPrimary,
           ),
         ),

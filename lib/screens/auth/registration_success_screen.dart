@@ -67,7 +67,7 @@ class RegistrationSuccessScreen extends StatelessWidget {
       width: 100,
       height: 100,
       decoration: BoxDecoration(
-        color: Colors.green.withOpacity(0.1),
+        color: AyurezeTheme.clayGreen.withOpacity(0.1),
         shape: BoxShape.circle,
       ),
       child: Center(
@@ -75,11 +75,11 @@ class RegistrationSuccessScreen extends StatelessWidget {
           width: 70,
           height: 70,
           decoration: BoxDecoration(
-            color: Colors.green,
+            color: AyurezeTheme.clayGreen,
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                color: Colors.green.withOpacity(0.3),
+                color: AyurezeTheme.clayGreen.withOpacity(0.3),
                 blurRadius: 15,
                 spreadRadius: 2,
               ),
@@ -142,7 +142,7 @@ class RegistrationSuccessScreen extends StatelessWidget {
               fontSize: isPrimary ? 18 : 14,
               fontWeight: isPrimary || isStatus ? FontWeight.bold : FontWeight.w600,
           color: isStatus 
-                ? Colors.orange[800] 
+                ? AyurezeTheme.caringViolet50 
                 : (isPrimary ? AyurezeTheme.healingGreen100 : AyurezeTheme.textPrimary),
             ),
             textAlign: TextAlign.right,

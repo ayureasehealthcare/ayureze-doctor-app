@@ -58,8 +58,6 @@ class _SubSubscriptionState extends State<SubSubscription> {
         title: Text(
           getTranslated(context, AppString.choose_your_best_plan).toString(),
           style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
             color: AyurezeTheme.textPrimary,
           ),
         ),

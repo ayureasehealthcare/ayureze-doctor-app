@@ -1,7 +1,5 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/app_string.dart';
-import 'package:doctro/constant/color_constant.dart';
 import 'package:doctro/constant/date_util.dart';
 import 'package:doctro/localization/localization_constant.dart';
 import 'package:doctro/model/video_call_history_show_model.dart';
@@ -9,6 +7,7 @@ import 'package:doctro/retrofit/api_header.dart';
 import 'package:doctro/retrofit/base_model.dart';
 import 'package:doctro/retrofit/network_api.dart';
 import 'package:doctro/retrofit/server_error.dart';
+import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
 
@@ -35,12 +34,6 @@ class _VideoCallHistoryState extends State<VideoCallHistory> {
 
   @override
   Widget build(BuildContext context) {
-    double width;
-    double height;
-
-    width = MediaQuery.of(context).size.width;
-    height = MediaQuery.of(context).size.height;
-
     return Scaffold(
       appBar: AppBar(
         elevation: 0,
@@ -48,18 +41,14 @@ class _VideoCallHistoryState extends State<VideoCallHistory> {
           icon: Icon(
             AppIcons.back,
             size: 20,
-            color: hintColor,
+            color: AyurezeTheme.forestDeep,
           ),
           onPressed: () {
             Navigator.pop(context);
           },
         ),
-        centerTitle: true,
-        backgroundColor: colorWhite,
         title: Text(
           getTranslated(context, AppString.drawer_callHistory).toString(),
-          style: TextStyle(
-              fontSize: 18, color: hintColor, fontWeight: FontWeight.bold),
         ),
       ),
       body: RefreshIndicator(
@@ -109,146 +98,61 @@ class _VideoCallHistoryState extends State<VideoCallHistory> {
                           // print("Time1 $duration ");
                         }
 
-                        return Column(
-                          children: [
-                            Container(
-                              margin: EdgeInsets.symmetric(
-                                  horizontal: width * 0.01,
-                                  vertical: width * 0.02),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    width: width * 0.15,
-                                    alignment: AlignmentDirectional.center,
-                                    margin: EdgeInsets.symmetric(
-                                        horizontal: width * 0.01,
-                                        vertical: width * 0.02),
-                                    child: Column(
-                                      children: [
-                                        SizedBox(
-                                          width: width * 0.15,
-                                          height: height * 0.065,
-                                          child: ClipRRect(
-                                            borderRadius:
-                                                BorderRadius.circular(10),
-                                            child: CachedNetworkImage(
-                                              alignment: Alignment.center,
-                                              imageUrl: callHistory[index]
-                                                  .user!
-                                                  .fullImage!,
-                                              fit: BoxFit.fitHeight,
-                                              placeholder: (context, url) =>
-                                                  Transform.scale(
-                                                scale: 0.4,
-                                                child:
-                                                    const CircularProgressIndicator(
-                                                  color: loginButton,
-                                                ),
-                                              ),
-                                              errorWidget:
-                                                  (context, url, error) =>
-                                                      ClipRRect(
-                                                borderRadius:
-                                                    BorderRadius.circular(15),
-                                                child: Image.asset(
-                                                    "assets/images/no_image.jpg"),
-                                              ),
-                                              width: width * 0.15,
-                                              height: height * 0.065,
-                                            ),
-                                          ),
-                                        )
-                                      ],
-                                    ),
+                        final call = callHistory[index];
+                        return Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 6, 20, 6),
+                          child: GlassCard(
+                            radius: 22,
+                            padding: const EdgeInsets.all(14),
+                            child: Row(
+                              children: [
+                                PersonAvatar(
+                                    name: call.user?.name,
+                                    imageUrl: call.user?.fullImage,
+                                    size: 48),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(call.user?.name ?? '',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: Clay.text(15.5,
+                                              weight: FontWeight.w700)),
+                                      const SizedBox(height: 4),
+                                      Row(children: [
+                                        const Icon(Icons.videocam_rounded,
+                                            size: 16, color: Clay.muted),
+                                        const SizedBox(width: 5),
+                                        Text("$duration",
+                                            style: Clay.text(13.5,
+                                                color: Clay.muted)),
+                                      ]),
+                                    ],
                                   ),
-                                  SizedBox(
-                                    width: width * 0.8,
-                                    child: Container(
-                                      margin: const EdgeInsets.symmetric(
-                                          horizontal: 10, vertical: 5),
-                                      child: Column(
-                                        children: [
-                                          Container(
-                                            margin: const EdgeInsets.symmetric(
-                                                horizontal: 0, vertical: 5),
-                                            child: Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment
-                                                      .spaceBetween,
-                                              children: [
-                                                Text(
-                                                  callHistory[index]
-                                                      .user!
-                                                      .name!,
-                                                  style: TextStyle(
-                                                      fontSize: width * 0.04,
-                                                      color: hintColor,
-                                                      fontWeight:
-                                                          FontWeight.bold),
-                                                ),
-                                                Text(
-                                                  callHistory[index]
-                                                      .startTime!
-                                                      .toLowerCase(),
-                                                  style: TextStyle(
-                                                    fontSize: width * 0.03,
-                                                    color: hintColor,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          Container(
-                                            alignment:
-                                                AlignmentDirectional.topStart,
-                                            child: Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment
-                                                      .spaceBetween,
-                                              children: [
-                                                Text(
-                                                  "$duration",
-                                                  style: TextStyle(
-                                                    fontSize: width * 0.035,
-                                                    color: hintColor,
-                                                  ),
-                                                ),
-                                                Text(
-                                                  DateUtil().formattedDate(
-                                                      DateTime.parse(
-                                                          callHistory[index]
-                                                              .date!)),
-                                                  style: TextStyle(
-                                                    fontSize: width * 0.035,
-                                                    color: hintColor,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
+                                ),
+                                const SizedBox(width: 8),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Text(
+                                        (call.startTime ?? '').toLowerCase(),
+                                        style: Clay.text(13,
+                                            color: Clay.deep,
+                                            weight: FontWeight.w700)),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                        DateUtil().formattedDate(
+                                            DateTime.parse(call.date!)),
+                                        style: Clay.text(12.5,
+                                            color: Clay.muted)),
+                                  ],
+                                ),
+                              ],
                             ),
-                            Container(
-                              margin: const EdgeInsets.symmetric(
-                                  vertical: 5, horizontal: 10),
-                              child: Column(
-                                children: [
-                                  Container(
-                                    child: Divider(
-                                      height: height * 0.005,
-                                      thickness: width * 0.005,
-                                      color: divider,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
+                          ),
                         );
                       },
                     )
@@ -262,7 +166,7 @@ class _VideoCallHistoryState extends State<VideoCallHistory> {
                       ),
                     );
             } else {
-              return Center(
+              return const Center(
                 child: CircularProgressIndicator(),
               );
             }

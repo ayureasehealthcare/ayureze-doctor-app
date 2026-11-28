@@ -444,14 +444,7 @@ class _ProfessionalRegistrationScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("Clinical Profile",
-            style: TextStyle(
-                color: AyurezeTheme.textPrimary,
-                fontWeight: FontWeight.w800,
-                fontSize: 22)),
-        backgroundColor: AyurezeTheme.surface,
-        elevation: 0.5,
-        centerTitle: true,
+        title: const Text("Clinical Profile"),
         leading: IconButton(
             icon: Icon(Icons.arrow_back_ios_new_rounded,
                 color: AyurezeTheme.textPrimary, size: 20),
@@ -749,7 +742,7 @@ class _ProfessionalRegistrationScreenState
                   OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
               errorBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
-                  borderSide: const BorderSide(color: Colors.redAccent)),
+                  borderSide: const BorderSide(color: AyurezeTheme.remoteRed50)),
             ),
             validator: (value) =>
                 value == null || value.isEmpty ? "Required" : null,

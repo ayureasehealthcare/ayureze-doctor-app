@@ -27,7 +27,7 @@ class OslerToast {
         break;
       case OslerToastType.warning:
         backgroundColor = AyurezeTheme.sunshineYellow100;
-        textColor = Colors.black87;
+        textColor = AyurezeTheme.lightTextPrimary;
         icon = Icons.warning_amber_rounded;
         break;
       case OslerToastType.info:

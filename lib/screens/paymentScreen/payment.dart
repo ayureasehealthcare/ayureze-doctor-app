@@ -86,8 +86,6 @@ class _PaymentScreen extends State<PaymentScreen> {
             title: Text(
               getTranslated(context, AppString.payment_title).toString(),
               style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
                 color: AyurezeTheme.textPrimary,
               ),
             ),

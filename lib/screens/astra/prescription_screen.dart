@@ -754,7 +754,7 @@ class _SearchMedicineSheetState extends State<SearchMedicineSheet> {
                             item['title'] ??
                             'Unknown'),
                         subtitle: Text("₹ ${item['price'] ?? '0'}"),
-                        trailing: Icon(Icons.add_circle_rounded, color: Colors.green),
+                        trailing: Icon(Icons.add_circle_rounded, color: AyurezeTheme.clayGreen),
                         onTap: () => widget.onSelect(item),
                       );
                     },

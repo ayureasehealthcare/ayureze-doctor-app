@@ -108,8 +108,6 @@ class _ChangeLanguageState extends State<ChangeLanguage> {
           getTranslated(context, AppString.chang_language).toString(),
           style: TextStyle(
             color: AyurezeTheme.textPrimary,
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
           ),
         ),
       ),

@@ -138,15 +138,15 @@ class ModernDrawer extends StatelessWidget {
           width: 38,
           height: 38,
           decoration: BoxDecoration(
-            color: isDestructive ? Colors.red.withOpacity(0.1) : AyurezeTheme.surfaceMuted,
+            color: isDestructive ? AyurezeTheme.remoteRed50.withOpacity(0.1) : AyurezeTheme.surfaceMuted,
             borderRadius: BorderRadius.circular(14),
           ),
-          child: Icon(icon, color: isDestructive ? Colors.red : AyurezeTheme.textPrimary, size: 20),
+          child: Icon(icon, color: isDestructive ? AyurezeTheme.remoteRed50 : AyurezeTheme.textPrimary, size: 20),
         ),
         title: Text(
           label,
           style: TextStyle(
-            color: isDestructive ? Colors.red : AyurezeTheme.textPrimary,
+            color: isDestructive ? AyurezeTheme.remoteRed50 : AyurezeTheme.textPrimary,
             fontSize: 14,
             fontWeight: FontWeight.w700,
           ),
@@ -154,7 +154,7 @@ class ModernDrawer extends StatelessWidget {
         trailing: Icon(
           Icons.arrow_forward_ios_rounded,
           size: 14,
-          color: isDestructive ? Colors.red.withOpacity(0.7) : AyurezeTheme.textSecondary,
+          color: isDestructive ? AyurezeTheme.remoteRed50.withOpacity(0.7) : AyurezeTheme.textSecondary,
         ),
         onTap: onTap,
         dense: true,
@@ -181,7 +181,7 @@ class ModernDrawer extends StatelessWidget {
               await SharedPreferenceHelper.clearPref();
               navigator.pushNamedAndRemoveUntil('SignIn', (route) => false);
             },
-            child: Text(getTranslated(context, AppString.logout_button).toString(), style: const TextStyle(color: Colors.red)),
+            child: Text(getTranslated(context, AppString.logout_button).toString(), style: const TextStyle(color: AyurezeTheme.remoteRed50)),
           ),
         ],
       ),

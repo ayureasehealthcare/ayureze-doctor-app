@@ -50,8 +50,6 @@ class _SubscriptionHistoryState extends State<SubscriptionHistory> {
           getTranslated(context, AppString.subscription_history_heading)
               .toString(),
           style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
             color: AyurezeTheme.textPrimary,
           ),
         ),

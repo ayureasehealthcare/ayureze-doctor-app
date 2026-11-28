@@ -159,12 +159,11 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
           getTranslated(context, AppString.payment_method_heading).toString(),
           style: TextStyle(
             color: AyurezeTheme.textPrimary,
-            fontWeight: FontWeight.w800,
           ),
         ),
         leading: IconButton(
           icon: Icon(
-            Icons.keyboard_backspace_rounded,
+            Icons.arrow_back_ios_new_rounded,
             color: AyurezeTheme.forestDeep,
             size: 35.0,
           ),

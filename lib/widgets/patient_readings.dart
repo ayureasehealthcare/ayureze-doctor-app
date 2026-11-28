@@ -341,7 +341,7 @@ class _PatientReadingsCardState extends State<PatientReadingsCard> {
                 'What the patient told Swastu at home, and values Swastu read from a lab report photo '
                 'that the patient checked (the report itself is in their documents). Self-reported: '
                 'confirm before relying on it.',
-                style: TextStyle(fontSize: 12, color: Colors.black54)),
+                style: TextStyle(fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
             const SizedBox(height: 10),
             if (_failed)
               const Text("Couldn't load the readings just now.")
@@ -409,7 +409,7 @@ class _WatchBlock extends StatelessWidget {
             ),
           const SizedBox(height: 4),
           const Text('Read from Health Connect with the patient\'s permission (sleep includes check-ins).',
-              style: TextStyle(fontSize: 12, color: Colors.black54)),
+              style: TextStyle(fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
         ],
       ),
     );
@@ -464,7 +464,7 @@ class _ManasBlock extends StatelessWidget {
           const Text(
               'Self-reported in Swastu with the patient\'s consent. Screening scores, not a diagnosis; '
               'mood is 1 (very low) to 5 (great).',
-              style: TextStyle(fontSize: 12, color: Colors.black54)),
+              style: TextStyle(fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
         ],
       ),
     );
@@ -506,7 +506,7 @@ class _PrakritiBlock extends StatelessWidget {
           ],
           const SizedBox(height: 4),
           Text('Patient questionnaire, $day. Please confirm in consultation.',
-              style: const TextStyle(fontSize: 12, color: Colors.black54)),
+              style: const TextStyle(fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
         ],
       ),
     );

@@ -74,7 +74,7 @@ class _ProgrammeCardState extends State<ProgrammeCard> {
                         ? 'Swastu Score $last (week ${p.scores.first.$1}: $first)'
                         : 'Swastu Score $last',
                     style:
-                        const TextStyle(fontSize: 13, color: Colors.black54)),
+                        const TextStyle(fontSize: 13, color: AyurezeTheme.lightTextSecondary)),
               ),
             if (p.scores.isNotEmpty) ...[
               const SizedBox(height: 8),
@@ -99,7 +99,7 @@ class _ProgrammeCardState extends State<ProgrammeCard> {
                           ? AyurezeTheme.forestDeep
                           : m.trend == 'worse'
                               ? AyurezeTheme.warning
-                              : Colors.black38),
+                              : AyurezeTheme.oslerGray50),
                 ]),
               ),
             if (p.reviewsDue.isNotEmpty && p.status == 'active')
@@ -113,7 +113,7 @@ class _ProgrammeCardState extends State<ProgrammeCard> {
             const SizedBox(height: 8),
             const Text(
                 "Lifestyle programme in the patient's app (habits, weekly measures). Self-reported; no medicines.",
-                style: TextStyle(fontSize: 12, color: Colors.black54)),
+                style: TextStyle(fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
           ],
         ),
       ),

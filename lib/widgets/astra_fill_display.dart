@@ -88,7 +88,7 @@ class _AstraFillDisplayWidgetState extends State<AstraFillDisplayWidget> {
   Widget _buildNoDataCard() {
     return Card(
       margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      color: Colors.grey.shade100,
+      color: AyurezeTheme.oslerGray10,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: EdgeInsets.all(16),
@@ -233,7 +233,7 @@ class _AstraFillDisplayWidgetState extends State<AstraFillDisplayWidget> {
                         icon: Icons.report_problem_rounded,
                         title: "Primary Complaint",
                         content: chiefComplaint.toString(),
-                        iconColor: Colors.orange,
+                        iconColor: AyurezeTheme.sunshineYellow50,
                       ),
                       
                     // Severity & Timing
@@ -243,7 +243,7 @@ class _AstraFillDisplayWidgetState extends State<AstraFillDisplayWidget> {
                         title: "Pattern & Severity",
                         content: "${severityDetails.toString().isNotEmpty ? 'Severity: $severityDetails\n' : ''}"
                                  "${timing.toString().isNotEmpty ? 'Timing: $timing' : ''}",
-                        iconColor: Colors.redAccent,
+                        iconColor: AyurezeTheme.remoteRed50,
                       ),
 
                     // Duration
@@ -252,7 +252,7 @@ class _AstraFillDisplayWidgetState extends State<AstraFillDisplayWidget> {
                         icon: Icons.schedule_rounded,
                         title: "Duration",
                         content: duration.toString(),
-                        iconColor: Colors.blue,
+                        iconColor: AyurezeTheme.healingGreen100,
                       ),
 
                     // Lifestyle & Ayurvedic Parameters
@@ -264,7 +264,7 @@ class _AstraFillDisplayWidgetState extends State<AstraFillDisplayWidget> {
                                  "${appetiteDetails.toString().isNotEmpty ? '• Appetite: $appetiteDetails\n' : ''}"
                                  "${bowelDetails.toString().isNotEmpty ? '• Bowel: $bowelDetails\n' : ''}"
                                  "${micturitionDetails.toString().isNotEmpty ? '• Urine: $micturitionDetails' : ''}".trim(),
-                        iconColor: Colors.green,
+                        iconColor: AyurezeTheme.clayGreen,
                       ),
 
                     // Medical Flags
@@ -285,7 +285,7 @@ class _AstraFillDisplayWidgetState extends State<AstraFillDisplayWidget> {
                         icon: Icons.medication_liquid_rounded,
                         title: "Previous Treatment",
                         content: previousTreatment.toString(),
-                        iconColor: Colors.teal,
+                        iconColor: AyurezeTheme.clayGreen,
                       ),
 
                     // Current Medications (Legacy/Standard)
@@ -294,8 +294,8 @@ class _AstraFillDisplayWidgetState extends State<AstraFillDisplayWidget> {
                         icon: Icons.medication_rounded,
                         title: "Current Medications",
                         items: List<String>.from(currentMedications),
-                        chipColor: Colors.green.shade50,
-                        textColor: Colors.green.shade700,
+                        chipColor: AyurezeTheme.healingGreen10,
+                        textColor: AyurezeTheme.healingGreen100,
                       ),
                   ],
                 ),
@@ -393,7 +393,7 @@ class _AstraFillDisplayWidgetState extends State<AstraFillDisplayWidget> {
         children: [
           Row(
             children: [
-              Icon(Icons.monitor_heart_rounded, color: Colors.red, size: 18),
+              Icon(Icons.monitor_heart_rounded, color: AyurezeTheme.remoteRed50, size: 18),
               SizedBox(width: 8),
               Text("Vitals", style: TextStyle(fontSize: 12, color: hintColor)),
             ],
@@ -402,7 +402,7 @@ class _AstraFillDisplayWidgetState extends State<AstraFillDisplayWidget> {
           Container(
             padding: EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.blue.shade50,
+              color: AyurezeTheme.healingGreen10,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
@@ -427,7 +427,7 @@ class _AstraFillDisplayWidgetState extends State<AstraFillDisplayWidget> {
   Widget _buildVitalItem(String label, String value, IconData icon) {
     return Column(
       children: [
-        Icon(icon, color: Colors.blue.shade700, size: 20),
+        Icon(icon, color: AyurezeTheme.healingGreen100, size: 20),
         SizedBox(height: 4),
         Text(label, style: TextStyle(fontSize: 10, color: hintColor)),
         Text(value, style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: cardText)),
@@ -473,9 +473,9 @@ class _AstraFillDisplayWidgetState extends State<AstraFillDisplayWidget> {
 
   Color _getSeverityColor(dynamic score) {
     int severity = score is int ? score : int.tryParse(score.toString()) ?? 0;
-    if (severity <= 3) return Colors.green;
-    if (severity <= 6) return Colors.orange;
-    return Colors.red;
+    if (severity <= 3) return AyurezeTheme.clayGreen;
+    if (severity <= 6) return AyurezeTheme.sunshineYellow50;
+    return AyurezeTheme.remoteRed50;
   }
 }
 
@@ -547,8 +547,8 @@ class AstraFillCompactWidget extends StatelessWidget {
 
   Color _getSeverityColor(dynamic score) {
     int severity = score is int ? score : int.tryParse(score.toString()) ?? 0;
-    if (severity <= 3) return Colors.green;
-    if (severity <= 6) return Colors.orange;
-    return Colors.red;
+    if (severity <= 3) return AyurezeTheme.clayGreen;
+    if (severity <= 6) return AyurezeTheme.sunshineYellow50;
+    return AyurezeTheme.remoteRed50;
   }
 }

@@ -61,8 +61,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         title: Text(
           getTranslated(context, AppString.notification_heading).toString(),
           style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
             color: AyurezeTheme.textPrimary,
           ),
         ),

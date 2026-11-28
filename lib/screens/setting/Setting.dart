@@ -69,8 +69,6 @@ class _SettingScreenState extends State<SettingScreen> {
           getTranslated(context, AppString.drawer_setting).toString(),
           style: TextStyle(
             color: AyurezeTheme.textPrimary,
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
           ),
         ),
       ),
