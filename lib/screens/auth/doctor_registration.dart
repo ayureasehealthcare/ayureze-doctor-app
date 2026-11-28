@@ -1,0 +1,65 @@
+import 'package:doctro/model/register.dart';
+
+/// Shown after sign-up: without a clinic, patients can't book the doctor.
+const String addClinicAfterSignupMessage =
+    "Your account has been created. Before patients can book you, open "
+    "Profile and choose your clinic.";
+
+final RegExp _successMessage = RegExp(
+  r'(successfully\s+(registered|created|signed\s*up))|'
+  r'((registered|created|registration\s+(is\s+)?)\s*successful(ly)?)|'
+  r'(registration\s+complete)',
+  caseSensitive: false,
+);
+
+final RegExp _errorMessage = RegExp(
+  r'\b(already|exists?|taken|invalid|fail(ed|ure)?|error|required|unable|'
+  r'not\s+(registered|created)|unsuccessful(ly)?)\b',
+  caseSensitive: false,
+);
+
+/// Whether doctor_register actually created the account.
+///
+/// The server has answered `success: false` with msg "Successfully
+/// registered" and the new user in `data`, so `success` alone can't be
+/// trusted. A message that says it worked, or a created user id, counts as
+/// success; a message that reads as an error never does.
+bool doctorRegistrationSucceeded(Register response) {
+  if (response.success == true) return true;
+  final msg = (response.msg ?? '').trim();
+  if (msg.isNotEmpty && _errorMessage.hasMatch(msg) && !_successMessage.hasMatch(msg)) {
+    return false;
+  }
+  if (_successMessage.hasMatch(msg)) return true;
+  final id = response.data?.id;
+  return id != null && id > 0;
+}
+
+/// A real clinic id from the server's `hospital_id` (one id, or several
+/// separated by commas), or null for anything else - such as a licence
+/// number that older sign-ups stored there by mistake.
+String? clinicIdOrNull(String? raw) {
+  final value = raw?.trim() ?? '';
+  if (value.isEmpty) return null;
+  final parts = value.split(',').map((p) => p.trim()).where((p) => p.isNotEmpty).toList();
+  if (parts.isEmpty) return null;
+  for (final p in parts) {
+    final n = int.tryParse(p);
+    if (n == null || n <= 0) return null;
+  }
+  return parts.join(',');
+}
+
+/// The licence and clinic fields of the sign-up / profile body. The licence
+/// goes in `license_number` only; `hospital_id` is sent only for a real
+/// clinic, so the licence never lands in the clinic field.
+Map<String, dynamic> doctorLicenceAndClinicFields({
+  required String licenceNumber,
+  String? clinicId,
+}) {
+  final clinic = clinicIdOrNull(clinicId);
+  return {
+    'license_number': licenceNumber.trim(),
+    if (clinic != null) 'hospital_id': clinic,
+  };
+}

@@ -15,6 +15,7 @@ import 'package:doctro/services/supabase_service.dart';
 import 'package:doctro/constant/preferences.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/model/register.dart';
+import 'package:doctro/screens/auth/doctor_registration.dart';
 import 'package:intl/intl.dart';
 
 class ProfessionalRegistrationScreen extends StatefulWidget {
@@ -51,6 +52,10 @@ class _ProfessionalRegistrationScreenState extends State<ProfessionalRegistratio
   String? _existingCertificateUrl;
   File? _idProofImage;
   String? _existingIdProofUrl;
+
+  /// The clinic already on the doctor's profile (a real clinic id only),
+  /// kept so saving this screen doesn't overwrite it.
+  String? _existingClinicId;
 
   final ImagePicker _picker = ImagePicker();
   bool _isLoading = false;
@@ -123,7 +128,13 @@ class _ProfessionalRegistrationScreenState extends State<ProfessionalRegistratio
               : (data.dob ?? "");
           _genderSelect = data.gender;
           
-          _licenseController.text = data.hospitalId ?? "";
+          // Older sign-ups stored the licence in hospital_id; a real
+          // clinic id there is kept as the clinic, not shown as a licence.
+          _existingClinicId = clinicIdOrNull(data.hospitalId);
+          final savedLicence = SharedPreferenceHelper.getString(Preferences.registration_no);
+          _licenseController.text = _existingClinicId == null && (data.hospitalId ?? "").trim().isNotEmpty
+              ? data.hospitalId!.trim()
+              : (savedLicence == 'N_A' ? "" : savedLicence);
           _educationController.text = data.education ?? "";
           _experienceController.text = data.experience ?? "";
           _feesController.text = data.appointmentFees ?? "";
@@ -213,8 +224,12 @@ class _ProfessionalRegistrationScreenState extends State<ProfessionalRegistratio
       "clinic_fee": _feesController.text, // User recommended field
       "video_appointment_fees": _videoFeesController.text,
       "video_fee": _videoFeesController.text, // User recommended field
-      "hospital_id": _licenseController.text,
-      "license_number": _licenseController.text, // User recommended field
+      // Licence in its own field; hospital_id only for a real clinic
+      // (sign-up has no clinic picker: the doctor adds it in Profile).
+      ...doctorLicenceAndClinicFields(
+        licenceNumber: _licenseController.text,
+        clinicId: _existingClinicId,
+      ),
       "based_on": _selectedRevenueModel ?? "",
       "language": safeLanguage,
       "desc": _descController.text,
@@ -222,6 +237,8 @@ class _ProfessionalRegistrationScreenState extends State<ProfessionalRegistratio
       "id_proof": _existingIdProofUrl ?? "",
     });
     
+    SharedPreferenceHelper.setString(Preferences.registration_no, _licenseController.text.trim());
+
     if (_certificateImage != null) combinedData["certificate_path"] = _certificateImage!.path;
     if (_idProofImage != null) combinedData["id_proof_path"] = _idProofImage!.path;
 
@@ -262,7 +279,9 @@ class _ProfessionalRegistrationScreenState extends State<ProfessionalRegistratio
       // 4. Register in Legacy MySQL Backend
       final response = await RestClient(await RetroApi().dioData(context)).registerRequest(finalData);
 
-      if (response.success == true) {
+      // The server has answered success:false with "Successfully
+      // registered" for an account it did create.
+      if (doctorRegistrationSucceeded(response)) {
         // 5. Sync to Supabase
         try {
           await _supabaseService.saveDoctorProfile(
@@ -280,7 +299,6 @@ class _ProfessionalRegistrationScreenState extends State<ProfessionalRegistratio
         }
 
         // 6. Save Preferences & Navigate
-      if (response.success == true) {
         _savePreferences(response);
         Navigator.pushAndRemoveUntil(
           context,
@@ -289,11 +307,11 @@ class _ProfessionalRegistrationScreenState extends State<ProfessionalRegistratio
               doctorName: combinedData['name'] ?? '',
               doctorId: response.data?.uniqueId ?? uniqueId,
               email: combinedData['email'] ?? '',
+              subtitle: combinedData['hospital_id'] == null ? addClinicAfterSignupMessage : null,
             ),
           ),
           (route) => false,
         );
-      }
       } else {
         OslerToast.error(context, response.msg ?? "Registration failed");
       }

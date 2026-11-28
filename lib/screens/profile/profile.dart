@@ -2088,7 +2088,9 @@ class _ProfileScreen extends State<ProfileScreen> {
         List<String> list = response.data!.hospitalId!.split(",");
         for (int i = 0; i < hospitalReq.length; i++) {
           for (int j = 0; j < list.length; j++) {
-            if (int.parse(list[j]) == hospitalReq[i].id) {
+            // Older sign-ups put the licence number here, not a clinic id:
+            // skip it instead of failing the whole profile load.
+            if (int.tryParse(list[j].trim()) == hospitalReq[i].id) {
               setState(() {
                 hospitalReq[i].isSelected = true;
               });
