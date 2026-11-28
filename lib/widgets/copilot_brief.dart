@@ -1,5 +1,6 @@
 import 'package:doctro/services/copilot_service.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
+import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -223,19 +224,23 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
   Widget build(BuildContext context) {
     if (widget.patient == null || widget.patient!.isEmpty) return const SizedBox.shrink();
     final brief = _brief;
-    return Card(
+    final alert = brief != null && brief.bullets.any(_alert);
+    // Swastu's own words: the one place on the page with Swastu.
+    return GlassCard(
+      key: const ValueKey('previsit-brief'),
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
+      padding: const EdgeInsets.all(14),
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(children: [
-              Icon(Icons.bolt_outlined, color: AyurezeTheme.forestDeep, size: 20),
-              const SizedBox(width: 8),
+              SwastuAvatar(mood: alert ? 'concerned' : 'thinking', size: 40),
+              const SizedBox(width: 10),
               Expanded(
-                child: Text(_sinceLabel(brief?.since),
-                    style: TextStyle(fontWeight: FontWeight.w700, color: AyurezeTheme.forestDeep)),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text("SWASTU'S BRIEF", style: Clay.label(color: alert ? Clay.red : Clay.accent, size: 11)),
+                  Text(_sinceLabel(brief?.since), style: Clay.text(15.5, color: Clay.deep, weight: FontWeight.w700)),
+                ]),
               ),
               IconButton(
                 tooltip: 'Refresh',
@@ -283,7 +288,6 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
             ],
           ],
         ),
-      ),
     );
   }
 }

@@ -1,16 +1,10 @@
-import 'dart:collection';
-import 'dart:convert';
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:doctro/chat/providers/home_provider.dart';
-import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/app_string.dart';
-import 'package:doctro/constant/color_constant.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/constant/preferences.dart';
 import 'package:doctro/localization/localization_constant.dart';
-import 'package:doctro/model/today_appointment.dart';
 import 'package:doctro/model/DoctorStatusChange.dart';
 import 'package:doctro/model/AllMedicines.dart';
 import 'package:doctro/model/appointment_details.dart';
@@ -19,12 +13,10 @@ import 'package:doctro/retrofit/base_model.dart';
 import 'package:doctro/retrofit/network_api.dart';
 import 'package:doctro/retrofit/server_error.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
-import 'package:doctro/widgets/osler_button.dart';
 import 'package:doctro/widgets/osler_loader.dart';
 import 'package:doctro/widgets/osler_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:full_screen_image_null_safe/full_screen_image_null_safe.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -44,6 +36,8 @@ import 'package:doctro/services/copilot_service.dart';
 import 'package:doctro/widgets/copilot_brief.dart';
 import 'package:doctro/widgets/programme_card.dart';
 import 'package:doctro/screens/copilot/dictate_notes_screen.dart';
+import 'package:doctro/widgets/clay_ui.dart';
+import 'package:doctro/helpers/appointment_filters.dart';
 
 class patientDetailsScreen extends StatefulWidget {
   final int? id;
@@ -122,6 +116,15 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
   String? pdf = "";
   late HomeProvider homeProvider;
   int isInsured = 0;
+
+  /// The patient's Firebase uid: from the appointment when the server sends
+  /// it, else from the Astra patient matched by phone.
+  String? _userFirebaseUid;
+  String? _astraUid;
+
+  /// The id Astra files this patient's records under (see
+  /// [astraPatientIdFor]): the Firebase uid, else the AyurEze user id.
+  String get _astraPatientId => astraPatientIdFor(firebaseUid: _userFirebaseUid ?? _astraUid, userId: userId);
   String policyInsurerName = "";
   String policyNumber = "";
 
@@ -173,6 +176,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
     setState(() {
       _astraFillData = result.intake;
       _astraFillFailed = result.failed;
+      _astraUid = result.uid ?? _astraUid;
       _isLoadingAstraFill = false;
     });
   }
@@ -207,7 +211,9 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
 
   @override
   void dispose() {
-    _tabController!.dispose();
+    // Null when the screen closes before the first frame's setup ran.
+    _tabController?.dispose();
+    _days.dispose();
     super.dispose();
   }
 
@@ -217,27 +223,19 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
     width = MediaQuery.of(context).size.width;
     height = MediaQuery.of(context).size.height;
 
-    return Scaffold( backgroundColor: AyurezeTheme.canvas,
-      appBar: PreferredSize(
-        preferredSize: Size(width! * 0.3, height * 0.2),
-        child: SafeArea(
-          top: true,
-          child: Container(
-              margin: EdgeInsets.only(top: height * 0.02),
-              color: AyurezeTheme.canvas,
-              child: Padding(
-                padding: const EdgeInsets.all(1.0),
-                child: Container(
-                    margin: EdgeInsets.only(
-                        left: width! * 0.9, right: width! * 0.02),
-                    child: InkWell(
-                      child: Icon(Icons.arrow_back_ios, color: AyurezeTheme.forestDeep),
-                      onTap: () {
-                        Navigator.pop(context);
-                      },
-                    )),
-              )),
+    return Scaffold(
+      backgroundColor: Clay.base,
+      appBar: AppBar(
+        backgroundColor: Clay.base,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Clay.deep, size: 20),
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+          onPressed: () => Navigator.pop(context),
         ),
+        title: Text(getTranslated(context, AppString.patient_information) ?? 'Patient',
+            maxLines: 1, overflow: TextOverflow.ellipsis, style: Clay.heading(22)),
       ),
       body: FutureBuilder(
           future: appointmentDetail,
@@ -251,258 +249,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                   },
                   child: Column(
                     children: [
-                      Row(
-                        children: [
-                          Container(
-                            margin: EdgeInsets.only(
-                                left: width! * 0.16, right: width! * 0.03),
-                          ),
-                          GestureDetector(
-                            onTap: () {
-                              showModalBottomSheet(
-                                context: context,
-                                builder: (BuildContext bc) {
-                                  return SafeArea(
-                                    child: Container(
-                                      child: new Wrap(
-                                        children: <Widget>[
-                                          new ListTile(
-                                            leading:
-                                                new Icon(AppIcons.call),
-                                            title: new Text(
-                                              getTranslated(
-                                                      context, "call_text")
-                                                  .toString(),
-                                            ),
-                                            onTap: () {
-                                              if (SharedPreferenceHelper
-                                                      .getBoolean(Preferences
-                                                          .is_logged_in) ==
-                                                  true) {
-                                                Navigator.of(context).pop();
-                                                launchUrl(
-                                                    Uri.parse("tel:$phoneNo"));
-                                              } else {
-                                                Navigator.of(context).pop();
-                                              }
-                                            },
-                                          ),
-                                          if (appointmentType == 'video')
-                                            new ListTile(
-                                              leading: new Icon(Icons.videocam),
-                                              title: new Text(
-                                                getTranslated(
-                                                        context, "video_call")
-                                                    .toString(),
-                                              ),
-                                              onTap: () {
-                                                setState(
-                                                  () {
-                                                    if (SharedPreferenceHelper
-                                                            .getBoolean(Preferences
-                                                                .is_logged_in) ==
-                                                        true) {
-                                                      Navigator.of(context)
-                                                          .pop();
-                                                      _addVideoOverlay(context);
-                                                    } else {
-                                                      Navigator.of(context)
-                                                          .pop();
-                                                    }
-                                                  },
-                                                );
-                                              },
-                                            ),
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                },
-                              );
-                            },
-                            child: Container(
-                              child: SvgPicture.asset(
-                                'assets/icons/call_dialler.svg',
-                                colorFilter: ColorFilter.mode(AyurezeTheme.iconPrimary, BlendMode.srcIn),
-                              ),
-                            ),
-                          ),
-                          Container(
-                            margin: EdgeInsets.only(
-                              left: width! * 0.04,
-                              right: width! * 0.03,
-                            ),
-                            child: Column(
-                              children: [
-                                Container(
-                                  width: 120,
-                                  height: 120,
-                                  child: CachedNetworkImage(
-                                    alignment: Alignment.center,
-                                    imageUrl: '$fullImage',
-                                    imageBuilder: (context, imageProvider) =>
-                                        CircleAvatar(
-                                      radius: 50,
-                                      backgroundColor: AyurezeTheme.textPrimary,
-                                      child: CircleAvatar(
-                                        radius: 52,
-                                        backgroundImage: imageProvider,
-                                      ),
-                                    ),
-                                    placeholder: (context, url) =>
-                                        CircularProgressIndicator(color: AyurezeTheme.healingGreen50),
-                                    errorWidget: (context, url, error) =>
-                                        Image.asset(
-                                            "assets/images/no_image.jpg"),
-                                  ),
-                                ),
-                                Container(
-                                    margin:
-                                        EdgeInsets.only(top: height * 0.015),
-                                    child: Text(
-                                      '${name ?? ''}',
-                                      style: TextStyle(
-                                          fontSize: 20, color: AyurezeTheme.textPrimary),
-                                    )),
-                                Text(
-                                  getTranslated(context,
-                                              AppString.information_booking_id)
-                                          .toString() +
-                                      '$appointmentId',
-                                  style: TextStyle(
-                                      fontSize: 14, color: AyurezeTheme.textPrimary),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Container(
-                            margin: EdgeInsets.only(
-                                right: width! * 0.01, top: height * 0.2),
-                          ),
-                          GestureDetector(
-                            onTap: () {
-                              Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (context) => ChatPage(
-                                            peerId: body['peerId'].toString(),
-                                            peerAvatar:
-                                                body['peerAvatar'].toString(),
-                                            peerNickname:
-                                                body['nickName'].toString(),
-                                            token: body['token'].toString(),
-                                            isNavigate: 'chatHome',
-                                          )));
-                              // launchUrl(Uri.parse("sms:$phoneNo"));
-                            },
-                            child: SvgPicture.asset(
-                              'assets/icons/message_dialler.svg',
-                              colorFilter: ColorFilter.mode(AyurezeTheme.iconPrimary, BlendMode.srcIn),
-                            ),
-                          ),
-                          StreamBuilder<QuerySnapshot>(
-                            stream: homeProvider.getStreamFireStoreSpecificUser(
-                                FirestoreConstants.pathUserCollection,
-                                1,
-                                userId.toString()),
-                            builder: (BuildContext context,
-                                AsyncSnapshot<QuerySnapshot> snapshot) {
-                              if (snapshot.hasData) {
-                                if ((snapshot.data?.docs.length ?? 0) > 0) {
-                                  UserChat userChat = UserChat.fromDocument(
-                                      snapshot.data!.docs[0]);
-                                  body = {
-                                    "peerId": userChat.id,
-                                    "nickName": userChat.nickname,
-                                    "peerAvatar": userChat.photoUrl,
-                                    "token": userChat.token
-                                  };
-                                  return SizedBox();
-                                } else {
-                                  return SizedBox();
-                                }
-                              } else {
-                                return SizedBox();
-                              }
-                            },
-                          ),
-                        ],
-                      ),
-                      Container(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Expanded(
-                              child: Column(
-                              children: [
-                                Text(
-                                  getTranslated(
-                                          context, AppString.information_amount)
-                                      .toString(),
-                                  style: TextStyle(
-                                      fontSize: 16,
-                                      color: AyurezeTheme.textPrimary,
-                                      fontWeight: FontWeight.bold),
-                                ),
-                                Text(
-                                  SharedPreferenceHelper.getString(
-                                          Preferences.currency_symbol) +
-                                      '$amount',
-                                  style:
-                                      TextStyle(fontSize: 16, color: AyurezeTheme.textPrimary),
-                                ),
-                              ],
-                            ),
-                            ),
-                            Expanded(
-                              child: Column(
-                              children: [
-                                Text(
-                                  getTranslated(
-                                          context, AppString.information_date)
-                                      .toString(),
-                                  style: TextStyle(
-                                      fontSize: 16,
-                                      color: AyurezeTheme.textPrimary,
-                                      fontWeight: FontWeight.bold),
-                                ),
-                                Text(
-                                  '$date',
-                                  style:
-                                      TextStyle(fontSize: 16, color: AyurezeTheme.textPrimary),
-                                ),
-                              ],
-                            ),
-                            ),
-                            Expanded(
-                              child: Column(
-                              children: [
-                                Text(
-                                  getTranslated(context,
-                                          AppString.information_appointment)
-                                      .toString(),
-                                  style: TextStyle(
-                                      fontSize: 16,
-                                      color: AyurezeTheme.textPrimary,
-                                      fontWeight: FontWeight.bold),
-                                ),
-                                Text(
-                                  "${appointmentType ?? '-'}${appointmentType != null ? ' appointment' : ''}\n${appointment ?? ''}",
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    color: AyurezeTheme.textPrimary,
-                                  ),
-                                  textAlign: TextAlign.center,
-                                  maxLines: 3,
-                                  overflow: TextOverflow.ellipsis,
-                                )
-                              ],
-                            ),
-                            )
-                          ],
-                        ),
-                      ),
+                      _header(context),
                       // Swastu's "since last visit" brief and the visit
                       // notes dictation, at the top of the patient page.
                       PreVisitBriefCard(
@@ -519,24 +266,42 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: Align(
                             alignment: Alignment.centerLeft,
-                            child: OutlinedButton.icon(
+                            // Swastu drafts the note from the dictation.
+                            child: ClayButton(
+                              label: tr(context, AppString.info_dictate_notes, 'Dictate notes'),
+                              tone: ClayTone.white,
+                              leading: const SwastuAvatar(mood: 'talking', size: 26),
                               onPressed: _openDictation,
-                              icon: Icon(Icons.mic_none, color: AyurezeTheme.forestDeep),
-                              label: Text("Dictate notes",
-                                  style: TextStyle(color: AyurezeTheme.forestDeep)),
                             ),
                           ),
                         ),
-                      new Container(
-                        margin: EdgeInsets.only(top: 20),
-                        color: divider,
-                        padding: EdgeInsets.all(15),
-                        child: new TabBar(
-                          labelColor: AyurezeTheme.textPrimary,
+                      Container(
+                        margin: const EdgeInsets.fromLTRB(16, 18, 16, 4),
+                        padding: const EdgeInsets.all(5),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.72),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: Colors.white),
+                        ),
+                        // Three tabs in a row: keep their labels inside on big text.
+                        child: MediaQuery.withClampedTextScaling(
+                          maxScaleFactor: 1.1,
+                          child: TabBar(
                           controller: _tabController,
                           indicatorSize: TabBarIndicatorSize.tab,
+                          dividerColor: Colors.transparent,
+                          indicator: BoxDecoration(
+                            gradient: Clay.greenFace,
+                            borderRadius: BorderRadius.circular(15),
+                            boxShadow: const [BoxShadow(color: Clay.edge, offset: Offset(0, 3))],
+                          ),
+                          labelColor: Colors.white,
+                          unselectedLabelColor: Clay.muted,
+                          labelStyle: Clay.text(13, weight: FontWeight.w700),
+                          unselectedLabelStyle: Clay.text(13, weight: FontWeight.w600),
+                          labelPadding: const EdgeInsets.symmetric(horizontal: 4),
                           tabs: tabList,
-                          unselectedLabelColor: AyurezeTheme.textSecondary,
+                        ),
                         ),
                       ),
                       new Container(
@@ -558,11 +323,12 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                   MainAxisAlignment
                                                       .spaceBetween,
                                               children: [
-                                                Container(
+                                                Flexible(
+                                                  child: Container(
                                                   margin: EdgeInsets.only(
                                                       left: width! * 0.06,
                                                       top: height * 0.01,
-                                                      right: width! * 0.06),
+                                                      right: 8),
                                                   alignment:
                                                       AlignmentDirectional
                                                           .topStart,
@@ -577,24 +343,21 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                         color: AyurezeTheme.textPrimary),
                                                   ),
                                                 ),
+                                                ),
                                                 appointmentStatus == 'approve'
-                                                    ? Container(
-                                                        margin: EdgeInsets.only(
-                                                            right:
-                                                                width! * 0.06,
-                                                            top: 5,
-                                                            left:
-                                                                width! * 0.06),
-                                                        child: OslerButton(
-                                                          text: getTranslated(context, AppString.information_complete_status).toString(),
-                                                          onPressed: () {
-                                                            setState(() {
-                                                              statusChangeRequest("complete");
-                                                            });
-                                                          },
+                                                    ? Flexible(
+                                                        child: Padding(
+                                                          padding: EdgeInsets.only(
+                                                              right: width! * 0.06, top: 5, left: 8),
+                                                          child: ClayButton(
+                                                            label: getTranslated(context, AppString.information_complete_status).toString(),
+                                                            icon: Icons.check_rounded,
+                                                            small: true,
+                                                            onPressed: () => statusChangeRequest("complete"),
+                                                          ),
                                                         ),
                                                       )
-                                                    : Container(),
+                                                    : const SizedBox.shrink(),
                                               ],
                                             ),
                                             Container(
@@ -617,32 +380,32 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                           builder: (context, myState) {
                                           return Visibility(
                                             visible: hideButton,
-                                            child: Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.spaceAround,
-                                              children: [
-                                                Container(
-                                                  child: OslerButton(
-                                                    text: getTranslated(context, AppString.information_approve_status).toString(),
-                                                    onPressed: () {
-                                                      myState(() {
-                                                        statusChangeRequest("approve");
-                                                      });
-                                                    },
+                                            child: Padding(
+                                              padding: EdgeInsets.fromLTRB(
+                                                  width! * 0.06, 12, width! * 0.06, 4),
+                                              child: Row(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  Expanded(
+                                                    child: ClayButton(
+                                                      label: getTranslated(context, AppString.information_approve_status).toString(),
+                                                      icon: Icons.check_rounded,
+                                                      expand: true,
+                                                      onPressed: () => statusChangeRequest("approve"),
+                                                    ),
                                                   ),
-                                                ),
-                                                Container(
-                                                  child: OslerButton(
-                                                    text: getTranslated(context, AppString.information_cancel_status).toString(),
-                                                    customColor: AyurezeTheme.remoteRed50,
-                                                    onPressed: () {
-                                                      setState(() {
-                                                        statusChangeRequest("cancel");
-                                                      });
-                                                    },
+                                                  const SizedBox(width: 12),
+                                                  Expanded(
+                                                    child: ClayButton(
+                                                      label: getTranslated(context, AppString.information_cancel_status).toString(),
+                                                      icon: Icons.close_rounded,
+                                                      tone: ClayTone.danger,
+                                                      expand: true,
+                                                      onPressed: () => statusChangeRequest("cancel"),
+                                                    ),
                                                   ),
-                                                ),
-                                              ],
+                                                ],
+                                              ),
                                             ),
                                           );
                                         }),
@@ -1118,28 +881,19 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                       horizontal: width! * 0.06,
                                       vertical: 12,
                                     ),
-                                    child: ElevatedButton.icon(
-                                      icon: Icon(Icons.auto_awesome, color: colorWhite),
-                                      label: Text(
-                                        "Smart Prescribe (Astra AI)",
-                                        style: TextStyle(
-                                          color: colorWhite,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: AyurezeTheme.forestDeep,
-                                        padding: EdgeInsets.symmetric(vertical: 14),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(12),
-                                        ),
-                                      ),
+                                    child: ClayButton(
+                                      label: tr(context, AppString.info_smart_prescribe, 'Smart Prescribe'),
+                                      leading: const ClayIcon('capsule', size: 24),
+                                      expand: true,
                                       onPressed: () {
                                         Navigator.push(
                                           context,
                                           MaterialPageRoute(
                                             builder: (context) => PrescriptionScreen(
-                                              patientId: userId.toString(),
+                                              // The Firebase uid when known (the
+                                              // patient app reads by it), else
+                                              // the AyurEze user id.
+                                              patientId: _astraPatientId,
                                               patientName: name ?? "Patient",
                                               patientPhone: phoneNo,
                                               doctorId: SharedPreferenceHelper.doctorIdOrNull(),
@@ -1179,6 +933,181 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
     );
   }
 
+  void _showCallSheet() {
+    showModalBottomSheet(
+      context: context,
+      builder: (BuildContext bc) {
+        return SafeArea(
+          child: Wrap(
+            children: <Widget>[
+              ListTile(
+                leading: const ClayIcon('call', size: 28),
+                title: Text(getTranslated(context, "call_text").toString()),
+                onTap: () {
+                  Navigator.of(bc).pop();
+                  if (SharedPreferenceHelper.getBoolean(Preferences.is_logged_in) == true) {
+                    launchUrl(Uri.parse("tel:$phoneNo"));
+                  }
+                },
+              ),
+              if (appointmentType == 'video')
+                ListTile(
+                  leading: const Icon(Icons.videocam_outlined, color: Clay.deep),
+                  title: Text(getTranslated(context, "video_call").toString()),
+                  onTap: () {
+                    Navigator.of(bc).pop();
+                    if (SharedPreferenceHelper.getBoolean(Preferences.is_logged_in) == true) {
+                      _addVideoOverlay(context);
+                    }
+                  },
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _openChat() {
+    Navigator.push(
+        context,
+        MaterialPageRoute(
+            builder: (context) => ChatPage(
+                  peerId: body['peerId'].toString(),
+                  peerAvatar: body['peerAvatar'].toString(),
+                  peerNickname: body['nickName'].toString(),
+                  token: body['token'].toString(),
+                  isNavigate: 'chatHome',
+                )));
+  }
+
+  Widget _infoTile(String label, String value) {
+    return GlassCard(
+      radius: 20,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Text(label.toUpperCase(),
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Clay.label(color: Clay.muted, size: 11)),
+        const SizedBox(height: 4),
+        if (!value.trim().contains(' '))
+          FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(value, maxLines: 1, style: Clay.text(14.5, weight: FontWeight.w700)))
+        else
+          Text(value,
+              textAlign: TextAlign.center,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: Clay.text(14.5, weight: FontWeight.w700)),
+      ]),
+    );
+  }
+
+  String _cap(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+
+  /// "₹500": the saved currency symbol (₹ when none was saved, rather than
+  /// the "N_A" placeholder), without a trailing ".0".
+  String _amountText() {
+    final saved = SharedPreferenceHelper.getString(Preferences.currency_symbol);
+    final symbol = (saved.isEmpty || saved == 'N_A') ? '₹' : saved;
+    final a = amount;
+    if (a == null) return '-';
+    return symbol + (a == a.roundToDouble() ? a.toInt().toString() : a.toStringAsFixed(2));
+  }
+
+  /// Photo (or initials), name, booking id, Call / Message, and the
+  /// amount, date and visit type.
+  Widget _header(BuildContext context) {
+    final status = (appointmentStatus ?? '').trim();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      child: Column(children: [
+        GlassCard(
+          padding: const EdgeInsets.all(16),
+          child: Column(children: [
+            Row(children: [
+              PersonAvatar(name: name, imageUrl: fullImage, size: 76),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  if (status.isNotEmpty)
+                    Text(status.toUpperCase(),
+                        style: Clay.label(color: isCancelledStatus(status) ? Clay.red : Clay.accent)),
+                  Text('${name ?? ''}',
+                      maxLines: 2, overflow: TextOverflow.ellipsis, style: Clay.heading(26)),
+                  const SizedBox(height: 2),
+                  Text(
+                    getTranslated(context, AppString.information_booking_id).toString() + '$appointmentId',
+                    style: Clay.text(13.5, color: Clay.muted),
+                  ),
+                ]),
+              ),
+            ]),
+            const SizedBox(height: 14),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(
+                child: ClayButton(
+                  label: tr(context, AppString.info_call, 'Call'),
+                  tone: ClayTone.white,
+                  leading: const ClayIcon('call', size: 20),
+                  expand: true,
+                  onPressed: _showCallSheet,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ClayButton(
+                  label: tr(context, AppString.info_message, 'Message'),
+                  tone: ClayTone.white,
+                  icon: Icons.chat_bubble_outline_rounded,
+                  expand: true,
+                  onPressed: _openChat,
+                ),
+              ),
+            ]),
+            // Finds the patient's chat record for Message.
+            StreamBuilder<QuerySnapshot>(
+              stream: homeProvider.getStreamFireStoreSpecificUser(
+                  FirestoreConstants.pathUserCollection, 1, userId.toString()),
+              builder: (BuildContext context, AsyncSnapshot<QuerySnapshot> snapshot) {
+                if (snapshot.hasData && (snapshot.data?.docs.length ?? 0) > 0) {
+                  UserChat userChat = UserChat.fromDocument(snapshot.data!.docs[0]);
+                  body = {
+                    "peerId": userChat.id,
+                    "nickName": userChat.nickname,
+                    "peerAvatar": userChat.photoUrl,
+                    "token": userChat.token
+                  };
+                }
+                return const SizedBox.shrink();
+              },
+            ),
+          ]),
+        ),
+        const SizedBox(height: 12),
+        IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Expanded(
+              child: _infoTile(getTranslated(context, AppString.information_amount).toString(), _amountText()),
+            ),
+            const SizedBox(width: 10),
+            Expanded(child: _infoTile(getTranslated(context, AppString.information_date).toString(), date)),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _infoTile(
+                getTranslated(context, AppString.information_appointment).toString(),
+                [_cap(appointmentType ?? '-'), if ((appointment ?? '').isNotEmpty) _cap(appointment!)].join(' · '),
+              ),
+            ),
+          ]),
+        ),
+      ]),
+    );
+  }
+
   Future<BaseModel<DoctorStatusChange>> statusChangeRequest(
       String status) async {
     Map<String, dynamic> body = {"id": id, "status": status};
@@ -1204,8 +1133,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
       if (msg != null && msg.isNotEmpty) {
         OslerToast.success(context, msg);
       }
-    } catch (error, stacktrace) {
-      // print("Exception occur: $error stackTrace: $stacktrace");
+    } catch (error) {
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;
@@ -1224,8 +1152,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
           medicineReq.add(response.data![i].name.toString());
         }
       });
-    } catch (error, stacktrace) {
-      // print("Exception occur: $error stackTrace: $stacktrace");
+    } catch (error) {
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;
@@ -1264,6 +1191,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
         appointmentType = data.appointmentType;
         appointmentStatus = data.appointmentStatus;
         userId = data.userId;
+        _userFirebaseUid = data.user?.firebaseUid;
         pdf = data.pdf;
         reportImages
           ..clear()
@@ -1276,8 +1204,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
       });
       // Now that the patient's phone is known, load their Astra intake.
       _loadAstraFillData();
-    } catch (error, stacktrace) {
-      // print("Exception occur: $error stackTrace: $stacktrace");
+    } catch (error) {
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;
@@ -1294,7 +1221,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
       MaterialPageRoute(
         builder: (context) => DictateNotesScreen(
           patient: patient,
-          patientId: userId.toString(),
+          patientId: _astraPatientId,
           patientName: name ?? "Patient",
           patientPhone: phoneNo,
           appointmentId: id?.toString(),

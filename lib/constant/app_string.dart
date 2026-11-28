@@ -398,4 +398,38 @@ class AppString{
   static const String settings_delete_account = "settings_delete_account";
   static const String settings_account_section = "settings_account_section";
   static const String settings_video_call_desc = "settings_video_call_desc";
+
+  // Home (Today | Patients), patient page and Smart Prescribe.
+  static const String home_tab_today = "home_tab_today";
+  static const String home_tab_patients = "home_tab_patients";
+  static const String home_good_morning = "home_good_morning";
+  static const String home_good_afternoon = "home_good_afternoon";
+  static const String home_good_evening = "home_good_evening";
+  static const String home_visits_today = "home_visits_today";
+  static const String home_left_today = "home_left_today";
+  static const String home_all_done = "home_all_done";
+  static const String home_next = "home_next";
+  static const String home_in_minutes = "home_in_minutes";
+  static const String home_now = "home_now";
+  static const String home_start_visit = "home_start_visit";
+  static const String home_join_call = "home_join_call";
+  static const String home_swastu_noticed = "home_swastu_noticed";
+  static const String home_swastu_quiet = "home_swastu_quiet";
+  static const String home_see_all = "home_see_all";
+  static const String home_open = "home_open";
+  static const String home_coming_up = "home_coming_up";
+  static const String home_your_patients = "home_your_patients";
+  static const String home_search_patients = "home_search_patients";
+  static const String home_no_patients = "home_no_patients";
+  static const String home_last_visit = "home_last_visit";
+  static const String home_age = "home_age";
+  static const String home_video = "home_video";
+  static const String home_clinic = "home_clinic";
+  static const String info_smart_prescribe = "info_smart_prescribe";
+  static const String info_dictate_notes = "info_dictate_notes";
+  static const String info_call = "info_call";
+  static const String info_message = "info_message";
+  static const String rx_add_medicine = "rx_add_medicine";
+  static const String rx_clear_signature = "rx_clear_signature";
+  static const String rx_submit = "rx_submit";
 }

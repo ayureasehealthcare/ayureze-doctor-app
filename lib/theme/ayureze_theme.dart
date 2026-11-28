@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class AyurezeTheme {
   // Osler UI Kit Colors
@@ -32,12 +31,21 @@ class AyurezeTheme {
   static void updateThemeMode(bool value) => _isDark = value;
 
   // Semantic Colors - Light Definitions
-  static const Color lightCanvas = Color(0xFFE9EEE4);
-  static const Color lightSurface = Color(0xFFF7F8F2);
-  static const Color lightSurfaceMuted = Color(0xFFEFF3EA);
-  static const Color lightBorder = Color(0xFFD4DDCC);
-  static const Color lightTextPrimary = Color(0xFF203126);
-  static const Color lightTextSecondary = Color(0xFF607063);
+  // The warm AyurEze base shared with the patient app (see widgets/clay_ui.dart).
+  static const Color lightCanvas = Color(0xFFF6F1E8);
+  static const Color lightSurface = Color(0xFFFFFCF7);
+  static const Color lightSurfaceMuted = Color(0xFFF1EEE4);
+  static const Color lightBorder = Color(0xFFE9E2D3);
+  static const Color lightTextPrimary = Color(0xFF1D2722);
+  static const Color lightTextSecondary = Color(0xFF5F6B63);
+
+  /// Text in Inter, headings in Newsreader (bundled in assets/fonts).
+  static const String fontSans = 'Inter';
+  static const String fontSerif = 'Newsreader';
+
+  /// The raised green of the primary buttons and the edge under them.
+  static const Color clayGreen = Color(0xFF2F7A53);
+  static const Color clayEdge = Color(0xFF143B27);
 
   // Semantic Colors - Dark Definitions
   static const Color darkCanvas = Color(0xFF1A1A1A);
@@ -116,19 +124,20 @@ class AyurezeTheme {
       cardColor: lightSurface,
       dividerColor: lightBorder,
       shadowColor: const Color(0x16000000),
-      textTheme: GoogleFonts.nunitoTextTheme(
-        ThemeData.light().textTheme,
-      ).copyWith(
+      fontFamily: fontSans,
+      textTheme: ThemeData.light().textTheme.apply(fontFamily: fontSans).copyWith(
         headlineLarge: const TextStyle(
+          fontFamily: fontSerif,
           fontSize: 32,
-          height: 1.05,
-          fontWeight: FontWeight.w800,
+          height: 1.1,
+          fontWeight: FontWeight.w500,
           color: lightTextPrimary,
         ),
         headlineMedium: const TextStyle(
-          fontSize: 24,
+          fontFamily: fontSerif,
+          fontSize: 26,
           height: 1.15,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w500,
           color: lightTextPrimary,
         ),
         titleLarge: const TextStyle(
@@ -165,49 +174,74 @@ class AyurezeTheme {
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
-          fontSize: 22,
-          fontWeight: FontWeight.w800,
+          fontFamily: fontSerif,
+          fontSize: 24,
+          fontWeight: FontWeight.w500,
           color: lightTextPrimary,
         ),
       ),
+      // Glass cards: near-white, a bright rim, no tint.
       cardTheme: CardThemeData(
-        color: lightSurface,
+        color: const Color(0xF2FFFFFF),
         elevation: 0,
         margin: EdgeInsets.zero,
         surfaceTintColor: Colors.transparent,
+        shadowColor: const Color(0x221D4A36),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(28),
-          side: const BorderSide(color: lightBorder),
+          borderRadius: BorderRadius.circular(24),
+          side: const BorderSide(color: Colors.white, width: 1.2),
         ),
       ),
+      // Raised green primary: a darker edge below the face.
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: healingGreen100,
+          backgroundColor: clayGreen,
           foregroundColor: Colors.white,
-          minimumSize: const Size.fromHeight(56),
+          disabledBackgroundColor: const Color(0xFFB9C9BE),
+          minimumSize: const Size(64, 52),
+          elevation: 3,
+          shadowColor: clayEdge,
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.circular(18),
           ),
           textStyle: const TextStyle(
+            fontFamily: fontSans,
             fontSize: 15,
             fontWeight: FontWeight.w700,
           ),
         ),
       ),
+      // Glass secondary.
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          backgroundColor: lightSurface,
-          foregroundColor: lightTextPrimary,
-          minimumSize: const Size.fromHeight(56),
-          side: const BorderSide(color: lightBorder),
+          backgroundColor: Colors.white,
+          foregroundColor: const Color(0xFF1D4A36),
+          minimumSize: const Size(64, 52),
+          side: const BorderSide(color: Color(0xFFDDE3D9)),
+          elevation: 1,
+          shadowColor: const Color(0x331D4A36),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(18),
           ),
           textStyle: const TextStyle(
+            fontFamily: fontSans,
             fontSize: 15,
             fontWeight: FontWeight.w700,
           ),
         ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: const Color(0xFF1D4A36),
+          textStyle: const TextStyle(fontFamily: fontSans, fontWeight: FontWeight.w700),
+        ),
+      ),
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        backgroundColor: clayGreen,
+        foregroundColor: Colors.white,
+        elevation: 4,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -260,11 +294,11 @@ class AyurezeTheme {
 
   static BoxDecoration heroDecoration() {
     return BoxDecoration(
-      borderRadius: BorderRadius.circular(32),
+      borderRadius: BorderRadius.circular(28),
       gradient: const LinearGradient(
-        colors: [healingGreen50, healingGreen100],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
+        colors: [Color(0xFF3D9468), Color(0xFF22603F)],
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
       ),
       boxShadow: const [
         BoxShadow(
@@ -278,14 +312,14 @@ class AyurezeTheme {
 
   static BoxDecoration panelDecoration() {
     return BoxDecoration(
-      color: surface,
-      borderRadius: BorderRadius.circular(28),
-      border: Border.all(color: border),
+      color: _isDark ? surface : const Color(0xE6FFFFFF),
+      borderRadius: BorderRadius.circular(24),
+      border: Border.all(color: _isDark ? border : Colors.white, width: 1.2),
       boxShadow: const [
         BoxShadow(
-          color: Color(0x10000000),
+          color: Color(0x0F1D4A36),
           blurRadius: 18,
-          offset: Offset(0, 10),
+          offset: Offset(0, 6),
         ),
       ],
     );
@@ -321,9 +355,8 @@ class AyurezeTheme {
       cardColor: darkSurface,
       dividerColor: darkBorder,
       shadowColor: const Color(0x40000000),
-      textTheme: GoogleFonts.nunitoTextTheme(
-        ThemeData.dark().textTheme,
-      ).copyWith(
+      fontFamily: fontSans,
+      textTheme: ThemeData.dark().textTheme.apply(fontFamily: fontSans).copyWith(
         headlineLarge: const TextStyle(
           fontSize: 32,
           height: 1.05,

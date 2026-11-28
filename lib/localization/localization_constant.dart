@@ -50,3 +50,16 @@ Future<Locale> getLocale() async {
   String languageCode = SharedPreferenceHelper.getString(Preferences.current_language_code);
   return _locale(languageCode);
 }
+
+/// The translation for [key], or [fallback] when there is none (a key not
+/// yet translated, or no localisation above [context], as in widget tests).
+String tr(BuildContext context, String key, String fallback) {
+  final loc = Localizations.of<LanguageLocalization>(context, LanguageLocalization);
+  String? value;
+  try {
+    value = loc?.getTranslateValue(key);
+  } catch (_) {
+    value = null;
+  }
+  return (value == null || value.isEmpty) ? fallback : value;
+}

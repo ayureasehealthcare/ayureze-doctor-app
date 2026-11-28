@@ -160,7 +160,28 @@ flutter:
     - assets/images/
     - assets/icons/
     - assets/sounds/
+    - assets/swastu/
+    - assets/clay/
     - lib/localization/language/
+
+  # Inter for text and Newsreader for headings (the AyurEze look shared with
+  # the patient app). Bundled static instances, SIL OFL (licences alongside).
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-Bold.ttf
+          weight: 700
+    - family: Newsreader
+      fonts:
+        - asset: assets/fonts/Newsreader-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Newsreader-SemiBold.ttf
+          weight: 600
   # assets:
   #   - images/a_dot_burr.jpeg
   #   - images/a_dot_ham.jpeg
