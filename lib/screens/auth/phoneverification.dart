@@ -51,7 +51,6 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
     width = MediaQuery.of(context).size.width;
     height = MediaQuery.of(context).size.height;
     return Scaffold(
-      backgroundColor: AyurezeTheme.canvas,
       appBar: PreferredSize(
         preferredSize: Size(width * 0.05, height * 0.05),
         child: SafeArea(

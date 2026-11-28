@@ -175,7 +175,6 @@ class _ProfileScreen extends State<ProfileScreen> {
     height = MediaQuery.of(context).size.height;
 
     return Scaffold(
-      backgroundColor: AyurezeTheme.canvas,
       appBar: PreferredSize(
         preferredSize: Size(width! * 0.3, 220),
         child: SafeArea(

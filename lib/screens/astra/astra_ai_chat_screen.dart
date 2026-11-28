@@ -266,9 +266,7 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AyurezeTheme.canvas,
       appBar: AppBar(
-        backgroundColor: AyurezeTheme.canvas,
         elevation: 0,
         title: Row(
           children: [

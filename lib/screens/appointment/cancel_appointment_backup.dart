@@ -79,7 +79,7 @@ class _CancelAppointmentScreen extends State<CancelAppointmentScreen> {
       },
       child: RefreshIndicator(
         onRefresh: cancelAppointmentRequest,
-        child: Scaffold( backgroundColor: AyurezeTheme.canvas,
+        child: Scaffold(
           key: _scaffoldKey,
           drawer: const ModernDrawer(),
           appBar: PreferredSize(

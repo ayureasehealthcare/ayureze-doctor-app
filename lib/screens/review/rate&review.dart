@@ -71,10 +71,8 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
 
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: AyurezeTheme.canvas,
       drawer: const ModernDrawer(),
       appBar: AppBar(
-        backgroundColor: AyurezeTheme.canvas,
         elevation: 0,
         iconTheme: IconThemeData(color: AyurezeTheme.iconPrimary),
         title: Text(

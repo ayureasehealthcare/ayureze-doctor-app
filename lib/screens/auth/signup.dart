@@ -96,7 +96,6 @@ class _CreateAccountState extends State<CreateAccount> {
     height = MediaQuery.of(context).size.height;
 
     return Scaffold(
-      backgroundColor: AyurezeTheme.canvas,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,

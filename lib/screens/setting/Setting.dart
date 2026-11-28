@@ -56,9 +56,7 @@ class _SettingScreenState extends State<SettingScreen> {
         SharedPreferenceHelper.getInt(Preferences.subscription_status) == 1;
 
     return Scaffold(
-      backgroundColor: AyurezeTheme.canvas,
       appBar: AppBar(
-        backgroundColor: AyurezeTheme.canvas,
         leading: IconButton(
           icon: Icon(
             AppIcons.back,

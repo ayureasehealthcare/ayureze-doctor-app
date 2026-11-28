@@ -40,9 +40,7 @@ class _ChangePasswordState extends State<ChangePassword> {
     height = MediaQuery.of(context).size.height;
 
     return Scaffold(
-      backgroundColor: AyurezeTheme.canvas,
       appBar: AppBar(
-        backgroundColor: AyurezeTheme.canvas,
         leading: IconButton(
           icon: Icon(
             AppIcons.back,

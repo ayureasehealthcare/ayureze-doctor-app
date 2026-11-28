@@ -100,7 +100,6 @@ class _SignInState extends State<SignIn> {
     height = MediaQuery.of(context).size.height;
 
     return Scaffold(
-      backgroundColor: AyurezeTheme.canvas,
       body: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () {

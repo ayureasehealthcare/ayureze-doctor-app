@@ -80,10 +80,8 @@ class _PaymentScreen extends State<PaymentScreen> {
         color: AyurezeTheme.forestDeep,
         child: Scaffold(
           key: _scaffoldKey,
-          backgroundColor: AyurezeTheme.canvas,
           drawer: const ModernDrawer(),
           appBar: AppBar(
-            backgroundColor: AyurezeTheme.canvas,
             title: Text(
               getTranslated(context, AppString.payment_title).toString(),
               style: TextStyle(

@@ -1,33 +1,36 @@
+import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
 
 class AyurezeTheme {
   // Osler UI Kit Colors
-  static const Color oslerGray100 = Color(0xFF111A14);
-  static const Color oslerGray50 = Color(0xFF849087);
-  static const Color oslerGray10 = Color(0xFFF5F5F5);
+  // The AyurEze palette (the same values as Clay in widgets/clay_ui.dart):
+  // forest greens, brass/orange accents, a warm red, warm greys. The old
+  // Osler names stay so every screen picks the palette up from here.
+  static const Color oslerGray100 = Color(0xFF1D2722); // ink
+  static const Color oslerGray50 = Color(0xFF6A756E); // muted
+  static const Color oslerGray10 = Color(0xFFF1EEE4);
 
-  static const Color healingGreen100 =
-      Color(0xFF0F2916); // Deep Botanical Forest Green
-  static const Color healingGreen50 =
-      Color(0xFF10B981); // Premium Healing Emerald Green
-  static const Color healingGreen10 =
-      Color(0xFFE6F7F0); // Soft Sage Mint Accent
+  static const Color healingGreen100 = Color(0xFF1D4A36); // forest deep
+  static const Color healingGreen50 = Color(0xFF2F7A53); // clay green
+  static const Color healingGreen10 = Color(0xFFEAF3EC); // mint
 
-  static const Color remoteRed100 = Color(0xFF4C050B);
-  static const Color remoteRed50 = Color(0xFFF43F5E);
-  static const Color remoteRed10 = Color(0xFFFFE4E7);
+  static const Color remoteRed100 = Color(0xFF8A2C26);
+  static const Color remoteRed50 = Color(0xFFC2413A);
+  static const Color remoteRed10 = Color(0xFFFBE7E5);
 
-  static const Color sunshineYellow100 = Color(0xFF422006);
-  static const Color sunshineYellow50 = Color(0xFFF59E0B);
-  static const Color sunshineYellow10 = Color(0xFFFEF9C3);
+  // Pending / warning: brass and orange.
+  static const Color sunshineYellow100 = Color(0xFF8A4A1F);
+  static const Color sunshineYellow50 = Color(0xFFF08A4B);
+  static const Color sunshineYellow10 = Color(0xFFFDEBDD);
 
-  static const Color caringViolet100 = Color(0xFF311065);
-  static const Color caringViolet50 = Color(0xFF8B5CF6);
-  static const Color caringViolet10 = Color(0xFFEDE9FE);
+  // No violet or blue in the AyurEze look: brass and forest instead.
+  static const Color caringViolet100 = Color(0xFF8A4A1F);
+  static const Color caringViolet50 = Color(0xFFB4602B);
+  static const Color caringViolet10 = Color(0xFFF8EADF);
 
-  static const Color connectivityBlue100 = Color(0xFF172554);
-  static const Color connectivityBlue50 = Color(0xFF3B82F6);
-  static const Color connectivityBlue10 = Color(0xFFEFF6FF);
+  static const Color connectivityBlue100 = Color(0xFF1D4A36);
+  static const Color connectivityBlue50 = Color(0xFF2F7A53);
+  static const Color connectivityBlue10 = Color(0xFFEAF3EC);
 
   // Private state for dynamic theme support
   static bool _isDark = false;
@@ -35,7 +38,7 @@ class AyurezeTheme {
 
   // Semantic Colors - Light Definitions
   // The warm AyurEze base shared with the patient app (see widgets/clay_ui.dart).
-  static const Color lightCanvas = Color(0xFFF6F1E8);
+  static const Color lightCanvas = Color(0xFFF7F2E9);
   static const Color lightSurface = Color(0xFFFFFCF7);
   static const Color lightSurfaceMuted = Color(0xFFF1EEE4);
   static const Color lightBorder = Color(0xFFE9E2D3);
@@ -119,16 +122,241 @@ class AyurezeTheme {
       surface: lightSurface,
     ).copyWith(
       onPrimary: Colors.white,
+      primaryContainer: healingGreen10,
+      onPrimaryContainer: healingGreen100,
+      secondary: caringViolet50,
       onSecondary: Colors.white,
+      secondaryContainer: sunshineYellow10,
+      onSecondaryContainer: sunshineYellow100,
+      tertiary: sunshineYellow50,
+      onTertiary: Colors.white,
+      surface: lightSurface,
       onSurface: lightTextPrimary,
+      onSurfaceVariant: lightTextSecondary,
+      surfaceContainerLowest: Colors.white,
+      surfaceContainerLow: lightSurface,
+      surfaceContainer: lightSurface,
+      surfaceContainerHigh: lightSurface,
+      surfaceContainerHighest: lightSurfaceMuted,
+      surfaceTint: Colors.transparent,
+      outline: const Color(0xFFDDE3D9),
+      outlineVariant: lightBorder,
       error: remoteRed50,
       onError: Colors.white,
     );
 
+    final round = BorderRadius.circular(24);
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
-      scaffoldBackgroundColor: lightCanvas,
+      // Pages are transparent: every page route paints the warm mesh behind
+      // its page (see ClayPageTransitionsBuilder), as on the home screen.
+      scaffoldBackgroundColor: Colors.transparent,
+      canvasColor: lightSurface,
+      pageTransitionsTheme: const PageTransitionsTheme(builders: {
+        TargetPlatform.android: ClayPageTransitionsBuilder(),
+        TargetPlatform.iOS: ClayPageTransitionsBuilder(),
+        TargetPlatform.linux: ClayPageTransitionsBuilder(),
+        TargetPlatform.macOS: ClayPageTransitionsBuilder(),
+        TargetPlatform.windows: ClayPageTransitionsBuilder(),
+        TargetPlatform.fuchsia: ClayPageTransitionsBuilder(),
+      }),
+      iconTheme: const IconThemeData(color: healingGreen100, size: 22),
+      primaryIconTheme: const IconThemeData(color: Colors.white, size: 22),
+      dividerTheme:
+          const DividerThemeData(color: lightBorder, thickness: 1, space: 24),
+      listTileTheme: const ListTileThemeData(
+        iconColor: healingGreen100,
+        textColor: lightTextPrimary,
+        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(18))),
+        titleTextStyle: TextStyle(
+            fontFamily: fontSans,
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            color: lightTextPrimary),
+        subtitleTextStyle: TextStyle(
+            fontFamily: fontSans, fontSize: 13, color: lightTextSecondary),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: lightSurface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 6,
+        shadowColor: const Color(0x331D4A36),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(28),
+          side: const BorderSide(color: Colors.white, width: 1.4),
+        ),
+        titleTextStyle: const TextStyle(
+            fontFamily: fontSerif,
+            fontSize: 22,
+            fontWeight: FontWeight.w500,
+            color: lightTextPrimary),
+        contentTextStyle: const TextStyle(
+            fontFamily: fontSans,
+            fontSize: 14.5,
+            height: 1.4,
+            color: lightTextSecondary),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: lightSurface,
+        modalBackgroundColor: lightSurface,
+        surfaceTintColor: Colors.transparent,
+        showDragHandle: false,
+        dragHandleColor: lightBorder,
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: healingGreen100,
+        actionTextColor: const Color(0xFFFFD9B8),
+        elevation: 4,
+        insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        contentTextStyle: const TextStyle(
+            fontFamily: fontSans,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: Colors.white),
+      ),
+      tabBarTheme: TabBarThemeData(
+        labelColor: Colors.white,
+        unselectedLabelColor: lightTextSecondary,
+        indicatorSize: TabBarIndicatorSize.tab,
+        dividerColor: Colors.transparent,
+        indicator: BoxDecoration(
+          gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFF3D9468), Color(0xFF22603F)]),
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: const [
+            BoxShadow(color: clayEdge, offset: Offset(0, 3)),
+          ],
+        ),
+        labelStyle: const TextStyle(
+            fontFamily: fontSans, fontSize: 13.5, fontWeight: FontWeight.w700),
+        unselectedLabelStyle: const TextStyle(
+            fontFamily: fontSans, fontSize: 13.5, fontWeight: FontWeight.w600),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((s) =>
+            s.contains(WidgetState.selected) ? Colors.white : Colors.white),
+        trackColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? clayGreen : lightBorder),
+        trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
+      ),
+      checkboxTheme: CheckboxThemeData(
+        fillColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? clayGreen : Colors.white),
+        checkColor: WidgetStateProperty.all(Colors.white),
+        side: const BorderSide(color: Color(0xFFC9D2C6), width: 1.5),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+      ),
+      radioTheme: RadioThemeData(
+        fillColor: WidgetStateProperty.resolveWith((s) =>
+            s.contains(WidgetState.selected)
+                ? clayGreen
+                : const Color(0xFFB9C4B8)),
+      ),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        color: clayGreen,
+        linearTrackColor: healingGreen10,
+        circularTrackColor: Colors.transparent,
+      ),
+      textSelectionTheme: const TextSelectionThemeData(
+        cursorColor: healingGreen100,
+        selectionColor: Color(0x552F7A53),
+        selectionHandleColor: clayGreen,
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: lightSurface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 4,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        textStyle: const TextStyle(
+            fontFamily: fontSans, fontSize: 14, color: lightTextPrimary),
+      ),
+      drawerTheme: const DrawerThemeData(
+        backgroundColor: lightCanvas,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.horizontal(right: Radius.circular(28))),
+      ),
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: lightSurface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: round),
+        headerBackgroundColor: healingGreen100,
+        headerForegroundColor: Colors.white,
+        headerHeadlineStyle: const TextStyle(
+            fontFamily: fontSerif, fontSize: 28, fontWeight: FontWeight.w500),
+        dayStyle: const TextStyle(fontFamily: fontSans, fontSize: 14),
+        todayBorder: const BorderSide(color: clayGreen),
+        todayForegroundColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? Colors.white : clayGreen),
+        dayBackgroundColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? clayGreen : null),
+        yearBackgroundColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? clayGreen : null),
+        cancelButtonStyle:
+            TextButton.styleFrom(foregroundColor: lightTextSecondary),
+        confirmButtonStyle:
+            TextButton.styleFrom(foregroundColor: healingGreen100),
+      ),
+      timePickerTheme: TimePickerThemeData(
+        backgroundColor: lightSurface,
+        shape: RoundedRectangleBorder(borderRadius: round),
+        dialBackgroundColor: healingGreen10,
+        dialHandColor: clayGreen,
+        hourMinuteColor: WidgetStateColor.resolveWith((s) =>
+            s.contains(WidgetState.selected)
+                ? healingGreen10
+                : lightSurfaceMuted),
+        hourMinuteTextColor: healingGreen100,
+        dayPeriodColor: WidgetStateColor.resolveWith((s) =>
+            s.contains(WidgetState.selected)
+                ? healingGreen10
+                : Colors.transparent),
+        dayPeriodTextColor: healingGreen100,
+        entryModeIconColor: healingGreen100,
+        cancelButtonStyle:
+            TextButton.styleFrom(foregroundColor: lightTextSecondary),
+        confirmButtonStyle:
+            TextButton.styleFrom(foregroundColor: healingGreen100),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith((s) =>
+              s.contains(WidgetState.selected) ? clayGreen : Colors.white),
+          foregroundColor: WidgetStateProperty.resolveWith((s) =>
+              s.contains(WidgetState.selected)
+                  ? Colors.white
+                  : healingGreen100),
+          side: WidgetStateProperty.all(
+              const BorderSide(color: Color(0xFFDDE3D9))),
+          textStyle: WidgetStateProperty.all(const TextStyle(
+              fontFamily: fontSans, fontWeight: FontWeight.w700)),
+        ),
+      ),
+      expansionTileTheme: const ExpansionTileThemeData(
+        iconColor: healingGreen100,
+        collapsedIconColor: lightTextSecondary,
+        textColor: lightTextPrimary,
+        collapsedTextColor: lightTextPrimary,
+        shape: Border(),
+        collapsedShape: Border(),
+      ),
+      tooltipTheme: TooltipThemeData(
+        decoration: BoxDecoration(
+            color: healingGreen100, borderRadius: BorderRadius.circular(10)),
+        textStyle: const TextStyle(
+            fontFamily: fontSans, fontSize: 12.5, color: Colors.white),
+      ),
+      badgeTheme: const BadgeThemeData(
+          backgroundColor: sunshineYellow50, textColor: Colors.white),
       cardColor: lightSurface,
       dividerColor: lightBorder,
       shadowColor: const Color(0x16000000),
@@ -176,12 +404,14 @@ class AyurezeTheme {
                 ),
               ),
       appBarTheme: const AppBarTheme(
-        backgroundColor: lightCanvas,
+        backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         foregroundColor: lightTextPrimary,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
+        iconTheme: IconThemeData(color: healingGreen100, size: 22),
+        actionsIconTheme: IconThemeData(color: healingGreen100, size: 22),
         titleTextStyle: TextStyle(
           fontFamily: fontSerif,
           fontSize: 24,
@@ -256,8 +486,22 @@ class AyurezeTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: lightSurface,
-        hintStyle: const TextStyle(color: lightTextSecondary),
-        labelStyle: const TextStyle(color: lightTextSecondary),
+        hintStyle: const TextStyle(
+            fontFamily: fontSans, color: Color(0xFF8A948D), fontSize: 14.5),
+        labelStyle: const TextStyle(
+            fontFamily: fontSans, color: lightTextSecondary, fontSize: 14.5),
+        floatingLabelStyle: const TextStyle(
+            fontFamily: fontSans, color: healingGreen100, fontSize: 14.5),
+        prefixIconColor: lightTextSecondary,
+        suffixIconColor: lightTextSecondary,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(20),
+          borderSide: const BorderSide(color: lightBorder),
+        ),
+        disabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(20),
+          borderSide: const BorderSide(color: lightBorder),
+        ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 18,
           vertical: 18,
@@ -279,22 +523,27 @@ class AyurezeTheme {
           borderSide: const BorderSide(color: remoteRed50, width: 1.4),
         ),
       ),
+      // Chips like ClayChip: white glass, mint when selected.
       chipTheme: ChipThemeData(
-        backgroundColor: healingGreen10,
+        backgroundColor: const Color(0xD9FFFFFF),
         disabledColor: lightSurfaceMuted,
-        selectedColor: healingGreen50,
-        secondarySelectedColor: healingGreen50,
+        selectedColor: healingGreen10,
+        secondarySelectedColor: healingGreen10,
+        checkmarkColor: healingGreen100,
+        iconTheme: const IconThemeData(color: healingGreen100, size: 16),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         labelStyle: const TextStyle(
+          fontFamily: fontSans,
           color: healingGreen100,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
         ),
         secondaryLabelStyle: const TextStyle(
+          fontFamily: fontSans,
           color: healingGreen100,
           fontWeight: FontWeight.w700,
         ),
         brightness: Brightness.light,
-        side: BorderSide.none,
+        side: const BorderSide(color: Colors.white),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(999),
         ),

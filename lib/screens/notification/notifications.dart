@@ -46,9 +46,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     return Scaffold(
       key: _scaffoldKey,
       drawer: const ModernDrawer(),
-      backgroundColor: AyurezeTheme.canvas,
       appBar: AppBar(
-        backgroundColor: AyurezeTheme.canvas,
         leading: IconButton(
           onPressed: () {
             Navigator.pop(context);

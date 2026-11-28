@@ -98,10 +98,8 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
 
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: AyurezeTheme.canvas,
       drawer: const ModernDrawer(),
       appBar: AppBar(
-        backgroundColor: AyurezeTheme.canvas,
         elevation: 0,
         iconTheme: IconThemeData(color: AyurezeTheme.iconPrimary),
         title: Text(

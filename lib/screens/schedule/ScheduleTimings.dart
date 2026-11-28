@@ -67,9 +67,7 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
     height = MediaQuery.of(context).size.height;
 
     return Scaffold(
-      backgroundColor: AyurezeTheme.canvas,
       appBar: AppBar(
-        backgroundColor: AyurezeTheme.canvas,
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios, color: AyurezeTheme.forestDeep, size: 20),
           onPressed: () => Navigator.pop(context),

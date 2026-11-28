@@ -555,7 +555,6 @@ class ChatPageState extends State<ChatPage> {
     return Scaffold(
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: ColorConstants.greyColor2,
         title: Text(
           this.peerNickname ?? '',
           style: const TextStyle(color: ColorConstants.primaryColor),

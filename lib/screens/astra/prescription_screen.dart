@@ -397,11 +397,9 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Clay.base,
       appBar: AppBar(
         title: Text("Prescription for ${widget.patientName}",
             style: Clay.heading(21)),
-        backgroundColor: Clay.base,
         surfaceTintColor: Colors.transparent,
         foregroundColor: Clay.deep,
         elevation: 0,

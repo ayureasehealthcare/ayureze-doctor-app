@@ -204,7 +204,6 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text('Visit notes: ${widget.patientName}'),
-        backgroundColor: AyurezeTheme.canvas,
         foregroundColor: AyurezeTheme.textPrimary,
         elevation: 0,
       ),

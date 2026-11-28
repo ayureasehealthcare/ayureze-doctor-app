@@ -224,9 +224,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
     height = MediaQuery.of(context).size.height;
 
     return Scaffold(
-      backgroundColor: Clay.base,
       appBar: AppBar(
-        backgroundColor: Clay.base,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(

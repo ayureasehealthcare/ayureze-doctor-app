@@ -443,7 +443,6 @@ class _ProfessionalRegistrationScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AyurezeTheme.canvas,
       appBar: AppBar(
         title: Text("Clinical Profile",
             style: TextStyle(

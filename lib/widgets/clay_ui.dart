@@ -689,3 +689,28 @@ class ClaySectionTitle extends StatelessWidget {
     );
   }
 }
+
+/// Page routes paint the warm mesh behind their page, so every screen gets
+/// the home screen's background (pages themselves are transparent).
+class ClayPageTransitionsBuilder extends PageTransitionsBuilder {
+  const ClayPageTransitionsBuilder();
+
+  static const _android = ZoomPageTransitionsBuilder();
+  static const _ios = CupertinoPageTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+      PageRoute<T> route,
+      BuildContext context,
+      Animation<double> animation,
+      Animation<double> secondaryAnimation,
+      Widget child) {
+    final platform = Theme.of(context).platform;
+    final base =
+        platform == TargetPlatform.iOS || platform == TargetPlatform.macOS
+            ? _ios
+            : _android;
+    return base.buildTransitions(route, context, animation, secondaryAnimation,
+        ClayBackground(child: child));
+  }
+}

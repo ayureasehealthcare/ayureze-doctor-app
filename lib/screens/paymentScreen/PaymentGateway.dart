@@ -152,10 +152,8 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
     flutterWave = SharedPreferenceHelper.getInt(Preferences.FlutterWave);
 
     return Scaffold(
-      backgroundColor: AyurezeTheme.canvas,
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: AyurezeTheme.canvas,
         elevation: 0,
         title: Text(
           getTranslated(context, AppString.payment_method_heading).toString(),
