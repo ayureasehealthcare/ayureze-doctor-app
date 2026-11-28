@@ -1143,7 +1143,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                               patientName: name ?? "Patient",
                                               patientPhone: phoneNo,
                                               doctorId: SharedPreferenceHelper.doctorIdOrNull(),
-                                              prescriptionId: id?.toString(),
+                                              appointmentId: id?.toString(),
                                               astraFillData: _astraFillData,
                                             ),
                                           ),

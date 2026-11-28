@@ -10,6 +10,7 @@ import 'package:doctro/widgets/osler_modal.dart';
 import 'package:doctro/widgets/osler_alert.dart';
 import 'package:doctro/constant/preferences.dart';
 import 'package:doctro/widgets/astra_fill_display.dart';
+import 'package:doctro/screens/astra/prescription_submit.dart';
 import 'dart:async';
 import 'dart:typed_data';
 import 'dart:convert';
@@ -20,7 +21,13 @@ class PrescriptionScreen extends StatefulWidget {
   final String patientName;
   final String? patientPhone;
   final String? doctorId;
+
+  /// An id Astra issued for an existing prescription (`PRES-...`). Leave it
+  /// empty for a new one: the screen creates it in Astra before sending.
   final String? prescriptionId;
+
+  /// The appointment this prescription is for, sent as its consultation.
+  final String? appointmentId;
   final Map<String, dynamic>? astraFillData;
 
   /// Items the doctor kept from a dictated note (formulary items only).
@@ -37,6 +44,7 @@ class PrescriptionScreen extends StatefulWidget {
     this.patientPhone,
     this.doctorId,
     this.prescriptionId,
+    this.appointmentId,
     this.astraFillData,
     this.initialMedicines,
     this.initialDiagnosis,
@@ -49,6 +57,14 @@ class PrescriptionScreen extends StatefulWidget {
 class _PrescriptionScreenState extends State<PrescriptionScreen> {
   final _diagnosisController = TextEditingController();
   final AstraApiService _astraApiService = AstraApiService();
+
+  /// Kept for the life of the screen, so a retry reuses the prescription
+  /// already created in Astra instead of creating another.
+  late final PrescriptionSubmitter _submitter = PrescriptionSubmitter(
+    create: _astraApiService.createPrescription,
+    execute: _astraApiService.executePrescriptionWorkflow,
+    existingPrescriptionId: widget.prescriptionId,
+  );
   
   List<Map<String, dynamic>> _medicines = [];
   bool _isLoading = false;
@@ -270,24 +286,34 @@ const SizedBox(height: 10),
       }
 
       bool allHaveShopify = _medicines.every((m) => m['shopify_variant_id'] != null && m['shopify_variant_id'].toString().isNotEmpty);
-      
-      final payload = {
-        "prescription_id": (widget.prescriptionId != null && widget.prescriptionId!.trim().isNotEmpty)
-            ? widget.prescriptionId!.trim()
-            : "draft_${DateTime.now().millisecondsSinceEpoch}",
+      const lifestyleAdvice = "Rest and hydration";
+
+      // Astra needs the prescription to exist before the workflow runs:
+      // create it, then run the workflow on the id Astra returns.
+      final createBody = buildCreatePrescriptionBody(
+        patientId: widget.patientId,
+        patientName: widget.patientName,
+        patientPhone: widget.patientPhone,
+        doctorId: doctorId,
+        appointmentId: widget.appointmentId,
+        diagnosis: _diagnosisController.text,
+        medicines: _medicines,
+        lifestyleAdvice: lifestyleAdvice,
+      );
+      final workflowBody = {
         "doctor_id": doctorId,
         "patient_id": widget.patientId,
         "patient_name": widget.patientName,
         "patient_phone": widget.patientPhone,
         "diagnosis": _diagnosisController.text,
         "medicines": _medicines,
-        "lifestyle_advice": "Rest and hydration", 
+        "lifestyle_advice": lifestyleAdvice,
         "auto_process": true,
         "create_shopify_cart": allHaveShopify,
         "signature_image": base64Encode(_signatureBytes!),
       };
 
-      await _astraApiService.executePrescriptionWorkflow(payload);
+      await _submitter.submit(createBody: createBody, workflowBody: workflowBody);
       
       if (!mounted) return;
 
@@ -306,19 +332,7 @@ const SizedBox(height: 10),
       
       Navigator.pop(context);
     } catch (e) {
-      final String err = e.toString();
-      String message = err
-          .replaceFirst('Exception: ', '')
-          .replaceFirst('AstraApiException: ', '')
-          .trim();
-      if (message.isEmpty) {
-        message = "Submission failed. Please try again.";
-      }
-      if (err.contains("Doctor ID missing")) {
-        message = "Doctor session missing. Please login again.";
-      } else if (err.contains("unreachable") || err.contains("Network error") || err.contains("connection") || err.contains("timeout")) {
-        message = "Astra server unreachable. Check internet/VPN and retry.";
-      }
+      final String message = prescriptionSubmitErrorMessage(e);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(message)),

@@ -189,7 +189,7 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
                   patientId: widget.patientId,
                   patientName: widget.patientName,
                   patientPhone: widget.patientPhone,
-                  prescriptionId: widget.appointmentId,
+                  appointmentId: widget.appointmentId,
                   initialMedicines: items,
                   initialDiagnosis: diagnosis,
                 ),
