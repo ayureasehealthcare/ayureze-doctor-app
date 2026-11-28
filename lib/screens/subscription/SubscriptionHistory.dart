@@ -64,7 +64,8 @@ class _SubscriptionHistoryState extends State<SubscriptionHistory> {
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
               return Center(
-                child: CircularProgressIndicator(color: AyurezeTheme.forestDeep),
+                child:
+                    CircularProgressIndicator(color: AyurezeTheme.forestDeep),
               );
             }
 
@@ -122,7 +123,7 @@ class _SubscriptionHistoryState extends State<SubscriptionHistory> {
           const Text(
             "Review every clinic subscription in one place.",
             style: TextStyle(
- fontFamily: AyurezeTheme.fontSerif,
+              fontFamily: AyurezeTheme.fontSerif,
               color: Colors.white,
               fontSize: 26,
               height: 1.1,
@@ -230,9 +231,13 @@ class _SubscriptionHistoryState extends State<SubscriptionHistory> {
               ),
               OslerTag(
                 label: statusActive
-                    ? getTranslated(context, AppString.subscription_active_button).toString()
-                    : getTranslated(context, AppString.subscription_expired).toString(),
-                style: statusActive ? OslerTagStyle.success : OslerTagStyle.danger,
+                    ? getTranslated(
+                            context, AppString.subscription_active_button)
+                        .toString()
+                    : getTranslated(context, AppString.subscription_expired)
+                        .toString(),
+                style:
+                    statusActive ? OslerTagStyle.success : OslerTagStyle.danger,
               ),
             ],
           ),
@@ -337,4 +342,3 @@ class _SubscriptionHistoryState extends State<SubscriptionHistory> {
     setState(() {});
   }
 }
-

@@ -129,7 +129,8 @@ class PaypalPaymentState extends State<PaypalPayment> {
         ),
       ),
       body: const Center(
-          child: CircularProgressIndicator(color: AyurezeTheme.sunshineYellow50)),
+          child:
+              CircularProgressIndicator(color: AyurezeTheme.sunshineYellow50)),
     );
   }
 }

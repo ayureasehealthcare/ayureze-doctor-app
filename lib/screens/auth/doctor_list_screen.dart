@@ -33,8 +33,9 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
   void _filterDoctors(String query) {
     setState(() {
       _filteredDoctors = _doctors
-          .where((doc) => doc.name!.toLowerCase().contains(query.toLowerCase()) || 
-                          doc.uniqueId!.toLowerCase().contains(query.toLowerCase()))
+          .where((doc) =>
+              doc.name!.toLowerCase().contains(query.toLowerCase()) ||
+              doc.uniqueId!.toLowerCase().contains(query.toLowerCase()))
           .toList();
     });
   }
@@ -100,8 +101,7 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
                 Text(doc.name ?? "Unknown",
                     style: Clay.text(16, weight: FontWeight.w700)),
                 const SizedBox(height: 3),
-                Text(doc.uniqueId ?? "ID: ---",
-                    style: Clay.label(size: 11.5)),
+                Text(doc.uniqueId ?? "ID: ---", style: Clay.label(size: 11.5)),
                 const SizedBox(height: 3),
                 Text(doc.treatmentName ?? "General",
                     style: Clay.text(13.5, color: Clay.muted)),

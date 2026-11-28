@@ -741,7 +741,8 @@ class _ProfessionalRegistrationScreenState
                   OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
               errorBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
-                  borderSide: const BorderSide(color: AyurezeTheme.remoteRed50)),
+                  borderSide:
+                      const BorderSide(color: AyurezeTheme.remoteRed50)),
             ),
             validator: (value) =>
                 value == null || value.isEmpty ? "Required" : null,
@@ -784,7 +785,8 @@ class _ProfessionalRegistrationScreenState
           const Divider(height: 20),
           _buildSummaryRow(Icons.cake_rounded, "DOB", _dobController.text),
           const Divider(height: 20),
-          _buildSummaryRow(Icons.wc_rounded, "Gender", _genderSelect ?? "Not selected"),
+          _buildSummaryRow(
+              Icons.wc_rounded, "Gender", _genderSelect ?? "Not selected"),
         ],
       ),
     );

@@ -61,7 +61,6 @@ import 'screens/profile/profile.dart' hide Container;
 import 'screens/review/rate&review.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
-
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   bool firebaseInitialized = false;
@@ -80,10 +79,10 @@ Future<void> main() async {
     }
   }
 
-  final String supabaseUrl =
-      getEnvSafe('SUPABASE_URL') ?? const String.fromEnvironment('SUPABASE_URL');
-  final String supabaseAnonKey =
-      getEnvSafe('SUPABASE_ANON_KEY') ?? const String.fromEnvironment('SUPABASE_ANON_KEY');
+  final String supabaseUrl = getEnvSafe('SUPABASE_URL') ??
+      const String.fromEnvironment('SUPABASE_URL');
+  final String supabaseAnonKey = getEnvSafe('SUPABASE_ANON_KEY') ??
+      const String.fromEnvironment('SUPABASE_ANON_KEY');
 
   if (supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty) {
     try {
@@ -95,9 +94,10 @@ Future<void> main() async {
       debugPrint("Supabase initialization failed: $e");
     }
   } else {
-    debugPrint("Supabase not initialized: missing SUPABASE_URL or SUPABASE_ANON_KEY.");
+    debugPrint(
+        "Supabase not initialized: missing SUPABASE_URL or SUPABASE_ANON_KEY.");
   }
-  
+
   // Use a safer initialization sequence
   SharedPreferences? _prefs;
   try {
@@ -109,9 +109,10 @@ Future<void> main() async {
 
   // Initialize Firebase but don't let it hang the whole app
   try {
-    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform);
     firebaseInitialized = true;
-    
+
     // Show data-only messages (e.g. calls) while in the background/killed.
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
 
@@ -126,19 +127,21 @@ Future<void> main() async {
   if (kDebugMode) {
     HttpOverrides.global = new MyHttpOverrides();
   }
-  
+
   if (Platform.isAndroid && _prefs != null) {
     try {
-      await SharedPreferenceHelper.setString(Preferences.device_platform, "Android");
+      await SharedPreferenceHelper.setString(
+          Preferences.device_platform, "Android");
     } catch (e) {
       debugPrint("Failed to store device platform: $e");
     }
   }
 
   if (_prefs == null) {
-    debugPrint("CRITICAL: SharedPreferences failed to initialize. Starting with empty prefs.");
+    debugPrint(
+        "CRITICAL: SharedPreferences failed to initialize. Starting with empty prefs.");
     // Ideally we should show an error screen, but for now we'll try to continue
-    _prefs = await SharedPreferences.getInstance(); 
+    _prefs = await SharedPreferences.getInstance();
   }
 
   runApp(MyApp(prefs: _prefs!, firebaseInitialized: firebaseInitialized));
@@ -160,7 +163,9 @@ class MyHttpOverrides extends HttpOverrides {
 class MyApp extends StatefulWidget {
   final SharedPreferences prefs;
   final bool firebaseInitialized;
-  const MyApp({Key? key, required this.prefs, required this.firebaseInitialized}) : super(key: key);
+  const MyApp(
+      {Key? key, required this.prefs, required this.firebaseInitialized})
+      : super(key: key);
 
   _MyAppState createState() => _MyAppState();
 
@@ -515,69 +520,70 @@ class _MyAppState extends State<MyApp> {
               ),
             ],
             child: Consumer<ThemeProvider>(
-                builder: (context, themeProvider, child) {
-                  return MaterialApp(
-                    themeMode: ThemeMode.light,
-                    navigatorKey: navigatorKey,
-                    title: "Ayureze",
-                    debugShowCheckedModeBanner: false,
-                    theme: themeProvider.theme,
-                    home: SharedPreferenceHelper.hasDoctroSession()
-                        ? LoginHomeScreen(chat: "")
-                        : SignIn(),
-                    locale: _locale,
-              supportedLocales: [
-                Locale(ENGLISH, 'US'),
-                // Locale(ARABIC, 'AE'),
-              ],
-              localizationsDelegates: [
-                LanguageLocalization.delegate,
-                GlobalMaterialLocalizations.delegate,
-                GlobalWidgetsLocalizations.delegate,
-                GlobalCupertinoLocalizations.delegate,
-              ],
-              localeResolutionCallback: (deviceLocal, supportedLocales) {
-                if (deviceLocal == null) {
-                  return supportedLocales.first;
-                }
-                for (var local in supportedLocales) {
-                  if (local.languageCode == deviceLocal.languageCode &&
-                      local.countryCode == deviceLocal.countryCode) {
-                    return deviceLocal;
-                  }
-                }
-                return supportedLocales.first;
+              builder: (context, themeProvider, child) {
+                return MaterialApp(
+                  themeMode: ThemeMode.light,
+                  navigatorKey: navigatorKey,
+                  title: "Ayureze",
+                  debugShowCheckedModeBanner: false,
+                  theme: themeProvider.theme,
+                  home: SharedPreferenceHelper.hasDoctroSession()
+                      ? LoginHomeScreen(chat: "")
+                      : SignIn(),
+                  locale: _locale,
+                  supportedLocales: [
+                    Locale(ENGLISH, 'US'),
+                    // Locale(ARABIC, 'AE'),
+                  ],
+                  localizationsDelegates: [
+                    LanguageLocalization.delegate,
+                    GlobalMaterialLocalizations.delegate,
+                    GlobalWidgetsLocalizations.delegate,
+                    GlobalCupertinoLocalizations.delegate,
+                  ],
+                  localeResolutionCallback: (deviceLocal, supportedLocales) {
+                    if (deviceLocal == null) {
+                      return supportedLocales.first;
+                    }
+                    for (var local in supportedLocales) {
+                      if (local.languageCode == deviceLocal.languageCode &&
+                          local.countryCode == deviceLocal.countryCode) {
+                        return deviceLocal;
+                      }
+                    }
+                    return supportedLocales.first;
+                  },
+                  routes: {
+                    // '/': (context) => SignIn(),
+                    'SignIn': (context) => SignIn(),
+                    'signup': (context) => CreateAccount(),
+                    'ForgotPasswordScreen': (context) => ForgotPasswordScreen(),
+                    'phoneverification': (context) => PhoneVerificationScreen(),
+                    'loginHome': (context) => LoginHomeScreen(chat: ""),
+                    'patientInformation': (context) => patientDetailsScreen(),
+                    'cancelAppoitmentRoutes': (context) =>
+                        CancelAppointmentScreen(),
+                    'AppointmentHistoryScreen': (context) =>
+                        AppointmentHistoryScreen(),
+                    'rateAndReviewRoutes': (context) =>
+                        RateAndReviewRoutesScreen(),
+                    'notifications': (context) => NotificationsScreen(),
+                    'profile': (context) => ProfileScreen(),
+                    'payment': (context) => PaymentScreen(),
+                    'subscription': (context) => SubSubscription(),
+                    'paymentGatewayRoutes': (context) => PaymentGatewayScreen(),
+                    'Subscription History': (context) => SubscriptionHistory(),
+                    'Schedule Timings': (context) => ScheduleTimings(),
+                    'Change Password': (context) => ChangePassword(),
+                    'Change Language': (context) => ChangeLanguage(),
+                    'ViewAllNotification': (context) => ViewAllNotification(),
+                    // 'Stripe': (context) => Stripe(),
+                    'VideoCallHistory': (context) => VideoCallHistory(),
+                    'Settings': (context) => SettingScreen(),
+                    'ChatHome': (context) => HomePage(),
+                  },
+                );
               },
-              routes: {
-                // '/': (context) => SignIn(),
-                'SignIn': (context) => SignIn(),
-                'signup': (context) => CreateAccount(),
-                'ForgotPasswordScreen': (context) => ForgotPasswordScreen(),
-                'phoneverification': (context) => PhoneVerificationScreen(),
-                'loginHome': (context) => LoginHomeScreen(chat: ""),
-                'patientInformation': (context) => patientDetailsScreen(),
-                'cancelAppoitmentRoutes': (context) =>
-                    CancelAppointmentScreen(),
-                'AppointmentHistoryScreen': (context) =>
-                    AppointmentHistoryScreen(),
-                'rateAndReviewRoutes': (context) => RateAndReviewRoutesScreen(),
-                'notifications': (context) => NotificationsScreen(),
-                'profile': (context) => ProfileScreen(),
-                'payment': (context) => PaymentScreen(),
-                'subscription': (context) => SubSubscription(),
-                'paymentGatewayRoutes': (context) => PaymentGatewayScreen(),
-                'Subscription History': (context) => SubscriptionHistory(),
-                'Schedule Timings': (context) => ScheduleTimings(),
-                'Change Password': (context) => ChangePassword(),
-                'Change Language': (context) => ChangeLanguage(),
-                'ViewAllNotification': (context) => ViewAllNotification(),
-                // 'Stripe': (context) => Stripe(),
-                'VideoCallHistory': (context) => VideoCallHistory(),
-                'Settings': (context) => SettingScreen(),
-                'ChatHome': (context) => HomePage(),
-              },
-              );
-            },
             ),
           ),
         ),
@@ -599,7 +605,8 @@ class FirebaseUnavailableScreen extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: const [
-                Icon(Icons.cloud_off_rounded, size: 52, color: Colors.redAccent),
+                Icon(Icons.cloud_off_rounded,
+                    size: 52, color: Colors.redAccent),
                 SizedBox(height: 12),
                 Text(
                   'Service setup error',

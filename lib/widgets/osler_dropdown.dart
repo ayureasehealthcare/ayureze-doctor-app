@@ -23,7 +23,8 @@ class OslerDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String? safeValue = (value != null && items.contains(value)) ? value : null;
+    final String? safeValue =
+        (value != null && items.contains(value)) ? value : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -49,7 +50,10 @@ class OslerDropdown extends StatelessWidget {
           icon: const Icon(Icons.expand_more_rounded, size: 22),
           borderRadius: BorderRadius.circular(18),
           dropdownColor: AyurezeTheme.lightSurface,
-          items: items.map((String item) => DropdownMenuItem(value: item, child: Text(item))).toList(),
+          items: items
+              .map((String item) =>
+                  DropdownMenuItem(value: item, child: Text(item)))
+              .toList(),
           onChanged: onChanged,
           validator: validator,
         ),

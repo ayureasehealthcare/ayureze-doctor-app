@@ -189,7 +189,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
           Text(
             "$total total appointments",
             style: const TextStyle(
- fontFamily: AyurezeTheme.fontSerif,
+              fontFamily: AyurezeTheme.fontSerif,
               color: Colors.white,
               fontSize: 26,
               height: 1.1,

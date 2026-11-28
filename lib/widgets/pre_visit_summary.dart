@@ -126,7 +126,8 @@ class _PreVisitSummaryCardState extends State<PreVisitSummaryCard> {
               empty
                   ? 'The patient hasn\'t shared any details for this visit yet.'
                   : 'From what the patient shared before the visit. AI-written: check it with the patient.',
-              style: const TextStyle(fontSize: 12, color: AyurezeTheme.lightTextSecondary),
+              style: const TextStyle(
+                  fontSize: 12, color: AyurezeTheme.lightTextSecondary),
             ),
             if (_lines != null) ...[
               const SizedBox(height: 10),

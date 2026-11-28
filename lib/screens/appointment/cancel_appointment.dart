@@ -40,8 +40,6 @@ class _CancelAppointmentScreen extends State<CancelAppointmentScreen> {
   List<AppointmentCancel> _searchResult = [];
   List<AppointmentCancel> _userCancel = [];
 
-
-
   @override
   void initState() {
     super.initState();
@@ -173,8 +171,7 @@ class _CancelAppointmentScreen extends State<CancelAppointmentScreen> {
                     style: Clay.text(15.5, weight: FontWeight.w700)),
                 const SizedBox(height: 3),
                 Text(
-                    getTranslated(context, AppString.home_age_data)
-                            .toString() +
+                    getTranslated(context, AppString.home_age_data).toString() +
                         ": " +
                         item.age.toString(),
                     style: Clay.text(13, color: Clay.muted)),
@@ -226,7 +223,6 @@ class _CancelAppointmentScreen extends State<CancelAppointmentScreen> {
     }
     return BaseModel()..data = response;
   }
-
 
   onSearchTextChanged(String text) async {
     _searchResult.clear();

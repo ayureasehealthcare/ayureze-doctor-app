@@ -19,7 +19,6 @@ import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:doctro/chat/providers/auth_provider.dart' as chat;
-import 'package:flutter_svg/svg.dart';
 
 class PaymentScreen extends StatefulWidget {
   @override
@@ -169,7 +168,7 @@ class _PaymentScreen extends State<PaymentScreen> {
           const Text(
             "Track patient payments in one calm ledger.",
             style: TextStyle(
- fontFamily: AyurezeTheme.fontSerif,
+              fontFamily: AyurezeTheme.fontSerif,
               color: Colors.white,
               fontSize: 26,
               height: 1.1,
@@ -251,7 +250,9 @@ class _PaymentScreen extends State<PaymentScreen> {
   List<Widget> _buildPaymentItems() {
     final List<Payments> source = _searching()
         ? _searchResult
-        : paymentsRequest.take(_paymentRequest ? paymentsRequest.length : 5).toList();
+        : paymentsRequest
+            .take(_paymentRequest ? paymentsRequest.length : 5)
+            .toList();
 
     if (_searching() && source.isEmpty) {
       return [
@@ -507,11 +508,12 @@ class _PaymentScreen extends State<PaymentScreen> {
     }
 
     _userPayment.forEach((payment) {
-      if ((payment.user?.name ?? "").toLowerCase().contains(text.toLowerCase())) {
+      if ((payment.user?.name ?? "")
+          .toLowerCase()
+          .contains(text.toLowerCase())) {
         _searchResult.add(payment);
       }
     });
     setState(() {});
   }
 }
-

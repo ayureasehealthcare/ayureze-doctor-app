@@ -188,7 +188,9 @@ class HomePageState extends State<HomePage> {
           child: Row(
             children: <Widget>[
               PersonAvatar(
-                  name: userChat.nickname, imageUrl: userChat.photoUrl, size: 50),
+                  name: userChat.nickname,
+                  imageUrl: userChat.photoUrl,
+                  size: 50),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

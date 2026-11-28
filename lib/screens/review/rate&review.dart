@@ -167,7 +167,7 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
               Text(
                 average.toStringAsFixed(1),
                 style: const TextStyle(
- fontFamily: AyurezeTheme.fontSerif,
+                  fontFamily: AyurezeTheme.fontSerif,
                   color: Colors.white,
                   fontSize: 42,
                   height: 1.0,
@@ -217,9 +217,8 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
                 filled: false,
-                hintText: getTranslated(
-                        context, AppString.review_search)
-                    .toString(),
+                hintText:
+                    getTranslated(context, AppString.review_search).toString(),
                 hintStyle: TextStyle(
                   color: AyurezeTheme.textSecondary.withOpacity(0.6),
                   fontSize: 14,
@@ -270,9 +269,10 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
     final String? image = review.user?.fullImage;
     final double rate = (review.rate ?? 0).toDouble();
     final String text = review.review ?? "";
-    final String dateText = review.createdAt != null && review.createdAt!.isNotEmpty
-        ? DateUtil().formattedDate(DateTime.parse(review.createdAt!))
-        : "";
+    final String dateText =
+        review.createdAt != null && review.createdAt!.isNotEmpty
+            ? DateUtil().formattedDate(DateTime.parse(review.createdAt!))
+            : "";
 
     return OslerCard(
       onTap: () {},

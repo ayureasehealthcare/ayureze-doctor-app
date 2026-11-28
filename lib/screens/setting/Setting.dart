@@ -45,8 +45,8 @@ class _SettingScreenState extends State<SettingScreen> {
   void _loadSettings() {
     setState(() {
       isDarkMode = SharedPreferenceHelper.getBoolean(Preferences.is_dark_mode);
-      isNotificationEnabled =
-          SharedPreferenceHelper.getBoolean(Preferences.is_notification_enabled);
+      isNotificationEnabled = SharedPreferenceHelper.getBoolean(
+          Preferences.is_notification_enabled);
     });
   }
 
@@ -95,7 +95,8 @@ class _SettingScreenState extends State<SettingScreen> {
                     setState(() => isDarkMode = val);
                     // Use ThemeProvider for instant theme change
                     await context.read<ThemeProvider>().setDarkMode(val);
-                    OslerToast.success(context, "Dark mode: ${val ? 'ON' : 'OFF'}");
+                    OslerToast.success(
+                        context, "Dark mode: ${val ? 'ON' : 'OFF'}");
                   },
                 ),
                 _buildNavigationItem(
@@ -137,7 +138,8 @@ class _SettingScreenState extends State<SettingScreen> {
                 ),
                 _buildToggleItem(
                   icon: AppIcons.videoCall,
-                  title: getTranslated(context, AppString.video_call).toString(),
+                  title:
+                      getTranslated(context, AppString.video_call).toString(),
                   subtitle: getTranslated(
                     context,
                     AppString.settings_video_call_desc,
@@ -209,7 +211,8 @@ class _SettingScreenState extends State<SettingScreen> {
                   title: "Contact Support",
                   color: const Color(0xFF7AA6D8),
                   onTap: () {
-                    OslerToast.info(context, "Support ticket system coming soon");
+                    OslerToast.info(
+                        context, "Support ticket system coming soon");
                   },
                 ),
                 _buildNavigationItem(
@@ -280,7 +283,7 @@ class _SettingScreenState extends State<SettingScreen> {
           const Text(
             "Tune how your Ayureze desk behaves day to day.",
             style: TextStyle(
- fontFamily: AyurezeTheme.fontSerif,
+              fontFamily: AyurezeTheme.fontSerif,
               color: Colors.white,
               fontSize: 26,
               height: 1.1,
@@ -431,7 +434,8 @@ class _SettingScreenState extends State<SettingScreen> {
     OslerModal.show(
       context: context,
       title: "Delete Account?",
-      message: "This action is permanent and cannot be undone. All your data will be removed from our servers.",
+      message:
+          "This action is permanent and cannot be undone. All your data will be removed from our servers.",
       primaryText: "Cancel",
       secondaryText: "Delete",
       primaryAction: () => Navigator.pop(context),
@@ -472,4 +476,3 @@ class _SettingScreenState extends State<SettingScreen> {
     return BaseModel()..data = response;
   }
 }
-

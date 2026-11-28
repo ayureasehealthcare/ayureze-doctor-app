@@ -61,20 +61,28 @@ class PatientReading {
   bool get fromReport => labKinds.contains(kind);
 
   String get label => _labels[kind]?.$1 ?? kind;
-  String get display =>
-      kind == 'prakriti' && prakriti != null ? prakriti!.summary : '$value ${_labels[kind]?.$2 ?? ''}'.trim();
+  String get display => kind == 'prakriti' && prakriti != null
+      ? prakriti!.summary
+      : '$value ${_labels[kind]?.$2 ?? ''}'.trim();
 
   /// A Prakriti reading ("Vata-Pitta: V45 P35 K20; now: Vata") taken apart;
   /// null for other kinds or a value that doesn't read.
-  PrakritiReading? get prakriti => kind == 'prakriti' ? PrakritiReading.parse(value) : null;
+  PrakritiReading? get prakriti =>
+      kind == 'prakriti' ? PrakritiReading.parse(value) : null;
 
   static List<PatientReading> listFrom(Object? data) {
     final rows = data is Map ? data['readings'] : null;
     return [
       for (final r in (rows is List ? rows : const []))
-        if (r is Map && r['kind'] != null && r['value'] != null && r['at'] is num)
+        if (r is Map &&
+            r['kind'] != null &&
+            r['value'] != null &&
+            r['at'] is num)
           PatientReading(
-              '${r['kind']}', '${r['value']}', DateTime.fromMillisecondsSinceEpoch((r['at'] as num).toInt() * 1000))
+              '${r['kind']}',
+              '${r['value']}',
+              DateTime.fromMillisecondsSinceEpoch(
+                  (r['at'] as num).toInt() * 1000))
     ];
   }
 }
@@ -89,16 +97,21 @@ class PrakritiReading {
   /// The dosha raised lately, or null when in balance.
   final String? lately;
 
-  const PrakritiReading(this.type, this.vata, this.pitta, this.kapha, this.lately);
+  const PrakritiReading(
+      this.type, this.vata, this.pitta, this.kapha, this.lately);
 
-  static final _pattern =
-      RegExp(r'^([A-Za-z-]+(?: \(mixed\))?): V(\d{1,3}) P(\d{1,3}) K(\d{1,3}); now: (Vata|Pitta|Kapha|balanced)$');
+  static final _pattern = RegExp(
+      r'^([A-Za-z-]+(?: \(mixed\))?): V(\d{1,3}) P(\d{1,3}) K(\d{1,3}); now: (Vata|Pitta|Kapha|balanced)$');
 
   static PrakritiReading? parse(String value) {
     final m = _pattern.firstMatch(value.trim());
     if (m == null) return null;
     final now = m.group(5)!;
-    return PrakritiReading(m.group(1)!, int.parse(m.group(2)!), int.parse(m.group(3)!), int.parse(m.group(4)!),
+    return PrakritiReading(
+        m.group(1)!,
+        int.parse(m.group(2)!),
+        int.parse(m.group(3)!),
+        int.parse(m.group(4)!),
         now == 'balanced' ? null : now);
   }
 
@@ -106,7 +119,8 @@ class PrakritiReading {
   String get summary => '$type (Vata $vata%, Pitta $pitta%, Kapha $kapha%)';
 
   /// "Lately: Vata raised" / "Lately: in balance".
-  String get latelyLine => lately == null ? 'Lately: in balance' : 'Lately: $lately raised';
+  String get latelyLine =>
+      lately == null ? 'Lately: in balance' : 'Lately: $lately raised';
 }
 
 /// One 7-day average from the patient's watch (steps, sleep, resting heart
@@ -122,7 +136,8 @@ class WatchAverage {
   /// "↑", "↓", "→" or "" (no week before).
   final String trend;
 
-  const WatchAverage(this.kind, this.label, this.unit, this.avg, this.days, this.before, this.trend);
+  const WatchAverage(this.kind, this.label, this.unit, this.avg, this.days,
+      this.before, this.trend);
 
   static String _grouped(num n) {
     final s = n is int || n == n.roundToDouble() ? '${n.round()}' : '$n';
@@ -171,7 +186,13 @@ class ManasShared {
   final ({int value, DateTime at})? phq2;
   final ({int value, DateTime at})? gad2;
 
-  const ManasShared({this.moodAvg, this.moodDays = 0, this.moodBefore, this.moodTrend = '', this.phq2, this.gad2});
+  const ManasShared(
+      {this.moodAvg,
+      this.moodDays = 0,
+      this.moodBefore,
+      this.moodTrend = '',
+      this.phq2,
+      this.gad2});
 
   static const none = ManasShared();
 
@@ -200,15 +221,21 @@ class ManasShared {
       if (j is! Map || j['value'] is! int || j['at'] is! num) return null;
       final v = j['value'] as int;
       if (v < 0 || v > max) return null;
-      return (value: v, at: DateTime.fromMillisecondsSinceEpoch((j['at'] as num).toInt() * 1000));
+      return (
+        value: v,
+        at: DateTime.fromMillisecondsSinceEpoch((j['at'] as num).toInt() * 1000)
+      );
     }
 
     final mood = m['mood'];
     final avg = mood is Map && mood['avg'] is num ? mood['avg'] as num : null;
     return ManasShared(
       moodAvg: avg != null && avg >= 1 && avg <= 5 ? avg : null,
-      moodDays: mood is Map && mood['days'] is num ? (mood['days'] as num).toInt() : 0,
-      moodBefore: mood is Map && mood['before'] is num ? mood['before'] as num : null,
+      moodDays: mood is Map && mood['days'] is num
+          ? (mood['days'] as num).toInt()
+          : 0,
+      moodBefore:
+          mood is Map && mood['before'] is num ? mood['before'] as num : null,
       moodTrend: mood is Map ? '${mood['trend'] ?? ''}' : '',
       phq2: score(m['phq2'], 6),
       gad2: score(m['gad2'], 6),
@@ -225,7 +252,8 @@ BaseOptions readingsOptions() => BaseOptions(
 
 /// The patient's readings from Swastu, found by the phone number they signed
 /// in with. Only doctors can ask for them: the gate checks the doctor login.
-Future<List<PatientReading>> loadPatientReadings(String phone, {Dio? dio}) async =>
+Future<List<PatientReading>> loadPatientReadings(String phone,
+        {Dio? dio}) async =>
     (await loadPatientReadingsAndWatch(phone, dio: dio)).readings;
 
 /// The readings and the watch's 7-day averages, in one request.
@@ -235,9 +263,14 @@ typedef PatientReadingsAndWatch = ({
   ManasShared manas,
 });
 
-Future<PatientReadingsAndWatch> loadPatientReadingsAndWatch(String phone, {Dio? dio}) async {
+Future<PatientReadingsAndWatch> loadPatientReadingsAndWatch(String phone,
+    {Dio? dio}) async {
   final digits = phone.replaceAll(RegExp(r'\D'), '');
-  const none = (readings: <PatientReading>[], watch: <WatchAverage>[], manas: ManasShared.none);
+  const none = (
+    readings: <PatientReading>[],
+    watch: <WatchAverage>[],
+    manas: ManasShared.none
+  );
   if (digits.length < 10) return none;
   final token = SharedPreferenceHelper.getString(Preferences.auth_token);
   if (token.isEmpty || token == 'N_A') return none;
@@ -263,7 +296,8 @@ class PatientReadingsCard extends StatefulWidget {
   /// Readings and the watch's averages (the default).
   final Future<PatientReadingsAndWatch> Function(String phone)? loadAll;
 
-  const PatientReadingsCard({super.key, required this.phone, this.load, this.loadAll});
+  const PatientReadingsCard(
+      {super.key, required this.phone, this.load, this.loadAll});
 
   @override
   State<PatientReadingsCard> createState() => _PatientReadingsCardState();
@@ -290,7 +324,11 @@ class _PatientReadingsCardState extends State<PatientReadingsCard> {
     try {
       final load = widget.load;
       final got = load != null
-          ? (readings: await load(phone), watch: const <WatchAverage>[], manas: ManasShared.none)
+          ? (
+              readings: await load(phone),
+              watch: const <WatchAverage>[],
+              manas: ManasShared.none
+            )
           : await (widget.loadAll ?? loadPatientReadingsAndWatch)(phone);
       if (mounted) {
         setState(() {
@@ -307,7 +345,11 @@ class _PatientReadingsCardState extends State<PatientReadingsCard> {
   @override
   Widget build(BuildContext context) {
     final list = _readings;
-    if (!_failed && list != null && list.isEmpty && _watch.isEmpty && _manas.isEmpty) {
+    if (!_failed &&
+        list != null &&
+        list.isEmpty &&
+        _watch.isEmpty &&
+        _manas.isEmpty) {
       return const SizedBox.shrink();
     }
     final latest = <String, PatientReading>{};
@@ -331,17 +373,21 @@ class _PatientReadingsCardState extends State<PatientReadingsCard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(children: [
-              Icon(Icons.monitor_heart_rounded, color: AyurezeTheme.forestDeep, size: 20),
+              Icon(Icons.monitor_heart_rounded,
+                  color: AyurezeTheme.forestDeep, size: 20),
               const SizedBox(width: 8),
               Text('Readings from Swastu',
-                  style: TextStyle(fontWeight: FontWeight.w700, color: AyurezeTheme.forestDeep)),
+                  style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: AyurezeTheme.forestDeep)),
             ]),
             const SizedBox(height: 4),
             const Text(
                 'What the patient told Swastu at home, and values Swastu read from a lab report photo '
                 'that the patient checked (the report itself is in their documents). Self-reported: '
                 'confirm before relying on it.',
-                style: TextStyle(fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
+                style: TextStyle(
+                    fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
             const SizedBox(height: 10),
             if (_failed)
               const Text("Couldn't load the readings just now.")
@@ -364,7 +410,8 @@ class _PatientReadingsCardState extends State<PatientReadingsCard> {
                 for (final r in numbers.take(12))
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
-                    child: Text('${day.format(r.at)}  ${r.label} ${r.display}', style: const TextStyle(fontSize: 13)),
+                    child: Text('${day.format(r.at)}  ${r.label} ${r.display}',
+                        style: const TextStyle(fontSize: 13)),
                   ),
               ],
             ],
@@ -399,17 +446,23 @@ class _WatchBlock extends StatelessWidget {
             Icon(Icons.watch_rounded, size: 18, color: AyurezeTheme.forestDeep),
             const SizedBox(width: 6),
             Text('From the patient\'s watch, 7-day average',
-                style: TextStyle(fontWeight: FontWeight.w700, color: AyurezeTheme.forestDeep)),
+                style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: AyurezeTheme.forestDeep)),
           ]),
           const SizedBox(height: 4),
           for (final w in watch)
             Padding(
               padding: const EdgeInsets.only(top: 2),
-              child: Text('${w.line}  ·  ${w.days} day${w.days == 1 ? '' : 's'}', style: const TextStyle(fontSize: 13)),
+              child: Text(
+                  '${w.line}  ·  ${w.days} day${w.days == 1 ? '' : 's'}',
+                  style: const TextStyle(fontSize: 13)),
             ),
           const SizedBox(height: 4),
-          const Text('Read from Health Connect with the patient\'s permission (sleep includes check-ins).',
-              style: TextStyle(fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
+          const Text(
+              'Read from Health Connect with the patient\'s permission (sleep includes check-ins).',
+              style: TextStyle(
+                  fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
         ],
       ),
     );
@@ -439,32 +492,39 @@ class _ManasBlock extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            Icon(Icons.self_improvement_rounded, size: 18, color: AyurezeTheme.forestDeep),
+            Icon(Icons.self_improvement_rounded,
+                size: 18, color: AyurezeTheme.forestDeep),
             const SizedBox(width: 6),
             Expanded(
               child: Text('Mood and weekly check (shared by the patient)',
-                  style: TextStyle(fontWeight: FontWeight.w700, color: AyurezeTheme.forestDeep)),
+                  style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: AyurezeTheme.forestDeep)),
             ),
           ]),
           const SizedBox(height: 4),
           if (mood != null) Text(mood, style: const TextStyle(fontSize: 13)),
           if (manas.phq2 != null)
-            Text('PHQ-2 ${manas.phq2!.value} / 6  ·  ${day.format(manas.phq2!.at)}',
+            Text(
+                'PHQ-2 ${manas.phq2!.value} / 6  ·  ${day.format(manas.phq2!.at)}',
                 style: const TextStyle(fontSize: 13)),
           if (manas.gad2 != null)
-            Text('GAD-2 ${manas.gad2!.value} / 6  ·  ${day.format(manas.gad2!.at)}',
+            Text(
+                'GAD-2 ${manas.gad2!.value} / 6  ·  ${day.format(manas.gad2!.at)}',
                 style: const TextStyle(fontSize: 13)),
           if (manas.atCutOff)
             const Padding(
               padding: EdgeInsets.only(top: 2),
-              child: Text('At or above the usual cut-off (3): worth a gentle conversation.',
+              child: Text(
+                  'At or above the usual cut-off (3): worth a gentle conversation.',
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
             ),
           const SizedBox(height: 4),
           const Text(
               'Self-reported in Swastu with the patient\'s consent. Screening scores, not a diagnosis; '
               'mood is 1 (very low) to 5 (great).',
-              style: TextStyle(fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
+              style: TextStyle(
+                  fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
         ],
       ),
     );
@@ -494,19 +554,23 @@ class _PrakritiBlock extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Prakriti (self-assessed)',
-              style: TextStyle(fontWeight: FontWeight.w700, color: AyurezeTheme.forestDeep)),
+              style: TextStyle(
+                  fontWeight: FontWeight.w700, color: AyurezeTheme.forestDeep)),
           const SizedBox(height: 4),
           if (p == null)
             Text(reading.value)
           else ...[
-            Text(p.type, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+            Text(p.type,
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
             const SizedBox(height: 4),
             Text('Vata ${p.vata}%  ·  Pitta ${p.pitta}%  ·  Kapha ${p.kapha}%'),
             Text(p.latelyLine),
           ],
           const SizedBox(height: 4),
           Text('Patient questionnaire, $day. Please confirm in consultation.',
-              style: const TextStyle(fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
+              style: const TextStyle(
+                  fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
         ],
       ),
     );

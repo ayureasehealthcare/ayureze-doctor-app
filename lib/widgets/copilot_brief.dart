@@ -141,7 +141,8 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
           padding: EdgeInsets.only(top: 6),
           child: Text(
               "In the patient's own words, from their app. Not checked by anyone.",
-              style: TextStyle(fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
+              style: TextStyle(
+                  fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
         ),
         if (unseen > 0)
           Align(
@@ -216,7 +217,8 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
             child: Text(
                 "Flagged by the patient's app from a curated rules list (draft, under review); not a diagnosis. "
                 'The patient was told only to check with you before taking them together.',
-                style: TextStyle(fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
+                style: TextStyle(
+                    fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
           ),
         if (meds.pending > 0)
           Align(
@@ -329,7 +331,8 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
                 brief.source == 'model'
                     ? "Summarised by Swastu from the patient's app. Self-reported; no diagnosis. Confirm in consultation."
                     : "From the patient's Swastu records. Self-reported; confirm in consultation.",
-                style: const TextStyle(fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
+                style: const TextStyle(
+                    fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
           ],
         ],
       ),

@@ -49,7 +49,8 @@ class ProfileCompleteScreen extends StatelessWidget {
                   onPressed: () {
                     Navigator.pushAndRemoveUntil(
                       context,
-                      MaterialPageRoute(builder: (context) => LoginHomeScreen()),
+                      MaterialPageRoute(
+                          builder: (context) => LoginHomeScreen()),
                       (route) => false,
                     );
                   },

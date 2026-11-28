@@ -1019,8 +1019,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
               ),
               if (appointmentType == 'video')
                 ListTile(
-                  leading:
-                      const Icon(Icons.videocam_rounded, color: Clay.deep),
+                  leading: const Icon(Icons.videocam_rounded, color: Clay.deep),
                   title: Text(getTranslated(context, "video_call").toString()),
                   onTap: () {
                     Navigator.of(bc).pop();

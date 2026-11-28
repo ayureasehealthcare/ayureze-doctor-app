@@ -57,8 +57,8 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
               alignment: AlignmentDirectional.topStart,
               margin: EdgeInsets.only(top: height * 0.025, left: width * 0.05),
               child: GestureDetector(
-                child:
-                    Icon(Icons.arrow_back_ios_rounded, color: AyurezeTheme.forestDeep),
+                child: Icon(Icons.arrow_back_ios_rounded,
+                    color: AyurezeTheme.forestDeep),
                 onTap: () {
                   Navigator.pushNamed(context, 'SignIn');
                 },
@@ -125,8 +125,8 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
                       ),
                     )),
                 focusedPinTheme: PinTheme().copyWith(
-                    width: 58,
-                    height: 62,
+                  width: 58,
+                  height: 62,
                   padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(16),

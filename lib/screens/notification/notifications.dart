@@ -90,7 +90,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             builder: (context, snapshot) {
               if (snapshot.connectionState != ConnectionState.done) {
                 return Center(
-                  child: CircularProgressIndicator(color: AyurezeTheme.forestDeep),
+                  child:
+                      CircularProgressIndicator(color: AyurezeTheme.forestDeep),
                 );
               }
 
@@ -106,7 +107,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       _buildEmptyState()
                     else ...[
                       ...patientNotification
-                          .take(patientNotification.length > 6 ? 6 : patientNotification.length)
+                          .take(patientNotification.length > 6
+                              ? 6
+                              : patientNotification.length)
                           .map((item) => _buildNotificationCard(item)),
                       if (patientNotification.length >= 6) _buildViewAllCard(),
                     ],
@@ -147,7 +150,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           const Text(
             "Keep patient alerts visible and calm.",
             style: TextStyle(
- fontFamily: AyurezeTheme.fontSerif,
+              fontFamily: AyurezeTheme.fontSerif,
               color: Colors.white,
               fontSize: 26,
               height: 1.1,
@@ -199,7 +202,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         decoration: AyurezeTheme.panelDecoration(),
         child: Row(
           children: [
-            PersonAvatar(name: item.user?.name, imageUrl: item.user?.fullImage, size: 52),
+            PersonAvatar(
+                name: item.user?.name,
+                imageUrl: item.user?.fullImage,
+                size: 52),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -281,8 +287,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   Widget _buildEmptyState() {
-    return const ClayEmptyState(
-        icon: 'bell', message: "No notifications yet.");
+    return const ClayEmptyState(icon: 'bell', message: "No notifications yet.");
   }
 
   Future<BaseModel<Notifications>> bookNotifications() async {
@@ -300,4 +305,3 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     return BaseModel()..data = response;
   }
 }
-

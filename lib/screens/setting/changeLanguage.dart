@@ -133,7 +133,8 @@ class _ChangeLanguageState extends State<ChangeLanguage> {
                   const SizedBox(height: 18),
                   ...(() {
                     final currentLanguageCode =
-                        SharedPreferenceHelper.getString(Preferences.current_language_code);
+                        SharedPreferenceHelper.getString(
+                            Preferences.current_language_code);
                     value = currentLanguageCode == 'N_A'
                         ? 0
                         : Language.languageList().indexWhere(
@@ -153,26 +154,29 @@ class _ChangeLanguageState extends State<ChangeLanguage> {
                           value: index,
                           controlAffinity: ListTileControlAffinity.trailing,
                           groupValue: value,
-                           activeColor: AyurezeTheme.forestDeep,
-                           onChanged: (dynamic selected) async {
-                             final int selectedIndex = selected as int;
-                             final selectedLanguage = Language.languageList()[selectedIndex];
-                             value = selectedIndex;
-                             final Locale local = await setLocale(selectedLanguage.languageCode);
-                             if (!mounted) return;
-                             setState(() {});
-                             MyApp.setLocale(context, local);
-                             await SharedPreferenceHelper.setString(
-                               Preferences.current_language_code,
-                               selectedLanguage.languageCode,
-                             );
-                             await SharedPreferenceHelper.setString(
-                               Preferences.language_name,
-                               selectedLanguage.name,
-                             );
-                             if (!mounted) return;
-                             Navigator.pushReplacementNamed(context, "loginHome");
-                           },
+                          activeColor: AyurezeTheme.forestDeep,
+                          onChanged: (dynamic selected) async {
+                            final int selectedIndex = selected as int;
+                            final selectedLanguage =
+                                Language.languageList()[selectedIndex];
+                            value = selectedIndex;
+                            final Locale local =
+                                await setLocale(selectedLanguage.languageCode);
+                            if (!mounted) return;
+                            setState(() {});
+                            MyApp.setLocale(context, local);
+                            await SharedPreferenceHelper.setString(
+                              Preferences.current_language_code,
+                              selectedLanguage.languageCode,
+                            );
+                            await SharedPreferenceHelper.setString(
+                              Preferences.language_name,
+                              selectedLanguage.name,
+                            );
+                            if (!mounted) return;
+                            Navigator.pushReplacementNamed(
+                                context, "loginHome");
+                          },
                           title: Text(
                             Language.languageList()[index].name,
                             style: TextStyle(
@@ -221,7 +225,7 @@ class _ChangeLanguageState extends State<ChangeLanguage> {
           const Text(
             "Choose how your Ayureze workspace speaks to you.",
             style: TextStyle(
- fontFamily: AyurezeTheme.fontSerif,
+              fontFamily: AyurezeTheme.fontSerif,
               color: Colors.white,
               fontSize: 26,
               height: 1.1,
@@ -321,8 +325,10 @@ class _ChangeLanguageState extends State<ChangeLanguage> {
       "name": _pName.text,
       "dob": _pDob.text,
       "gender": _genderSelect,
-      "education": convertDegree != null ? json.encode(convertDegree) : _pDegree.text,
-      "certificate": eduCertificate != null ? json.encode(eduCertificate) : null,
+      "education":
+          convertDegree != null ? json.encode(convertDegree) : _pDegree.text,
+      "certificate":
+          eduCertificate != null ? json.encode(eduCertificate) : null,
       "video_appointment_fees": videoAppointmentFees,
       "experience": _pExperience.text,
       "appointment_fees": _pAppointmentFees.text,
@@ -348,4 +354,3 @@ class _ChangeLanguageState extends State<ChangeLanguage> {
     return BaseModel()..data = response;
   }
 }
-

@@ -96,7 +96,7 @@ class _ViewAllAppointmentState extends State<ViewAllNotification> {
                       const Text(
                         "Every patient notification, in one scroll.",
                         style: TextStyle(
- fontFamily: AyurezeTheme.fontSerif,
+                          fontFamily: AyurezeTheme.fontSerif,
                           color: Colors.white,
                           fontSize: 26,
                           height: 1.1,
@@ -111,7 +111,8 @@ class _ViewAllAppointmentState extends State<ViewAllNotification> {
                   const ClayEmptyState(
                       icon: 'bell', message: "No notifications yet.")
                 else
-                  ...patientNotification.map((item) => _buildNotificationCard(item)),
+                  ...patientNotification
+                      .map((item) => _buildNotificationCard(item)),
               ],
             ),
           );
@@ -151,7 +152,10 @@ class _ViewAllAppointmentState extends State<ViewAllNotification> {
         decoration: AyurezeTheme.panelDecoration(),
         child: Row(
           children: [
-            PersonAvatar(name: item.user?.name, imageUrl: item.user?.fullImage, size: 52),
+            PersonAvatar(
+                name: item.user?.name,
+                imageUrl: item.user?.fullImage,
+                size: 52),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -212,4 +216,3 @@ class _ViewAllAppointmentState extends State<ViewAllNotification> {
     return BaseModel()..data = response;
   }
 }
-

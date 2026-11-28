@@ -73,8 +73,8 @@ class _ProgrammeCardState extends State<ProgrammeCard> {
                     first != null && p.scores.length > 1
                         ? 'Swastu Score $last (week ${p.scores.first.$1}: $first)'
                         : 'Swastu Score $last',
-                    style:
-                        const TextStyle(fontSize: 13, color: AyurezeTheme.lightTextSecondary)),
+                    style: const TextStyle(
+                        fontSize: 13, color: AyurezeTheme.lightTextSecondary)),
               ),
             if (p.scores.isNotEmpty) ...[
               const SizedBox(height: 8),
@@ -113,7 +113,8 @@ class _ProgrammeCardState extends State<ProgrammeCard> {
             const SizedBox(height: 8),
             const Text(
                 "Lifestyle programme in the patient's app (habits, weekly measures). Self-reported; no medicines.",
-                style: TextStyle(fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
+                style: TextStyle(
+                    fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
           ],
         ),
       ),

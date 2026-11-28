@@ -24,8 +24,12 @@ class _MicRecorder implements NoteRecorder {
   Future<bool> start() async {
     if (!await _recorder.hasPermission()) return false;
     final dir = await getTemporaryDirectory();
-    final path = '${dir.path}/visit_notes_${DateTime.now().millisecondsSinceEpoch}.wav';
-    await _recorder.start(const RecordConfig(encoder: AudioEncoder.wav, sampleRate: 16000, numChannels: 1), path: path);
+    final path =
+        '${dir.path}/visit_notes_${DateTime.now().millisecondsSinceEpoch}.wav';
+    await _recorder.start(
+        const RecordConfig(
+            encoder: AudioEncoder.wav, sampleRate: 16000, numChannels: 1),
+        path: path);
     return true;
   }
 
@@ -46,10 +50,13 @@ Future<List<dynamic>> loadFormulary() async {
   final list = await api.getAvailableMedicines();
   if (list.isNotEmpty) return list;
   final all = await api.getAllShopifyProducts();
-  return all['products'] is List ? List<dynamic>.from(all['products']) : const [];
+  return all['products'] is List
+      ? List<dynamic>.from(all['products'])
+      : const [];
 }
 
-typedef OpenPrescription = void Function(BuildContext context, List<Map<String, dynamic>> items, String diagnosis);
+typedef OpenPrescription = void Function(
+    BuildContext context, List<Map<String, dynamic>> items, String diagnosis);
 
 /// "Dictate notes": the doctor speaks (or types) the visit notes; Swastu
 /// drafts a SOAP note and prescription items from those words only, matched
@@ -114,7 +121,9 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
       if (!mounted) return;
       setState(() {
         _recording = ok;
-        _status = ok ? 'Listening… tap again when you are done.' : 'Allow the microphone to dictate.';
+        _status = ok
+            ? 'Listening… tap again when you are done.'
+            : 'Allow the microphone to dictate.';
       });
       return;
     }
@@ -127,15 +136,21 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
       final file = await _recorder!.stop();
       if (file == null) throw const CopilotException('Nothing was recorded.');
       final text = await _service.transcribe(file,
-          languageCode: _language == 'hi' ? 'hi-IN' : 'en-IN', userId: 'doctor-${widget.patientId}');
+          languageCode: _language == 'hi' ? 'hi-IN' : 'en-IN',
+          userId: 'doctor-${widget.patientId}');
       try {
         await file.delete();
       } catch (_) {}
       if (!mounted) return;
       setState(() {
         final before = _transcript.text.trim();
-        _transcript.text = [if (before.isNotEmpty) before, if (text.isNotEmpty) text].join(' ');
-        _status = text.isEmpty ? "Couldn't hear any words. Try again closer to the phone." : null;
+        _transcript.text = [
+          if (before.isNotEmpty) before,
+          if (text.isNotEmpty) text
+        ].join(' ');
+        _status = text.isEmpty
+            ? "Couldn't hear any words. Try again closer to the phone."
+            : null;
       });
     } catch (e) {
       if (mounted) setState(() => _status = '$e');
@@ -157,7 +172,8 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
         for (final item in _formulary!)
           if (formularyItemName(item).isNotEmpty) formularyItemName(item)
       ];
-      final draft = await _service.draftNote(widget.patient, text, names, language: _language);
+      final draft = await _service.draftNote(widget.patient, text, names,
+          language: _language);
       if (!mounted) return;
       setState(() {
         _draft = draft;
@@ -175,13 +191,15 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
 
   String get _noteText => [
         for (final k in NoteDraft.soapKeys)
-          if (_soap[k]!.text.trim().isNotEmpty) '${k[0].toUpperCase()}${k.substring(1)}: ${_soap[k]!.text.trim()}'
+          if (_soap[k]!.text.trim().isNotEmpty)
+            '${k[0].toUpperCase()}${k.substring(1)}: ${_soap[k]!.text.trim()}'
       ].join('\n');
 
   void _openPrescription() {
     final draft = _draft;
     if (draft == null) return;
-    final items = prescriptionItemsFromDraft(draft.medicines, _formulary ?? const []);
+    final items =
+        prescriptionItemsFromDraft(draft.medicines, _formulary ?? const []);
     final open = widget.openPrescription ??
         (context, items, diagnosis) => Navigator.push(
               context,
@@ -215,12 +233,16 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
             ChoiceChip(
                 label: const Text('English / Hinglish'),
                 selected: _language == 'en',
-                onSelected: _recording ? null : (_) => setState(() => _language = 'en')),
+                onSelected: _recording
+                    ? null
+                    : (_) => setState(() => _language = 'en')),
             const SizedBox(width: 6),
             ChoiceChip(
                 label: const Text('हिन्दी'),
                 selected: _language == 'hi',
-                onSelected: _recording ? null : (_) => setState(() => _language = 'hi')),
+                onSelected: _recording
+                    ? null
+                    : (_) => setState(() => _language = 'hi')),
           ]),
           const SizedBox(height: 12),
           Center(
@@ -234,9 +256,14 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
           ),
           if (_status != null) ...[
             const SizedBox(height: 8),
-            Text(_status!, textAlign: TextAlign.center, style: TextStyle(color: AyurezeTheme.textSecondary)),
+            Text(_status!,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: AyurezeTheme.textSecondary)),
           ],
-          if (_busy) const Padding(padding: EdgeInsets.only(top: 8), child: LinearProgressIndicator(minHeight: 2)),
+          if (_busy)
+            const Padding(
+                padding: EdgeInsets.only(top: 8),
+                child: LinearProgressIndicator(minHeight: 2)),
           const SizedBox(height: 12),
           TextField(
             key: const Key('transcript'),
@@ -251,9 +278,13 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
           ),
           ClayButton(
             key: const Key('draft'),
-            onPressed: _busy || _recording || _transcript.text.trim().isEmpty ? null : _draftNote,
+            onPressed: _busy || _recording || _transcript.text.trim().isEmpty
+                ? null
+                : _draftNote,
             icon: Icons.auto_awesome_rounded,
-            label: draft == null ? 'Draft the note' : 'Draft again from the transcript',
+            label: draft == null
+                ? 'Draft the note'
+                : 'Draft again from the transcript',
             expand: true,
           ),
           if (draft != null) ..._draftView(draft),
@@ -275,7 +306,9 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
       if (draft.note.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(top: 4),
-          child: Text(draft.note, style: TextStyle(fontSize: 12, color: AyurezeTheme.textSecondary)),
+          child: Text(draft.note,
+              style:
+                  TextStyle(fontSize: 12, color: AyurezeTheme.textSecondary)),
         ),
       for (final k in NoteDraft.soapKeys)
         Padding(
@@ -297,14 +330,19 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
       if (draft.medicines.isEmpty)
         Padding(
           padding: const EdgeInsets.only(top: 6),
-          child: Text('No medicines found in the dictation.', style: TextStyle(color: AyurezeTheme.textSecondary)),
+          child: Text('No medicines found in the dictation.',
+              style: TextStyle(color: AyurezeTheme.textSecondary)),
         ),
       for (final m in draft.medicines) _medicineCard(m),
       const SizedBox(height: 12),
       ExpansionTile(
         tilePadding: EdgeInsets.zero,
         title: const Text('Transcript'),
-        children: [Align(alignment: Alignment.centerLeft, child: SelectableText(draft.transcript))],
+        children: [
+          Align(
+              alignment: Alignment.centerLeft,
+              child: SelectableText(draft.transcript))
+        ],
       ),
       const SizedBox(height: 8),
       Row(children: [
@@ -313,7 +351,8 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
             onPressed: () async {
               await Clipboard.setData(ClipboardData(text: _noteText));
               if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Note copied')));
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(const SnackBar(content: Text('Note copied')));
               }
             },
             icon: Icons.copy_rounded,
@@ -334,7 +373,8 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
         ),
       ]),
       const SizedBox(height: 6),
-      Text('The prescription opens pre-filled for you to check, sign and send. Nothing is sent from here.',
+      Text(
+          'The prescription opens pre-filled for you to check, sign and send. Nothing is sent from here.',
           style: TextStyle(fontSize: 12, color: AyurezeTheme.textSecondary)),
       const SizedBox(height: 24),
     ];
@@ -353,17 +393,23 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
             Row(children: [
               Checkbox(
                 value: m.include && known,
-                onChanged: known ? (v) => setState(() => m.include = v ?? false) : null,
+                onChanged: known
+                    ? (v) => setState(() => m.include = v ?? false)
+                    : null,
               ),
               Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(known ? m.formularyName! : m.spoken, style: const TextStyle(fontWeight: FontWeight.w700)),
-                  Text(
-                      known
-                          ? 'You said "${m.spoken}" · match ${(m.confidence * 100).round()}%'
-                          : 'You said "${m.spoken}"',
-                      style: TextStyle(fontSize: 12, color: AyurezeTheme.textSecondary)),
-                ]),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(known ? m.formularyName! : m.spoken,
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                      Text(
+                          known
+                              ? 'You said "${m.spoken}" · match ${(m.confidence * 100).round()}%'
+                              : 'You said "${m.spoken}"',
+                          style: TextStyle(
+                              fontSize: 12, color: AyurezeTheme.textSecondary)),
+                    ]),
               ),
             ]),
             if (!known && m.candidates.isNotEmpty)
@@ -371,7 +417,10 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
                 isExpanded: true,
                 hint: const Text('Pick the formulary item'),
                 value: null,
-                items: [for (final c in m.candidates) DropdownMenuItem(value: c, child: Text(c))],
+                items: [
+                  for (final c in m.candidates)
+                    DropdownMenuItem(value: c, child: Text(c))
+                ],
                 onChanged: (v) => setState(() {
                   m.formularyName = v;
                   m.include = v != null;
@@ -410,9 +459,12 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
                   value: m.frequency.isEmpty ? null : m.frequency,
                   hint: const Text('How often'),
                   items: const [
-                    DropdownMenuItem(value: 'once_daily', child: Text('Once daily')),
-                    DropdownMenuItem(value: 'twice_daily', child: Text('Twice daily')),
-                    DropdownMenuItem(value: 'thrice_daily', child: Text('Thrice daily')),
+                    DropdownMenuItem(
+                        value: 'once_daily', child: Text('Once daily')),
+                    DropdownMenuItem(
+                        value: 'twice_daily', child: Text('Twice daily')),
+                    DropdownMenuItem(
+                        value: 'thrice_daily', child: Text('Thrice daily')),
                   ],
                   onChanged: (v) => setState(() => m.frequency = v ?? ''),
                 ),
@@ -424,7 +476,8 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
                   value: m.food.isEmpty ? null : m.food,
                   hint: const Text('Food'),
                   items: const [
-                    DropdownMenuItem(value: 'before', child: Text('Before food')),
+                    DropdownMenuItem(
+                        value: 'before', child: Text('Before food')),
                     DropdownMenuItem(value: 'after', child: Text('After food')),
                     DropdownMenuItem(value: 'with', child: Text('With food')),
                   ],
@@ -433,7 +486,9 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
               ),
             ]),
             if (m.timing.isNotEmpty)
-              Text('Timing said: ${m.timing}', style: TextStyle(fontSize: 12, color: AyurezeTheme.textSecondary)),
+              Text('Timing said: ${m.timing}',
+                  style: TextStyle(
+                      fontSize: 12, color: AyurezeTheme.textSecondary)),
           ],
         ),
       ),

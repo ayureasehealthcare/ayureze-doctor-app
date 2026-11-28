@@ -137,8 +137,7 @@ class _VideoCallHistoryState extends State<VideoCallHistory> {
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
-                                    Text(
-                                        (call.startTime ?? '').toLowerCase(),
+                                    Text((call.startTime ?? '').toLowerCase(),
                                         style: Clay.text(13,
                                             color: Clay.deep,
                                             weight: FontWeight.w700)),
@@ -146,8 +145,8 @@ class _VideoCallHistoryState extends State<VideoCallHistory> {
                                     Text(
                                         DateUtil().formattedDate(
                                             DateTime.parse(call.date!)),
-                                        style: Clay.text(12.5,
-                                            color: Clay.muted)),
+                                        style:
+                                            Clay.text(12.5, color: Clay.muted)),
                                   ],
                                 ),
                               ],
