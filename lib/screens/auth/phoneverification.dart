@@ -104,6 +104,8 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
                 focusNode: _pinPutFocusNode,
                 controller: _pinPutController,
                 submittedPinTheme: PinTheme().copyWith(
+                    width: 58,
+                    height: 62,
                     textStyle: const TextStyle(
                       fontFamily: AyurezeTheme.fontSans,
                       fontSize: 20,
@@ -123,6 +125,8 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
                       ),
                     )),
                 focusedPinTheme: PinTheme().copyWith(
+                    width: 58,
+                    height: 62,
                   padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(16),
@@ -134,6 +138,8 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
                   ),
                 ),
                 followingPinTheme: PinTheme().copyWith(
+                    width: 58,
+                    height: 62,
                     padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(16),

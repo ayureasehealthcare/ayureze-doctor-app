@@ -185,11 +185,15 @@ class _CancelAppointmentScreen extends State<CancelAppointmentScreen> {
                       style: Clay.text(13, color: Clay.muted)),
                 const SizedBox(height: 8),
                 Wrap(spacing: 8, runSpacing: 6, children: [
-                  ClayChip(
-                      DateUtil().formattedDate(DateTime.parse(item.date!)),
-                      icon: Icons.calendar_today_rounded),
+                  IntrinsicWidth(
+                    child: ClayChip(
+                        DateUtil().formattedDate(DateTime.parse(item.date!)),
+                        icon: Icons.calendar_today_rounded),
+                  ),
                   if (item.time != null)
-                    ClayChip(item.time!, icon: Icons.schedule_rounded),
+                    IntrinsicWidth(
+                        child:
+                            ClayChip(item.time!, icon: Icons.schedule_rounded)),
                 ]),
               ],
             ),

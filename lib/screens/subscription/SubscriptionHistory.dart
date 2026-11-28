@@ -151,6 +151,8 @@ class _SubscriptionHistoryState extends State<SubscriptionHistory> {
         controller: _search,
         decoration: InputDecoration(
           border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
           filled: false,
           hintText: getTranslated(
             context,

@@ -433,6 +433,9 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
                   decoration: InputDecoration(
                     hintText: "Type or hold mic to dictate...",
                     border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    filled: false,
                     hintStyle: TextStyle(fontSize: 14, color: AyurezeTheme.textSecondary),
                   ),
                   style: TextStyle(color: AyurezeTheme.textPrimary),

@@ -214,6 +214,9 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
               onChanged: onSearchTextChanged,
               decoration: InputDecoration(
                 border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                filled: false,
                 hintText: getTranslated(
                         context, AppString.review_search)
                     .toString(),

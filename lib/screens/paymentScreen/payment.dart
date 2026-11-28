@@ -201,6 +201,8 @@ class _PaymentScreen extends State<PaymentScreen> {
               controller: _search,
               decoration: InputDecoration(
                 border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
                 filled: false,
                 hintText:
                     getTranslated(context, AppString.payment_search).toString(),

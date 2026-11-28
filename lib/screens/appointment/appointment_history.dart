@@ -243,6 +243,9 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
               onChanged: onSearchTextChanged,
               decoration: InputDecoration(
                 border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                filled: false,
                 hintText:
                     getTranslated(context, AppString.search_appointment_history)
                         .toString(),

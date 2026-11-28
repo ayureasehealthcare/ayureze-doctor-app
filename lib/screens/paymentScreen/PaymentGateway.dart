@@ -174,7 +174,6 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
         ),
       ),
       body: Container(
-        color: AyurezeTheme.canvas,
         height: MediaQuery.of(context).size.height,
         width: MediaQuery.of(context).size.width,
         child: ListView(

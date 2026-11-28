@@ -322,6 +322,8 @@ class _ProfileScreen extends State<ProfileScreen> {
             if (snapshot.connectionState == ConnectionState.done) {
               return Theme(
                 data: Theme.of(context).copyWith(
+                  // The step header sits on the page mesh, not a white band.
+                  canvasColor: Colors.transparent,
                   colorScheme: Theme.of(context).colorScheme.copyWith(
                         primary: AyurezeTheme.forestDeep,
                         secondary: AyurezeTheme.healingGreen50,
@@ -1831,7 +1833,6 @@ class _ProfileScreen extends State<ProfileScreen> {
             }
           }),
       bottomNavigationBar: Container(
-        color: AyurezeTheme.canvas,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
         height: width! * 0.18,
         child: OslerButton(
