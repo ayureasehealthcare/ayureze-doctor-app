@@ -49,7 +49,7 @@ class _ProgrammeCardState extends State<ProgrammeCard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(children: [
-              Icon(Icons.flag_outlined,
+              Icon(Icons.flag_rounded,
                   color: AyurezeTheme.forestDeep, size: 20),
               const SizedBox(width: 8),
               Expanded(
@@ -90,10 +90,10 @@ class _ProgrammeCardState extends State<ProgrammeCard> {
                   const SizedBox(width: 6),
                   Icon(
                       m.trend == 'better'
-                          ? Icons.trending_up
+                          ? Icons.trending_up_rounded
                           : m.trend == 'worse'
-                              ? Icons.trending_down
-                              : Icons.trending_flat,
+                              ? Icons.trending_down_rounded
+                              : Icons.trending_flat_rounded,
                       size: 18,
                       color: m.trend == 'better'
                           ? AyurezeTheme.forestDeep

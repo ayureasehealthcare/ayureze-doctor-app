@@ -55,15 +55,15 @@ class OslerStatusBadge extends StatelessWidget {
   IconData _getIcon() {
     switch (status) {
       case AppointmentStatus.pending:
-        return Icons.schedule;
+        return Icons.schedule_rounded;
       case AppointmentStatus.approved:
-        return Icons.check_circle_outline;
+        return Icons.check_circle_rounded;
       case AppointmentStatus.complete:
-        return Icons.check_circle;
+        return Icons.check_circle_rounded;
       case AppointmentStatus.cancel:
-        return Icons.cancel_outlined;
+        return Icons.cancel_rounded;
       case AppointmentStatus.waiting:
-        return Icons.hourglass_top;
+        return Icons.hourglass_top_rounded;
     }
   }
 

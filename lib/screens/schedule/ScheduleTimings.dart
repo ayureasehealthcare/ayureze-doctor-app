@@ -69,7 +69,7 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios, color: AyurezeTheme.forestDeep, size: 20),
+          icon: Icon(Icons.arrow_back_ios_rounded, color: AyurezeTheme.forestDeep, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -354,7 +354,7 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                                                       ),
                                                                       if (index != 0)
                                                                         IconButton(
-                                                                          icon: Icon(Icons.remove_circle_outline, color: AyurezeTheme.danger, size: 20),
+                                                                          icon: Icon(Icons.remove_circle_rounded, color: AyurezeTheme.danger, size: 20),
                                                                           onPressed: () {
                                                                             myState(() {
                                                                               listDynamic.removeAt(index);

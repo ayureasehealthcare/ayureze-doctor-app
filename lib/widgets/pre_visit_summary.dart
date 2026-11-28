@@ -111,7 +111,7 @@ class _PreVisitSummaryCardState extends State<PreVisitSummaryCard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(children: [
-              Icon(Icons.auto_awesome,
+              Icon(Icons.auto_awesome_rounded,
                   color: AyurezeTheme.forestDeep, size: 20),
               const SizedBox(width: 8),
               Expanded(

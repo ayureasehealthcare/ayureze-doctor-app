@@ -102,7 +102,7 @@ class HomePageState extends State<HomePage> {
                   MaterialPageRoute(
                       builder: (context) => LoginHomeScreen(chat: "")));
             },
-            child: Icon(Icons.arrow_back)),
+            child: Icon(Icons.arrow_back_rounded)),
         backgroundColor: colorWhite,
         title: Text(
           getTranslated(context, AppString.chats).toString(),
@@ -203,14 +203,14 @@ class HomePageState extends State<HomePage> {
                           },
                           errorBuilder: (context, object, stackTrace) {
                             return const Icon(
-                              Icons.account_circle,
+                              Icons.account_circle_rounded,
                               size: 50,
                               color: ColorConstants.greyColor,
                             );
                           },
                         )
                       : const Icon(
-                          Icons.account_circle,
+                          Icons.account_circle_rounded,
                           size: 50,
                           color: ColorConstants.greyColor,
                         ),

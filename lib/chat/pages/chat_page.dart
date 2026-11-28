@@ -372,7 +372,7 @@ class ChatPageState extends State<ChatPage> {
                             },
                             errorBuilder: (context, object, stackTrace) {
                               return const Icon(
-                                Icons.account_circle,
+                                Icons.account_circle_rounded,
                                 size: 35,
                                 color: ColorConstants.greyColor,
                               );
@@ -572,7 +572,7 @@ class ChatPageState extends State<ChatPage> {
               }
             },
             child: Icon(
-              Icons.arrow_back_ios,
+              Icons.arrow_back_ios_rounded,
               color: ColorConstants.black,
             )),
       ),
@@ -608,7 +608,7 @@ class ChatPageState extends State<ChatPage> {
             child: Container(
               margin: const EdgeInsets.symmetric(horizontal: 1),
               child: IconButton(
-                icon: const Icon(Icons.image),
+                icon: const Icon(Icons.image_rounded),
                 onPressed: _modalBottomSheetMenu,
                 color: ColorConstants.primaryColor,
               ),
@@ -635,7 +635,7 @@ class ChatPageState extends State<ChatPage> {
             child: Container(
               margin: const EdgeInsets.symmetric(horizontal: 8),
               child: IconButton(
-                icon: const Icon(Icons.send),
+                icon: const Icon(Icons.send_rounded),
                 onPressed: () =>
                     onSendMessage(textEditingController.text, TypeMessage.text),
                 color: ColorConstants.primaryColor,

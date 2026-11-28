@@ -331,7 +331,7 @@ class _PatientReadingsCardState extends State<PatientReadingsCard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(children: [
-              Icon(Icons.monitor_heart_outlined, color: AyurezeTheme.forestDeep, size: 20),
+              Icon(Icons.monitor_heart_rounded, color: AyurezeTheme.forestDeep, size: 20),
               const SizedBox(width: 8),
               Text('Readings from Swastu',
                   style: TextStyle(fontWeight: FontWeight.w700, color: AyurezeTheme.forestDeep)),
@@ -396,7 +396,7 @@ class _WatchBlock extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            Icon(Icons.watch_outlined, size: 18, color: AyurezeTheme.forestDeep),
+            Icon(Icons.watch_rounded, size: 18, color: AyurezeTheme.forestDeep),
             const SizedBox(width: 6),
             Text('From the patient\'s watch, 7-day average',
                 style: TextStyle(fontWeight: FontWeight.w700, color: AyurezeTheme.forestDeep)),
@@ -439,7 +439,7 @@ class _ManasBlock extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            Icon(Icons.self_improvement, size: 18, color: AyurezeTheme.forestDeep),
+            Icon(Icons.self_improvement_rounded, size: 18, color: AyurezeTheme.forestDeep),
             const SizedBox(width: 6),
             Expanded(
               child: Text('Mood and weekly check (shared by the patient)',

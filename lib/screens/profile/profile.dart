@@ -289,7 +289,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                   backgroundColor: AyurezeTheme.healingGreen50,
                                   radius: 14,
                                   child: const Icon(
-                                    Icons.add,
+                                    Icons.add_rounded,
                                     color: AyurezeTheme.forestDeep,
                                   ),
                                 ),

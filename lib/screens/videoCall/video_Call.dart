@@ -166,7 +166,7 @@ class _VideoCallState extends State<VideoCall> {
                 // Switch Camera
                 _buildControlButton(
                   onPressed: _onSwitchCamera,
-                  icon: Icons.flip_camera_ios_outlined,
+                  icon: Icons.flip_camera_ios_rounded,
                   color: AyurezeTheme.textPrimary,
                   bgColor: AyurezeTheme.surface.withOpacity(0.2),
                 ),
@@ -470,7 +470,7 @@ class _VideoCallState extends State<VideoCall> {
                                 ? _localPreview()
                                 : Container(
                                     color: AyurezeTheme.surfaceDark,
-                                    child: Icon(Icons.videocam_off, color: AyurezeTheme.textMuted, size: 30),
+                                    child: Icon(Icons.videocam_off_rounded, color: AyurezeTheme.textMuted, size: 30),
                                   ),
                           ),
                         ),
@@ -613,7 +613,7 @@ class _VideoCallState extends State<VideoCall> {
               CircleAvatar(
                 radius: 50,
                 backgroundColor: AyurezeTheme.surface.withOpacity(0.15),
-                child: Icon(Icons.person, size: 50, color: AyurezeTheme.textSecondary),
+                child: Icon(Icons.person_rounded, size: 50, color: AyurezeTheme.textSecondary),
               ),
               const SizedBox(height: 25),
               ScalingText(

@@ -123,7 +123,7 @@ class PaypalPaymentState extends State<PaypalPayment> {
         elevation: 0.0,
         backgroundColor: Theme.of(context).colorScheme.background,
         leading: GestureDetector(
-          child: const Icon(Icons.arrow_back),
+          child: const Icon(Icons.arrow_back_rounded),
           onTap: () => Navigator.pop(context),
         ),
       ),

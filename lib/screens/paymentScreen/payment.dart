@@ -286,7 +286,7 @@ class _PaymentScreen extends State<PaymentScreen> {
               borderRadius: BorderRadius.circular(14),
             ),
             child: Icon(
-              Icons.payments_outlined,
+              Icons.payments_rounded,
               color: AyurezeTheme.forestDeep,
             ),
           ),

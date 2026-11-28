@@ -68,7 +68,7 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
               decoration: InputDecoration(
                 hintText: "Search Doctors...",
                 hintStyle: TextStyle(color: Colors.white.withOpacity(0.5)),
-                prefixIcon: const Icon(Icons.search, color: Colors.cyanAccent),
+                prefixIcon: const Icon(Icons.search_rounded, color: Colors.cyanAccent),
                 filled: true,
                 fillColor: Colors.white.withOpacity(0.05),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: BorderSide.none),
@@ -121,7 +121,7 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
           ],
         ),
         trailing: IconButton(
-          icon: const Icon(Icons.picture_as_pdf, color: Colors.redAccent),
+          icon: const Icon(Icons.picture_as_pdf_rounded, color: Colors.redAccent),
           onPressed: () => _downloadPDF(doc.id.toString()),
         ),
       ),

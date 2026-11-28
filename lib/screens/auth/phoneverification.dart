@@ -59,7 +59,7 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
               margin: EdgeInsets.only(top: height * 0.025, left: width * 0.05),
               child: GestureDetector(
                 child:
-                    Icon(Icons.arrow_back_ios, color: AyurezeTheme.forestDeep),
+                    Icon(Icons.arrow_back_ios_rounded, color: AyurezeTheme.forestDeep),
                 onTap: () {
                   Navigator.pushNamed(context, 'SignIn');
                 },

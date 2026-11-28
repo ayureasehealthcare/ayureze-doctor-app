@@ -69,7 +69,7 @@ class OslerChatBubble extends StatelessWidget {
                         if (isMe) ...[
                           const SizedBox(width: 4),
                           Icon(
-                            isRead ? Icons.done_all : Icons.done,
+                            isRead ? Icons.done_all_rounded : Icons.done_rounded,
                             size: 14,
                             color: isRead ? AyurezeTheme.connectivityBlue50 : Colors.white70,
                           ),

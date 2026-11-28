@@ -105,7 +105,7 @@ class OslerModal extends StatelessWidget {
                         color: AyurezeTheme.surfaceMuted,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(Icons.close, color: AyurezeTheme.textSecondary, size: 20),
+                      child: Icon(Icons.close_rounded, color: AyurezeTheme.textSecondary, size: 20),
                     ),
                   ),
                 ),

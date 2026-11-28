@@ -117,7 +117,7 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Icon(Icons.edit_note_outlined,
+          Icon(Icons.edit_note_rounded,
               size: 18, color: AyurezeTheme.forestDeep),
           const SizedBox(width: 6),
           const Expanded(
@@ -149,7 +149,7 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
             child: TextButton.icon(
               key: const ValueKey('brief-notes-seen'),
               onPressed: _markingNotes ? null : _markNotesSeen,
-              icon: const Icon(Icons.done_all, size: 18),
+              icon: const Icon(Icons.done_all_rounded, size: 18),
               label: Text(_markingNotes ? 'Marking…' : 'Mark seen'),
             ),
           ),
@@ -170,7 +170,7 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Icon(Icons.medication_outlined,
+          Icon(Icons.medication_rounded,
               size: 18, color: AyurezeTheme.forestDeep),
           const SizedBox(width: 6),
           const Expanded(
@@ -223,7 +223,7 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
             alignment: Alignment.centerRight,
             child: TextButton.icon(
               onPressed: _marking ? null : _markReviewed,
-              icon: const Icon(Icons.task_alt, size: 18),
+              icon: const Icon(Icons.task_alt_rounded, size: 18),
               label: Text(_marking ? 'Marking…' : 'Mark reviewed'),
             ),
           )
@@ -281,7 +281,7 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
             IconButton(
               tooltip: 'Refresh',
               visualDensity: VisualDensity.compact,
-              icon: const Icon(Icons.refresh, size: 20),
+              icon: const Icon(Icons.refresh_rounded, size: 20),
               onPressed: _loading ? null : () => _fetch(refresh: true),
             ),
           ]),
@@ -303,7 +303,7 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
                     children: [
                       Padding(
                         padding: const EdgeInsets.only(top: 6, right: 8),
-                        child: Icon(Icons.circle,
+                        child: Icon(Icons.circle_rounded,
                             size: 7,
                             color: _alert(b)
                                 ? AyurezeTheme.danger

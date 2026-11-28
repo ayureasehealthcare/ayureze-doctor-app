@@ -35,7 +35,7 @@ class OslerCheckbox extends StatelessWidget {
               ),
             ),
             child: value
-                ? Icon(Icons.check, size: 14, color: Colors.white)
+                ? Icon(Icons.check_rounded, size: 14, color: Colors.white)
                 : null,
           ),
           const SizedBox(width: 12),

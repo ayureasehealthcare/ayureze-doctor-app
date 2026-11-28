@@ -370,7 +370,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
                           errorWidget: (c, u, e) => Container(
                             color: AyurezeTheme.surfaceMuted,
                             child: Icon(
-                              Icons.person,
+                              Icons.person_rounded,
                               color: AyurezeTheme.textSecondary,
                             ),
                           ),
@@ -378,7 +378,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
                       : Container(
                           color: AyurezeTheme.surfaceMuted,
                           child: Icon(
-                            Icons.person,
+                            Icons.person_rounded,
                             color: AyurezeTheme.textSecondary,
                           ),
                         ),
@@ -512,7 +512,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
                           errorWidget: (c, u, e) => Container(
                             color: AyurezeTheme.surfaceMuted,
                             child: Icon(
-                              Icons.person,
+                              Icons.person_rounded,
                               color: AyurezeTheme.textSecondary,
                             ),
                           ),
@@ -520,7 +520,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
                       : Container(
                           color: AyurezeTheme.surfaceMuted,
                           child: Icon(
-                            Icons.person,
+                            Icons.person_rounded,
                             color: AyurezeTheme.textSecondary,
                           ),
                         ),

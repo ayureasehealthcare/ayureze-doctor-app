@@ -268,7 +268,7 @@ class _LoginHomeScreenState extends State<LoginHomeScreen>
             },
           ),
           ListTile(
-            leading: const Icon(Icons.sms_outlined),
+            leading: const Icon(Icons.sms_rounded),
             title: Text("Message ${p.name}"),
             onTap: () {
               Navigator.pop(sheet);

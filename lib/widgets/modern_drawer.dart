@@ -118,7 +118,7 @@ class ModernDrawer extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                     child: Divider(color: AyurezeTheme.border),
                   ),
-                  _drawerItem(context, Icons.logout, getTranslated(context, AppString.drawer_logout).toString(), () => _showLogoutDialog(context), isDestructive: true),
+                  _drawerItem(context, Icons.logout_rounded, getTranslated(context, AppString.drawer_logout).toString(), () => _showLogoutDialog(context), isDestructive: true),
                 ],
               ),
             ),
@@ -151,7 +151,7 @@ class ModernDrawer extends StatelessWidget {
           ),
         ),
         trailing: Icon(
-          Icons.arrow_forward_ios,
+          Icons.arrow_forward_ios_rounded,
           size: 14,
           color: isDestructive ? Colors.red.withOpacity(0.7) : AyurezeTheme.textSecondary,
         ),

@@ -276,7 +276,7 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
                  color: AyurezeTheme.forestDeep.withOpacity(0.1),
                 shape: BoxShape.circle,
               ),
-              child: Icon(Icons.psychology, color: AyurezeTheme.textPrimary, size: 20),
+              child: Icon(Icons.psychology_rounded, color: AyurezeTheme.textPrimary, size: 20),
             ),
             const SizedBox(width: 12),
             Column(
@@ -303,12 +303,12 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
           ],
         ),
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios, color: AyurezeTheme.textPrimary, size: 20),
+          icon: Icon(Icons.arrow_back_ios_rounded, color: AyurezeTheme.textPrimary, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
           IconButton(
-            icon: Icon(Icons.more_vert, color: AyurezeTheme.textSecondary),
+            icon: Icon(Icons.more_vert_rounded, color: AyurezeTheme.textSecondary),
             onPressed: () {},
           ),
         ],
@@ -414,7 +414,7 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
-                  _isRecording ? Icons.stop : Icons.mic,
+                  _isRecording ? Icons.stop_rounded : Icons.mic_rounded,
                   color: _isRecording ? Colors.white : AyurezeTheme.forestDeep,
                   size: 20,
                 ),
@@ -449,7 +449,7 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
                   color: AyurezeTheme.forestDeep,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.send, color: Colors.white, size: 20),
+                child: const Icon(Icons.send_rounded, color: Colors.white, size: 20),
               ),
             ),
           ],

@@ -421,7 +421,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                     decoration: InputDecoration(
                       labelText: "Diagnosis",
                       border: OutlineInputBorder(),
-                      suffixIcon: Icon(Icons.medical_services),
+                      suffixIcon: Icon(Icons.medical_services_rounded),
                     ),
                   ),
                   SizedBox(height: 20),
@@ -492,7 +492,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                               Row(
                                 children: [
                                   IconButton(
-                                    icon: Icon(Icons.edit,
+                                    icon: Icon(Icons.edit_rounded,
                                         size: 18,
                                         color: AyurezeTheme.forestDeep),
                                     tooltip: "Edit dosage",
@@ -725,7 +725,7 @@ class _SearchMedicineSheetState extends State<SearchMedicineSheet> {
               else
                 TextButton.icon(
                   onPressed: _syncShopify,
-                  icon: Icon(Icons.sync, size: 16),
+                  icon: Icon(Icons.sync_rounded, size: 16),
                   label: Text("Sync Shopify"),
                 ),
             ],
@@ -754,7 +754,7 @@ class _SearchMedicineSheetState extends State<SearchMedicineSheet> {
                             item['title'] ??
                             'Unknown'),
                         subtitle: Text("₹ ${item['price'] ?? '0'}"),
-                        trailing: Icon(Icons.add_circle, color: Colors.green),
+                        trailing: Icon(Icons.add_circle_rounded, color: Colors.green),
                         onTap: () => widget.onSelect(item),
                       );
                     },

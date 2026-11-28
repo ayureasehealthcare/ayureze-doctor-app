@@ -228,7 +228,7 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
             child: ElevatedButton.icon(
               key: const Key('dictate'),
               onPressed: _busy && !_recording ? null : _toggleRecording,
-              icon: Icon(_recording ? Icons.stop : Icons.mic),
+              icon: Icon(_recording ? Icons.stop_rounded : Icons.mic_rounded),
               label: Text(_recording ? 'Stop' : 'Dictate notes'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: _recording ? AyurezeTheme.remoteRed50 : AyurezeTheme.forestDeep,
@@ -258,7 +258,7 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
           ElevatedButton.icon(
             key: const Key('draft'),
             onPressed: _busy || _recording || _transcript.text.trim().isEmpty ? null : _draftNote,
-            icon: const Icon(Icons.auto_awesome),
+            icon: const Icon(Icons.auto_awesome_rounded),
             label: Text(draft == null ? 'Draft the note' : 'Draft again from the transcript'),
           ),
           if (draft != null) ..._draftView(draft),
@@ -321,7 +321,7 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Note copied')));
               }
             },
-            icon: const Icon(Icons.copy, size: 18),
+            icon: const Icon(Icons.copy_rounded, size: 18),
             label: const Text('Copy note'),
           ),
         ),
@@ -330,7 +330,7 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
           child: ElevatedButton.icon(
             key: const Key('open-prescription'),
             onPressed: _openPrescription,
-            icon: const Icon(Icons.medication_outlined, size: 18),
+            icon: const Icon(Icons.medication_rounded, size: 18),
             label: const Text('Open in prescription'),
             style: ElevatedButton.styleFrom(backgroundColor: AyurezeTheme.forestDeep, foregroundColor: Colors.white),
           ),

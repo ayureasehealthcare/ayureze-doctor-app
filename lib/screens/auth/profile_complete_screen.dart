@@ -97,7 +97,7 @@ class ProfileCompleteScreen extends StatelessWidget {
             ],
           ),
           child: const Icon(
-            Icons.check,
+            Icons.check_rounded,
             color: Colors.white,
             size: 50,
           ),

@@ -164,7 +164,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
         ),
         leading: IconButton(
           icon: Icon(
-            Icons.keyboard_backspace_outlined,
+            Icons.keyboard_backspace_rounded,
             color: AyurezeTheme.forestDeep,
             size: 35.0,
           ),

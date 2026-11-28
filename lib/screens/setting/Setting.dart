@@ -207,7 +207,7 @@ class _SettingScreenState extends State<SettingScreen> {
               ).toString(),
               items: [
                 _buildNavigationItem(
-                  icon: Icons.support_agent_outlined,
+                  icon: Icons.support_agent_rounded,
                   title: "Contact Support",
                   color: const Color(0xFF7AA6D8),
                   onTap: () {
@@ -215,7 +215,7 @@ class _SettingScreenState extends State<SettingScreen> {
                   },
                 ),
                 _buildNavigationItem(
-                  icon: Icons.privacy_tip_outlined,
+                  icon: Icons.privacy_tip_rounded,
                   title: getTranslated(
                     context,
                     AppString.settings_privacy_policy,
@@ -224,7 +224,7 @@ class _SettingScreenState extends State<SettingScreen> {
                   onTap: () {},
                 ),
                 _buildNavigationItem(
-                  icon: Icons.description_outlined,
+                  icon: Icons.description_rounded,
                   title: getTranslated(
                     context,
                     AppString.settings_terms_conditions,

@@ -599,7 +599,7 @@ class FirebaseUnavailableScreen extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: const [
-                Icon(Icons.cloud_off, size: 52, color: Colors.redAccent),
+                Icon(Icons.cloud_off_rounded, size: 52, color: Colors.redAccent),
                 SizedBox(height: 12),
                 Text(
                   'Service setup error',

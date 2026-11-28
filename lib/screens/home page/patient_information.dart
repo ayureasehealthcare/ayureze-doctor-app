@@ -189,7 +189,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            Icon(Icons.error_outline, color: AyurezeTheme.remoteRed100),
+            Icon(Icons.error_rounded, color: AyurezeTheme.remoteRed100),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
@@ -1020,7 +1020,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
               if (appointmentType == 'video')
                 ListTile(
                   leading:
-                      const Icon(Icons.videocam_outlined, color: Clay.deep),
+                      const Icon(Icons.videocam_rounded, color: Clay.deep),
                   title: Text(getTranslated(context, "video_call").toString()),
                   onTap: () {
                     Navigator.of(bc).pop();
@@ -1391,21 +1391,21 @@ class _DataTableWidgetState extends State<DataTableWidget> {
                         .toString())), //Extracting from Map element the value
                     DataCell(Text(element["day"])),
                     DataCell(element["morning"]
-                        ? Icon(Icons.check, size: 20)
-                        : Icon(Icons.clear, size: 20)),
+                        ? Icon(Icons.check_rounded, size: 20)
+                        : Icon(Icons.clear_rounded, size: 20)),
                     DataCell(element["afternoon"]
-                        ? Icon(Icons.check, size: 20)
-                        : Icon(Icons.clear, size: 20)),
+                        ? Icon(Icons.check_rounded, size: 20)
+                        : Icon(Icons.clear_rounded, size: 20)),
                     DataCell(element["night"]
-                        ? Icon(Icons.check, size: 20)
-                        : Icon(Icons.clear, size: 20)),
+                        ? Icon(Icons.check_rounded, size: 20)
+                        : Icon(Icons.clear_rounded, size: 20)),
                     DataCell(GestureDetector(
                         onTap: () {
                           setState(() {
                             listOfMedicine.remove(element);
                           });
                         },
-                        child: Icon(Icons.delete, size: 20))),
+                        child: Icon(Icons.delete_rounded, size: 20))),
                   ],
                 )),
           )

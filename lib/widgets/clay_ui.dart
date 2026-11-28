@@ -510,7 +510,8 @@ class ClaySegmented extends StatelessWidget {
 }
 
 /// One of the clay object icons in assets/clay/ (doctor, capsule, records,
-/// call, coins, star, mortar, lotus, moon, bowl, move).
+/// call, coins, star, mortar, lotus, moon, bowl, move, calendar, bell,
+/// wallet, chat, video, clinic, settings).
 class ClayIcon extends StatelessWidget {
   final String name;
   final double size;

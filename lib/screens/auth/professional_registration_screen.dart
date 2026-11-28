@@ -453,7 +453,7 @@ class _ProfessionalRegistrationScreenState
         elevation: 0.5,
         centerTitle: true,
         leading: IconButton(
-            icon: Icon(Icons.arrow_back_ios_new,
+            icon: Icon(Icons.arrow_back_ios_new_rounded,
                 color: AyurezeTheme.textPrimary, size: 20),
             onPressed: () => Navigator.pop(context)),
       ),
@@ -469,16 +469,16 @@ class _ProfessionalRegistrationScreenState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _buildSectionHeader(
-                        "Personal Information", Icons.person_outline),
+                        "Personal Information", Icons.person_rounded),
                     const SizedBox(height: 15),
                     widget.personalData != null
                         ? _buildPersonalSummaryCard()
                         : Column(
                             children: [
                               _buildTextField("Full Name", _nameController,
-                                  Icons.badge_outlined),
+                                  Icons.badge_rounded),
                               _buildTextField("Email Address", _emailController,
-                                  Icons.email_outlined),
+                                  Icons.email_rounded),
                               _buildTextField("Phone Number", _phoneController,
                                   AppIcons.phone,
                                   isNumber: true),
@@ -501,7 +501,7 @@ class _ProfessionalRegistrationScreenState
                                   const SizedBox(width: 15),
                                   Expanded(
                                       child: _buildTextField("Date of Birth",
-                                          _dobController, Icons.cake_outlined,
+                                          _dobController, Icons.cake_rounded,
                                           isReadOnly: true,
                                           onTap: () => _selectDate(context))),
                                 ],
@@ -511,29 +511,29 @@ class _ProfessionalRegistrationScreenState
                     const SizedBox(height: 10),
                     const SizedBox(height: 35),
                     _buildSectionHeader(
-                        "Professional Credentials", Icons.badge_outlined),
+                        "Professional Credentials", Icons.badge_rounded),
                     const SizedBox(height: 15),
                     _buildTextField("Medical Registration / License Number",
-                        _licenseController, Icons.verified_user_outlined),
+                        _licenseController, Icons.verified_user_rounded),
                     _buildTextField("Medical Education (e.g. BAMS, MD)",
-                        _educationController, Icons.school_outlined),
+                        _educationController, Icons.school_rounded),
                     _buildTextField("Years of Experience",
-                        _experienceController, Icons.history,
+                        _experienceController, Icons.history_rounded,
                         isNumber: true),
                     const SizedBox(height: 35),
                     _buildSectionHeader("Consultation Rates",
-                        Icons.account_balance_wallet_outlined),
+                        Icons.account_balance_wallet_rounded),
                     const SizedBox(height: 15),
                     Row(
                       children: [
                         Expanded(
                             child: _buildTextField("Audio call fee (₹)",
-                                _feesController, Icons.phone_android_outlined,
+                                _feesController, Icons.phone_android_rounded,
                                 isNumber: true)),
                         const SizedBox(width: 15),
                         Expanded(
                             child: _buildTextField("Video call fee (₹)",
-                                _videoFeesController, Icons.videocam_outlined,
+                                _videoFeesController, Icons.videocam_rounded,
                                 isNumber: true)),
                       ],
                     ),
@@ -545,16 +545,16 @@ class _ProfessionalRegistrationScreenState
                         _selectedRevenueModel),
                     const SizedBox(height: 35),
                     _buildSectionHeader(
-                        "Practice Details", Icons.description_outlined),
+                        "Practice Details", Icons.description_rounded),
                     const SizedBox(height: 15),
                     _buildTextField("Languages Spoken (e.g. English, Hindi)",
-                        _languageController, Icons.translate),
+                        _languageController, Icons.translate_rounded),
                     _buildTextField("Professional Bio / Description",
-                        _descController, Icons.article_outlined,
+                        _descController, Icons.article_rounded,
                         maxLines: 3),
                     const SizedBox(height: 35),
                     _buildSectionHeader(
-                        "Verification Documents", Icons.cloud_upload_outlined),
+                        "Verification Documents", Icons.cloud_upload_rounded),
                     const SizedBox(height: 15),
                     _buildLabel("Medical Degree / Certificate"),
                     _buildUploadBox(
@@ -625,7 +625,7 @@ class _ProfessionalRegistrationScreenState
                 : Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.add_a_photo_outlined,
+                      Icon(Icons.add_a_photo_rounded,
                           size: 40,
                           color: AyurezeTheme.healingGreen50.withOpacity(0.65)),
                       const SizedBox(height: 10),
@@ -689,7 +689,7 @@ class _ProfessionalRegistrationScreenState
         child: DropdownButton<String>(
           value: value,
           isExpanded: true,
-          icon: Icon(Icons.keyboard_arrow_down,
+          icon: Icon(Icons.keyboard_arrow_down_rounded,
               color: AyurezeTheme.textSecondary),
           hint: Text("Select",
               style:
@@ -804,13 +804,13 @@ class _ProfessionalRegistrationScreenState
       ),
       child: Column(
         children: [
-          _buildSummaryRow(Icons.person, "Name", _nameController.text),
+          _buildSummaryRow(Icons.person_rounded, "Name", _nameController.text),
           const Divider(height: 20),
-          _buildSummaryRow(Icons.email, "Email", _emailController.text),
+          _buildSummaryRow(Icons.email_rounded, "Email", _emailController.text),
           const Divider(height: 20),
-          _buildSummaryRow(Icons.cake, "DOB", _dobController.text),
+          _buildSummaryRow(Icons.cake_rounded, "DOB", _dobController.text),
           const Divider(height: 20),
-          _buildSummaryRow(Icons.wc, "Gender", _genderSelect ?? "Not selected"),
+          _buildSummaryRow(Icons.wc_rounded, "Gender", _genderSelect ?? "Not selected"),
         ],
       ),
     );

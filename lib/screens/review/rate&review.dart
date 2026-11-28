@@ -304,7 +304,7 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
                           errorWidget: (c, u, e) => Container(
                             color: AyurezeTheme.surfaceMuted,
                             child: Icon(
-                              Icons.person,
+                              Icons.person_rounded,
                               color: AyurezeTheme.textSecondary,
                             ),
                           ),
@@ -312,7 +312,7 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
                       : Container(
                           color: AyurezeTheme.surfaceMuted,
                           child: Icon(
-                            Icons.person,
+                            Icons.person_rounded,
                             color: AyurezeTheme.textSecondary,
                           ),
                         ),
@@ -337,7 +337,7 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
                     RatingBarIndicator(
                       rating: rate,
                       itemBuilder: (context, index) => Icon(
-                        Icons.star,
+                        Icons.star_rounded,
                         color: AyurezeTheme.forestDeep,
                       ),
                       itemCount: 5,

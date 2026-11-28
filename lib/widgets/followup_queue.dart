@@ -48,7 +48,7 @@ class _FollowupQueueCardState extends State<FollowupQueueCard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(children: [
-              Icon(Icons.notifications_active_outlined, color: AyurezeTheme.forestDeep, size: 20),
+              Icon(Icons.notifications_active_rounded, color: AyurezeTheme.forestDeep, size: 20),
               const SizedBox(width: 8),
               Expanded(
                 child: Text('Patients who may need you',
@@ -106,13 +106,13 @@ class _FollowupQueueCardState extends State<FollowupQueueCard> {
             if (p.phone.isNotEmpty)
               TextButton.icon(
                 onPressed: () => widget.onContact(p),
-                icon: const Icon(Icons.call_outlined, size: 18),
+                icon: const Icon(Icons.call_rounded, size: 18),
                 label: const Text('Message/Call'),
               ),
             if (p.appointmentId != null)
               TextButton.icon(
                 onPressed: () => widget.onOpen(p),
-                icon: const Icon(Icons.open_in_new, size: 18),
+                icon: const Icon(Icons.open_in_new_rounded, size: 18),
                 label: const Text('Open'),
               ),
           ]),

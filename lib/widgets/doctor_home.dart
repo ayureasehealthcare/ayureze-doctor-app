@@ -211,7 +211,7 @@ class DoctorHomeView extends StatelessWidget {
                         ],
                         icons: const [
                           Icons.radio_button_checked_rounded,
-                          Icons.people_alt_outlined
+                          Icons.people_alt_rounded
                         ],
                         index: tab,
                         onChanged: onTab,
@@ -261,7 +261,7 @@ class DoctorHomeView extends StatelessWidget {
           runSpacing: 8,
           children: [
             ClayChip(DateFormat('EEE d MMM').format(now),
-                icon: Icons.calendar_today_outlined),
+                icon: Icons.calendar_today_rounded),
             ClayChip('${today.length} $visitsLabel',
                 icon: Icons.schedule_rounded),
           ],
