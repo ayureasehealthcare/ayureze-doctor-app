@@ -444,12 +444,25 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8.0),
                         child: ListTile(
-                          leading: CircleAvatar(
-                              backgroundColor: noShopify
-                                  ? AyurezeTheme.warning
-                                  : AyurezeTheme.forestDeep,
-                              child: Text("${idx + 1}",
-                                  style: TextStyle(color: Colors.white))),
+                          // Soft mint badge (amber when not in the shop).
+                          leading: Container(
+                            width: 40,
+                            height: 40,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: noShopify
+                                  ? AyurezeTheme.sunshineYellow10
+                                  : Clay.mint,
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: Colors.white, width: 2),
+                              boxShadow: Clay.softShadow,
+                            ),
+                            child: Text("${idx + 1}",
+                                style: Clay.text(16,
+                                    color:
+                                        noShopify ? Clay.accent : Clay.green2,
+                                    weight: FontWeight.w700)),
+                          ),
                           title: Row(
                             children: [
                               Expanded(

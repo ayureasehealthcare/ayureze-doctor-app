@@ -49,16 +49,22 @@ class _ProgrammeCardState extends State<ProgrammeCard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(children: [
-              Icon(Icons.flag_outlined, color: AyurezeTheme.forestDeep, size: 20),
+              Icon(Icons.flag_outlined,
+                  color: AyurezeTheme.forestDeep, size: 20),
               const SizedBox(width: 8),
               Expanded(
                 child: Text('${p.name} · ${p.progress}',
-                    style: TextStyle(fontWeight: FontWeight.w700, color: AyurezeTheme.forestDeep)),
+                    style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: AyurezeTheme.forestDeep)),
               ),
               if (last != null)
                 Text('$last',
                     key: const ValueKey('programme-score'),
-                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AyurezeTheme.forestDeep)),
+                    style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        color: AyurezeTheme.forestDeep)),
             ]),
             if (last != null)
               Padding(
@@ -67,7 +73,8 @@ class _ProgrammeCardState extends State<ProgrammeCard> {
                     first != null && p.scores.length > 1
                         ? 'Swastu Score $last (week ${p.scores.first.$1}: $first)'
                         : 'Swastu Score $last',
-                    style: const TextStyle(fontSize: 13, color: Colors.black54)),
+                    style:
+                        const TextStyle(fontSize: 13, color: Colors.black54)),
               ),
             if (p.scores.isNotEmpty) ...[
               const SizedBox(height: 8),
@@ -78,7 +85,8 @@ class _ProgrammeCardState extends State<ProgrammeCard> {
                 padding: const EdgeInsets.only(top: 6),
                 child: Row(children: [
                   Expanded(child: Text(m.label)),
-                  Text('${m.baseline ?? '—'} → ${m.latest ?? '—'} ${m.unit}'.trim()),
+                  Text('${m.baseline ?? '—'} → ${m.latest ?? '—'} ${m.unit}'
+                      .trim()),
                   const SizedBox(width: 6),
                   Icon(
                       m.trend == 'better'
@@ -98,7 +106,9 @@ class _ProgrammeCardState extends State<ProgrammeCard> {
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text('Day-${p.reviewsDue.last} review is due.',
-                    style: TextStyle(fontWeight: FontWeight.w600, color: AyurezeTheme.warning)),
+                    style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: AyurezeTheme.warning)),
               ),
             const SizedBox(height: 8),
             const Text(
@@ -128,10 +138,20 @@ class _Trend extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 1.5),
               child: Container(
-                height: 3 + 37 * ((by[w] ?? 0) / 100),
+                height: by[w] == null ? 6 : 6 + 34 * (by[w]! / 100),
+                // Clay bars: a soft green gradient with rounded tops; weeks
+                // without a score stay as pale stubs.
                 decoration: BoxDecoration(
-                    color: by[w] == null ? const Color(0xFFE4EBE6) : AyurezeTheme.forestDeep,
-                    borderRadius: BorderRadius.circular(2)),
+                    color: by[w] == null ? const Color(0xFFE9EEE6) : null,
+                    gradient: by[w] == null
+                        ? null
+                        : const LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Color(0xFF7CC08F), Color(0xFF2F7A57)],
+                          ),
+                    borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(6), bottom: Radius.circular(2))),
               ),
             ),
           ),
