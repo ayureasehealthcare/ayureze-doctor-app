@@ -6,9 +6,12 @@ class AyurezeTheme {
   static const Color oslerGray50 = Color(0xFF849087);
   static const Color oslerGray10 = Color(0xFFF5F5F5);
 
-  static const Color healingGreen100 = Color(0xFF0F2916); // Deep Botanical Forest Green
-  static const Color healingGreen50 = Color(0xFF10B981);  // Premium Healing Emerald Green
-  static const Color healingGreen10 = Color(0xFFE6F7F0);  // Soft Sage Mint Accent
+  static const Color healingGreen100 =
+      Color(0xFF0F2916); // Deep Botanical Forest Green
+  static const Color healingGreen50 =
+      Color(0xFF10B981); // Premium Healing Emerald Green
+  static const Color healingGreen10 =
+      Color(0xFFE6F7F0); // Soft Sage Mint Accent
 
   static const Color remoteRed100 = Color(0xFF4C050B);
   static const Color remoteRed50 = Color(0xFFF43F5E);
@@ -58,11 +61,13 @@ class AyurezeTheme {
   // Dynamic Getters
   static Color get canvas => _isDark ? darkCanvas : lightCanvas;
   static Color get surface => _isDark ? darkSurface : lightSurface;
-  static Color get surfaceMuted => _isDark ? darkSurfaceMuted : lightSurfaceMuted;
+  static Color get surfaceMuted =>
+      _isDark ? darkSurfaceMuted : lightSurfaceMuted;
   static Color get border => _isDark ? darkBorder : lightBorder;
   static Color get textPrimary => _isDark ? darkTextPrimary : lightTextPrimary;
-  static Color get textSecondary => _isDark ? darkTextSecondary : lightTextSecondary;
-  
+  static Color get textSecondary =>
+      _isDark ? darkTextSecondary : lightTextSecondary;
+
   // Aliases for backwards compatibility
   static const Color forestDeep = healingGreen100;
   static const Color forest = healingGreen50;
@@ -72,23 +77,26 @@ class AyurezeTheme {
   static const Color danger = remoteRed50;
   static const Color warning = sunshineYellow50;
   static const Color purple = caringViolet50;
-  
+
   // Additional semantic getters
   static Color get surfaceDark => darkSurface;
   static Color get textMuted => darkTextSecondary;
   static Color get borderMuted => border;
-  static Color get shadow => _isDark ? const Color(0x66000000) : const Color(0x26000000);
-  
+  static Color get shadow =>
+      _isDark ? const Color(0x66000000) : const Color(0x26000000);
+
   // Dynamic Icon/SVG Colors - ensures visibility in both modes
   static Color get iconPrimary => _isDark ? Colors.white : healingGreen100;
   static Color get iconSecondary => _isDark ? darkTextSecondary : oslerGray50;
   static Color get iconOnDark => _isDark ? Colors.white : Colors.white;
   static Color get iconOnLight => _isDark ? Colors.white : Colors.white;
   static Color get logoColor => _isDark ? Colors.white : Colors.white;
-  
+
   // Action button colors for dark/light mode
-  static Color get actionButtonPrimary => _isDark ? healingGreen50 : healingGreen100;
-  static Color get actionButtonSecondary => _isDark ? oslerGray50 : healingGreen50;
+  static Color get actionButtonPrimary =>
+      _isDark ? healingGreen50 : healingGreen100;
+  static Color get actionButtonSecondary =>
+      _isDark ? oslerGray50 : healingGreen50;
 
   static const EdgeInsets screenPadding = EdgeInsets.symmetric(
     horizontal: 20,
@@ -125,47 +133,48 @@ class AyurezeTheme {
       dividerColor: lightBorder,
       shadowColor: const Color(0x16000000),
       fontFamily: fontSans,
-      textTheme: ThemeData.light().textTheme.apply(fontFamily: fontSans).copyWith(
-        headlineLarge: const TextStyle(
-          fontFamily: fontSerif,
-          fontSize: 32,
-          height: 1.1,
-          fontWeight: FontWeight.w500,
-          color: lightTextPrimary,
-        ),
-        headlineMedium: const TextStyle(
-          fontFamily: fontSerif,
-          fontSize: 26,
-          height: 1.15,
-          fontWeight: FontWeight.w500,
-          color: lightTextPrimary,
-        ),
-        titleLarge: const TextStyle(
-          fontSize: 20,
-          fontWeight: FontWeight.w700,
-          color: lightTextPrimary,
-        ),
-        titleMedium: const TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w700,
-          color: lightTextPrimary,
-        ),
-        bodyLarge: const TextStyle(
-          fontSize: 15,
-          height: 1.4,
-          color: lightTextPrimary,
-        ),
-        bodyMedium: const TextStyle(
-          fontSize: 14,
-          height: 1.35,
-          color: lightTextSecondary,
-        ),
-        labelLarge: const TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.2,
-        ),
-      ),
+      textTheme:
+          ThemeData.light().textTheme.apply(fontFamily: fontSans).copyWith(
+                headlineLarge: const TextStyle(
+                  fontFamily: fontSerif,
+                  fontSize: 32,
+                  height: 1.1,
+                  fontWeight: FontWeight.w500,
+                  color: lightTextPrimary,
+                ),
+                headlineMedium: const TextStyle(
+                  fontFamily: fontSerif,
+                  fontSize: 26,
+                  height: 1.15,
+                  fontWeight: FontWeight.w500,
+                  color: lightTextPrimary,
+                ),
+                titleLarge: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: lightTextPrimary,
+                ),
+                titleMedium: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: lightTextPrimary,
+                ),
+                bodyLarge: const TextStyle(
+                  fontSize: 15,
+                  height: 1.4,
+                  color: lightTextPrimary,
+                ),
+                bodyMedium: const TextStyle(
+                  fontSize: 14,
+                  height: 1.35,
+                  color: lightTextSecondary,
+                ),
+                labelLarge: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.2,
+                ),
+              ),
       appBarTheme: const AppBarTheme(
         backgroundColor: lightCanvas,
         surfaceTintColor: Colors.transparent,
@@ -235,7 +244,8 @@ class AyurezeTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: const Color(0xFF1D4A36),
-          textStyle: const TextStyle(fontFamily: fontSans, fontWeight: FontWeight.w700),
+          textStyle: const TextStyle(
+              fontFamily: fontSans, fontWeight: FontWeight.w700),
         ),
       ),
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
@@ -356,45 +366,46 @@ class AyurezeTheme {
       dividerColor: darkBorder,
       shadowColor: const Color(0x40000000),
       fontFamily: fontSans,
-      textTheme: ThemeData.dark().textTheme.apply(fontFamily: fontSans).copyWith(
-        headlineLarge: const TextStyle(
-          fontSize: 32,
-          height: 1.05,
-          fontWeight: FontWeight.w800,
-          color: darkTextPrimary,
-        ),
-        headlineMedium: const TextStyle(
-          fontSize: 24,
-          height: 1.15,
-          fontWeight: FontWeight.w800,
-          color: darkTextPrimary,
-        ),
-        titleLarge: const TextStyle(
-          fontSize: 20,
-          fontWeight: FontWeight.w700,
-          color: darkTextPrimary,
-        ),
-        titleMedium: const TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w700,
-          color: darkTextPrimary,
-        ),
-        bodyLarge: const TextStyle(
-          fontSize: 15,
-          height: 1.4,
-          color: darkTextPrimary,
-        ),
-        bodyMedium: const TextStyle(
-          fontSize: 14,
-          height: 1.35,
-          color: darkTextSecondary,
-        ),
-        labelLarge: const TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w700,
-          color: darkTextPrimary,
-        ),
-      ),
+      textTheme:
+          ThemeData.dark().textTheme.apply(fontFamily: fontSans).copyWith(
+                headlineLarge: const TextStyle(
+                  fontSize: 32,
+                  height: 1.05,
+                  fontWeight: FontWeight.w800,
+                  color: darkTextPrimary,
+                ),
+                headlineMedium: const TextStyle(
+                  fontSize: 24,
+                  height: 1.15,
+                  fontWeight: FontWeight.w800,
+                  color: darkTextPrimary,
+                ),
+                titleLarge: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: darkTextPrimary,
+                ),
+                titleMedium: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: darkTextPrimary,
+                ),
+                bodyLarge: const TextStyle(
+                  fontSize: 15,
+                  height: 1.4,
+                  color: darkTextPrimary,
+                ),
+                bodyMedium: const TextStyle(
+                  fontSize: 14,
+                  height: 1.35,
+                  color: darkTextSecondary,
+                ),
+                labelLarge: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: darkTextPrimary,
+                ),
+              ),
       appBarTheme: const AppBarTheme(
         backgroundColor: darkSurface,
         foregroundColor: darkTextPrimary,
@@ -412,7 +423,8 @@ class AyurezeTheme {
           foregroundColor: Colors.white,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
         ),
       ),
@@ -421,13 +433,15 @@ class AyurezeTheme {
           foregroundColor: healingGreen50,
           side: const BorderSide(color: healingGreen50, width: 1.5),
           padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: darkSurfaceMuted,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide.none,
@@ -449,7 +463,9 @@ class AyurezeTheme {
       cardTheme: CardThemeData(
         color: darkSurface,
         elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: const BorderSide(color: darkBorder)),
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: const BorderSide(color: darkBorder)),
       ),
       iconTheme: const IconThemeData(color: darkTextPrimary),
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
@@ -458,10 +474,17 @@ class AyurezeTheme {
         unselectedItemColor: darkTextSecondary,
       ),
       drawerTheme: const DrawerThemeData(backgroundColor: darkSurface),
-      dialogTheme: DialogThemeData(backgroundColor: darkSurface, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24))),
-      floatingActionButtonTheme: const FloatingActionButtonThemeData(backgroundColor: healingGreen50, foregroundColor: Colors.white),
-      chipTheme: ChipThemeData(backgroundColor: darkSurfaceMuted, labelStyle: const TextStyle(color: darkTextPrimary)),
-      tabBarTheme: TabBarThemeData(labelColor: healingGreen50, unselectedLabelColor: darkTextSecondary),
+      dialogTheme: DialogThemeData(
+          backgroundColor: darkSurface,
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(24))),
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+          backgroundColor: healingGreen50, foregroundColor: Colors.white),
+      chipTheme: ChipThemeData(
+          backgroundColor: darkSurfaceMuted,
+          labelStyle: const TextStyle(color: darkTextPrimary)),
+      tabBarTheme: TabBarThemeData(
+          labelColor: healingGreen50, unselectedLabelColor: darkTextSecondary),
     );
   }
 
@@ -479,7 +502,9 @@ class AyurezeTheme {
       ],
     );
   }
-  static InputDecoration textFieldDecoration({String? labelText, String? hintText}) {
+
+  static InputDecoration textFieldDecoration(
+      {String? labelText, String? hintText}) {
     return InputDecoration(
       labelText: labelText,
       hintText: hintText,
@@ -491,7 +516,8 @@ class AyurezeTheme {
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(20),
         borderSide: BorderSide(color: border),
-      ),      focusedBorder: OutlineInputBorder(
+      ),
+      focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(20),
         borderSide: BorderSide(color: healingGreen100, width: 2),
       ),
@@ -501,5 +527,4 @@ class AyurezeTheme {
       hintStyle: TextStyle(color: textSecondary.withOpacity(0.6), fontSize: 14),
     );
   }
-
 }

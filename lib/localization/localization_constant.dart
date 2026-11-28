@@ -15,7 +15,8 @@ const String TELUGU = "te";
 const String KANNADA = "kn";
 
 Future<Locale> setLocale(String languageCode) async {
-  await SharedPreferenceHelper.setString(Preferences.current_language_code, languageCode);
+  await SharedPreferenceHelper.setString(
+      Preferences.current_language_code, languageCode);
   return _locale(languageCode);
 }
 
@@ -47,14 +48,16 @@ Locale _locale(String languageCode) {
 }
 
 Future<Locale> getLocale() async {
-  String languageCode = SharedPreferenceHelper.getString(Preferences.current_language_code);
+  String languageCode =
+      SharedPreferenceHelper.getString(Preferences.current_language_code);
   return _locale(languageCode);
 }
 
 /// The translation for [key], or [fallback] when there is none (a key not
 /// yet translated, or no localisation above [context], as in widget tests).
 String tr(BuildContext context, String key, String fallback) {
-  final loc = Localizations.of<LanguageLocalization>(context, LanguageLocalization);
+  final loc =
+      Localizations.of<LanguageLocalization>(context, LanguageLocalization);
   String? value;
   try {
     value = loc?.getTranslateValue(key);

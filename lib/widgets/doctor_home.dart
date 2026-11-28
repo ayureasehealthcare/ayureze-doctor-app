@@ -77,16 +77,21 @@ List<HomePatient> patientsFromVisits(Iterable<HomeVisit> visits, DateTime now) {
   final groups = <String, List<HomeVisit>>{};
   for (final v in visits) {
     if (v.cancelled) continue;
-    final key = v.userId != null ? 'u${v.userId}' : 'n${v.name.trim().toLowerCase()}';
+    final key =
+        v.userId != null ? 'u${v.userId}' : 'n${v.name.trim().toLowerCase()}';
     groups.putIfAbsent(key, () => []).add(v);
   }
   final out = <HomePatient>[];
   for (final list in groups.values) {
     list.sort((a, b) => a.at.compareTo(b.at));
-    final upcoming = list.where((v) => !v.done && !v.at.isBefore(now.subtract(const Duration(hours: 1)))).toList();
+    final upcoming = list
+        .where((v) =>
+            !v.done && !v.at.isBefore(now.subtract(const Duration(hours: 1))))
+        .toList();
     final past = list.where((v) => v.at.isBefore(now)).toList();
     final pick = upcoming.isNotEmpty ? upcoming.first : list.last;
-    final withPhoto = list.lastWhere((v) => isRealPhoto(v.photo), orElse: () => pick);
+    final withPhoto =
+        list.lastWhere((v) => isRealPhoto(v.photo), orElse: () => pick);
     out.add(HomePatient(
       name: pick.name,
       userId: pick.userId,
@@ -113,14 +118,18 @@ HomeVisit? nextVisitOf(List<HomeVisit> visits, DateTime now) {
 }
 
 String greetingFor(BuildContext context, DateTime now) {
-  if (now.hour < 12) return tr(context, AppString.home_good_morning, 'Good morning');
-  if (now.hour < 17) return tr(context, AppString.home_good_afternoon, 'Good afternoon');
+  if (now.hour < 12)
+    return tr(context, AppString.home_good_morning, 'Good morning');
+  if (now.hour < 17)
+    return tr(context, AppString.home_good_afternoon, 'Good afternoon');
   return tr(context, AppString.home_good_evening, 'Good evening');
 }
 
 /// "Dr Meena" from the stored name ("Meena Rao", "Dr. Meena Rao").
 String doctorShortName(String? name) {
-  final cleaned = (name ?? '').replaceAll(RegExp(r'^\s*dr\.?\s*', caseSensitive: false), '').trim();
+  final cleaned = (name ?? '')
+      .replaceAll(RegExp(r'^\s*dr\.?\s*', caseSensitive: false), '')
+      .trim();
   if (cleaned.isEmpty || cleaned == 'N_A') return 'Doctor';
   return 'Dr ${cleaned.split(RegExp(r'\s+')).first}';
 }
@@ -186,34 +195,39 @@ class DoctorHomeView extends StatelessWidget {
           MediaQuery.withClampedTextScaling(
             maxScaleFactor: 1.1,
             child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
-            child: Row(children: [
-              ClayIconButton(icon: Icons.menu_rounded, tooltip: 'Menu', onTap: onMenu),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 280),
-                    child: ClaySegmented(
-                      labels: [
-                        tr(context, AppString.home_tab_today, 'Today'),
-                        tr(context, AppString.home_tab_patients, 'Patients'),
-                      ],
-                      icons: const [Icons.radio_button_checked_rounded, Icons.people_alt_outlined],
-                      index: tab,
-                      onChanged: onTab,
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+              child: Row(children: [
+                ClayIconButton(
+                    icon: Icons.menu_rounded, tooltip: 'Menu', onTap: onMenu),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 280),
+                      child: ClaySegmented(
+                        labels: [
+                          tr(context, AppString.home_tab_today, 'Today'),
+                          tr(context, AppString.home_tab_patients, 'Patients'),
+                        ],
+                        icons: const [
+                          Icons.radio_button_checked_rounded,
+                          Icons.people_alt_outlined
+                        ],
+                        index: tab,
+                        onChanged: onTab,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              ClayIconButton(
-                tooltip: 'Profile',
-                onTap: onProfile,
-                child: PersonAvatar(name: doctorName, imageUrl: doctorPhoto, size: 40),
-              ),
-            ]),
-          ),
+                const SizedBox(width: 10),
+                ClayIconButton(
+                  tooltip: 'Profile',
+                  onTap: onProfile,
+                  child: PersonAvatar(
+                      name: doctorName, imageUrl: doctorPhoto, size: 40),
+                ),
+              ]),
+            ),
           ),
           Expanded(
             child: RefreshIndicator(
@@ -228,7 +242,8 @@ class DoctorHomeView extends StatelessWidget {
   }
 
   Widget _today(BuildContext context) {
-    final visitsLabel = tr(context, AppString.home_visits_today, 'visits today');
+    final visitsLabel =
+        tr(context, AppString.home_visits_today, 'visits today');
     final next = nextVisitOf(today, now);
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -245,8 +260,10 @@ class DoctorHomeView extends StatelessWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            ClayChip(DateFormat('EEE d MMM').format(now), icon: Icons.calendar_today_outlined),
-            ClayChip('${today.length} $visitsLabel', icon: Icons.schedule_rounded),
+            ClayChip(DateFormat('EEE d MMM').format(now),
+                icon: Icons.calendar_today_outlined),
+            ClayChip('${today.length} $visitsLabel',
+                icon: Icons.schedule_rounded),
           ],
         ),
         const SizedBox(height: 6),
@@ -270,7 +287,9 @@ class DoctorHomeView extends StatelessWidget {
             visit: comingUp.first,
             now: now,
             onStart: () => onOpenVisit(comingUp.first),
-            onJoinCall: comingUp.first.isVideo ? () => onJoinCall(comingUp.first) : null,
+            onJoinCall: comingUp.first.isVideo
+                ? () => onJoinCall(comingUp.first)
+                : null,
           ),
         const SizedBox(height: 14),
         swastuNoticed,
@@ -279,12 +298,13 @@ class DoctorHomeView extends StatelessWidget {
         if (quickActions.isNotEmpty) ...[
           const SizedBox(height: 14),
           IntrinsicHeight(
-            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            for (var i = 0; i < quickActions.length; i++) ...[
-              if (i > 0) const SizedBox(width: 10),
-              Expanded(child: _QuickActionTile(action: quickActions[i])),
-            ],
-          ]),
+            child:
+                Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              for (var i = 0; i < quickActions.length; i++) ...[
+                if (i > 0) const SizedBox(width: 10),
+                Expanded(child: _QuickActionTile(action: quickActions[i])),
+              ],
+            ]),
           ),
         ],
         if (comingUp.isNotEmpty) ...[
@@ -294,7 +314,8 @@ class DoctorHomeView extends StatelessWidget {
             action: tr(context, AppString.home_see_all, 'See all'),
             onAction: onSeeAllVisits,
           ),
-          for (final v in comingUp.take(5)) _ComingUpRow(visit: v, onTap: () => onOpenVisit(v)),
+          for (final v in comingUp.take(5))
+            _ComingUpRow(visit: v, onTap: () => onOpenVisit(v)),
         ],
       ],
     );
@@ -305,13 +326,21 @@ class DoctorHomeView extends StatelessWidget {
       _StatTile(
           icon: 'doctor',
           value: '${today.length}',
-          label: tr(context, AppString.dashboard_today_appointments, "Today's visits")),
-      _StatTile(icon: 'coins', value: earnings, label: tr(context, AppString.dashboard_total_revenue, 'Earnings')),
+          label: tr(context, AppString.dashboard_today_appointments,
+              "Today's visits")),
+      _StatTile(
+          icon: 'coins',
+          value: earnings,
+          label: tr(context, AppString.dashboard_total_revenue, 'Earnings')),
       _StatTile(
           icon: 'records',
           value: '$patientCount',
-          label: tr(context, AppString.dashboard_active_patients, 'Active patients')),
-      _StatTile(icon: 'star', value: '$reviewCount', label: tr(context, AppString.dashboard_feedbacks, 'Reviews')),
+          label: tr(
+              context, AppString.dashboard_active_patients, 'Active patients')),
+      _StatTile(
+          icon: 'star',
+          value: '$reviewCount',
+          label: tr(context, AppString.dashboard_feedbacks, 'Reviews')),
     ];
     Widget pair(Widget a, Widget b) => IntrinsicHeight(
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -355,20 +384,24 @@ class _QuickActionTile extends StatelessWidget {
       onTap: action.onTap,
       radius: 22,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-      child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-        Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(color: Clay.mint, borderRadius: BorderRadius.circular(14)),
-          child: Icon(action.icon, size: 20, color: Clay.deep),
-        ),
-        const SizedBox(height: 8),
-        Text(action.label,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: Clay.text(12.5, weight: FontWeight.w700)),
-      ]),
+      child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                  color: Clay.mint, borderRadius: BorderRadius.circular(14)),
+              child: Icon(action.icon, size: 20, color: Clay.deep),
+            ),
+            const SizedBox(height: 8),
+            Text(action.label,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: Clay.text(12.5, weight: FontWeight.w700)),
+          ]),
     );
   }
 }
@@ -377,7 +410,8 @@ class _StatTile extends StatelessWidget {
   final String icon;
   final String value;
   final String label;
-  const _StatTile({required this.icon, required this.value, required this.label});
+  const _StatTile(
+      {required this.icon, required this.value, required this.label});
 
   @override
   Widget build(BuildContext context) {
@@ -388,24 +422,32 @@ class _StatTile extends StatelessWidget {
         ClayIcon(icon, size: 40),
         const SizedBox(width: 10),
         Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(value, style: Clay.text(21, weight: FontWeight.w700)),
-            ),
-            const SizedBox(height: 2),
-            if (!label.trim().contains(' '))
-              FittedBox(
+          child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text(label, maxLines: 1, style: Clay.text(12, color: Clay.muted, weight: FontWeight.w600)))
-            else
-              Text(label,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: Clay.text(12, color: Clay.muted, weight: FontWeight.w600)),
-          ]),
+                  child: Text(value,
+                      style: Clay.text(21, weight: FontWeight.w700)),
+                ),
+                const SizedBox(height: 2),
+                if (!label.trim().contains(' '))
+                  FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(label,
+                          maxLines: 1,
+                          style: Clay.text(12,
+                              color: Clay.muted, weight: FontWeight.w600)))
+                else
+                  Text(label,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Clay.text(12,
+                          color: Clay.muted, weight: FontWeight.w600)),
+              ]),
         ),
       ]),
     );
@@ -429,19 +471,25 @@ class _ComingUpRow extends StatelessWidget {
         Container(
           width: 52,
           padding: const EdgeInsets.symmetric(vertical: 6),
-          decoration: BoxDecoration(color: Clay.mint, borderRadius: BorderRadius.circular(16)),
+          decoration: BoxDecoration(
+              color: Clay.mint, borderRadius: BorderRadius.circular(16)),
           child: Column(children: [
-            Text(DateFormat('d').format(at), style: Clay.heading(22, color: Clay.deep)),
-            Text(DateFormat('MMM').format(at).toUpperCase(), style: Clay.label(color: Clay.deep, size: 10.5)),
+            Text(DateFormat('d').format(at),
+                style: Clay.heading(22, color: Clay.deep)),
+            Text(DateFormat('MMM').format(at).toUpperCase(),
+                style: Clay.label(color: Clay.deep, size: 10.5)),
           ]),
         ),
         const SizedBox(width: 12),
         PersonAvatar(name: visit.name, imageUrl: visit.photo, size: 42),
         const SizedBox(width: 12),
         Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(visit.name,
-                maxLines: 1, overflow: TextOverflow.ellipsis, style: Clay.text(15.5, weight: FontWeight.w700)),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Clay.text(15.5, weight: FontWeight.w700)),
             const SizedBox(height: 2),
             Text(
               [
@@ -479,8 +527,11 @@ class VisitRing extends StatelessWidget {
     var to = day.add(const Duration(hours: 20));
     if (sorted.isNotEmpty) {
       final first = sorted.first.at, last = sorted.last.at;
-      if (first.isBefore(from) && first.year > 1970) from = DateTime(first.year, first.month, first.day, first.hour);
-      if (last.isAfter(to)) to = DateTime(last.year, last.month, last.day, math.min(23, last.hour + 1));
+      if (first.isBefore(from) && first.year > 1970)
+        from = DateTime(first.year, first.month, first.day, first.hour);
+      if (last.isAfter(to))
+        to = DateTime(
+            last.year, last.month, last.day, math.min(23, last.hour + 1));
     }
     double frac(DateTime t) {
       final total = to.difference(from).inMinutes;
@@ -512,11 +563,13 @@ class VisitRing extends StatelessWidget {
           top: p.dy - m / 2,
           child: _RingMarker(visit: v, isNext: isNext, size: m),
         ));
-        final angleGap = lastLabelled == null ? 999 : (f - lastLabelled) * _sweep;
+        final angleGap =
+            lastLabelled == null ? 999 : (f - lastLabelled) * _sweep;
         if (sorted.length <= 8 && (angleGap > 16 || isNext)) {
           lastLabelled = f;
           final a = (_start + _sweep * f) * math.pi / 180;
-          final lp = center + Offset(math.cos(a), math.sin(a)) * (radius + m / 2 + 24);
+          final lp =
+              center + Offset(math.cos(a), math.sin(a)) * (radius + m / 2 + 24);
           labels.add(Positioned(
             left: lp.dx - 34,
             top: lp.dy - 11,
@@ -525,7 +578,9 @@ class VisitRing extends StatelessWidget {
               DateFormat('h:mm').format(v.at),
               textAlign: TextAlign.center,
               maxLines: 1,
-              style: Clay.text(13, color: isNext ? Clay.ink : Clay.muted, weight: FontWeight.w700),
+              style: Clay.text(13,
+                  color: isNext ? Clay.ink : Clay.muted,
+                  weight: FontWeight.w700),
             ),
           ));
         }
@@ -538,7 +593,9 @@ class VisitRing extends StatelessWidget {
           height: size * 0.86,
           child: Stack(clipBehavior: Clip.none, children: [
             Positioned.fill(
-              child: CustomPaint(painter: _RingPainter(center: center, radius: radius, progress: nowF)),
+              child: CustomPaint(
+                  painter: _RingPainter(
+                      center: center, radius: radius, progress: nowF)),
             ),
             if (nowF > 0 && nowF < 1)
               Positioned(
@@ -551,7 +608,12 @@ class VisitRing extends StatelessWidget {
                     shape: BoxShape.circle,
                     color: Clay.orange,
                     border: Border.all(color: Colors.white, width: 3),
-                    boxShadow: const [BoxShadow(color: Color(0x66F08A4B), blurRadius: 12, spreadRadius: 4)],
+                    boxShadow: const [
+                      BoxShadow(
+                          color: Color(0x66F08A4B),
+                          blurRadius: 12,
+                          spreadRadius: 4)
+                    ],
                   ),
                 ),
               ),
@@ -575,8 +637,12 @@ class VisitRing extends StatelessWidget {
       return Column(mainAxisSize: MainAxisSize.min, children: [
         const ClayIcon('doctor', size: 64),
         const SizedBox(height: 6),
-        Text(tr(context, AppString.dashboard_no_appointments_today, 'No visits today'),
-            textAlign: TextAlign.center, maxLines: 2, style: Clay.text(14, color: Clay.muted, weight: FontWeight.w600)),
+        Text(
+            tr(context, AppString.dashboard_no_appointments_today,
+                'No visits today'),
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            style: Clay.text(14, color: Clay.muted, weight: FontWeight.w600)),
       ]);
     }
     if (left == 0) {
@@ -584,12 +650,15 @@ class VisitRing extends StatelessWidget {
         Container(
           width: 56,
           height: 56,
-          decoration: const BoxDecoration(shape: BoxShape.circle, gradient: Clay.greenFace),
+          decoration: const BoxDecoration(
+              shape: BoxShape.circle, gradient: Clay.greenFace),
           child: const Icon(Icons.check_rounded, color: Colors.white, size: 32),
         ),
         const SizedBox(height: 8),
         Text(tr(context, AppString.home_all_done, 'All done for today'),
-            textAlign: TextAlign.center, maxLines: 2, style: Clay.text(14, color: Clay.muted, weight: FontWeight.w600)),
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            style: Clay.text(14, color: Clay.muted, weight: FontWeight.w600)),
       ]);
     }
     return FittedBox(
@@ -599,7 +668,8 @@ class VisitRing extends StatelessWidget {
         Text(tr(context, AppString.home_left_today, 'left today'),
             style: Clay.text(14, color: Clay.muted, weight: FontWeight.w600)),
         const SizedBox(height: 2),
-        Text('${visits.length} ${tr(context, AppString.home_visits_today, 'visits today')}',
+        Text(
+            '${visits.length} ${tr(context, AppString.home_visits_today, 'visits today')}',
             style: Clay.text(12.5, color: Clay.muted)),
       ]),
     );
@@ -610,7 +680,8 @@ class _RingMarker extends StatelessWidget {
   final HomeVisit visit;
   final bool isNext;
   final double size;
-  const _RingMarker({required this.visit, required this.isNext, required this.size});
+  const _RingMarker(
+      {required this.visit, required this.isNext, required this.size});
 
   @override
   Widget build(BuildContext context) {
@@ -634,9 +705,13 @@ class _RingMarker extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: Colors.white,
-        border: Border.all(color: isNext ? Clay.deep : const Color(0xFFEDF0EA), width: isNext ? 3.5 : 2),
+        border: Border.all(
+            color: isNext ? Clay.deep : const Color(0xFFEDF0EA),
+            width: isNext ? 3.5 : 2),
         boxShadow: [
-          if (isNext) const BoxShadow(color: Color(0x331D4A36), blurRadius: 0, spreadRadius: 7),
+          if (isNext)
+            const BoxShadow(
+                color: Color(0x331D4A36), blurRadius: 0, spreadRadius: 7),
           ...Clay.softShadow,
         ],
       ),
@@ -649,7 +724,8 @@ class _RingPainter extends CustomPainter {
   final Offset center;
   final double radius;
   final double progress;
-  _RingPainter({required this.center, required this.radius, required this.progress});
+  _RingPainter(
+      {required this.center, required this.radius, required this.progress});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -685,7 +761,8 @@ class _RingPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_RingPainter old) => old.progress != progress || old.radius != radius || old.center != center;
+  bool shouldRepaint(_RingPainter old) =>
+      old.progress != progress || old.radius != radius || old.center != center;
 }
 
 /// "NEXT · 7:45 PM · IN 20 MIN": who is next, with Start visit / Join call.
@@ -694,25 +771,35 @@ class NextVisitCard extends StatelessWidget {
   final DateTime now;
   final VoidCallback onStart;
   final VoidCallback? onJoinCall;
-  const NextVisitCard({super.key, required this.visit, required this.now, required this.onStart, this.onJoinCall});
+  const NextVisitCard(
+      {super.key,
+      required this.visit,
+      required this.now,
+      required this.onStart,
+      this.onJoinCall});
 
   @override
   Widget build(BuildContext context) {
     final at = visit.at;
     final minutes = at.difference(now).inMinutes;
-    final sameDay = at.year == now.year && at.month == now.month && at.day == now.day;
+    final sameDay =
+        at.year == now.year && at.month == now.month && at.day == now.day;
     final when = <String>[
       tr(context, AppString.home_next, 'Next'),
       if (!sameDay) DateFormat('EEE d MMM').format(at),
       DateFormat('h:mm a').format(at),
       if (sameDay && minutes <= 0) tr(context, AppString.home_now, 'now'),
       if (sameDay && minutes > 0 && minutes < 180)
-        tr(context, AppString.home_in_minutes, 'in %s min').replaceAll('%s', '$minutes'),
+        tr(context, AppString.home_in_minutes, 'in %s min')
+            .replaceAll('%s', '$minutes'),
     ].join(' · ').toUpperCase();
     final sub = [
       if (visit.type != null && visit.type!.isNotEmpty)
-        visit.isVideo ? tr(context, AppString.home_video, 'Video') : tr(context, AppString.home_clinic, 'Clinic'),
-      if (visit.age != null) '${tr(context, AppString.home_age, 'Age')} ${visit.age}',
+        visit.isVideo
+            ? tr(context, AppString.home_video, 'Video')
+            : tr(context, AppString.home_clinic, 'Clinic'),
+      if (visit.age != null)
+        '${tr(context, AppString.home_age, 'Age')} ${visit.age}',
     ].join(' · ');
     return GlassCard(
       padding: const EdgeInsets.all(16),
@@ -721,11 +808,14 @@ class NextVisitCard extends StatelessWidget {
           PersonAvatar(name: visit.name, imageUrl: visit.photo, size: 58),
           const SizedBox(width: 14),
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(when, style: Clay.label()),
               const SizedBox(height: 3),
               Text(visit.name,
-                  maxLines: 2, overflow: TextOverflow.ellipsis, style: Clay.text(19, weight: FontWeight.w700)),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Clay.text(19, weight: FontWeight.w700)),
               if (sub.isNotEmpty) ...[
                 const SizedBox(height: 2),
                 Text(sub, style: Clay.text(14, color: Clay.muted)),
@@ -760,7 +850,8 @@ class SwastuNoticedCard extends StatefulWidget {
   final void Function(FollowupPatient patient) onOpen;
   final void Function(List<FollowupPatient> rows) onSeeAll;
 
-  const SwastuNoticedCard({super.key, this.load, required this.onOpen, required this.onSeeAll});
+  const SwastuNoticedCard(
+      {super.key, this.load, required this.onOpen, required this.onSeeAll});
 
   @override
   State<SwastuNoticedCard> createState() => _SwastuNoticedCardState();
@@ -796,30 +887,44 @@ class _SwastuNoticedCardState extends State<SwastuNoticedCard> {
       body = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(_error!, style: Clay.text(14, color: Clay.muted)),
         const SizedBox(height: 10),
-        ClayButton(label: 'Retry', small: true, tone: ClayTone.white, onPressed: _fetch),
+        ClayButton(
+            label: 'Retry',
+            small: true,
+            tone: ClayTone.white,
+            onPressed: _fetch),
       ]);
     } else if (rows == null) {
       body = const Padding(
         padding: EdgeInsets.symmetric(vertical: 10),
-        child: LinearProgressIndicator(minHeight: 2, color: Clay.green2, backgroundColor: Colors.transparent),
+        child: LinearProgressIndicator(
+            minHeight: 2,
+            color: Clay.green2,
+            backgroundColor: Colors.transparent),
       );
     } else if (first == null) {
       body = Text(
-          tr(context, AppString.home_swastu_quiet, 'Nothing new from Swastu about your patients in the last 14 days.'),
+          tr(context, AppString.home_swastu_quiet,
+              'Nothing new from Swastu about your patients in the last 14 days.'),
           style: Clay.text(15, height: 1.35));
     } else {
       body = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text.rich(
           TextSpan(children: [
-            TextSpan(text: first.name, style: Clay.text(16, weight: FontWeight.w700)),
-            TextSpan(text: ': ${first.reasons.take(2).join(', ')}', style: Clay.text(16, height: 1.35)),
+            TextSpan(
+                text: first.name,
+                style: Clay.text(16, weight: FontWeight.w700)),
+            TextSpan(
+                text: ': ${first.reasons.take(2).join(', ')}',
+                style: Clay.text(16, height: 1.35)),
           ]),
           maxLines: 3,
           overflow: TextOverflow.ellipsis,
         ),
         if (rows.length > 1) ...[
           const SizedBox(height: 4),
-          Text('+${rows.length - 1} more', style: Clay.text(13.5, color: Clay.muted, weight: FontWeight.w600)),
+          Text('+${rows.length - 1} more',
+              style:
+                  Clay.text(13.5, color: Clay.muted, weight: FontWeight.w600)),
         ],
         const SizedBox(height: 12),
         Wrap(spacing: 10, runSpacing: 10, children: [
@@ -830,7 +935,8 @@ class _SwastuNoticedCardState extends State<SwastuNoticedCard> {
               onPressed: () => widget.onOpen(first),
             ),
           ClayButton(
-            label: '${tr(context, AppString.home_see_all, 'See all')} (${rows.length})',
+            label:
+                '${tr(context, AppString.home_see_all, 'See all')} (${rows.length})',
             small: true,
             tone: ClayTone.white,
             onPressed: () => widget.onSeeAll(rows),
@@ -847,11 +953,16 @@ class _SwastuNoticedCardState extends State<SwastuNoticedCard> {
         colors: [Color(0xFFFFF8EC), Color(0xFFFDEBD7)],
       ),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SwastuAvatar(mood: first == null ? 'happy' : (urgent ? 'concerned' : 'thinking'), size: 56),
+        SwastuAvatar(
+            mood: first == null ? 'happy' : (urgent ? 'concerned' : 'thinking'),
+            size: 56),
         const SizedBox(width: 14),
         Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(tr(context, AppString.home_swastu_noticed, 'Swastu noticed').toUpperCase(),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(
+                tr(context, AppString.home_swastu_noticed, 'Swastu noticed')
+                    .toUpperCase(),
                 style: Clay.label(color: urgent ? Clay.red : Clay.accent)),
             const SizedBox(height: 6),
             body,
@@ -895,14 +1006,20 @@ class _PatientsTabState extends State<PatientsTab> {
   @override
   Widget build(BuildContext context) {
     final q = _search.text.trim().toLowerCase();
-    final list = q.isEmpty ? widget.patients : widget.patients.where((p) => p.name.toLowerCase().contains(q)).toList();
+    final list = q.isEmpty
+        ? widget.patients
+        : widget.patients
+            .where((p) => p.name.toLowerCase().contains(q))
+            .toList();
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
       children: [
-        Text(DateFormat('EEE d MMM').format(widget.now).toUpperCase(), style: Clay.label(color: Clay.muted)),
+        Text(DateFormat('EEE d MMM').format(widget.now).toUpperCase(),
+            style: Clay.label(color: Clay.muted)),
         const SizedBox(height: 2),
-        Text(tr(context, AppString.home_your_patients, 'Your patients'), style: Clay.heading(32)),
+        Text(tr(context, AppString.home_your_patients, 'Your patients'),
+            style: Clay.heading(32)),
         const SizedBox(height: 14),
         Container(
           decoration: BoxDecoration(
@@ -921,8 +1038,10 @@ class _PatientsTabState extends State<PatientsTab> {
                 onChanged: (_) => setState(() {}),
                 style: Clay.text(16),
                 decoration: InputDecoration(
-                  hintText: tr(context, AppString.home_search_patients, 'Search patients'),
-                  hintStyle: Clay.text(16, color: Clay.muted, weight: FontWeight.w400),
+                  hintText: tr(context, AppString.home_search_patients,
+                      'Search patients'),
+                  hintStyle:
+                      Clay.text(16, color: Clay.muted, weight: FontWeight.w400),
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
@@ -946,8 +1065,10 @@ class _PatientsTabState extends State<PatientsTab> {
               const ClayIcon('records', size: 48),
               const SizedBox(width: 14),
               Expanded(
-                child: Text(tr(context, AppString.home_no_patients, 'No patients yet'),
-                    style: Clay.text(15, color: Clay.muted, weight: FontWeight.w600)),
+                child: Text(
+                    tr(context, AppString.home_no_patients, 'No patients yet'),
+                    style: Clay.text(15,
+                        color: Clay.muted, weight: FontWeight.w600)),
               ),
             ]),
           )
@@ -971,13 +1092,19 @@ class PatientListCard extends StatelessWidget {
   final VoidCallback onTap;
   final Future<PatientProgramme?> Function(String patientRef)? loadProgramme;
 
-  const PatientListCard({super.key, required this.patient, required this.now, required this.onTap, this.loadProgramme});
+  const PatientListCard(
+      {super.key,
+      required this.patient,
+      required this.now,
+      required this.onTap,
+      this.loadProgramme});
 
   @override
   Widget build(BuildContext context) {
     final fmt = DateFormat('d MMM, h:mm a');
     final line = [
-      if (patient.age != null) '${tr(context, AppString.home_age, 'Age')} ${patient.age}',
+      if (patient.age != null)
+        '${tr(context, AppString.home_age, 'Age')} ${patient.age}',
       if (patient.nextVisit != null)
         '${tr(context, AppString.home_next, 'Next')} ${fmt.format(patient.nextVisit!)}'
       else if (patient.lastVisit != null)
@@ -992,15 +1119,21 @@ class PatientListCard extends StatelessWidget {
         PersonAvatar(name: patient.name, imageUrl: patient.photo, size: 54),
         const SizedBox(width: 14),
         Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(patient.name,
-                maxLines: 1, overflow: TextOverflow.ellipsis, style: Clay.text(16.5, weight: FontWeight.w700)),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Clay.text(16.5, weight: FontWeight.w700)),
             if (line.isNotEmpty) ...[
               const SizedBox(height: 3),
               Text(line, style: Clay.text(13.5, color: Clay.muted)),
             ],
             if (ref != null && loadProgramme != null)
-              ProgrammeBadge(key: ValueKey('prog-$ref'), patientRef: ref, load: loadProgramme!),
+              ProgrammeBadge(
+                  key: ValueKey('prog-$ref'),
+                  patientRef: ref,
+                  load: loadProgramme!),
           ]),
         ),
         const Icon(Icons.chevron_right_rounded, color: Clay.muted),
@@ -1013,7 +1146,8 @@ class PatientListCard extends StatelessWidget {
 class ProgrammeBadge extends StatefulWidget {
   final String patientRef;
   final Future<PatientProgramme?> Function(String patientRef) load;
-  const ProgrammeBadge({super.key, required this.patientRef, required this.load});
+  const ProgrammeBadge(
+      {super.key, required this.patientRef, required this.load});
 
   /// Loaded once per patient while the app runs.
   static final Map<String, PatientProgramme?> cache = {};
@@ -1046,14 +1180,21 @@ class _ProgrammeBadgeState extends State<ProgrammeBadge> {
     final score = p.latestScore;
     return Padding(
       padding: const EdgeInsets.only(top: 8),
-      child: Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          decoration: BoxDecoration(color: Clay.mint, borderRadius: BorderRadius.circular(999)),
-          child: Text('${p.name} · ${p.progress}', style: Clay.text(12.5, color: Clay.deep, weight: FontWeight.w700)),
-        ),
-        if (score != null) _ScoreDot(score: score),
-      ]),
+      child: Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                  color: Clay.mint, borderRadius: BorderRadius.circular(999)),
+              child: Text('${p.name} · ${p.progress}',
+                  style: Clay.text(12.5,
+                      color: Clay.deep, weight: FontWeight.w700)),
+            ),
+            if (score != null) _ScoreDot(score: score),
+          ]),
     );
   }
 }
@@ -1074,7 +1215,8 @@ class _ScoreDot extends StatelessWidget {
           backgroundColor: const Color(0xFFE6ECE4),
           color: Clay.green1,
         ),
-        Text('$score', style: Clay.text(11.5, color: Clay.deep, weight: FontWeight.w700)),
+        Text('$score',
+            style: Clay.text(11.5, color: Clay.deep, weight: FontWeight.w700)),
       ]),
     );
   }

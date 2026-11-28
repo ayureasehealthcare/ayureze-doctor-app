@@ -37,7 +37,8 @@ class PrescriptionScreen extends StatefulWidget {
   final String? initialDiagnosis;
 
   /// Loads the patient's Astra view; defaults to Astra's patient profile.
-  final Future<Map<String, dynamic>> Function(String patientId)? loadPatientProfile;
+  final Future<Map<String, dynamic>> Function(String patientId)?
+      loadPatientProfile;
 
   const PrescriptionScreen({
     Key? key,
@@ -68,7 +69,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
     execute: _astraApiService.executePrescriptionWorkflow,
     existingPrescriptionId: widget.prescriptionId,
   );
-  
+
   List<Map<String, dynamic>> _medicines = [];
   bool _isLoading = false;
   Map<String, dynamic>? _patientData;
@@ -105,9 +106,11 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
     if (astraFill['extracted_symptoms'] != null) {
       dynamic symptoms = astraFill['extracted_symptoms'];
       if (symptoms != null) {
-        String symptomsText = (symptoms is List) ? symptoms.join(', ') : symptoms.toString();
+        String symptomsText =
+            (symptoms is List) ? symptoms.join(', ') : symptoms.toString();
         if ((widget.initialDiagnosis ?? '').trim().isEmpty) {
-          _diagnosisController.text = "Possible condition related to: $symptomsText";
+          _diagnosisController.text =
+              "Possible condition related to: $symptomsText";
         }
       }
     }
@@ -117,13 +120,16 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
     setState(() => _isLoading = true);
     try {
       final load = widget.loadPatientProfile ??
-          (String id) => _astraApiService.getPatientProfile(id, cancelToken: _profileCancel);
+          (String id) => _astraApiService.getPatientProfile(id,
+              cancelToken: _profileCancel);
       final data = await load(widget.patientId);
       if (!mounted) return;
       setState(() {
         _patientData = data;
         var latestFill = data['latest_astra_fill'];
-        if (latestFill != null && latestFill is Map<String, dynamic> && latestFill.isNotEmpty) {
+        if (latestFill != null &&
+            latestFill is Map<String, dynamic> &&
+            latestFill.isNotEmpty) {
           _processAstraFillData(latestFill);
         } else {
           if (_patientData != null) _patientData!['latest_astra_fill'] = null;
@@ -131,7 +137,8 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
       });
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Failed to load patient AI view")));
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text("Failed to load patient AI view")));
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -139,10 +146,12 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
   }
 
   void _addMedicine(Map<String, dynamic> medicine) {
-    final List variants = (medicine['variants'] is List) ? medicine['variants'] : [];
-    final Map<String, dynamic>? firstVariant = variants.isNotEmpty && variants.first is Map<String, dynamic>
-        ? variants.first as Map<String, dynamic>
-        : null;
+    final List variants =
+        (medicine['variants'] is List) ? medicine['variants'] : [];
+    final Map<String, dynamic>? firstVariant =
+        variants.isNotEmpty && variants.first is Map<String, dynamic>
+            ? variants.first as Map<String, dynamic>
+            : null;
 
     final dynamic variantId = medicine['shopify_variant_id'] ??
         medicine['variant_id'] ??
@@ -188,10 +197,14 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
       'twice_daily': 'Twice daily',
       'thrice_daily': 'Thrice daily',
     };
-    final rawFrequency = (med['frequency'] ?? 'twice_daily').toString().toLowerCase();
-    String frequencyLabel = frequencyValueToLabel[rawFrequency] ?? 'Twice daily';
+    final rawFrequency =
+        (med['frequency'] ?? 'twice_daily').toString().toLowerCase();
+    String frequencyLabel =
+        frequencyValueToLabel[rawFrequency] ?? 'Twice daily';
     const foodLabels = ['Before Food', 'After Food', 'With Food'];
-    String foodLabel = foodLabels.contains(med['timing']) ? med['timing'] as String : 'After Food';
+    String foodLabel = foodLabels.contains(med['timing'])
+        ? med['timing'] as String
+        : 'After Food';
 
     await showDialog(
       context: context,
@@ -205,9 +218,10 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                 children: [
                   TextField(
                     controller: dosageController,
-                    decoration: const InputDecoration(labelText: "Dosage (e.g. 1 tablet)"),
+                    decoration: const InputDecoration(
+                        labelText: "Dosage (e.g. 1 tablet)"),
                   ),
-const SizedBox(height: 10),
+                  const SizedBox(height: 10),
                   OslerDropdown(
                     label: '',
                     hint: "Select frequency",
@@ -235,22 +249,29 @@ const SizedBox(height: 10),
                   TextField(
                     controller: durationController,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: "Duration (days)"),
+                    decoration:
+                        const InputDecoration(labelText: "Duration (days)"),
                   ),
                 ],
               );
             },
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: const Text("Cancel")),
+            TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text("Cancel")),
             TextButton(
               onPressed: () {
-                final int? parsedDays = int.tryParse(durationController.text.trim());
+                final int? parsedDays =
+                    int.tryParse(durationController.text.trim());
                 setState(() {
                   // Left empty, it stays empty: the doctor fills it in before sending.
                   _medicines[index]['dosage'] = dosageController.text.trim();
-                  _medicines[index]['frequency'] = frequencyLabelToValue[frequencyLabel] ?? 'twice_daily';
-                  _medicines[index]['duration_days'] = parsedDays == null ? null : (parsedDays < 1 ? 1 : parsedDays);
+                  _medicines[index]['frequency'] =
+                      frequencyLabelToValue[frequencyLabel] ?? 'twice_daily';
+                  _medicines[index]['duration_days'] = parsedDays == null
+                      ? null
+                      : (parsedDays < 1 ? 1 : parsedDays);
                   _medicines[index]['timing'] = foodLabel;
                 });
                 Navigator.pop(context);
@@ -263,24 +284,27 @@ const SizedBox(height: 10),
     );
   }
 
-
   Future<void> _submitPrescription() async {
     if (_medicines.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Please add at least one medicine")));
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Please add at least one medicine")));
       return;
     }
 
-    final incomplete = _medicines.where((m) => prescriptionMissing(m).isNotEmpty).toList();
+    final incomplete =
+        _medicines.where((m) => prescriptionMissing(m).isNotEmpty).toList();
     if (incomplete.isNotEmpty) {
       final m = incomplete.first;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text("Fill in ${prescriptionMissing(m).join(', ')} for ${m['medicine_name'] ?? 'a medicine'} "
+          content: Text(
+              "Fill in ${prescriptionMissing(m).join(', ')} for ${m['medicine_name'] ?? 'a medicine'} "
               "(tap the pencil).")));
       return;
     }
 
     if (_signatureBytes == null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Please provide your signature")));
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Please provide your signature")));
       return;
     }
 
@@ -295,7 +319,9 @@ const SizedBox(height: 10),
         throw Exception("Doctor ID missing. Please re-login once.");
       }
 
-      bool allHaveShopify = _medicines.every((m) => m['shopify_variant_id'] != null && m['shopify_variant_id'].toString().isNotEmpty);
+      bool allHaveShopify = _medicines.every((m) =>
+          m['shopify_variant_id'] != null &&
+          m['shopify_variant_id'].toString().isNotEmpty);
       const lifestyleAdvice = "Rest and hydration";
 
       // Astra needs the prescription to exist before the workflow runs:
@@ -323,8 +349,9 @@ const SizedBox(height: 10),
         "signature_image": base64Encode(_signatureBytes!),
       };
 
-      await _submitter.submit(createBody: createBody, workflowBody: workflowBody);
-      
+      await _submitter.submit(
+          createBody: createBody, workflowBody: workflowBody);
+
       if (!mounted) return;
 
       String msg = "Prescription Sent via WhatsApp!";
@@ -336,10 +363,11 @@ const SizedBox(height: 10),
 
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(msg),
-        backgroundColor: allHaveShopify ? AyurezeTheme.forestDeep : AyurezeTheme.warning,
+        backgroundColor:
+            allHaveShopify ? AyurezeTheme.forestDeep : AyurezeTheme.warning,
         duration: Duration(seconds: 4),
       ));
-      
+
       Navigator.pop(context);
     } catch (e) {
       final String message = prescriptionSubmitErrorMessage(e);
@@ -371,7 +399,8 @@ const SizedBox(height: 10),
     return Scaffold(
       backgroundColor: Clay.base,
       appBar: AppBar(
-        title: Text("Prescription for ${widget.patientName}", style: Clay.heading(21)),
+        title: Text("Prescription for ${widget.patientName}",
+            style: Clay.heading(21)),
         backgroundColor: Clay.base,
         surfaceTintColor: Colors.transparent,
         foregroundColor: Clay.deep,
@@ -384,11 +413,11 @@ const SizedBox(height: 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (_patientData != null && _patientData!['latest_astra_fill'] != null)
-                    AstraFillCompactWidget(astraFillData: _patientData!['latest_astra_fill']),
-                  
+                  if (_patientData != null &&
+                      _patientData!['latest_astra_fill'] != null)
+                    AstraFillCompactWidget(
+                        astraFillData: _patientData!['latest_astra_fill']),
                   SizedBox(height: 20),
-                  
                   TextField(
                     controller: _diagnosisController,
                     decoration: InputDecoration(
@@ -397,10 +426,10 @@ const SizedBox(height: 10),
                       suffixIcon: Icon(Icons.medical_services),
                     ),
                   ),
-                  
                   SizedBox(height: 20),
-                  
-                  Text("Medicines", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  Text("Medicines",
+                      style:
+                          TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                   SizedBox(height: 10),
                   ..._medicines.asMap().entries.map((entry) {
                     int idx = entry.key;
@@ -409,20 +438,29 @@ const SizedBox(height: 10),
 
                     return Card(
                       margin: EdgeInsets.only(bottom: 10),
-                      color: noShopify ? AyurezeTheme.warning.withOpacity(0.1) : AyurezeTheme.surface,
+                      color: noShopify
+                          ? AyurezeTheme.warning.withOpacity(0.1)
+                          : AyurezeTheme.surface,
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8.0),
                         child: ListTile(
                           leading: CircleAvatar(
-                            backgroundColor: noShopify ? AyurezeTheme.warning : AyurezeTheme.forestDeep,
-                            child: Text("${idx + 1}", style: TextStyle(color: Colors.white))),
+                              backgroundColor: noShopify
+                                  ? AyurezeTheme.warning
+                                  : AyurezeTheme.forestDeep,
+                              child: Text("${idx + 1}",
+                                  style: TextStyle(color: Colors.white))),
                           title: Row(
                             children: [
-                              Expanded(child: Text(med['medicine_name'] ?? 'Unknown', style: TextStyle(fontWeight: FontWeight.bold))),
+                              Expanded(
+                                  child: Text(med['medicine_name'] ?? 'Unknown',
+                                      style: TextStyle(
+                                          fontWeight: FontWeight.bold))),
                               if (noShopify)
                                 Tooltip(
                                   message: "Not available for Auto-Cart",
-                                   child: Icon(Icons.warning_amber_rounded, color: AyurezeTheme.warning, size: 20),
+                                  child: Icon(Icons.warning_amber_rounded,
+                                      color: AyurezeTheme.warning, size: 20),
                                 ),
                             ],
                           ),
@@ -435,55 +473,71 @@ const SizedBox(height: 10),
                               if (prescriptionMissing(med).isNotEmpty)
                                 Text(
                                   "Needed: ${prescriptionMissing(med).join(', ')}",
-                                  style: TextStyle(color: AyurezeTheme.danger, fontSize: 12, fontWeight: FontWeight.w600),
+                                  style: TextStyle(
+                                      color: AyurezeTheme.danger,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600),
                                 ),
                               Row(
                                 children: [
                                   IconButton(
-                                    icon: Icon(Icons.edit, size: 18, color: AyurezeTheme.forestDeep),
+                                    icon: Icon(Icons.edit,
+                                        size: 18,
+                                        color: AyurezeTheme.forestDeep),
                                     tooltip: "Edit dosage",
                                     onPressed: () => _editMedicineDetails(idx),
                                   ),
-                                  Text("Qty: ", style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                                  Text("Qty: ",
+                                      style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.bold)),
                                   DropdownButton<int>(
                                     value: med['quantity'],
-                                    items: [1, 2, 3, 5, 10, 20, 30].map((int value) {
+                                    items: [1, 2, 3, 5, 10, 20, 30]
+                                        .map((int value) {
                                       return DropdownMenuItem<int>(
                                         value: value,
                                         child: Text(value.toString()),
                                       );
                                     }).toList(),
-                                    onChanged: (val) => _updateMedicineQuantity(idx, val!),
+                                    onChanged: (val) =>
+                                        _updateMedicineQuantity(idx, val!),
                                   ),
                                   Spacer(),
                                   if (med['price'] != null)
-                                     Text("₹ ${med['price']}", style: TextStyle(color: AyurezeTheme.forestDeep, fontWeight: FontWeight.bold)),
+                                    Text("₹ ${med['price']}",
+                                        style: TextStyle(
+                                            color: AyurezeTheme.forestDeep,
+                                            fontWeight: FontWeight.bold)),
                                 ],
                               ),
                             ],
                           ),
                           trailing: IconButton(
-                            icon: Icon(AppIcons.delete, color: AyurezeTheme.danger),
-                            onPressed: () => setState(() => _medicines.removeAt(idx)),
+                            icon: Icon(AppIcons.delete,
+                                color: AyurezeTheme.danger),
+                            onPressed: () =>
+                                setState(() => _medicines.removeAt(idx)),
                           ),
                         ),
                       ),
                     );
                   }).toList(),
-                  
                   SizedBox(height: 16),
-                  
                   ClayButton(
-                    label: tr(context, AppString.rx_add_medicine, 'Add medicine'),
+                    label:
+                        tr(context, AppString.rx_add_medicine, 'Add medicine'),
                     tone: ClayTone.white,
                     leading: const ClayIcon('capsule', size: 22),
                     expand: true,
                     onPressed: _showSearchSheet,
                   ),
-                  
                   SizedBox(height: 32),
-
-                  Text("Doctor Digital Signature", style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AyurezeTheme.textPrimary)),
+                  Text("Doctor Digital Signature",
+                      style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: AyurezeTheme.textPrimary)),
                   SizedBox(height: 12),
                   Container(
                     height: 160,
@@ -505,7 +559,8 @@ const SizedBox(height: 10),
                     child: Padding(
                       padding: const EdgeInsets.only(top: 10),
                       child: ClayButton(
-                        label: tr(context, AppString.rx_clear_signature, 'Clear signature'),
+                        label: tr(context, AppString.rx_clear_signature,
+                            'Clear signature'),
                         tone: ClayTone.white,
                         small: true,
                         icon: Icons.clear_rounded,
@@ -513,11 +568,10 @@ const SizedBox(height: 10),
                       ),
                     ),
                   ),
-                  
                   SizedBox(height: 20),
-                  
                   ClayButton(
-                    label: tr(context, AppString.rx_submit, 'Send prescription (PDF + WhatsApp)'),
+                    label: tr(context, AppString.rx_submit,
+                        'Send prescription (PDF + WhatsApp)'),
                     icon: Icons.send_rounded,
                     expand: true,
                     loading: _isLoading,
@@ -544,7 +598,8 @@ List<String> prescriptionMissing(Map med) {
 
 class SearchMedicineSheet extends StatefulWidget {
   final Function(Map<String, dynamic>) onSelect;
-  const SearchMedicineSheet({Key? key, required this.onSelect}) : super(key: key);
+  const SearchMedicineSheet({Key? key, required this.onSelect})
+      : super(key: key);
 
   @override
   _SearchMedicineSheetState createState() => _SearchMedicineSheetState();
@@ -586,7 +641,8 @@ class _SearchMedicineSheetState extends State<SearchMedicineSheet> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Failed to load medicines")));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text("Failed to load medicines")));
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -599,10 +655,13 @@ class _SearchMedicineSheetState extends State<SearchMedicineSheet> {
       await _astraApiService.syncShopifyProducts();
       await _loadAvailableMedicines();
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Shopify Sync Complete")));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text("Shopify Sync Complete")));
       }
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Sync failed")));
+      if (mounted)
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text("Sync failed")));
     } finally {
       if (mounted) setState(() => _isSyncing = false);
     }
@@ -627,7 +686,9 @@ class _SearchMedicineSheetState extends State<SearchMedicineSheet> {
         setState(() => _results = results);
       }
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Search failed")));
+      if (mounted)
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text("Search failed")));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -643,9 +704,13 @@ class _SearchMedicineSheetState extends State<SearchMedicineSheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text("Search Medicines", style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+              const Text("Search Medicines",
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
               if (_isSyncing)
-                SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                SizedBox(
+                    height: 20,
+                    width: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2))
               else
                 TextButton.icon(
                   onPressed: _syncShopify,
@@ -660,26 +725,29 @@ class _SearchMedicineSheetState extends State<SearchMedicineSheet> {
             decoration: InputDecoration(
               hintText: "Type medicine name",
               prefixIcon: Icon(AppIcons.search),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+              border:
+                  OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
             ),
             onChanged: _onSearchChanged,
           ),
           SizedBox(height: 10),
           Expanded(
-            child: _isLoading 
-              ? Center(child: CircularProgressIndicator())
-              : ListView.builder(
-                  itemCount: _results.length,
-                  itemBuilder: (context, index) {
-                    final item = _results[index];
-                    return ListTile(
-                      title: Text(item['medicine_name'] ?? item['title'] ?? 'Unknown'),
-                      subtitle: Text("₹ ${item['price'] ?? '0'}"),
-                      trailing: Icon(Icons.add_circle, color: Colors.green),
-                      onTap: () => widget.onSelect(item),
-                    );
-                  },
-                ),
+            child: _isLoading
+                ? Center(child: CircularProgressIndicator())
+                : ListView.builder(
+                    itemCount: _results.length,
+                    itemBuilder: (context, index) {
+                      final item = _results[index];
+                      return ListTile(
+                        title: Text(item['medicine_name'] ??
+                            item['title'] ??
+                            'Unknown'),
+                        subtitle: Text("₹ ${item['price'] ?? '0'}"),
+                        trailing: Icon(Icons.add_circle, color: Colors.green),
+                        onTap: () => widget.onSelect(item),
+                      );
+                    },
+                  ),
           ),
         ],
       ),
@@ -689,7 +757,8 @@ class _SearchMedicineSheetState extends State<SearchMedicineSheet> {
 
 class DoctorSignaturePad extends StatefulWidget {
   final Function(Uint8List) onChanged;
-  const DoctorSignaturePad({Key? key, required this.onChanged}) : super(key: key);
+  const DoctorSignaturePad({Key? key, required this.onChanged})
+      : super(key: key);
 
   @override
   _DoctorSignaturePadState createState() => _DoctorSignaturePadState();
@@ -724,8 +793,9 @@ class _DoctorSignaturePadState extends State<DoctorSignaturePad> {
   Future<Uint8List?> _captureSignature() async {
     try {
       final recorder = ui.PictureRecorder();
-      final canvas = Canvas(recorder, Rect.fromPoints(Offset(0, 0), Offset(500, 200)));
-      
+      final canvas =
+          Canvas(recorder, Rect.fromPoints(Offset(0, 0), Offset(500, 200)));
+
       final paint = Paint()
         ..color = Colors.black
         ..strokeCap = StrokeCap.round
@@ -739,7 +809,8 @@ class _DoctorSignaturePadState extends State<DoctorSignaturePad> {
 
       final picture = recorder.endRecording();
       final img = await picture.toImage(500, 200);
-      final ByteData? byteData = await img.toByteData(format: ui.ImageByteFormat.png);
+      final ByteData? byteData =
+          await img.toByteData(format: ui.ImageByteFormat.png);
       return byteData?.buffer.asUint8List();
     } catch (e) {
       return null;

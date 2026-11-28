@@ -93,7 +93,9 @@ class Data {
     patientName = json['patient_name'];
     age = json['age'];
     // Null or missing when there are no reports; was a crash that blanked the page.
-    reportImage = json['report_image'] is List ? (json['report_image'] as List).map((e) => '$e').toList() : <String>[];
+    reportImage = json['report_image'] is List
+        ? (json['report_image'] as List).map((e) => '$e').toList()
+        : <String>[];
     drugEffect = json['drug_effect'];
     patientAddress = json['patient_address'];
     phoneNo = json['phone_no'];

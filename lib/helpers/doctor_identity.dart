@@ -16,7 +16,8 @@ String? doctorIdFromProfile(DoctorProfile? profile) {
 Future<void> saveAccountUserId(int? userId) async {
   if (userId == null || userId <= 0) return;
   await SharedPreferenceHelper.setString(Preferences.userId, '$userId');
-  if (SharedPreferenceHelper.getString(Preferences.doctorId).trim() == '$userId') {
+  if (SharedPreferenceHelper.getString(Preferences.doctorId).trim() ==
+      '$userId') {
     await SharedPreferenceHelper.remove(Preferences.doctorId);
   }
 }
@@ -24,7 +25,8 @@ Future<void> saveAccountUserId(int? userId) async {
 /// Reads the doctor id from doctor_profile and saves it. Returns the saved
 /// id, or null when the profile couldn't be read (the stored id is then
 /// left as it is, unless it is the account's user id).
-Future<String?> refreshDoctorIdFromProfile(Future<DoctorProfile> Function() fetchProfile) async {
+Future<String?> refreshDoctorIdFromProfile(
+    Future<DoctorProfile> Function() fetchProfile) async {
   try {
     final id = doctorIdFromProfile(await fetchProfile());
     if (id != null) {

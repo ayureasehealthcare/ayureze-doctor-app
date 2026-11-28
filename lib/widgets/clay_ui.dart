@@ -28,19 +28,40 @@ class Clay {
   static const String serif = 'Newsreader';
 
   /// A Newsreader heading.
-  static TextStyle heading(double size, {Color color = ink, FontWeight weight = FontWeight.w500}) =>
-      TextStyle(fontFamily: serif, fontSize: size, height: 1.15, color: color, fontWeight: weight, letterSpacing: -0.3);
+  static TextStyle heading(double size,
+          {Color color = ink, FontWeight weight = FontWeight.w500}) =>
+      TextStyle(
+          fontFamily: serif,
+          fontSize: size,
+          height: 1.15,
+          color: color,
+          fontWeight: weight,
+          letterSpacing: -0.3);
 
   /// Inter body text.
-  static TextStyle text(double size, {Color color = ink, FontWeight weight = FontWeight.w500, double? height}) =>
-      TextStyle(fontFamily: sans, fontSize: size, color: color, fontWeight: weight, height: height);
+  static TextStyle text(double size,
+          {Color color = ink,
+          FontWeight weight = FontWeight.w500,
+          double? height}) =>
+      TextStyle(
+          fontFamily: sans,
+          fontSize: size,
+          color: color,
+          fontWeight: weight,
+          height: height);
 
   /// Small spaced capitals ("NEXT · 7:45 PM").
   static TextStyle label({Color color = accent, double size = 12}) => TextStyle(
-      fontFamily: sans, fontSize: size, color: color, fontWeight: FontWeight.w700, letterSpacing: 1.3);
+      fontFamily: sans,
+      fontSize: size,
+      color: color,
+      fontWeight: FontWeight.w700,
+      letterSpacing: 1.3);
 
-  static const LinearGradient greenFace =
-      LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [green1, green2]);
+  static const LinearGradient greenFace = LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [green1, green2]);
 
   static List<BoxShadow> softShadow = const [
     BoxShadow(color: Color(0x0F1D4A36), blurRadius: 18, offset: Offset(0, 6)),
@@ -57,7 +78,8 @@ class ClayBackground extends StatelessWidget {
     Widget blob(Alignment at, Color c, double r) => Positioned.fill(
           child: DecoratedBox(
             decoration: BoxDecoration(
-              gradient: RadialGradient(center: at, radius: r, colors: [c, c.withValues(alpha: 0)]),
+              gradient: RadialGradient(
+                  center: at, radius: r, colors: [c, c.withValues(alpha: 0)]),
             ),
           ),
         );
@@ -159,11 +181,19 @@ class _ClayButtonState extends State<ClayButton> {
   ({Gradient face, Color edge, Color fg, Color disc, bool shine}) get _look {
     switch (widget.tone) {
       case ClayTone.green:
-        return (face: Clay.greenFace, edge: Clay.edge, fg: Colors.white, disc: const Color(0x38FFFFFF), shine: true);
+        return (
+          face: Clay.greenFace,
+          edge: Clay.edge,
+          fg: Colors.white,
+          disc: const Color(0x38FFFFFF),
+          shine: true
+        );
       case ClayTone.orange:
         return (
           face: const LinearGradient(
-              begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFF39A5B), Color(0xFFD9692C)]),
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFFF39A5B), Color(0xFFD9692C)]),
           edge: const Color(0xFFA64C1B),
           fg: Colors.white,
           disc: const Color(0x38FFFFFF),
@@ -173,10 +203,14 @@ class _ClayButtonState extends State<ClayButton> {
       case ClayTone.danger:
         return (
           face: const LinearGradient(
-              begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.white, Color(0xFFF3F5F0)]),
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Colors.white, Color(0xFFF3F5F0)]),
           edge: const Color(0xFFD7DDD3),
           fg: widget.tone == ClayTone.danger ? Clay.red : Clay.deep,
-          disc: widget.tone == ClayTone.danger ? const Color(0xFFFBE7E5) : Clay.mint,
+          disc: widget.tone == ClayTone.danger
+              ? const Color(0xFFFBE7E5)
+              : Clay.mint,
           shine: false
         );
     }
@@ -188,7 +222,8 @@ class _ClayButtonState extends State<ClayButton> {
     final small = widget.small;
     final edgeH = small ? 3.0 : 4.0;
     final radius = BorderRadius.circular(small ? 15 : 18);
-    final hasLead = widget.leading != null || widget.icon != null || widget.loading;
+    final hasLead =
+        widget.leading != null || widget.icon != null || widget.loading;
     final discSize = small ? 24.0 : 30.0;
 
     Widget lead() {
@@ -205,20 +240,30 @@ class _ClayButtonState extends State<ClayButton> {
       return Container(
         width: discSize,
         height: discSize,
-        decoration: BoxDecoration(color: look.disc, borderRadius: BorderRadius.circular(small ? 9 : 11)),
+        decoration: BoxDecoration(
+            color: look.disc,
+            borderRadius: BorderRadius.circular(small ? 9 : 11)),
         alignment: Alignment.center,
-        child: widget.leading ?? Icon(widget.icon, size: small ? 15 : 18, color: look.fg),
+        child: widget.leading ??
+            Icon(widget.icon, size: small ? 15 : 18, color: look.fg),
       );
     }
 
     return LayoutBuilder(builder: (context, c) {
       final fill = widget.expand && c.hasBoundedWidth;
-      final style = Clay.text(small ? 13.5 : 15, color: look.fg, weight: FontWeight.w700);
+      final style =
+          Clay.text(small ? 13.5 : 15, color: look.fg, weight: FontWeight.w700);
       // One word never breaks mid-word: it shrinks to fit instead.
       final oneWord = !widget.label.trim().contains(' ');
       final Widget text = oneWord
-          ? FittedBox(fit: BoxFit.scaleDown, child: Text(widget.label, maxLines: 1, style: style))
-          : Text(widget.label, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: style);
+          ? FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(widget.label, maxLines: 1, style: style))
+          : Text(widget.label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: style);
       final row = Row(
         mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
@@ -228,8 +273,10 @@ class _ClayButtonState extends State<ClayButton> {
         ],
       );
       final pad = hasLead
-          ? EdgeInsets.fromLTRB(small ? 8 : 11, small ? 8 : 11, small ? 14 : 18, small ? 8 : 11)
-          : EdgeInsets.symmetric(horizontal: small ? 14 : 18, vertical: small ? 9 : 13);
+          ? EdgeInsets.fromLTRB(
+              small ? 8 : 11, small ? 8 : 11, small ? 14 : 18, small ? 8 : 11)
+          : EdgeInsets.symmetric(
+              horizontal: small ? 14 : 18, vertical: small ? 9 : 13);
       final pressed = _down && _enabled;
       return Semantics(
         button: true,
@@ -253,9 +300,14 @@ class _ClayButtonState extends State<ClayButton> {
                   gradient: look.face,
                   borderRadius: radius,
                   boxShadow: [
-                    BoxShadow(color: look.edge, offset: Offset(0, pressed ? 0 : edgeH)),
+                    BoxShadow(
+                        color: look.edge,
+                        offset: Offset(0, pressed ? 0 : edgeH)),
                     if (!pressed)
-                      BoxShadow(color: look.edge.withValues(alpha: 0.22), blurRadius: 16, offset: const Offset(0, 9)),
+                      BoxShadow(
+                          color: look.edge.withValues(alpha: 0.22),
+                          blurRadius: 16,
+                          offset: const Offset(0, 9)),
                   ],
                 ),
                 child: Stack(children: [
@@ -267,11 +319,16 @@ class _ClayButtonState extends State<ClayButton> {
                       height: small ? 12 : 16,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          borderRadius: const BorderRadius.vertical(top: Radius.circular(14), bottom: Radius.circular(30)),
+                          borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(14),
+                              bottom: Radius.circular(30)),
                           gradient: LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
-                            colors: [Colors.white.withValues(alpha: 0.30), Colors.white.withValues(alpha: 0)],
+                            colors: [
+                              Colors.white.withValues(alpha: 0.30),
+                              Colors.white.withValues(alpha: 0)
+                            ],
                           ),
                         ),
                       ),
@@ -320,11 +377,16 @@ class ClayIconButton extends StatelessWidget {
             height: size,
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                  begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.white, Color(0xFFF2F4EF)]),
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.white, Color(0xFFF2F4EF)]),
               borderRadius: BorderRadius.circular(size * 0.35),
               boxShadow: const [
                 BoxShadow(color: Color(0xFFDDE3D9), offset: Offset(0, 3)),
-                BoxShadow(color: Color(0x141D4A36), blurRadius: 12, offset: Offset(0, 6)),
+                BoxShadow(
+                    color: Color(0x141D4A36),
+                    blurRadius: 12,
+                    offset: Offset(0, 6)),
               ],
             ),
             clipBehavior: Clip.antiAlias,
@@ -338,7 +400,9 @@ class ClayIconButton extends StatelessWidget {
                     width: 9,
                     height: 9,
                     decoration: BoxDecoration(
-                        color: Clay.orange, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)),
+                        color: Clay.orange,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 2)),
                   ),
                 ),
             ]),
@@ -372,14 +436,18 @@ class ClaySegmented extends StatelessWidget {
         color: Colors.white.withValues(alpha: 0.72),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: Colors.white, width: 1.2),
-        boxShadow: const [BoxShadow(color: Color(0x101D4A36), blurRadius: 10, offset: Offset(0, 3))],
+        boxShadow: const [
+          BoxShadow(
+              color: Color(0x101D4A36), blurRadius: 10, offset: Offset(0, 3))
+        ],
       ),
       child: Stack(children: [
         Positioned.fill(
           child: AnimatedAlign(
             duration: const Duration(milliseconds: 220),
             curve: Curves.easeOutCubic,
-            alignment: index == 0 ? Alignment.centerLeft : Alignment.centerRight,
+            alignment:
+                index == 0 ? Alignment.centerLeft : Alignment.centerRight,
             child: FractionallySizedBox(
               widthFactor: 0.5,
               heightFactor: 1,
@@ -391,7 +459,10 @@ class ClaySegmented extends StatelessWidget {
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: const [
                       BoxShadow(color: Clay.edge, offset: Offset(0, 3)),
-                      BoxShadow(color: Color(0x40143B27), blurRadius: 12, offset: Offset(0, 6)),
+                      BoxShadow(
+                          color: Color(0x40143B27),
+                          blurRadius: 12,
+                          offset: Offset(0, 6)),
                     ],
                   ),
                 ),
@@ -410,18 +481,24 @@ class ClaySegmented extends StatelessWidget {
                   onTap: () => onChanged(i),
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(6, 10, 6, 13),
-                    child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      Icon(icons[i], size: 17, color: i == index ? Colors.white : Clay.muted),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          labels[i],
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Clay.text(14, color: i == index ? Colors.white : Clay.muted, weight: FontWeight.w700),
-                        ),
-                      ),
-                    ]),
+                    child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(icons[i],
+                              size: 17,
+                              color: i == index ? Colors.white : Clay.muted),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              labels[i],
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Clay.text(14,
+                                  color: i == index ? Colors.white : Clay.muted,
+                                  weight: FontWeight.w700),
+                            ),
+                          ),
+                        ]),
                   ),
                 ),
               ),
@@ -441,7 +518,8 @@ class ClayIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      SvgPicture.asset('assets/clay/$name.svg', width: size, height: size, excludeFromSemantics: true);
+      SvgPicture.asset('assets/clay/$name.svg',
+          width: size, height: size, excludeFromSemantics: true);
 }
 
 /// Swastu, for the places where Swastu speaks or acts (the co-pilot).
@@ -461,7 +539,8 @@ class SwastuAvatar extends StatelessWidget {
         borderRadius: BorderRadius.circular(size * 0.32),
       ),
       padding: EdgeInsets.all(size * 0.08),
-      child: Image.asset('assets/swastu/swastu_$mood.png', fit: BoxFit.contain, semanticLabel: 'Swastu'),
+      child: Image.asset('assets/swastu/swastu_$mood.png',
+          fit: BoxFit.contain, semanticLabel: 'Swastu'),
     );
   }
 }
@@ -469,7 +548,9 @@ class SwastuAvatar extends StatelessWidget {
 /// Initials for a person: "Asha Rao" -> "AR", "dr. meena" -> "M".
 String initialsOf(String? name) {
   final words = (name ?? '')
-      .replaceAll(RegExp(r'^\s*(dr\.?|mr\.?|mrs\.?|ms\.?)\s+', caseSensitive: false), '')
+      .replaceAll(
+          RegExp(r'^\s*(dr\.?|mr\.?|mrs\.?|ms\.?)\s+', caseSensitive: false),
+          '')
       .trim()
       .split(RegExp(r'\s+'))
       .where((w) => w.isNotEmpty && RegExp(r'[A-Za-zऀ-ൿ]').hasMatch(w[0]))
@@ -484,7 +565,9 @@ String initialsOf(String? name) {
 bool isRealPhoto(String? url) {
   final u = (url ?? '').trim();
   if (u.isEmpty || u == 'null') return false;
-  return !RegExp(r'(defaultUser|default_user|no_image|noimage|placeholder)\.(png|jpe?g)$', caseSensitive: false)
+  return !RegExp(
+          r'(defaultUser|default_user|no_image|noimage|placeholder)\.(png|jpe?g)$',
+          caseSensitive: false)
       .hasMatch(u);
 }
 
@@ -493,7 +576,8 @@ class PersonAvatar extends StatelessWidget {
   final String? name;
   final String? imageUrl;
   final double size;
-  const PersonAvatar({super.key, required this.name, this.imageUrl, this.size = 48});
+  const PersonAvatar(
+      {super.key, required this.name, this.imageUrl, this.size = 48});
 
   static const _palette = [
     (Color(0xFFDCE8F8), Color(0xFF2F66A8)),
@@ -505,7 +589,8 @@ class PersonAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final initials = initialsOf(name);
-    final colors = _palette[(name ?? '').codeUnits.fold<int>(0, (a, b) => a + b) % _palette.length];
+    final colors = _palette[
+        (name ?? '').codeUnits.fold<int>(0, (a, b) => a + b) % _palette.length];
     final fallback = Container(
       width: size,
       height: size,
@@ -519,7 +604,9 @@ class PersonAvatar extends StatelessWidget {
         fit: BoxFit.scaleDown,
         child: Padding(
           padding: const EdgeInsets.all(4),
-          child: Text(initials, style: Clay.text(size * 0.36, color: colors.$2, weight: FontWeight.w700)),
+          child: Text(initials,
+              style: Clay.text(size * 0.36,
+                  color: colors.$2, weight: FontWeight.w700)),
         ),
       ),
     );
@@ -529,7 +616,9 @@ class PersonAvatar extends StatelessWidget {
       child: Container(
         width: size,
         height: size,
-        decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)),
+        decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white, width: 2)),
         child: ClipOval(
           child: CachedNetworkImage(
             imageUrl: imageUrl!,
@@ -561,8 +650,14 @@ class ClayChip extends StatelessWidget {
         border: Border.all(color: Colors.white),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        if (icon != null) ...[Icon(icon, size: 15, color: Clay.deep), const SizedBox(width: 6)],
-        Flexible(child: Text(text, style: Clay.text(13.5, color: Clay.ink, weight: FontWeight.w600))),
+        if (icon != null) ...[
+          Icon(icon, size: 15, color: Clay.deep),
+          const SizedBox(width: 6)
+        ],
+        Flexible(
+            child: Text(text,
+                style:
+                    Clay.text(13.5, color: Clay.ink, weight: FontWeight.w600))),
       ]),
     );
   }
@@ -580,11 +675,15 @@ class ClaySectionTitle extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 8, 4, 10),
       child: Row(children: [
-        Expanded(child: Text(text.toUpperCase(), style: Clay.label(color: Clay.muted, size: 12.5))),
+        Expanded(
+            child: Text(text.toUpperCase(),
+                style: Clay.label(color: Clay.muted, size: 12.5))),
         if (action != null)
           GestureDetector(
             onTap: onAction,
-            child: Text(action!, style: Clay.text(14, color: Clay.deep, weight: FontWeight.w700)),
+            child: Text(action!,
+                style:
+                    Clay.text(14, color: Clay.deep, weight: FontWeight.w700)),
           ),
       ]),
     );

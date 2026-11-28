@@ -1,4 +1,3 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:doctro/chat/providers/home_provider.dart';
 import 'package:doctro/constant/app_string.dart';
@@ -59,7 +58,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
     with TickerProviderStateMixin {
   //Set Loader
   Future? appointmentDetail;
-  
+
   // Astra Fill Data (Health intake from patient's app)
   final AstraService _astraService = AstraService();
   Map<String, dynamic>? _astraFillData;
@@ -124,7 +123,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
 
   /// The id Astra files this patient's records under (see
   /// [astraPatientIdFor]): the Firebase uid, else the AyurEze user id.
-  String get _astraPatientId => astraPatientIdFor(firebaseUid: _userFirebaseUid ?? _astraUid, userId: userId);
+  String get _astraPatientId => astraPatientIdFor(
+      firebaseUid: _userFirebaseUid ?? _astraUid, userId: userId);
   String policyInsurerName = "";
   String policyNumber = "";
 
@@ -230,12 +230,16 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Clay.deep, size: 20),
+          icon: const Icon(Icons.arrow_back_ios_new_rounded,
+              color: Clay.deep, size: 20),
           tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(getTranslated(context, AppString.patient_information) ?? 'Patient',
-            maxLines: 1, overflow: TextOverflow.ellipsis, style: Clay.heading(22)),
+        title: Text(
+            getTranslated(context, AppString.patient_information) ?? 'Patient',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Clay.heading(22)),
       ),
       body: FutureBuilder(
           future: appointmentDetail,
@@ -268,9 +272,11 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                             alignment: Alignment.centerLeft,
                             // Swastu drafts the note from the dictation.
                             child: ClayButton(
-                              label: tr(context, AppString.info_dictate_notes, 'Dictate notes'),
+                              label: tr(context, AppString.info_dictate_notes,
+                                  'Dictate notes'),
                               tone: ClayTone.white,
-                              leading: const SwastuAvatar(mood: 'talking', size: 26),
+                              leading:
+                                  const SwastuAvatar(mood: 'talking', size: 26),
                               onPressed: _openDictation,
                             ),
                           ),
@@ -287,21 +293,26 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                         child: MediaQuery.withClampedTextScaling(
                           maxScaleFactor: 1.1,
                           child: TabBar(
-                          controller: _tabController,
-                          indicatorSize: TabBarIndicatorSize.tab,
-                          dividerColor: Colors.transparent,
-                          indicator: BoxDecoration(
-                            gradient: Clay.greenFace,
-                            borderRadius: BorderRadius.circular(15),
-                            boxShadow: const [BoxShadow(color: Clay.edge, offset: Offset(0, 3))],
+                            controller: _tabController,
+                            indicatorSize: TabBarIndicatorSize.tab,
+                            dividerColor: Colors.transparent,
+                            indicator: BoxDecoration(
+                              gradient: Clay.greenFace,
+                              borderRadius: BorderRadius.circular(15),
+                              boxShadow: const [
+                                BoxShadow(
+                                    color: Clay.edge, offset: Offset(0, 3))
+                              ],
+                            ),
+                            labelColor: Colors.white,
+                            unselectedLabelColor: Clay.muted,
+                            labelStyle: Clay.text(13, weight: FontWeight.w700),
+                            unselectedLabelStyle:
+                                Clay.text(13, weight: FontWeight.w600),
+                            labelPadding:
+                                const EdgeInsets.symmetric(horizontal: 4),
+                            tabs: tabList,
                           ),
-                          labelColor: Colors.white,
-                          unselectedLabelColor: Clay.muted,
-                          labelStyle: Clay.text(13, weight: FontWeight.w700),
-                          unselectedLabelStyle: Clay.text(13, weight: FontWeight.w600),
-                          labelPadding: const EdgeInsets.symmetric(horizontal: 4),
-                          tabs: tabList,
-                        ),
                         ),
                       ),
                       new Container(
@@ -325,35 +336,48 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                               children: [
                                                 Flexible(
                                                   child: Container(
-                                                  margin: EdgeInsets.only(
-                                                      left: width! * 0.06,
-                                                      top: height * 0.01,
-                                                      right: 8),
-                                                  alignment:
-                                                      AlignmentDirectional
-                                                          .topStart,
-                                                  child: Text(
-                                                    getTranslated(
-                                                            context,
-                                                            AppString
-                                                                .information_appointment_status)
-                                                        .toString(),
-                                                    style: TextStyle(
-                                                        fontSize: 18,
-                                                        color: AyurezeTheme.textPrimary),
+                                                    margin: EdgeInsets.only(
+                                                        left: width! * 0.06,
+                                                        top: height * 0.01,
+                                                        right: 8),
+                                                    alignment:
+                                                        AlignmentDirectional
+                                                            .topStart,
+                                                    child: Text(
+                                                      getTranslated(
+                                                              context,
+                                                              AppString
+                                                                  .information_appointment_status)
+                                                          .toString(),
+                                                      style: TextStyle(
+                                                          fontSize: 18,
+                                                          color: AyurezeTheme
+                                                              .textPrimary),
+                                                    ),
                                                   ),
-                                                ),
                                                 ),
                                                 appointmentStatus == 'approve'
                                                     ? Flexible(
                                                         child: Padding(
-                                                          padding: EdgeInsets.only(
-                                                              right: width! * 0.06, top: 5, left: 8),
+                                                          padding:
+                                                              EdgeInsets.only(
+                                                                  right:
+                                                                      width! *
+                                                                          0.06,
+                                                                  top: 5,
+                                                                  left: 8),
                                                           child: ClayButton(
-                                                            label: getTranslated(context, AppString.information_complete_status).toString(),
-                                                            icon: Icons.check_rounded,
+                                                            label: getTranslated(
+                                                                    context,
+                                                                    AppString
+                                                                        .information_complete_status)
+                                                                .toString(),
+                                                            icon: Icons
+                                                                .check_rounded,
                                                             small: true,
-                                                            onPressed: () => statusChangeRequest("complete"),
+                                                            onPressed: () =>
+                                                                statusChangeRequest(
+                                                                    "complete"),
                                                           ),
                                                         ),
                                                       )
@@ -371,7 +395,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                 '$appointmentStatus',
                                                 style: TextStyle(
                                                     fontSize: 15,
-                                                    color: AyurezeTheme.textSecondary),
+                                                    color: AyurezeTheme
+                                                        .textSecondary),
                                               ),
                                             ),
                                           ],
@@ -382,26 +407,42 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                             visible: hideButton,
                                             child: Padding(
                                               padding: EdgeInsets.fromLTRB(
-                                                  width! * 0.06, 12, width! * 0.06, 4),
+                                                  width! * 0.06,
+                                                  12,
+                                                  width! * 0.06,
+                                                  4),
                                               child: Row(
-                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
                                                 children: [
                                                   Expanded(
                                                     child: ClayButton(
-                                                      label: getTranslated(context, AppString.information_approve_status).toString(),
+                                                      label: getTranslated(
+                                                              context,
+                                                              AppString
+                                                                  .information_approve_status)
+                                                          .toString(),
                                                       icon: Icons.check_rounded,
                                                       expand: true,
-                                                      onPressed: () => statusChangeRequest("approve"),
+                                                      onPressed: () =>
+                                                          statusChangeRequest(
+                                                              "approve"),
                                                     ),
                                                   ),
                                                   const SizedBox(width: 12),
                                                   Expanded(
                                                     child: ClayButton(
-                                                      label: getTranslated(context, AppString.information_cancel_status).toString(),
+                                                      label: getTranslated(
+                                                              context,
+                                                              AppString
+                                                                  .information_cancel_status)
+                                                          .toString(),
                                                       icon: Icons.close_rounded,
                                                       tone: ClayTone.danger,
                                                       expand: true,
-                                                      onPressed: () => statusChangeRequest("cancel"),
+                                                      onPressed: () =>
+                                                          statusChangeRequest(
+                                                              "cancel"),
                                                     ),
                                                   ),
                                                 ],
@@ -422,7 +463,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                   .information_patient_name)
                                           .toString(),
                                       style: TextStyle(
-                                          fontSize: 18, color: AyurezeTheme.textPrimary),
+                                          fontSize: 18,
+                                          color: AyurezeTheme.textPrimary),
                                     ),
                                   ),
                                   Container(
@@ -449,7 +491,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                               AppString.information_patient_age)
                                           .toString(),
                                       style: TextStyle(
-                                          fontSize: 18, color: AyurezeTheme.textPrimary),
+                                          fontSize: 18,
+                                          color: AyurezeTheme.textPrimary),
                                     ),
                                   ),
                                   Container(
@@ -478,7 +521,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                   .information_patient_phone_number)
                                           .toString(),
                                       style: TextStyle(
-                                          fontSize: 18, color: AyurezeTheme.textPrimary),
+                                          fontSize: 18,
+                                          color: AyurezeTheme.textPrimary),
                                     ),
                                   ),
                                   Container(
@@ -507,7 +551,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                   .information_patient_time)
                                           .toString(),
                                       style: TextStyle(
-                                          fontSize: 18, color: AyurezeTheme.textPrimary),
+                                          fontSize: 18,
+                                          color: AyurezeTheme.textPrimary),
                                     ),
                                   ),
                                   Container(
@@ -536,7 +581,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                   .information_patient_address)
                                           .toString(),
                                       style: TextStyle(
-                                          fontSize: 18, color: AyurezeTheme.textPrimary),
+                                          fontSize: 18,
+                                          color: AyurezeTheme.textPrimary),
                                     ),
                                   ),
                                   Container(
@@ -569,7 +615,9 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                     AppString.patientInsured)
                                                 .toString(),
                                             style: TextStyle(
-                                                fontSize: 18, color: AyurezeTheme.textPrimary),
+                                                fontSize: 18,
+                                                color:
+                                                    AyurezeTheme.textPrimary),
                                           ),
                                         )
                                       : SizedBox(),
@@ -585,7 +633,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                             "${isInsured == 1 ? isInsured : getTranslated(context, AppString.patientIsNotInsured).toString()}",
                                             style: TextStyle(
                                                 fontSize: 15,
-                                                color: AyurezeTheme.textSecondary),
+                                                color:
+                                                    AyurezeTheme.textSecondary),
                                             overflow: TextOverflow.ellipsis,
                                             maxLines: 2,
                                           ),
@@ -606,7 +655,9 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                     AppString.policy_provider)
                                                 .toString(),
                                             style: TextStyle(
-                                                fontSize: 18, color: AyurezeTheme.textPrimary),
+                                                fontSize: 18,
+                                                color:
+                                                    AyurezeTheme.textPrimary),
                                           ),
                                         )
                                       : SizedBox(),
@@ -622,7 +673,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                             '$policyInsurerName',
                                             style: TextStyle(
                                                 fontSize: 15,
-                                                color: AyurezeTheme.textSecondary),
+                                                color:
+                                                    AyurezeTheme.textSecondary),
                                             overflow: TextOverflow.ellipsis,
                                             maxLines: 2,
                                           ),
@@ -643,7 +695,9 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                     AppString.policy_number)
                                                 .toString(),
                                             style: TextStyle(
-                                                fontSize: 18, color: AyurezeTheme.textPrimary),
+                                                fontSize: 18,
+                                                color:
+                                                    AyurezeTheme.textPrimary),
                                           ),
                                         )
                                       : SizedBox(),
@@ -660,7 +714,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                             '$policyNumber',
                                             style: TextStyle(
                                                 fontSize: 15,
-                                                color: AyurezeTheme.textSecondary),
+                                                color:
+                                                    AyurezeTheme.textSecondary),
                                             overflow: TextOverflow.ellipsis,
                                             maxLines: 2,
                                           ),
@@ -691,7 +746,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                       preloadedData: _astraFillData,
                                     ),
                                   PreVisitSummaryCard(
-                                    key: ValueKey(_astraFillData.hashCode ^ (illness ?? '').hashCode),
+                                    key: ValueKey(_astraFillData.hashCode ^
+                                        (illness ?? '').hashCode),
                                     notes: previsitNotes(
                                       age: age,
                                       visitFor: appointment,
@@ -701,13 +757,13 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                       intake: _astraFillData,
                                     ),
                                   ),
-                                  
+
                                   PatientReadingsCard(
                                     key: ValueKey('readings-$phoneNo'),
                                     phone: phoneNo,
                                   ),
                                   SizedBox(height: 8),
-                                  
+
                                   // Original illness information section
                                   Center(
                                     child: Container(
@@ -723,7 +779,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                     .information_patient_illness_information)
                                             .toString(),
                                         style: TextStyle(
-                                            fontSize: 18, color: AyurezeTheme.textPrimary),
+                                            fontSize: 18,
+                                            color: AyurezeTheme.textPrimary),
                                       ),
                                     ),
                                   ),
@@ -754,7 +811,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                     .information_side_effect_drug)
                                             .toString(),
                                         style: TextStyle(
-                                            fontSize: 18, color: AyurezeTheme.textPrimary),
+                                            fontSize: 18,
+                                            color: AyurezeTheme.textPrimary),
                                       ),
                                     ),
                                   ),
@@ -785,7 +843,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                 AppString.information_note)
                                             .toString(),
                                         style: TextStyle(
-                                            fontSize: 18, color: AyurezeTheme.textPrimary),
+                                            fontSize: 18,
+                                            color: AyurezeTheme.textPrimary),
                                       ),
                                     ),
                                   ),
@@ -822,7 +881,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                   .toString(),
                                               style: TextStyle(
                                                   fontSize: 18,
-                                                  color: AyurezeTheme.textPrimary),
+                                                  color:
+                                                      AyurezeTheme.textPrimary),
                                             ),
                                           ),
                                         ),
@@ -882,21 +942,27 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                       vertical: 12,
                                     ),
                                     child: ClayButton(
-                                      label: tr(context, AppString.info_smart_prescribe, 'Smart Prescribe'),
-                                      leading: const ClayIcon('capsule', size: 24),
+                                      label: tr(
+                                          context,
+                                          AppString.info_smart_prescribe,
+                                          'Smart Prescribe'),
+                                      leading:
+                                          const ClayIcon('capsule', size: 24),
                                       expand: true,
                                       onPressed: () {
                                         Navigator.push(
                                           context,
                                           MaterialPageRoute(
-                                            builder: (context) => PrescriptionScreen(
+                                            builder: (context) =>
+                                                PrescriptionScreen(
                                               // The Firebase uid when known (the
                                               // patient app reads by it), else
                                               // the AyurEze user id.
                                               patientId: _astraPatientId,
                                               patientName: name ?? "Patient",
                                               patientPhone: phoneNo,
-                                              doctorId: SharedPreferenceHelper.doctorIdOrNull(),
+                                              doctorId: SharedPreferenceHelper
+                                                  .doctorIdOrNull(),
                                               appointmentId: id?.toString(),
                                               astraFillData: _astraFillData,
                                             ),
@@ -906,7 +972,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                     ),
                                   ),
                                   Padding(
-                                    padding: EdgeInsets.symmetric(horizontal: width! * 0.06),
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal: width! * 0.06),
                                     child: Text(
                                       "Manual PDF generation removed. Use Smart Prescribe for AI-assisted prescription workflow.",
                                       style: TextStyle(
@@ -945,18 +1012,23 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                 title: Text(getTranslated(context, "call_text").toString()),
                 onTap: () {
                   Navigator.of(bc).pop();
-                  if (SharedPreferenceHelper.getBoolean(Preferences.is_logged_in) == true) {
+                  if (SharedPreferenceHelper.getBoolean(
+                          Preferences.is_logged_in) ==
+                      true) {
                     launchUrl(Uri.parse("tel:$phoneNo"));
                   }
                 },
               ),
               if (appointmentType == 'video')
                 ListTile(
-                  leading: const Icon(Icons.videocam_outlined, color: Clay.deep),
+                  leading:
+                      const Icon(Icons.videocam_outlined, color: Clay.deep),
                   title: Text(getTranslated(context, "video_call").toString()),
                   onTap: () {
                     Navigator.of(bc).pop();
-                    if (SharedPreferenceHelper.getBoolean(Preferences.is_logged_in) == true) {
+                    if (SharedPreferenceHelper.getBoolean(
+                            Preferences.is_logged_in) ==
+                        true) {
                       _addVideoOverlay(context);
                     }
                   },
@@ -986,16 +1058,16 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
       radius: 20,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Text(label.toUpperCase(),
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: Clay.label(color: Clay.muted, size: 11)),
+        FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(label.toUpperCase(),
+                maxLines: 1, style: Clay.label(color: Clay.muted, size: 11))),
         const SizedBox(height: 4),
         if (!value.trim().contains(' '))
           FittedBox(
               fit: BoxFit.scaleDown,
-              child: Text(value, maxLines: 1, style: Clay.text(14.5, weight: FontWeight.w700)))
+              child: Text(value,
+                  maxLines: 1, style: Clay.text(14.5, weight: FontWeight.w700)))
         else
           Text(value,
               textAlign: TextAlign.center,
@@ -1015,7 +1087,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
     final symbol = (saved.isEmpty || saved == 'N_A') ? '₹' : saved;
     final a = amount;
     if (a == null) return '-';
-    return symbol + (a == a.roundToDouble() ? a.toInt().toString() : a.toStringAsFixed(2));
+    return symbol +
+        (a == a.roundToDouble() ? a.toInt().toString() : a.toStringAsFixed(2));
   }
 
   /// Photo (or initials), name, booking id, Call / Message, and the
@@ -1032,18 +1105,27 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
               PersonAvatar(name: name, imageUrl: fullImage, size: 76),
               const SizedBox(width: 14),
               Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  if (status.isNotEmpty)
-                    Text(status.toUpperCase(),
-                        style: Clay.label(color: isCancelledStatus(status) ? Clay.red : Clay.accent)),
-                  Text('${name ?? ''}',
-                      maxLines: 2, overflow: TextOverflow.ellipsis, style: Clay.heading(26)),
-                  const SizedBox(height: 2),
-                  Text(
-                    getTranslated(context, AppString.information_booking_id).toString() + '$appointmentId',
-                    style: Clay.text(13.5, color: Clay.muted),
-                  ),
-                ]),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (status.isNotEmpty)
+                        Text(status.toUpperCase(),
+                            style: Clay.label(
+                                color: isCancelledStatus(status)
+                                    ? Clay.red
+                                    : Clay.accent)),
+                      Text('${name ?? ''}',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: Clay.heading(26)),
+                      const SizedBox(height: 2),
+                      Text(
+                        getTranslated(context, AppString.information_booking_id)
+                                .toString() +
+                            '$appointmentId',
+                        style: Clay.text(13.5, color: Clay.muted),
+                      ),
+                    ]),
               ),
             ]),
             const SizedBox(height: 14),
@@ -1072,9 +1154,11 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
             StreamBuilder<QuerySnapshot>(
               stream: homeProvider.getStreamFireStoreSpecificUser(
                   FirestoreConstants.pathUserCollection, 1, userId.toString()),
-              builder: (BuildContext context, AsyncSnapshot<QuerySnapshot> snapshot) {
+              builder: (BuildContext context,
+                  AsyncSnapshot<QuerySnapshot> snapshot) {
                 if (snapshot.hasData && (snapshot.data?.docs.length ?? 0) > 0) {
-                  UserChat userChat = UserChat.fromDocument(snapshot.data!.docs[0]);
+                  UserChat userChat =
+                      UserChat.fromDocument(snapshot.data!.docs[0]);
                   body = {
                     "peerId": userChat.id,
                     "nickName": userChat.nickname,
@@ -1091,15 +1175,26 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
         IntrinsicHeight(
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Expanded(
-              child: _infoTile(getTranslated(context, AppString.information_amount).toString(), _amountText()),
+              child: _infoTile(
+                  getTranslated(context, AppString.information_amount)
+                      .toString(),
+                  _amountText()),
             ),
             const SizedBox(width: 10),
-            Expanded(child: _infoTile(getTranslated(context, AppString.information_date).toString(), date)),
+            Expanded(
+                child: _infoTile(
+                    getTranslated(context, AppString.information_date)
+                        .toString(),
+                    date)),
             const SizedBox(width: 10),
             Expanded(
               child: _infoTile(
-                getTranslated(context, AppString.information_appointment).toString(),
-                [_cap(appointmentType ?? '-'), if ((appointment ?? '').isNotEmpty) _cap(appointment!)].join(' · '),
+                getTranslated(context, AppString.information_appointment)
+                    .toString(),
+                [
+                  _cap(appointmentType ?? '-'),
+                  if ((appointment ?? '').isNotEmpty) _cap(appointment!)
+                ].join(' · '),
               ),
             ),
           ]),
@@ -1211,7 +1306,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
   }
 
   /// The patient for the co-pilot: the visit's phone, else the user id.
-  String? get _copilotPatient => copilotPatientRef(phone: phoneNo, userId: userId);
+  String? get _copilotPatient =>
+      copilotPatientRef(phone: phoneNo, userId: userId);
 
   void _openDictation() {
     final patient = _copilotPatient;

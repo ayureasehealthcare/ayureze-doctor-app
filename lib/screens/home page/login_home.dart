@@ -37,7 +37,8 @@ import 'package:doctro/widgets/clay_ui.dart';
 import 'package:doctro/widgets/doctor_home.dart';
 import 'package:doctro/helpers/appointment_filters.dart';
 import 'package:doctro/helpers/doctor_identity.dart';
-import 'package:doctro/model/appointment_history.dart' show AppointmentHistory, PastAppointment;
+import 'package:doctro/model/appointment_history.dart'
+    show AppointmentHistory, PastAppointment;
 import 'package:doctro/services/copilot_service.dart';
 import 'package:doctro/screens/videoCall/video_Call.dart';
 
@@ -54,7 +55,8 @@ class LoginHomeScreen extends StatefulWidget {
   _LoginHomeScreenState createState() => _LoginHomeScreenState();
 }
 
-class _LoginHomeScreenState extends State<LoginHomeScreen> with SingleTickerProviderStateMixin {
+class _LoginHomeScreenState extends State<LoginHomeScreen>
+    with SingleTickerProviderStateMixin {
   late AnimationController _pulseController;
   late Animation<double> _pulseAnimation;
   var appointment;
@@ -88,7 +90,6 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> with SingleTickerProv
   List<Tomorrow> _tomorrowSearchResult = [];
   List<Upcoming> _upcomingSearchResult = [];
 
-
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -97,12 +98,12 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> with SingleTickerProv
   @override
   void initState() {
     super.initState();
-    
+
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1500),
     )..repeat(reverse: true);
-    
+
     _pulseAnimation = Tween<double>(begin: 1.0, end: 1.15).animate(
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
@@ -113,36 +114,42 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> with SingleTickerProv
   void _initializeData() {
     _initializeAuthAndMessage();
   }
-  
+
   void _initializeAuthAndMessage() {
     Future.delayed(Duration.zero, () async {
-      final isLoggedIn = SharedPreferenceHelper.getBoolean(Preferences.is_logged_in);
-      
+      final isLoggedIn =
+          SharedPreferenceHelper.getBoolean(Preferences.is_logged_in);
+
       if (isLoggedIn) {
         settingRequest();
         todayAppointment = todayAppointmentsFunction();
         // Repairs installs that saved the user id as the doctor id.
-        refreshDoctorIdFromProfile(() async => RestClient(await RetroApi().dioData(context)).doctorProfile());
+        refreshDoctorIdFromProfile(() async =>
+            RestClient(await RetroApi().dioData(context)).doctorProfile());
       }
-      
+
       dName = SharedPreferenceHelper.getString(Preferences.name);
       dFullImage = SharedPreferenceHelper.getString(Preferences.image);
       isFilled = SharedPreferenceHelper.getInt(Preferences.is_filled);
-      subscription = SharedPreferenceHelper.getInt(Preferences.subscription_status);
+      subscription =
+          SharedPreferenceHelper.getInt(Preferences.subscription_status);
       phone = SharedPreferenceHelper.getString(Preferences.phone_no);
     });
-    
+
     Future.delayed(const Duration(seconds: 5), () {
       final currentUser = FirebaseAuth.instance.currentUser;
       if (currentUser != null && currentUser.uid.isNotEmpty) {
-        homeProvider.updateDataFirestore(FirestoreConstants.pathUserCollection,
-            currentUser.uid, {
-          'pushToken': SharedPreferenceHelper.getString(Preferences.messageToken)
+        homeProvider.updateDataFirestore(
+            FirestoreConstants.pathUserCollection, currentUser.uid, {
+          'pushToken':
+              SharedPreferenceHelper.getString(Preferences.messageToken)
         });
       }
     });
 
-    FirebaseMessaging.instance.getInitialMessage().then((RemoteMessage? message) {
+    FirebaseMessaging.instance
+        .getInitialMessage()
+        .then((RemoteMessage? message) {
       if (!mounted) return;
       if (message != null) {
         Map<String, dynamic> dataValue = message.data;
@@ -162,7 +169,8 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> with SingleTickerProv
                       isNavigate: '',
                     )));
           } else {
-            Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => SignIn()));
+            Navigator.pushReplacement(
+                context, MaterialPageRoute(builder: (context) => SignIn()));
           }
         }
       }
@@ -190,7 +198,8 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> with SingleTickerProv
     if (currentBackPressTime == null ||
         now.difference(currentBackPressTime!) > Duration(seconds: 2)) {
       currentBackPressTime = now;
-      OslerToast.info(context, getTranslated(context, AppString.tap_again_to_exit_app).toString());
+      OslerToast.info(context,
+          getTranslated(context, AppString.tap_again_to_exit_app).toString());
     } else {
       Navigator.of(context).pop();
     }
@@ -228,7 +237,9 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> with SingleTickerProv
   HomeVisit _visit(dynamic a) => HomeVisit(
         id: a.id,
         userId: a.userId,
-        name: (a.patientName ?? '').toString().trim().isEmpty ? 'Patient' : a.patientName,
+        name: (a.patientName ?? '').toString().trim().isEmpty
+            ? 'Patient'
+            : a.patientName,
         photo: a.user?.fullImage,
         date: a.date,
         time: a.time,
@@ -239,7 +250,8 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> with SingleTickerProv
 
   void _openVisit(int? id) {
     if (id == null) return;
-    Navigator.push(context, MaterialPageRoute(builder: (context) => patientDetailsScreen(id: id)));
+    Navigator.push(context,
+        MaterialPageRoute(builder: (context) => patientDetailsScreen(id: id)));
   }
 
   void _contact(FollowupPatient p) {
@@ -276,7 +288,8 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> with SingleTickerProv
           backgroundColor: Clay.base,
           appBar: AppBar(
             backgroundColor: Clay.base,
-            title: Text(tr(context, AppString.home_swastu_noticed, 'Swastu noticed')),
+            title: Text(
+                tr(context, AppString.home_swastu_noticed, 'Swastu noticed')),
           ),
           body: ClayBackground(
             child: ListView(padding: const EdgeInsets.all(16), children: [
@@ -302,8 +315,10 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> with SingleTickerProv
       ...tomorrowAppointments.map(_visit),
       ...upcomingAppointments.map(_visit),
     ];
-    final patients = patientsFromVisits([...today, ...comingUp, ..._pastVisits], now);
-    final symbol = SharedPreferenceHelper.getString(Preferences.currency_symbol);
+    final patients =
+        patientsFromVisits([...today, ...comingUp, ..._pastVisits], now);
+    final symbol =
+        SharedPreferenceHelper.getString(Preferences.currency_symbol);
     final currency = (symbol.isEmpty || symbol == 'N_A') ? '₹' : symbol;
 
     return PopScope(
@@ -337,17 +352,29 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> with SingleTickerProv
           onOpenVisit: (v) => _openVisit(v.id),
           onJoinCall: (v) => Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => VideoCall(id: v.userId, callEnd: false, flag: "OutGoing")),
+            MaterialPageRoute(
+                builder: (context) =>
+                    VideoCall(id: v.userId, callEnd: false, flag: "OutGoing")),
           ),
           onOpenPatient: (p) => _openVisit(p.appointmentId),
-          onSeeAllVisits: () => Navigator.pushNamed(context, 'AppointmentHistoryScreen'),
+          onSeeAllVisits: () =>
+              Navigator.pushNamed(context, 'AppointmentHistoryScreen'),
           loadProgramme: (ref) => CopilotService().programme(ref),
           quickActions: [
-            HomeQuickAction(getTranslated(context, AppString.drawer_schedule_timing) ?? 'Schedule', AppIcons.clock,
+            HomeQuickAction(
+                getTranslated(context, AppString.drawer_schedule_timing) ??
+                    'Schedule',
+                AppIcons.clock,
                 () => Navigator.pushNamed(context, 'Schedule Timings')),
-            HomeQuickAction(getTranslated(context, AppString.profile_personal_information) ?? 'Profile',
-                AppIcons.profile, () => Navigator.pushNamed(context, 'profile')),
-            HomeQuickAction(getTranslated(context, AppString.drawer_setting) ?? 'Settings', AppIcons.settings,
+            HomeQuickAction(
+                getTranslated(
+                        context, AppString.profile_personal_information) ??
+                    'Profile',
+                AppIcons.profile,
+                () => Navigator.pushNamed(context, 'profile')),
+            HomeQuickAction(
+                getTranslated(context, AppString.drawer_setting) ?? 'Settings',
+                AppIcons.settings,
                 () => Navigator.pushNamed(context, 'Settings')),
           ],
         ),
@@ -357,11 +384,15 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> with SingleTickerProv
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => const AstraAIChatScreen()),
+                MaterialPageRoute(
+                    builder: (context) => const AstraAIChatScreen()),
               );
             },
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-            label: const Text("Astra AI", style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            label: const Text("Astra AI",
+                style: TextStyle(
+                    fontWeight: FontWeight.bold, color: Colors.white)),
             icon: Icon(AppIcons.analytics, color: Colors.white),
             backgroundColor: AyurezeTheme.clayGreen,
           ),
@@ -378,11 +409,18 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> with SingleTickerProv
 
       final futures = await Future.wait<Object?>([
         client.todayAppointments(),
-        client.paymentRequest().catchError((_) => Payment(success: false, paymentData: [])),
-        client.reviewRequest().catchError((_) => Review(success: false, data: [])),
+        client
+            .paymentRequest()
+            .catchError((_) => Payment(success: false, paymentData: [])),
+        client
+            .reviewRequest()
+            .catchError((_) => Review(success: false, data: [])),
         // Carries each visit's status (the list above doesn't), so cancelled
         // visits can be dropped; and the past visits for the Patients tab.
-        client.appointmentHistoryScreenRequest().then<AppointmentHistory?>((h) => h).catchError((_) => null),
+        client
+            .appointmentHistoryScreenRequest()
+            .then<AppointmentHistory?>((h) => h)
+            .catchError((_) => null),
       ]);
 
       response = futures[0] as TodayAppointment;
@@ -405,12 +443,15 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> with SingleTickerProv
         }
         _cancelledIds = cancelledAppointmentIds(history);
         _pastVisits = [
-          for (final a in history?.data?.pastAppointment ?? const <PastAppointment>[])
+          for (final a
+              in history?.data?.pastAppointment ?? const <PastAppointment>[])
             if (!isCancelledStatus(a.appointmentStatus))
               HomeVisit(
                 id: a.id,
                 userId: a.userId,
-                name: (a.patientName ?? '').trim().isEmpty ? 'Patient' : a.patientName!,
+                name: (a.patientName ?? '').trim().isEmpty
+                    ? 'Patient'
+                    : a.patientName!,
                 photo: a.user?.fullImage,
                 date: a.date,
                 time: a.time,
@@ -420,18 +461,27 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> with SingleTickerProv
 
         // The server still lists cancelled visits here: drop them.
         final todayList = withoutCancelled(response.data?.today ?? <Today>[],
-            status: (a) => a.appointmentStatus, id: (a) => a.id, cancelledIds: _cancelledIds);
-        final tomorrowList = withoutCancelled(response.data?.tomorrow ?? <Tomorrow>[],
-            status: (a) => a.appointmentStatus, id: (a) => a.id, cancelledIds: _cancelledIds);
-        final upcomingList = withoutCancelled(response.data?.upcoming ?? <Upcoming>[],
-            status: (a) => a.appointmentStatus, id: (a) => a.id, cancelledIds: _cancelledIds);
+            status: (a) => a.appointmentStatus,
+            id: (a) => a.id,
+            cancelledIds: _cancelledIds);
+        final tomorrowList = withoutCancelled(
+            response.data?.tomorrow ?? <Tomorrow>[],
+            status: (a) => a.appointmentStatus,
+            id: (a) => a.id,
+            cancelledIds: _cancelledIds);
+        final upcomingList = withoutCancelled(
+            response.data?.upcoming ?? <Upcoming>[],
+            status: (a) => a.appointmentStatus,
+            id: (a) => a.id,
+            cancelledIds: _cancelledIds);
 
         // Sort by full date + time: upcoming spans several days.
-        todayList.sort((a, b) => appointmentDateTime(a.date, a.time).compareTo(appointmentDateTime(b.date, b.time)));
-        tomorrowList
-            .sort((a, b) => appointmentDateTime(a.date, a.time).compareTo(appointmentDateTime(b.date, b.time)));
-        upcomingList
-            .sort((a, b) => appointmentDateTime(a.date, a.time).compareTo(appointmentDateTime(b.date, b.time)));
+        todayList.sort((a, b) => appointmentDateTime(a.date, a.time)
+            .compareTo(appointmentDateTime(b.date, b.time)));
+        tomorrowList.sort((a, b) => appointmentDateTime(a.date, a.time)
+            .compareTo(appointmentDateTime(b.date, b.time)));
+        upcomingList.sort((a, b) => appointmentDateTime(a.date, a.time)
+            .compareTo(appointmentDateTime(b.date, b.time)));
         todayAppointments
           ..clear()
           ..addAll(todayList);
@@ -444,9 +494,12 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> with SingleTickerProv
 
         // Active patients: unique patients across all categories.
         final uniquePatients = <String>{
-          for (final a in todayAppointments) a.userId?.toString() ?? a.patientName ?? '',
-          for (final a in tomorrowAppointments) a.userId?.toString() ?? a.patientName ?? '',
-          for (final a in upcomingAppointments) a.userId?.toString() ?? a.patientName ?? '',
+          for (final a in todayAppointments)
+            a.userId?.toString() ?? a.patientName ?? '',
+          for (final a in tomorrowAppointments)
+            a.userId?.toString() ?? a.patientName ?? '',
+          for (final a in upcomingAppointments)
+            a.userId?.toString() ?? a.patientName ?? '',
         }..remove('');
         patientCount = uniquePatients.length;
         _loading = false;
@@ -482,10 +535,10 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> with SingleTickerProv
               ),
               SizedBox(
                 height: 10,
-),
-               Container(
-                 padding: const EdgeInsets.symmetric(horizontal: 10),
-                 child: Text(
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: Text(
                   getTranslated(context, AppString.home_subscription_deActive)
                       .toString(),
                   style: TextStyle(
@@ -494,50 +547,52 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> with SingleTickerProv
                       decoration: TextDecoration.none),
                   textAlign: TextAlign.center,
                 ),
-               ),
-               GestureDetector(
-                  onTap: () {
-                    Navigator.pushReplacementNamed(context, "subscription");
-                  },
-                  child: Container(
-                      margin: EdgeInsets.only(top: height * 0.02),
-                      child: Text(
-                        getTranslated(context, AppString.home_please_active_plan)
-                            .toString(),
-                      style: TextStyle(
-                          fontSize: 14,
-                          color: AyurezeTheme.textSecondary,
-                          decoration: TextDecoration.none),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-),
+              ),
               GestureDetector(
-                  onTap: () {
-                    Navigator.pushReplacementNamed(context, "subscription");
-                  },
-                  child: Container(
-                      margin: EdgeInsets.only(top: height * 0.02),
-                      child: Text(
-                        getTranslated(context, AppString.home_please_active_plan)
-                            .toString(),
-                        style: TextStyle(
-                            fontSize: 14,
-                            color: darkGrey,
-                            decoration: TextDecoration.none),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-               ),
+                onTap: () {
+                  Navigator.pushReplacementNamed(context, "subscription");
+                },
+                child: Container(
+                  margin: EdgeInsets.only(top: height * 0.02),
+                  child: Text(
+                    getTranslated(context, AppString.home_please_active_plan)
+                        .toString(),
+                    style: TextStyle(
+                        fontSize: 14,
+                        color: AyurezeTheme.textSecondary,
+                        decoration: TextDecoration.none),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
+              GestureDetector(
+                onTap: () {
+                  Navigator.pushReplacementNamed(context, "subscription");
+                },
+                child: Container(
+                  margin: EdgeInsets.only(top: height * 0.02),
+                  child: Text(
+                    getTranslated(context, AppString.home_please_active_plan)
+                        .toString(),
+                    style: TextStyle(
+                        fontSize: 14,
+                        color: darkGrey,
+                        decoration: TextDecoration.none),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
               SizedBox(
                 height: 10,
               ),
               Container(
-                  margin: EdgeInsets.only(left: 12, right: 12),
-                  child: OslerButton(
-                      text: getTranslated(context, AppString.home_activate_subscription).toString(),
-                      onPressed: () => Navigator.pushReplacementNamed(context, "subscription")
-                  ),
+                margin: EdgeInsets.only(left: 12, right: 12),
+                child: OslerButton(
+                    text: getTranslated(
+                            context, AppString.home_activate_subscription)
+                        .toString(),
+                    onPressed: () => Navigator.pushReplacementNamed(
+                        context, "subscription")),
               ),
             ],
           ),
@@ -587,7 +642,6 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> with SingleTickerProv
   //     // print(error);
   //   }
   // }
-
 
   onSearchTextChanged(String text) async {
     _searchResult.clear();

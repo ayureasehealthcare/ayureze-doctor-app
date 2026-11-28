@@ -122,14 +122,18 @@ class _SignInState extends State<SignIn> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 6),
                           decoration: BoxDecoration(
                             color: Colors.white.withOpacity(0.14),
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: const Text(
                             "Doctor workspace",
-                            style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700),
                           ),
                         ),
                         const SizedBox(height: 18),
@@ -140,13 +144,22 @@ class _SignInState extends State<SignIn> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    getTranslated(context, AppString.login_heading).toString(),
-                                    style: const TextStyle(fontSize: 30, height: 1.05, fontWeight: FontWeight.w800, color: Colors.white),
+                                    getTranslated(
+                                            context, AppString.login_heading)
+                                        .toString(),
+                                    style: const TextStyle(
+                                        fontSize: 30,
+                                        height: 1.05,
+                                        fontWeight: FontWeight.w800,
+                                        color: Colors.white),
                                   ),
                                   const SizedBox(height: 10),
                                   Text(
                                     "Run your practice with a calmer Ayureze-style workflow for visits, patients, and follow-up.",
-                                    style: TextStyle(fontSize: 14, height: 1.4, color: Colors.white.withOpacity(0.78)),
+                                    style: TextStyle(
+                                        fontSize: 14,
+                                        height: 1.4,
+                                        color: Colors.white.withOpacity(0.78)),
                                   ),
                                 ],
                               ),
@@ -175,40 +188,65 @@ class _SignInState extends State<SignIn> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          getTranslated(context, AppString.login_to_your_account).toString(),
-                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AyurezeTheme.textSecondary),
+                          getTranslated(
+                                  context, AppString.login_to_your_account)
+                              .toString(),
+                          style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: AyurezeTheme.textSecondary),
                         ),
                         const SizedBox(height: 18),
                         OslerInput(
-                          label: getTranslated(context, AppString.login_email_hint).toString(),
+                          label:
+                              getTranslated(context, AppString.login_email_hint)
+                                  .toString(),
                           hint: "example@email.com",
                           controller: email,
                           keyboardType: TextInputType.emailAddress,
-                          prefixIcon: Icon(Icons.alternate_email_rounded, size: 20, color: AyurezeTheme.healingGreen100),
+                          prefixIcon: Icon(Icons.alternate_email_rounded,
+                              size: 20, color: AyurezeTheme.healingGreen100),
                           validator: (String? value) {
                             if (value!.isEmpty) {
-                              return getTranslated(context, AppString.login_email_validator).toString();
+                              return getTranslated(
+                                      context, AppString.login_email_validator)
+                                  .toString();
                             }
-                            if (!RegExp(r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+").hasMatch(value)) {
-                              return getTranslated(context, AppString.login_email_validator2).toString();
+                            if (!RegExp(
+                                    r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+")
+                                .hasMatch(value)) {
+                              return getTranslated(
+                                      context, AppString.login_email_validator2)
+                                  .toString();
                             }
                             return null;
                           },
                         ),
                         const SizedBox(height: 14),
                         OslerInput(
-                          label: getTranslated(context, AppString.login_password_hint).toString(),
+                          label: getTranslated(
+                                  context, AppString.login_password_hint)
+                              .toString(),
                           hint: "••••••••",
                           controller: password,
                           isPassword: _isHidden,
-                          prefixIcon: Icon(Icons.lock_outline_rounded, size: 20, color: AyurezeTheme.healingGreen100),
+                          prefixIcon: Icon(Icons.lock_outline_rounded,
+                              size: 20, color: AyurezeTheme.healingGreen100),
                           suffixIcon: IconButton(
-                            icon: Icon(_isHidden ? Icons.visibility_off_rounded : Icons.visibility_rounded, size: 20, color: AyurezeTheme.healingGreen100),
-                            onPressed: () => setState(() => _isHidden = !_isHidden),
+                            icon: Icon(
+                                _isHidden
+                                    ? Icons.visibility_off_rounded
+                                    : Icons.visibility_rounded,
+                                size: 20,
+                                color: AyurezeTheme.healingGreen100),
+                            onPressed: () =>
+                                setState(() => _isHidden = !_isHidden),
                           ),
                           validator: (String? value) {
                             if (value!.isEmpty) {
-                              return getTranslated(context, AppString.login_password_validator).toString();
+                              return getTranslated(context,
+                                      AppString.login_password_validator)
+                                  .toString();
                             }
                             return null;
                           },
@@ -217,16 +255,23 @@ class _SignInState extends State<SignIn> {
                         Align(
                           alignment: Alignment.centerRight,
                           child: TextButton(
-                            onPressed: () => Navigator.pushNamed(context, 'ForgotPasswordScreen'),
+                            onPressed: () => Navigator.pushNamed(
+                                context, 'ForgotPasswordScreen'),
                             child: Text(
-                              getTranslated(context, AppString.login_forgot_password).toString(),
-                              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AyurezeTheme.healingGreen100),
+                              getTranslated(
+                                      context, AppString.login_forgot_password)
+                                  .toString(),
+                              style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: AyurezeTheme.healingGreen100),
                             ),
                           ),
                         ),
                         const SizedBox(height: 20),
                         OslerButton(
-                          text: getTranslated(context, AppString.login_button).toString(),
+                          text: getTranslated(context, AppString.login_button)
+                              .toString(),
                           onPressed: () {
                             if (_formkey.currentState!.validate()) {
                               callApiForLogin();
@@ -236,23 +281,37 @@ class _SignInState extends State<SignIn> {
                         const SizedBox(height: 24),
                         Row(
                           children: [
-                            Expanded(child: Divider(color: AyurezeTheme.textSecondary.withOpacity(0.1))),
+                            Expanded(
+                                child: Divider(
+                                    color: AyurezeTheme.textSecondary
+                                        .withOpacity(0.1))),
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 16),
                               child: Text(
                                 "Or continue with",
-                                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AyurezeTheme.textSecondary.withOpacity(0.5)),
+                                style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: AyurezeTheme.textSecondary
+                                        .withOpacity(0.5)),
                               ),
                             ),
-                            Expanded(child: Divider(color: AyurezeTheme.textSecondary.withOpacity(0.1))),
+                            Expanded(
+                                child: Divider(
+                                    color: AyurezeTheme.textSecondary
+                                        .withOpacity(0.1))),
                           ],
                         ),
                         const SizedBox(height: 20),
                         OutlinedButton(
                           style: OutlinedButton.styleFrom(
                             minimumSize: const Size(double.infinity, 56),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                            side: BorderSide(color: AyurezeTheme.textSecondary.withOpacity(0.1)),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16)),
+                            side: BorderSide(
+                                color: AyurezeTheme.textSecondary
+                                    .withOpacity(0.1)),
                           ),
                           onPressed: _handleGoogleSignIn,
                           child: Row(
@@ -266,7 +325,10 @@ class _SignInState extends State<SignIn> {
                               const SizedBox(width: 12),
                               Text(
                                 "Sign in with Google",
-                                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AyurezeTheme.textPrimary),
+                                style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w700,
+                                    color: AyurezeTheme.textPrimary),
                               ),
                             ],
                           ),
@@ -277,20 +339,31 @@ class _SignInState extends State<SignIn> {
                   const SizedBox(height: 18),
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                     decoration: AyurezeTheme.mutedPanelDecoration(),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          getTranslated(context, AppString.login_dont_have_account).toString(),
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AyurezeTheme.textSecondary),
+                          getTranslated(
+                                  context, AppString.login_dont_have_account)
+                              .toString(),
+                          style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: AyurezeTheme.textSecondary),
                         ),
                         TextButton(
-                          onPressed: () => Navigator.pushNamed(context, 'signup'),
+                          onPressed: () =>
+                              Navigator.pushNamed(context, 'signup'),
                           child: Text(
-                            getTranslated(context, AppString.login_sign_up).toString(),
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AyurezeTheme.forestDeep),
+                            getTranslated(context, AppString.login_sign_up)
+                                .toString(),
+                            style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w800,
+                                color: AyurezeTheme.forestDeep),
                           ),
                         ),
                       ],
@@ -362,7 +435,8 @@ class _SignInState extends State<SignIn> {
         await authProvider.handleSignOut();
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text("Couldn't reach AyurEze. Check the internet and try again."),
+            content: Text(
+                "Couldn't reach AyurEze. Check the internet and try again."),
             backgroundColor: AyurezeTheme.remoteRed100,
           ));
         }
@@ -370,7 +444,8 @@ class _SignInState extends State<SignIn> {
     } else {
       String errorText = "Google Sign In Failed or Canceled";
       if (authProvider.status == chat.Status.authenticateError) {
-        errorText = "Google Sign In Error: Please ensure:\n1. Internet connection is active\n2. Google Play Services are installed\n3. Your Google account is properly configured";
+        errorText =
+            "Google Sign In Error: Please ensure:\n1. Internet connection is active\n2. Google Play Services are installed\n3. Your Google account is properly configured";
       } else if (authProvider.status == chat.Status.authenticateCanceled) {
         errorText = "Google Sign In was canceled";
       }
@@ -387,13 +462,16 @@ class _SignInState extends State<SignIn> {
   }
 
   Future<void> _saveUserData(LoginResponse response) async {
-    SharedPreferenceHelper.setString(Preferences.name, response.data!.name ?? '');
+    SharedPreferenceHelper.setString(
+        Preferences.name, response.data!.name ?? '');
     SharedPreferenceHelper.setString(
       Preferences.phone_no,
       response.data!.phone ?? '',
     );
-    SharedPreferenceHelper.setString(Preferences.email, response.data!.email ?? '');
-    SharedPreferenceHelper.setString(Preferences.image, response.data!.image ?? '');
+    SharedPreferenceHelper.setString(
+        Preferences.email, response.data!.email ?? '');
+    SharedPreferenceHelper.setString(
+        Preferences.image, response.data!.image ?? '');
     SharedPreferenceHelper.setInt(
       Preferences.is_filled,
       response.data!.isFilled ?? 0,
@@ -440,8 +518,8 @@ class _SignInState extends State<SignIn> {
     // The login reply's id is the user id (e.g. 79), not the doctor id
     // (e.g. 27); the doctor id comes from doctor_profile.
     await saveAccountUserId(response.data!.id);
-    await refreshDoctorIdFromProfile(
-        () async => RestClient(await RetroApi().dioData(context)).doctorProfile());
+    await refreshDoctorIdFromProfile(() async =>
+        RestClient(await RetroApi().dioData(context)).doctorProfile());
 
     // Writes the chat record with the doctor id saved above.
     await authProvider.handleSignIn();
@@ -634,4 +712,3 @@ class _SignInState extends State<SignIn> {
     return BaseModel()..data = response;
   }
 }
-

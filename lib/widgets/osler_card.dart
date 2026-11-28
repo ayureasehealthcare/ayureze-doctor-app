@@ -29,7 +29,8 @@ class OslerCard extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: radius,
         boxShadow: const [
-          BoxShadow(color: Color(0x0F1D4A36), blurRadius: 18, offset: Offset(0, 6)),
+          BoxShadow(
+              color: Color(0x0F1D4A36), blurRadius: 18, offset: Offset(0, 6)),
         ],
       ),
       child: Material(
@@ -42,7 +43,11 @@ class OslerCard extends StatelessWidget {
             padding: padding ?? const EdgeInsets.all(20),
             decoration: BoxDecoration(
               borderRadius: radius,
-              border: showBorder ? Border.all(color: AyurezeTheme.panelDecoration().border!.top.color, width: 1.2) : null,
+              border: showBorder
+                  ? Border.all(
+                      color: AyurezeTheme.panelDecoration().border!.top.color,
+                      width: 1.2)
+                  : null,
             ),
             child: child,
           ),

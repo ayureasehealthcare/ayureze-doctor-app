@@ -8,7 +8,8 @@ import 'package:doctro/screens/astra/prescription_screen.dart';
 /// it a loader they control instead of a real network request: a real Dio
 /// call left a timer pending after the test ("A Timer is still pending even
 /// after the widget tree was disposed").
-Widget screen(Future<Map<String, dynamic>> Function(String) load) => MaterialApp(
+Widget screen(Future<Map<String, dynamic>> Function(String) load) =>
+    MaterialApp(
       home: Scaffold(
         body: PrescriptionScreen(
           patientId: '123',
@@ -21,7 +22,8 @@ Widget screen(Future<Map<String, dynamic>> Function(String) load) => MaterialApp
     );
 
 void main() {
-  testWidgets('PrescriptionScreen builds correctly and catches map type error', (WidgetTester tester) async {
+  testWidgets('PrescriptionScreen builds correctly and catches map type error',
+      (WidgetTester tester) async {
     final profile = Completer<Map<String, dynamic>>();
     String? asked;
     await tester.pumpWidget(screen((id) {
@@ -44,7 +46,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('closing the screen before the profile arrives is safe', (WidgetTester tester) async {
+  testWidgets('closing the screen before the profile arrives is safe',
+      (WidgetTester tester) async {
     final profile = Completer<Map<String, dynamic>>();
     await tester.pumpWidget(screen((_) => profile.future));
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
@@ -55,7 +58,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a failed load says so and still shows the form', (WidgetTester tester) async {
+  testWidgets('a failed load says so and still shows the form',
+      (WidgetTester tester) async {
     await tester.pumpWidget(screen((_) async => throw Exception('offline')));
     await tester.pump();
     await tester.pump();

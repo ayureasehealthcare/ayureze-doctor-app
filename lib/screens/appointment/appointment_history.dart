@@ -202,7 +202,8 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
           const SizedBox(height: 8),
           Row(
             children: [
-              _buildPill("$upcomingCount upcoming", AyurezeTheme.healingGreen10),
+              _buildPill(
+                  "$upcomingCount upcoming", AyurezeTheme.healingGreen10),
               const SizedBox(width: 8),
               _buildPill("$pastCount past", Colors.white.withOpacity(0.18)),
             ],
@@ -245,9 +246,9 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
               onChanged: onSearchTextChanged,
               decoration: InputDecoration(
                 border: InputBorder.none,
-                hintText: getTranslated(
-                        context, AppString.search_appointment_history)
-                    .toString(),
+                hintText:
+                    getTranslated(context, AppString.search_appointment_history)
+                        .toString(),
                 hintStyle: TextStyle(
                   color: AyurezeTheme.textSecondary.withOpacity(0.6),
                   fontSize: 14,
@@ -279,17 +280,20 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
           fontWeight: FontWeight.w800,
         ),
         tabs: [
-          Tab(text: getTranslated(context, AppString.upcoming_appointment).toString()),
-          Tab(text: getTranslated(context, AppString.past_appointment).toString()),
+          Tab(
+              text: getTranslated(context, AppString.upcoming_appointment)
+                  .toString()),
+          Tab(
+              text: getTranslated(context, AppString.past_appointment)
+                  .toString()),
         ],
       ),
     );
   }
 
   Widget _buildUpcomingList() {
-    final list = _search.text.isNotEmpty
-        ? _searchResult
-        : upcomingAppointmentReq;
+    final list =
+        _search.text.isNotEmpty ? _searchResult : upcomingAppointmentReq;
     if (list.isEmpty) {
       return _buildEmptyState("No upcoming appointments");
     }
@@ -348,8 +352,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
     final String date = appt.date ?? "";
     final String time = appt.time ?? "";
     final String doctor = appt.doctorName ?? "";
-    final String status =
-        (appt.appointmentStatus ?? "pending").toLowerCase();
+    final String status = (appt.appointmentStatus ?? "pending").toLowerCase();
 
     return OslerCard(
       onTap: () {},
@@ -428,8 +431,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
             ),
             child: Row(
               children: [
-                Icon(AppIcons.clock,
-                    size: 14, color: AyurezeTheme.forestDeep),
+                Icon(AppIcons.clock, size: 14, color: AyurezeTheme.forestDeep),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
@@ -457,7 +459,8 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
             ),
           ),
           if (appt.hospital != null &&
-              (appt.hospital!.name != null || appt.hospital!.address != null)) ...[
+              (appt.hospital!.name != null ||
+                  appt.hospital!.address != null)) ...[
             const SizedBox(height: 10),
             Row(
               children: [
@@ -491,8 +494,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
     final String date = appt.date ?? "";
     final String time = appt.time ?? "";
     final String doctor = appt.doctorName ?? "";
-    final String status =
-        (appt.appointmentStatus ?? "complete").toLowerCase();
+    final String status = (appt.appointmentStatus ?? "complete").toLowerCase();
 
     return OslerCard(
       onTap: () {},
@@ -571,8 +573,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
             ),
             child: Row(
               children: [
-                Icon(AppIcons.clock,
-                    size: 14, color: AyurezeTheme.forestDeep),
+                Icon(AppIcons.clock, size: 14, color: AyurezeTheme.forestDeep),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(

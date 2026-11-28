@@ -15,7 +15,11 @@ class PreVisitBriefCard extends StatefulWidget {
   final Future<List<VisitNote>> Function(String patient)? markNotesSeen;
 
   const PreVisitBriefCard(
-      {super.key, required this.patient, this.load, this.markReviewed, this.markNotesSeen});
+      {super.key,
+      required this.patient,
+      this.load,
+      this.markReviewed,
+      this.markNotesSeen});
 
   @override
   State<PreVisitBriefCard> createState() => _PreVisitBriefCardState();
@@ -65,12 +69,14 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
     if (patient == null || patient.isEmpty) return;
     setState(() => _marking = true);
     try {
-      final mark = widget.markReviewed ?? CopilotService().markMedicinesReviewed;
+      final mark =
+          widget.markReviewed ?? CopilotService().markMedicinesReviewed;
       final meds = await mark(patient);
       if (mounted) setState(() => _medicines = meds);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text('$e')));
+        ScaffoldMessenger.maybeOf(context)
+            ?.showSnackBar(SnackBar(content: Text('$e')));
       }
     } finally {
       if (mounted) setState(() => _marking = false);
@@ -87,7 +93,8 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
       if (mounted) setState(() => _notes = notes);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text('$e')));
+        ScaffoldMessenger.maybeOf(context)
+            ?.showSnackBar(SnackBar(content: Text('$e')));
       }
     } finally {
       if (mounted) setState(() => _markingNotes = false);
@@ -103,29 +110,37 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
       margin: const EdgeInsets.only(top: 10),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: unseen > 0 ? AyurezeTheme.sunshineYellow10 : AyurezeTheme.healingGreen10,
+        color: unseen > 0
+            ? AyurezeTheme.sunshineYellow10
+            : AyurezeTheme.healingGreen10,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Icon(Icons.edit_note_outlined, size: 18, color: AyurezeTheme.forestDeep),
+          Icon(Icons.edit_note_outlined,
+              size: 18, color: AyurezeTheme.forestDeep),
           const SizedBox(width: 6),
           const Expanded(
-              child: Text("Patient's notes for this visit", style: TextStyle(fontWeight: FontWeight.w700))),
+              child: Text("Patient's notes for this visit",
+                  style: TextStyle(fontWeight: FontWeight.w700))),
         ]),
         for (final n in notes)
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text.rich(TextSpan(children: [
-              TextSpan(text: '"${n.text}"', style: const TextStyle(fontSize: 14)),
               TextSpan(
-                  text: '${n.day.isNotEmpty ? ' (${n.day})' : ''}${n.seen ? ' · seen' : ''}',
-                  style: TextStyle(fontSize: 12, color: AyurezeTheme.textSecondary)),
+                  text: '"${n.text}"', style: const TextStyle(fontSize: 14)),
+              TextSpan(
+                  text:
+                      '${n.day.isNotEmpty ? ' (${n.day})' : ''}${n.seen ? ' · seen' : ''}',
+                  style: TextStyle(
+                      fontSize: 12, color: AyurezeTheme.textSecondary)),
             ])),
           ),
         const Padding(
           padding: EdgeInsets.only(top: 6),
-          child: Text("In the patient's own words, from their app. Not checked by anyone.",
+          child: Text(
+              "In the patient's own words, from their app. Not checked by anyone.",
               style: TextStyle(fontSize: 12, color: Colors.black54)),
         ),
         if (unseen > 0)
@@ -148,19 +163,25 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
       margin: const EdgeInsets.only(top: 10),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: meds.pending > 0 ? AyurezeTheme.sunshineYellow10 : AyurezeTheme.healingGreen10,
+        color: meds.pending > 0
+            ? AyurezeTheme.sunshineYellow10
+            : AyurezeTheme.healingGreen10,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Icon(Icons.medication_outlined, size: 18, color: AyurezeTheme.forestDeep),
+          Icon(Icons.medication_outlined,
+              size: 18, color: AyurezeTheme.forestDeep),
           const SizedBox(width: 6),
-          const Expanded(child: Text('Other medicines and medicine check', style: TextStyle(fontWeight: FontWeight.w700))),
+          const Expanded(
+              child: Text('Other medicines and medicine check',
+                  style: TextStyle(fontWeight: FontWeight.w700))),
         ]),
         if (meds.other.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: Text('Also takes: ${meds.other.join(', ')}', style: const TextStyle(fontSize: 14)),
+            child: Text('Also takes: ${meds.other.join(', ')}',
+                style: const TextStyle(fontSize: 14)),
           ),
         for (final f in meds.flags)
           Padding(
@@ -174,13 +195,18 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(f.high ? 'High' : 'Moderate',
-                    style: const TextStyle(fontSize: 11, color: Colors.white, fontWeight: FontWeight.w700)),
+                    style: const TextStyle(
+                        fontSize: 11,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700)),
               ),
               Expanded(
                 child: Text(
                     '${f.a} + ${f.b}${f.kind == 'duplicate' ? ' (same ingredient)' : ''}: ${f.reason}'
                     '${f.day.isNotEmpty ? ' (${f.day})' : ''}${f.reviewed ? ' · reviewed' : ''}',
-                    style: TextStyle(fontSize: 14, color: f.reviewed ? AyurezeTheme.textSecondary : null)),
+                    style: TextStyle(
+                        fontSize: 14,
+                        color: f.reviewed ? AyurezeTheme.textSecondary : null)),
               ),
             ]),
           ),
@@ -204,7 +230,8 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
         else if (meds.flags.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: Text('Reviewed. The patient sees "Your doctor reviewed this".',
+            child: Text(
+                'Reviewed. The patient sees "Your doctor reviewed this".',
                 style: TextStyle(fontSize: 12, color: AyurezeTheme.forestDeep)),
           ),
       ]),
@@ -213,7 +240,9 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
 
   String _sinceLabel(String? since) {
     final at = since == null ? null : DateTime.tryParse(since);
-    return at == null ? 'Since last visit' : 'Since last visit (${DateFormat('d MMM').format(at)})';
+    return at == null
+        ? 'Since last visit'
+        : 'Since last visit (${DateFormat('d MMM').format(at)})';
   }
 
   bool _alert(String b) => b.startsWith('Swastu alert');
@@ -222,7 +251,8 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.patient == null || widget.patient!.isEmpty) return const SizedBox.shrink();
+    if (widget.patient == null || widget.patient!.isEmpty)
+      return const SizedBox.shrink();
     final brief = _brief;
     final alert = brief != null && brief.bullets.any(_alert);
     // Swastu's own words: the one place on the page with Swastu.
@@ -231,63 +261,78 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       padding: const EdgeInsets.all(14),
       child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(children: [
-              SwastuAvatar(mood: alert ? 'concerned' : 'thinking', size: 40),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text("SWASTU'S BRIEF", style: Clay.label(color: alert ? Clay.red : Clay.accent, size: 11)),
-                  Text(_sinceLabel(brief?.since), style: Clay.text(15.5, color: Clay.deep, weight: FontWeight.w700)),
-                ]),
-              ),
-              IconButton(
-                tooltip: 'Refresh',
-                visualDensity: VisualDensity.compact,
-                icon: const Icon(Icons.refresh, size: 20),
-                onPressed: _loading ? null : () => _fetch(refresh: true),
-              ),
-            ]),
-            if (_loading && brief == null)
-              const LinearProgressIndicator(minHeight: 2)
-            else if (_error != null && brief == null)
-              Row(children: [
-                Expanded(child: Text(_error!, style: TextStyle(color: AyurezeTheme.textSecondary))),
-                TextButton(onPressed: () => _fetch(), child: const Text('Retry')),
-              ])
-            else if (brief != null) ...[
-              for (final b in brief.bullets)
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Padding(
-                      padding: const EdgeInsets.only(top: 6, right: 8),
-                      child: Icon(Icons.circle,
-                          size: 7,
-                          color: _alert(b)
-                              ? AyurezeTheme.danger
-                              : _flag(b)
-                                  ? AyurezeTheme.warning
-                                  : AyurezeTheme.forestDeep),
-                    ),
-                    Expanded(
-                      child: Text(b,
-                          style: TextStyle(fontSize: 14, fontWeight: _alert(b) ? FontWeight.w700 : FontWeight.w400)),
-                    ),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            SwastuAvatar(mood: alert ? 'concerned' : 'thinking', size: 40),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text("SWASTU'S BRIEF",
+                        style: Clay.label(
+                            color: alert ? Clay.red : Clay.accent, size: 11)),
+                    Text(_sinceLabel(brief?.since),
+                        style: Clay.text(15.5,
+                            color: Clay.deep, weight: FontWeight.w700)),
                   ]),
-                ),
-              if (_notes.isNotEmpty) _notesSection(_notes),
-              if (_medicines != null && !_medicines!.isEmpty) _medicinesSection(_medicines!),
-              const SizedBox(height: 8),
-              Text(
-                  brief.source == 'model'
-                      ? "Summarised by Swastu from the patient's app. Self-reported; no diagnosis. Confirm in consultation."
-                      : "From the patient's Swastu records. Self-reported; confirm in consultation.",
-                  style: const TextStyle(fontSize: 12, color: Colors.black54)),
-            ],
+            ),
+            IconButton(
+              tooltip: 'Refresh',
+              visualDensity: VisualDensity.compact,
+              icon: const Icon(Icons.refresh, size: 20),
+              onPressed: _loading ? null : () => _fetch(refresh: true),
+            ),
+          ]),
+          if (_loading && brief == null)
+            const LinearProgressIndicator(minHeight: 2)
+          else if (_error != null && brief == null)
+            Row(children: [
+              Expanded(
+                  child: Text(_error!,
+                      style: TextStyle(color: AyurezeTheme.textSecondary))),
+              TextButton(onPressed: () => _fetch(), child: const Text('Retry')),
+            ])
+          else if (brief != null) ...[
+            for (final b in brief.bullets)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6, right: 8),
+                        child: Icon(Icons.circle,
+                            size: 7,
+                            color: _alert(b)
+                                ? AyurezeTheme.danger
+                                : _flag(b)
+                                    ? AyurezeTheme.warning
+                                    : AyurezeTheme.forestDeep),
+                      ),
+                      Expanded(
+                        child: Text(b,
+                            style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: _alert(b)
+                                    ? FontWeight.w700
+                                    : FontWeight.w400)),
+                      ),
+                    ]),
+              ),
+            if (_notes.isNotEmpty) _notesSection(_notes),
+            if (_medicines != null && !_medicines!.isEmpty)
+              _medicinesSection(_medicines!),
+            const SizedBox(height: 8),
+            Text(
+                brief.source == 'model'
+                    ? "Summarised by Swastu from the patient's app. Self-reported; no diagnosis. Confirm in consultation."
+                    : "From the patient's Swastu records. Self-reported; confirm in consultation.",
+                style: const TextStyle(fontSize: 12, color: Colors.black54)),
           ],
-        ),
+        ],
+      ),
     );
   }
 }

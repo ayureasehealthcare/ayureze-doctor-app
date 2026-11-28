@@ -5,7 +5,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('cancelled statuses', () {
-    for (final s in ['cancel', 'Cancel', 'canceled', 'cancelled', ' CANCELLED ', 'rejected', 'declined']) {
+    for (final s in [
+      'cancel',
+      'Cancel',
+      'canceled',
+      'cancelled',
+      ' CANCELLED ',
+      'rejected',
+      'declined'
+    ]) {
       expect(isCancelledStatus(s), isTrue, reason: s);
     }
     for (final s in [null, '', 'pending', 'approve', 'complete']) {
@@ -21,8 +29,20 @@ void main() {
       'today': [],
       'tomorrow': [],
       'upcoming': [
-        {'id': 52, 'date': '2026-11-30', 'time': '07:45 PM', 'patient_name': 'TEST Patient', 'user_id': 81},
-        {'id': 53, 'date': '2026-12-01', 'time': '10:00 AM', 'patient_name': 'Asha Rao', 'user_id': 82},
+        {
+          'id': 52,
+          'date': '2026-11-30',
+          'time': '07:45 PM',
+          'patient_name': 'TEST Patient',
+          'user_id': 81
+        },
+        {
+          'id': 53,
+          'date': '2026-12-01',
+          'time': '10:00 AM',
+          'patient_name': 'Asha Rao',
+          'user_id': 82
+        },
       ],
     },
   });
@@ -30,8 +50,18 @@ void main() {
     'success': true,
     'data': {
       'upcoming_appointment': [
-        {'id': 52, 'date': '2026-11-30', 'appointment_status': 'cancel', 'patient_name': 'TEST Patient'},
-        {'id': 53, 'date': '2026-12-01', 'appointment_status': 'pending', 'patient_name': 'Asha Rao'},
+        {
+          'id': 52,
+          'date': '2026-11-30',
+          'appointment_status': 'cancel',
+          'patient_name': 'TEST Patient'
+        },
+        {
+          'id': 53,
+          'date': '2026-12-01',
+          'appointment_status': 'pending',
+          'patient_name': 'Asha Rao'
+        },
       ],
       'past_appointment': [
         {'id': 40, 'date': '2026-11-01', 'appointment_status': 'cancelled'},
@@ -47,7 +77,9 @@ void main() {
 
   test('a cancelled visit is not listed as upcoming', () {
     final list = withoutCancelled(upcoming.data!.upcoming!,
-        status: (a) => a.appointmentStatus, id: (a) => a.id, cancelledIds: cancelledAppointmentIds(history));
+        status: (a) => a.appointmentStatus,
+        id: (a) => a.id,
+        cancelledIds: cancelledAppointmentIds(history));
     expect(list.map((a) => a.id), [53]);
   });
 
@@ -60,7 +92,8 @@ void main() {
         ],
       },
     });
-    final list = withoutCancelled(today.data!.today!, status: (a) => a.appointmentStatus, id: (a) => a.id);
+    final list = withoutCancelled(today.data!.today!,
+        status: (a) => a.appointmentStatus, id: (a) => a.id);
     expect(list.map((a) => a.id), [2]);
   });
 }

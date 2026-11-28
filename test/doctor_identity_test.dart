@@ -9,7 +9,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// doctor_profile as the server answered in the live test (shortened).
 final profile = DoctorProfile.fromJson({
   'success': true,
-  'data': {'id': 27, 'user_id': 79, 'name': 'TEST Doctor', 'hospital_id': 'TEST-LICENSE'},
+  'data': {
+    'id': 27,
+    'user_id': 79,
+    'name': 'TEST Doctor',
+    'hospital_id': 'TEST-LICENSE'
+  },
 });
 
 Future<void> freshPrefs([Map<String, Object> values = const {}]) async {
@@ -25,11 +30,17 @@ Future<void> freshPrefs([Map<String, Object> values = const {}]) async {
 void main() {
   test('the doctor id is the profile id, not its user id', () {
     expect(doctorIdFromProfile(profile), '27');
-    expect(doctorIdFromProfile(DoctorProfile.fromJson({'success': true, 'data': {'id': 0}})), isNull);
+    expect(
+        doctorIdFromProfile(DoctorProfile.fromJson({
+          'success': true,
+          'data': {'id': 0}
+        })),
+        isNull);
     expect(doctorIdFromProfile(null), isNull);
   });
 
-  test('after sign-up the user id (79) is not saved as the doctor id', () async {
+  test('after sign-up the user id (79) is not saved as the doctor id',
+      () async {
     await freshPrefs();
     // The sign-up reply: the new *user*.
     final reply = Register.fromJson({
@@ -45,7 +56,8 @@ void main() {
     expect(SharedPreferenceHelper.doctorIdOrNull(), '27');
   });
 
-  test('a user id saved as the doctor id by an older version is dropped', () async {
+  test('a user id saved as the doctor id by an older version is dropped',
+      () async {
     await freshPrefs({Preferences.doctorId: '79'});
     await saveAccountUserId(79);
     expect(SharedPreferenceHelper.doctorIdOrNull(), isNull);
@@ -54,7 +66,10 @@ void main() {
   test('a real doctor id is kept when the profile cannot be read', () async {
     await freshPrefs({Preferences.doctorId: '27'});
     await saveAccountUserId(79);
-    expect(await refreshDoctorIdFromProfile(() async => throw Exception('offline')), isNull);
+    expect(
+        await refreshDoctorIdFromProfile(
+            () async => throw Exception('offline')),
+        isNull);
     expect(SharedPreferenceHelper.doctorIdOrNull(), '27');
   });
 }

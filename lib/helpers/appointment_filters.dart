@@ -5,7 +5,10 @@ import 'package:doctro/model/appointment_history.dart';
 bool isCancelledStatus(String? status) {
   final s = (status ?? '').trim().toLowerCase();
   if (s.isEmpty) return false;
-  return s.startsWith('cancel') || s == 'rejected' || s == 'reject' || s == 'declined';
+  return s.startsWith('cancel') ||
+      s == 'rejected' ||
+      s == 'reject' ||
+      s == 'declined';
 }
 
 /// Ids of the visits the history marks as cancelled.
@@ -33,6 +36,7 @@ List<T> withoutCancelled<T>(
 }) {
   return [
     for (final item in items)
-      if (!isCancelledStatus(status(item)) && !cancelledIds.contains(id(item))) item,
+      if (!isCancelledStatus(status(item)) && !cancelledIds.contains(id(item)))
+        item,
   ];
 }

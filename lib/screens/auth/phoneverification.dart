@@ -59,7 +59,8 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
               alignment: AlignmentDirectional.topStart,
               margin: EdgeInsets.only(top: height * 0.025, left: width * 0.05),
               child: GestureDetector(
-                child: Icon(Icons.arrow_back_ios, color: AyurezeTheme.forestDeep),
+                child:
+                    Icon(Icons.arrow_back_ios, color: AyurezeTheme.forestDeep),
                 onTap: () {
                   Navigator.pushNamed(context, 'SignIn');
                 },
@@ -86,7 +87,8 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
               child: Text(
                 getTranslated(context, AppString.phone_enter_your_otp_code)
                     .toString(),
-                style: TextStyle(fontSize: width * 0.040, color: AyurezeTheme.textSecondary),
+                style: TextStyle(
+                    fontSize: width * 0.040, color: AyurezeTheme.textSecondary),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -148,7 +150,9 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
                   Text(
                     getTranslated(context, AppString.phone_otp_not_received)
                         .toString(),
-                    style: TextStyle(fontSize: width * 0.04, color: AyurezeTheme.textSecondary),
+                    style: TextStyle(
+                        fontSize: width * 0.04,
+                        color: AyurezeTheme.textSecondary),
                   ),
                   Container(
                     margin: EdgeInsets.symmetric(vertical: width * 0.02),
@@ -174,9 +178,9 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
                   Container(
                     margin: EdgeInsets.only(top: height * 0.02),
                     child: OslerButton(
-                        text: getTranslated(context, AppString.phone_verify_otp).toString(),
-                        onPressed: () => otpVerify()
-                    ),
+                        text: getTranslated(context, AppString.phone_verify_otp)
+                            .toString(),
+                        onPressed: () => otpVerify()),
                   ),
                 ],
               ),
@@ -198,7 +202,7 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
           .otpVerifyRequest(body);
       if (response.success == true) {
         _saveUserData(response);
-        
+
         if (response.data?.isFilled == 0) {
           // New doctor or incomplete profile: Go to Professional Registration
           Navigator.pushReplacement(
@@ -248,7 +252,7 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
 
   void _saveUserData(OtpVerify response) {
     if (response.data == null) return;
-    
+
     final data = response.data!;
     SharedPreferenceHelper.setBoolean(Preferences.is_logged_in, true);
     SharedPreferenceHelper.setString(Preferences.name, data.name ?? "");
@@ -258,13 +262,15 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
     // data.id is the user id, not the doctor id (see doctor_identity.dart).
     saveAccountUserId(data.id);
     SharedPreferenceHelper.setInt(Preferences.is_filled, data.isFilled ?? 0);
-    SharedPreferenceHelper.setInt(Preferences.subscription_status, data.subscriptionStatus ?? -1);
-    
+    SharedPreferenceHelper.setInt(
+        Preferences.subscription_status, data.subscriptionStatus ?? -1);
+
     if (data.token != null && data.token!.isNotEmpty) {
       SharedPreferenceHelper.setString(Preferences.auth_token, data.token!);
     }
-    refreshDoctorIdFromProfile(() async => RestClient(await RetroApi().dioData(context)).doctorProfile());
-    
+    refreshDoctorIdFromProfile(() async =>
+        RestClient(await RetroApi().dioData(context)).doctorProfile());
+
     // Notify auth provider for chat
     try {
       final authProvider = Provider.of<AuthProvider>(context, listen: false);
