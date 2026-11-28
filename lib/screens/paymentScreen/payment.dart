@@ -209,11 +209,7 @@ class _PaymentScreen extends State<PaymentScreen> {
               onChanged: onSearchTextChanged,
             ),
           ),
-          SvgPicture.asset(
-            'assets/icons/dSearch.svg',
-            height: 20,
-            color: AyurezeTheme.forestDeep,
-          ),
+          const Icon(Icons.search_rounded, size: 21, color: Clay.muted),
         ],
       ),
     );
@@ -349,11 +345,7 @@ class _PaymentScreen extends State<PaymentScreen> {
                 ),
               ),
             ),
-            SvgPicture.asset(
-              'assets/icons/longArrow.svg',
-              height: 12,
-              color: AyurezeTheme.forestDeep,
-            ),
+            const Icon(Icons.arrow_forward_rounded, size: 20, color: Clay.deep),
             const SizedBox(width: 10),
             Text(
               "${paymentsRequest.length}",

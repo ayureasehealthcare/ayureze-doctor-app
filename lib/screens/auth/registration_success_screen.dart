@@ -33,10 +33,11 @@ class RegistrationSuccessScreen extends StatelessWidget {
               Text(
                 "Welcome, Dr. $doctorName!",
                 style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
+                  fontFamily: AyurezeTheme.fontSerif,
+                  fontSize: 30,
+                  fontWeight: FontWeight.w500,
                   color: AyurezeTheme.textPrimary,
-                  letterSpacing: -1,
+                  letterSpacing: -0.5,
                 ),
                 textAlign: TextAlign.center,
               ),

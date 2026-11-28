@@ -13,7 +13,6 @@ import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/modern_drawer.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 class NotificationsScreen extends StatefulWidget {
   @override
@@ -265,11 +264,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 ),
               ),
             ),
-            SvgPicture.asset(
-              'assets/icons/longArrow.svg',
-              height: 12,
-              color: AyurezeTheme.forestDeep,
-            ),
+            const Icon(Icons.arrow_forward_rounded, size: 20, color: Clay.deep),
             const SizedBox(width: 10),
             Text(
               "${patientNotification.length}",

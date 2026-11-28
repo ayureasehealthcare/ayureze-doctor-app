@@ -165,13 +165,19 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Expanded(
-                                  flex: 3,
-                                  child: Text(
-                                    workingReq[index].dayIndex!,
-                                    style: TextStyle(fontWeight: FontWeight.w800, color: AyurezeTheme.textPrimary),
+                                  flex: 4,
+                                  // A day name never breaks mid-word.
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: AlignmentDirectional.centerStart,
+                                    child: Text(
+                                      workingReq[index].dayIndex!,
+                                      maxLines: 1,
+                                      style: TextStyle(fontWeight: FontWeight.w700, color: AyurezeTheme.textPrimary),
+                                    ),
                                   ),
                                 ),
-                                const Spacer(),
+                                const SizedBox(width: 8),
                                 Expanded(
                                   flex: 8,
                                   child: ListView.builder(
@@ -181,7 +187,8 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                     itemBuilder: (context, index) {
                                       return Padding(
                                         padding: const EdgeInsets.only(bottom: 4),
-                                        child: Row(
+                                        child: Wrap(
+                                          crossAxisAlignment: WrapCrossAlignment.center,
                                           children: [
                                             Text(startsTime[index], style: TextStyle(color: AyurezeTheme.textSecondary, fontSize: 13)),
                                             const SizedBox(width: 4),

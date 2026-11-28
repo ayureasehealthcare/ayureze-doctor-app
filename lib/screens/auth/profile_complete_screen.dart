@@ -21,10 +21,11 @@ class ProfileCompleteScreen extends StatelessWidget {
               Text(
                 "Profile Complete!",
                 style: TextStyle(
-                  fontSize: 32,
-                  fontWeight: FontWeight.bold,
+                  fontFamily: AyurezeTheme.fontSerif,
+                  fontSize: 34,
+                  fontWeight: FontWeight.w500,
                   color: AyurezeTheme.textPrimary,
-                  letterSpacing: -1,
+                  letterSpacing: -0.5,
                 ),
                 textAlign: TextAlign.center,
               ),

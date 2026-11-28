@@ -207,7 +207,12 @@ class _SubSubscriptionState extends State<SubSubscription> {
             width: double.infinity,
             child: OslerButton(
               text: getTranslated(context, AppString.subscription_buy).toString(),
-              customColor: data.name == 'free' ? AyurezeTheme.oslerGray50 : AyurezeTheme.healingGreen100,
+              // Money: orange; the free plan has nothing to pay.
+              style: data.name == 'free'
+                  ? OslerButtonStyle.secondary
+                  : OslerButtonStyle.primary,
+              customColor:
+                  data.name == 'free' ? null : AyurezeTheme.sunshineYellow50,
               onPressed: () {
                 if (data.name == 'free') {
                   return;

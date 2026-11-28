@@ -1,5 +1,4 @@
 import 'package:doctro/constant/app_string.dart';
-import 'package:doctro/constant/color_constant.dart';
 import 'package:doctro/widgets/osler_button.dart';
 import 'package:doctro/localization/localization_constant.dart';
 import 'package:doctro/model/ResentOtp.dart';
@@ -76,8 +75,9 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
                 getTranslated(context, AppString.otp_verification_title)
                     .toString(),
                 style: TextStyle(
-                    fontSize: width * 0.09,
-                    fontWeight: FontWeight.bold,
+                    fontFamily: AyurezeTheme.fontSerif,
+                    fontSize: width * 0.085,
+                    fontWeight: FontWeight.w500,
                     color: AyurezeTheme.textPrimary),
               ),
             ),
@@ -104,8 +104,10 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
                 focusNode: _pinPutFocusNode,
                 controller: _pinPutController,
                 submittedPinTheme: PinTheme().copyWith(
-                    textStyle: TextStyle(
-                      fontSize: 18,
+                    textStyle: const TextStyle(
+                      fontFamily: AyurezeTheme.fontSans,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
                       color: Colors.white,
                     ),
                     constraints: BoxConstraints(
@@ -114,29 +116,30 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
                     ),
                     padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(5.0),
+                      borderRadius: BorderRadius.circular(16),
                       color: AyurezeTheme.forestDeep,
                       border: Border.all(
-                        color: tealAccent.withOpacity(.2),
+                        color: AyurezeTheme.border,
                       ),
                     )),
                 focusedPinTheme: PinTheme().copyWith(
                   padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(5.0),
+                    borderRadius: BorderRadius.circular(16),
                     color: AyurezeTheme.surface,
                     border: Border.all(
-                      color: tealAccent.withOpacity(.2),
+                      color: AyurezeTheme.clayGreen,
+                      width: 1.5,
                     ),
                   ),
                 ),
                 followingPinTheme: PinTheme().copyWith(
                     padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(5.0),
+                      borderRadius: BorderRadius.circular(16),
                       color: AyurezeTheme.surface,
                       border: Border.all(
-                        color: tealAccent.withOpacity(.2),
+                        color: AyurezeTheme.border,
                       ),
                     )),
               ),

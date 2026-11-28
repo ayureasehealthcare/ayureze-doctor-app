@@ -4,6 +4,7 @@ import 'package:doctro/screens/astra/prescription_screen.dart';
 import 'package:doctro/services/astra_api_service.dart';
 import 'package:doctro/services/copilot_service.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
+import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
@@ -204,8 +205,6 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text('Visit notes: ${widget.patientName}'),
-        foregroundColor: AyurezeTheme.textPrimary,
-        elevation: 0,
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -225,16 +224,12 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
           ]),
           const SizedBox(height: 12),
           Center(
-            child: ElevatedButton.icon(
+            child: ClayButton(
               key: const Key('dictate'),
               onPressed: _busy && !_recording ? null : _toggleRecording,
-              icon: Icon(_recording ? Icons.stop_rounded : Icons.mic_rounded),
-              label: Text(_recording ? 'Stop' : 'Dictate notes'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: _recording ? AyurezeTheme.remoteRed50 : AyurezeTheme.forestDeep,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
-              ),
+              icon: _recording ? Icons.stop_rounded : Icons.mic_rounded,
+              label: _recording ? 'Stop' : 'Dictate notes',
+              tone: _recording ? ClayTone.danger : ClayTone.green,
             ),
           ),
           if (_status != null) ...[
@@ -252,14 +247,14 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
             onChanged: (_) => setState(() {}),
             decoration: const InputDecoration(
               labelText: 'Transcript (check it; you can type or correct here)',
-              border: OutlineInputBorder(),
             ),
           ),
-          ElevatedButton.icon(
+          ClayButton(
             key: const Key('draft'),
             onPressed: _busy || _recording || _transcript.text.trim().isEmpty ? null : _draftNote,
-            icon: const Icon(Icons.auto_awesome_rounded),
-            label: Text(draft == null ? 'Draft the note' : 'Draft again from the transcript'),
+            icon: Icons.auto_awesome_rounded,
+            label: draft == null ? 'Draft the note' : 'Draft again from the transcript',
+            expand: true,
           ),
           if (draft != null) ..._draftView(draft),
         ],
@@ -276,7 +271,7 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
     };
     return [
       const SizedBox(height: 16),
-      Text('Draft: check every field', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+      Text('Draft: check every field', style: Clay.heading(22)),
       if (draft.note.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(top: 4),
@@ -289,11 +284,11 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
             controller: _soap[k],
             minLines: 1,
             maxLines: 5,
-            decoration: InputDecoration(labelText: labels[k], border: const OutlineInputBorder()),
+            decoration: InputDecoration(labelText: labels[k]),
           ),
         ),
       const SizedBox(height: 16),
-      Text('Medicines you said', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+      Text('Medicines you said', style: Clay.heading(19)),
       if (draft.dropped > 0)
         Text(
             '${draft.dropped} name${draft.dropped == 1 ? ' was' : 's were'} not in your dictation '
@@ -314,25 +309,27 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
       const SizedBox(height: 8),
       Row(children: [
         Expanded(
-          child: OutlinedButton.icon(
+          child: ClayButton(
             onPressed: () async {
               await Clipboard.setData(ClipboardData(text: _noteText));
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Note copied')));
               }
             },
-            icon: const Icon(Icons.copy_rounded, size: 18),
-            label: const Text('Copy note'),
+            icon: Icons.copy_rounded,
+            label: 'Copy note',
+            tone: ClayTone.white,
+            expand: true,
           ),
         ),
         const SizedBox(width: 10),
         Expanded(
-          child: ElevatedButton.icon(
+          child: ClayButton(
             key: const Key('open-prescription'),
             onPressed: _openPrescription,
-            icon: const Icon(Icons.medication_rounded, size: 18),
-            label: const Text('Open in prescription'),
-            style: ElevatedButton.styleFrom(backgroundColor: AyurezeTheme.forestDeep, foregroundColor: Colors.white),
+            icon: Icons.medication_rounded,
+            label: 'Open in prescription',
+            expand: true,
           ),
         ),
       ]),
