@@ -478,6 +478,7 @@ class _MyAppState extends State<MyApp> {
       if (!widget.firebaseInitialized) {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
+          theme: AyurezeTheme.theme(),
           home: const FirebaseUnavailableScreen(),
         );
       }
@@ -606,11 +607,14 @@ class FirebaseUnavailableScreen extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: const [
                 Icon(Icons.cloud_off_rounded,
-                    size: 52, color: Colors.redAccent),
+                    size: 52, color: AyurezeTheme.remoteRed50),
                 SizedBox(height: 12),
                 Text(
                   'Service setup error',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                      fontFamily: AyurezeTheme.fontSerif,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w500),
                 ),
                 SizedBox(height: 8),
                 Text(
