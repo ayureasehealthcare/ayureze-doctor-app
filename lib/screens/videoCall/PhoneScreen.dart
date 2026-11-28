@@ -2,6 +2,7 @@ import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/color_constant.dart';
 import 'package:doctro/localization/localization_constant.dart';
 import 'package:doctro/screens/videoCall/video_Call.dart';
+import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -54,10 +55,7 @@ class _PhoneScreenState extends State<PhoneScreen> {
                       Text(
                         "${additionalData!['name']}",
                         textAlign: TextAlign.center,
-                        style: TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                            color: tabBar),
+                        style: Clay.heading(30, color: Colors.white),
                       ),
                       Text(
                         getTranslated(context, AppString.callingYouViaVideoCall)
@@ -89,9 +87,11 @@ class _PhoneScreenState extends State<PhoneScreen> {
                             setState(() {});
                           });
                         },
-                        child: SvgPicture.asset(
-                          'assets/icons/Cut.svg',
-                        ),
+                        customBorder: const CircleBorder(),
+                        child: const _CallDisc(
+                            icon: Icons.call_end_rounded,
+                            colors: [Color(0xFFE0645C), Color(0xFFC2413A)],
+                            edge: Color(0xFF8A2C26)),
                       ),
                       InkWell(
                         onTap: () {
@@ -104,9 +104,11 @@ class _PhoneScreenState extends State<PhoneScreen> {
                                     )),
                           );
                         },
-                        child: SvgPicture.asset(
-                          'assets/icons/call.svg',
-                        ),
+                        customBorder: const CircleBorder(),
+                        child: const _CallDisc(
+                            icon: Icons.videocam_rounded,
+                            colors: [Clay.green1, Clay.green2],
+                            edge: Clay.edge),
                       ),
                     ],
                   ),
@@ -116,6 +118,38 @@ class _PhoneScreenState extends State<PhoneScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// A round raised call button (decline red, answer green).
+class _CallDisc extends StatelessWidget {
+  final IconData icon;
+  final List<Color> colors;
+  final Color edge;
+  const _CallDisc(
+      {required this.icon, required this.colors, required this.edge});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 72,
+      height: 72,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: colors),
+        boxShadow: [
+          BoxShadow(color: edge, offset: const Offset(0, 4)),
+          BoxShadow(
+              color: edge.withValues(alpha: 0.3),
+              blurRadius: 16,
+              offset: const Offset(0, 8)),
+        ],
+      ),
+      child: Icon(icon, color: Colors.white, size: 32),
     );
   }
 }

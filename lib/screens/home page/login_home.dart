@@ -8,7 +8,6 @@ import 'package:doctro/chat/providers/auth_provider.dart' as provider;
 import 'package:doctro/chat/providers/home_provider.dart';
 import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/app_string.dart';
-import 'package:doctro/constant/color_constant.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/constant/preferences.dart';
 import 'package:doctro/localization/localization_constant.dart';
@@ -516,7 +515,8 @@ class _LoginHomeScreenState extends State<LoginHomeScreen>
       margin: EdgeInsets.symmetric(horizontal: width * 0.1),
       decoration: BoxDecoration(
         color: AyurezeTheme.surface,
-        borderRadius: BorderRadius.circular(40),
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: Colors.white, width: 1.4),
       ),
       width: width * 0.8,
       child: Container(
@@ -525,14 +525,7 @@ class _LoginHomeScreenState extends State<LoginHomeScreen>
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Container(
-                height: width * 0.15,
-                child: SizedBox.expand(
-                  child: Image.asset(
-                    'assets/images/alert.png',
-                  ),
-                ),
-              ),
+              const ClayIcon('coins', size: 64),
               SizedBox(
                 height: 10,
               ),
@@ -542,7 +535,9 @@ class _LoginHomeScreenState extends State<LoginHomeScreen>
                   getTranslated(context, AppString.home_subscription_deActive)
                       .toString(),
                   style: TextStyle(
-                      fontSize: 20,
+                      fontFamily: AyurezeTheme.fontSerif,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w500,
                       color: AyurezeTheme.textPrimary,
                       decoration: TextDecoration.none),
                   textAlign: TextAlign.center,
@@ -576,7 +571,7 @@ class _LoginHomeScreenState extends State<LoginHomeScreen>
                         .toString(),
                     style: TextStyle(
                         fontSize: 14,
-                        color: darkGrey,
+                        color: AyurezeTheme.textSecondary,
                         decoration: TextDecoration.none),
                     textAlign: TextAlign.center,
                   ),

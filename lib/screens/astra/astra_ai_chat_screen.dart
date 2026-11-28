@@ -130,7 +130,7 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
         if (mounted) {
           setState(() {
             _messages.add(ChatMessage(
-              text: "🎤 Processing voice recording...",
+              text: "Processing voice recording...",
               isMe: true,
               time: DateTime.now(),
               isSystem: true,

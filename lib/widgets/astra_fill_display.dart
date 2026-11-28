@@ -272,9 +272,9 @@ class _AstraFillDisplayWidgetState extends State<AstraFillDisplayWidget> {
                       _buildSection(
                         icon: Icons.history_rounded,
                         title: "Medical History",
-                        content: "${hasDiabetes ? '⚠️ Diabetes\n' : ''}"
-                                 "${hasThyroid ? '⚠️ Thyroid\n' : ''}"
-                                 "${hasBp ? '⚠️ Blood Pressure\n' : ''}"
+                        content: "${hasDiabetes ? 'Diabetes\n' : ''}"
+                                 "${hasThyroid ? 'Thyroid\n' : ''}"
+                                 "${hasBp ? 'Blood Pressure\n' : ''}"
                                  "${pastHistory.toString().isNotEmpty ? 'Details: $pastHistory' : ''}".trim(),
                         iconColor: AyurezeTheme.forestDeep,
                       ),
