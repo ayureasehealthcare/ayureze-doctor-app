@@ -78,6 +78,9 @@ class Today {
   int? rate;
   int? review;
   String? appointmentStatus;
+
+  /// "video" or "clinic" when the server sends it.
+  String? appointmentType;
   User? user;
   Hospital? hospital;
 
@@ -110,6 +113,7 @@ class Today {
     rate = json['rate'];
     review = json['review'];
     appointmentStatus = json['appointment_status'];
+    appointmentType = json['appointment_type']?.toString();
     user = json['user'] != null ? new User.fromJson(json['user']) : null;
     hospital = json['hospital'] != null
         ? new Hospital.fromJson(json['hospital'])
@@ -130,6 +134,7 @@ class Today {
     data['rate'] = this.rate;
     data['review'] = this.review;
     data['appointment_status'] = this.appointmentStatus;
+    data['appointment_type'] = this.appointmentType;
     if (this.user != null) {
       data['user'] = this.user!.toJson();
     }
@@ -153,6 +158,9 @@ class Tomorrow {
   int? rate;
   int? review;
   String? appointmentStatus;
+
+  /// "video" or "clinic" when the server sends it.
+  String? appointmentType;
   User? user;
   Hospital? hospital;
 
@@ -185,6 +193,7 @@ class Tomorrow {
     rate = json['rate'];
     review = json['review'];
     appointmentStatus = json['appointment_status'];
+    appointmentType = json['appointment_type']?.toString();
     user = json['user'] != null ? new User.fromJson(json['user']) : null;
     hospital = json['hospital'] != null
         ? new Hospital.fromJson(json['hospital'])
@@ -205,6 +214,7 @@ class Tomorrow {
     data['rate'] = this.rate;
     data['review'] = this.review;
     data['appointment_status'] = this.appointmentStatus;
+    data['appointment_type'] = this.appointmentType;
     if (this.user != null) {
       data['user'] = this.user!.toJson();
     }
@@ -228,6 +238,9 @@ class Upcoming {
   int? rate;
   int? review;
   String? appointmentStatus;
+
+  /// "video" or "clinic" when the server sends it.
+  String? appointmentType;
   User? user;
   Hospital? hospital;
 
@@ -260,6 +273,7 @@ class Upcoming {
     rate = json['rate'];
     review = json['review'];
     appointmentStatus = json['appointment_status'];
+    appointmentType = json['appointment_type']?.toString();
     user = json['user'] != null ? new User.fromJson(json['user']) : null;
     hospital = json['hospital'] != null
         ? new Hospital.fromJson(json['hospital'])
@@ -280,6 +294,7 @@ class Upcoming {
     data['rate'] = this.rate;
     data['review'] = this.review;
     data['appointment_status'] = this.appointmentStatus;
+    data['appointment_type'] = this.appointmentType;
     if (this.user != null) {
       data['user'] = this.user!.toJson();
     }

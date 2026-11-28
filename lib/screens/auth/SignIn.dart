@@ -32,6 +32,7 @@ import 'package:doctro/widgets/osler_toast.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:doctro/helpers/doctor_identity.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
@@ -436,10 +437,11 @@ class _SignInState extends State<SignIn> {
       Preferences.user_name,
       response.data!.name ?? '',
     );
-    await SharedPreferenceHelper.setString(
-      Preferences.doctorId,
-      response.data!.id?.toString() ?? '',
-    );
+    // The login reply's id is the user id (e.g. 79), not the doctor id
+    // (e.g. 27); the doctor id comes from doctor_profile.
+    await saveAccountUserId(response.data!.id);
+    await refreshDoctorIdFromProfile(
+        () async => RestClient(await RetroApi().dioData(context)).doctorProfile());
 
     // Writes the chat record with the doctor id saved above.
     await authProvider.handleSignIn();

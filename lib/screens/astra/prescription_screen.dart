@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/services/astra_api_service.dart';
-import 'package:doctro/constant/color_constant.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
-import 'package:doctro/widgets/osler_button.dart';
-import 'package:doctro/widgets/osler_card.dart';
+import 'package:doctro/constant/app_string.dart';
+import 'package:doctro/localization/localization_constant.dart';
+import 'package:doctro/widgets/clay_ui.dart';
+import 'package:dio/dio.dart' show CancelToken;
 import 'package:doctro/widgets/osler_dropdown.dart';
-import 'package:doctro/widgets/osler_modal.dart';
-import 'package:doctro/widgets/osler_alert.dart';
 import 'package:doctro/constant/preferences.dart';
 import 'package:doctro/widgets/astra_fill_display.dart';
 import 'package:doctro/screens/astra/prescription_submit.dart';
@@ -37,6 +36,9 @@ class PrescriptionScreen extends StatefulWidget {
   /// The doctor's own assessment from a dictated note.
   final String? initialDiagnosis;
 
+  /// Loads the patient's Astra view; defaults to Astra's patient profile.
+  final Future<Map<String, dynamic>> Function(String patientId)? loadPatientProfile;
+
   const PrescriptionScreen({
     Key? key,
     required this.patientId,
@@ -48,6 +50,7 @@ class PrescriptionScreen extends StatefulWidget {
     this.astraFillData,
     this.initialMedicines,
     this.initialDiagnosis,
+    this.loadPatientProfile,
   }) : super(key: key);
 
   @override
@@ -71,8 +74,13 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
   Map<String, dynamic>? _patientData;
   Uint8List? _signatureBytes;
 
+  /// Cancels the profile request when the screen closes, so it (and its
+  /// timeout timers) doesn't outlive the screen.
+  final CancelToken _profileCancel = CancelToken();
+
   @override
   void dispose() {
+    _profileCancel.cancel('screen closed');
     _diagnosisController.dispose();
     super.dispose();
   }
@@ -108,7 +116,9 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
   Future<void> _loadPatientData() async {
     setState(() => _isLoading = true);
     try {
-      final data = await _astraApiService.getPatientProfile(widget.patientId);
+      final load = widget.loadPatientProfile ??
+          (String id) => _astraApiService.getPatientProfile(id, cancelToken: _profileCancel);
+      final data = await load(widget.patientId);
       if (!mounted) return;
       setState(() {
         _patientData = data;
@@ -359,10 +369,12 @@ const SizedBox(height: 10),
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Clay.base,
       appBar: AppBar(
-        title: Text("Prescription for ${widget.patientName}"),
-        backgroundColor: AyurezeTheme.canvas,
-        foregroundColor: AyurezeTheme.textPrimary,
+        title: Text("Prescription for ${widget.patientName}", style: Clay.heading(21)),
+        backgroundColor: Clay.base,
+        surfaceTintColor: Colors.transparent,
+        foregroundColor: Clay.deep,
         elevation: 0,
       ),
       body: _isLoading && _patientData == null
@@ -461,20 +473,12 @@ const SizedBox(height: 10),
                   
                   SizedBox(height: 16),
                   
-                  ElevatedButton.icon(
+                  ClayButton(
+                    label: tr(context, AppString.rx_add_medicine, 'Add medicine'),
+                    tone: ClayTone.white,
+                    leading: const ClayIcon('capsule', size: 22),
+                    expand: true,
                     onPressed: _showSearchSheet,
-                    icon: Icon(AppIcons.add, size: 18),
-                    label: Text("Add Medicine"),
-                    style: ElevatedButton.styleFrom(
-                      minimumSize: Size(double.infinity, 45),
-                      backgroundColor: AyurezeTheme.forestDeep.withOpacity(0.08),
-                      foregroundColor: AyurezeTheme.forestDeep,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        side: BorderSide(color: AyurezeTheme.forestDeep.withOpacity(0.2)),
-                      ),
-                    ),
                   ),
                   
                   SizedBox(height: 32),
@@ -498,19 +502,26 @@ const SizedBox(height: 10),
                   ),
                   Align(
                     alignment: Alignment.centerRight,
-                    child: TextButton.icon(
-                      onPressed: () => setState(() => _signatureBytes = null), 
-                      icon: Icon(Icons.clear, size: 16),
-                      label: Text("Clear Signature", style: TextStyle(fontSize: 12)),
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: ClayButton(
+                        label: tr(context, AppString.rx_clear_signature, 'Clear signature'),
+                        tone: ClayTone.white,
+                        small: true,
+                        icon: Icons.clear_rounded,
+                        onPressed: () => setState(() => _signatureBytes = null),
+                      ),
                     ),
                   ),
                   
                   SizedBox(height: 20),
                   
-                  OslerButton(
-                    text: "Submit & Automate (PDF + WhatsApp)",
-                    isLoading: _isLoading,
-                    onPressed: _submitPrescription,
+                  ClayButton(
+                    label: tr(context, AppString.rx_submit, 'Send prescription (PDF + WhatsApp)'),
+                    icon: Icons.send_rounded,
+                    expand: true,
+                    loading: _isLoading,
+                    onPressed: _isLoading ? null : _submitPrescription,
                   ),
                 ],
               ),

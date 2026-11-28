@@ -9,6 +9,7 @@ import 'package:doctro/retrofit/base_model.dart';
 import 'package:doctro/retrofit/network_api.dart';
 import 'package:doctro/retrofit/server_error.dart';
 import 'package:flutter/material.dart';
+import 'package:doctro/helpers/doctor_identity.dart';
 import 'package:doctro/widgets/osler_toast.dart';
 import 'package:pinput/pinput.dart';
 import 'package:provider/provider.dart';
@@ -254,13 +255,15 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
     SharedPreferenceHelper.setString(Preferences.phone_no, data.phone ?? "");
     SharedPreferenceHelper.setString(Preferences.email, data.email ?? "");
     SharedPreferenceHelper.setString(Preferences.image, data.image ?? "");
-    SharedPreferenceHelper.setString(Preferences.doctorId, data.id?.toString() ?? "");
+    // data.id is the user id, not the doctor id (see doctor_identity.dart).
+    saveAccountUserId(data.id);
     SharedPreferenceHelper.setInt(Preferences.is_filled, data.isFilled ?? 0);
     SharedPreferenceHelper.setInt(Preferences.subscription_status, data.subscriptionStatus ?? -1);
     
     if (data.token != null && data.token!.isNotEmpty) {
       SharedPreferenceHelper.setString(Preferences.auth_token, data.token!);
     }
+    refreshDoctorIdFromProfile(() async => RestClient(await RetroApi().dioData(context)).doctorProfile());
     
     // Notify auth provider for chat
     try {

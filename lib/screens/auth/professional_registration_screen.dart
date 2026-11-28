@@ -16,6 +16,7 @@ import 'package:doctro/constant/preferences.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/model/register.dart';
 import 'package:doctro/screens/auth/doctor_registration.dart';
+import 'package:doctro/helpers/doctor_identity.dart';
 import 'package:intl/intl.dart';
 
 class ProfessionalRegistrationScreen extends StatefulWidget {
@@ -153,7 +154,7 @@ class _ProfessionalRegistrationScreenState extends State<ProfessionalRegistratio
     } catch (e) {
       print("Error fetching profile details: $e");
     } finally {
-      setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -300,6 +301,11 @@ class _ProfessionalRegistrationScreenState extends State<ProfessionalRegistratio
 
         // 6. Save Preferences & Navigate
         _savePreferences(response);
+        if ((response.token ?? '').isNotEmpty) {
+          final client = RestClient(await RetroApi().dioData(context));
+          await refreshDoctorIdFromProfile(client.doctorProfile);
+        }
+        if (!mounted) return;
         Navigator.pushAndRemoveUntil(
           context,
           MaterialPageRoute(
@@ -332,7 +338,7 @@ class _ProfessionalRegistrationScreenState extends State<ProfessionalRegistratio
         OslerToast.error(context, "An unexpected error occurred: $e");
       }
     } finally {
-      setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -350,7 +356,9 @@ class _ProfessionalRegistrationScreenState extends State<ProfessionalRegistratio
     SharedPreferenceHelper.setString(Preferences.dob, data.dob ?? "");
     SharedPreferenceHelper.setString(Preferences.uniqueId, data.uniqueId ?? "");
     SharedPreferenceHelper.setString(Preferences.image, data.image ?? "");
-    SharedPreferenceHelper.setString(Preferences.doctorId, data.id?.toString() ?? "");
+    // data.id is the new *user* id (e.g. 79), not the doctor id (e.g. 27):
+    // the doctor id comes from doctor_profile.
+    saveAccountUserId(data.id);
   }
 
   Future<void> _updateProfile(Map<String, dynamic> profileData) async {
@@ -401,7 +409,7 @@ class _ProfessionalRegistrationScreenState extends State<ProfessionalRegistratio
         OslerToast.error(context, "An error occurred: $e");
       }
     } finally {
-      setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 

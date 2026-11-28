@@ -64,4 +64,33 @@ void main() {
     expect(result.failed, isTrue);
     expect(result.intake, isNull);
   });
+
+  group('the patient id for Smart Prescribe', () {
+    test("Astra's patient_id is the Firebase uid; numeric ids are not uids", () {
+      expect(firebaseUidOf({'id': 'fd04cbdf-uuid', 'patient_id': 'RYaQyBIcbRaywdyp2fVFJW85ks92'}),
+          'RYaQyBIcbRaywdyp2fVFJW85ks92');
+      expect(firebaseUidOf({'firebase_uid': 'abcUID', 'patient_id': 'other'}), 'abcUID');
+      expect(firebaseUidOf({'patient_id': '81'}), isNull);
+      expect(firebaseUidOf({'id': 'x'}), isNull);
+      expect(firebaseUidOf(null), isNull);
+    });
+
+    test('the uid when known, else the AyurEze user id', () {
+      expect(astraPatientIdFor(firebaseUid: 'RYaQyBIc', userId: 81), 'RYaQyBIc');
+      expect(astraPatientIdFor(firebaseUid: null, userId: 81), '81');
+      expect(astraPatientIdFor(firebaseUid: ' ', userId: 81), '81');
+    });
+
+    test('the phone match also gives the uid', () async {
+      final result = await resolvePatientIntake(
+        phone: '9876543210',
+        searchByPhone: (_) async => [
+          {'id': 'astra-7', 'patient_id': 'UidOfAsha123', 'phone': '9876543210'},
+        ],
+        latestIntake: (_) async => {},
+      );
+      expect(result.intake, isNull);
+      expect(result.uid, 'UidOfAsha123');
+    });
+  });
 }

@@ -246,10 +246,10 @@ class AstraApiService {
   }
 
   /// Get patient profile
-  Future<Map<String, dynamic>> getPatientProfile(String patientId) async {
+  Future<Map<String, dynamic>> getPatientProfile(String patientId, {CancelToken? cancelToken}) async {
     try {
       final String path = Apis.astra_patient_profile.replaceFirst('{patient_id}', patientId);
-      final response = await _dio.get(path);
+      final response = await _dio.get(path, cancelToken: cancelToken);
       return response.data;
     } catch (e) {
       return {};

@@ -26,11 +26,39 @@ class PatientIntakeResult {
   /// True when Astra couldn't be reached or answered with an error.
   final bool failed;
 
-  const PatientIntakeResult._(this.intake, this.failed);
-  const PatientIntakeResult.found(Map<String, dynamic> intake)
-      : this._(intake, false);
-  const PatientIntakeResult.none() : this._(null, false);
+  /// The matched Astra patient's Firebase uid (Astra's `patient_id`), the
+  /// id the patient app files their Astra records under. Null when unknown.
+  final String? uid;
+
+  const PatientIntakeResult._(this.intake, this.failed, [this.uid]);
+  const PatientIntakeResult.found(Map<String, dynamic> intake, {String? uid})
+      : this._(intake, false, uid);
+  const PatientIntakeResult.none({String? uid}) : this._(null, false, uid);
   const PatientIntakeResult.failed() : this._(null, true);
+}
+
+/// A Firebase uid from an Astra / AyurEze patient record: `firebase_uid`,
+/// else Astra's `patient_id`, else `uid`. Numeric values are AyurEze user
+/// ids, not uids, and are ignored.
+String? firebaseUidOf(Object? record) {
+  if (record is! Map) return null;
+  for (final key in const ['firebase_uid', 'patient_id', 'uid']) {
+    final v = record[key];
+    if (v is! String) continue;
+    final s = v.trim();
+    if (s.isEmpty || s == 'null' || RegExp(r'^\d+$').hasMatch(s)) continue;
+    return s;
+  }
+  return null;
+}
+
+/// The patient id for Astra prescriptions: the patient's Firebase uid (what
+/// the patient app reads its prescriptions by), else the AyurEze user id as
+/// before.
+String astraPatientIdFor({String? firebaseUid, int? userId}) {
+  final uid = firebaseUid?.trim() ?? '';
+  if (uid.isNotEmpty && uid != 'null') return uid;
+  return userId?.toString() ?? '';
 }
 
 /// [searchByPhone] and [latestIntake] should throw on network/server errors
@@ -53,10 +81,11 @@ Future<PatientIntakeResult> resolvePatientIntake({
       // Same id order the screen used before: Astra id, then uid.
       final id = (result['id'] ?? result['uid'])?.toString();
       if (id == null || id.isEmpty) continue;
+      final uid = firebaseUidOf(result);
       final intake = await latestIntake(id);
       return intake.isEmpty
-          ? const PatientIntakeResult.none()
-          : PatientIntakeResult.found(intake);
+          ? PatientIntakeResult.none(uid: uid)
+          : PatientIntakeResult.found(intake, uid: uid);
     }
     return const PatientIntakeResult.none();
   } catch (_) {

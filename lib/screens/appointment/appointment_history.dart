@@ -11,7 +11,7 @@ import 'package:doctro/retrofit/api_header.dart';
 import 'package:doctro/retrofit/base_model.dart';
 import 'package:doctro/retrofit/network_api.dart';
 import 'package:doctro/retrofit/server_error.dart';
-import 'package:doctro/screens/auth/SignIn.dart';
+import 'package:doctro/helpers/appointment_filters.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/modern_drawer.dart';
 import 'package:doctro/widgets/osler_card.dart';
@@ -613,6 +613,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
       _userDetails.clear();
       response = await RestClient(await RetroApi().dioData(context))
           .appointmentHistoryScreenRequest();
+      if (!mounted) return BaseModel()..data = response;
       setState(() {
         if (response.data != null) {
           if (response.data!.pastAppointment != null) {
@@ -620,8 +621,11 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
             _pastData.addAll(response.data!.pastAppointment!);
           }
           if (response.data!.upcomingAppointment != null) {
-            upcomingAppointmentReq.addAll(response.data!.upcomingAppointment!);
-            _userDetails.addAll(response.data!.upcomingAppointment!);
+            // The server keeps cancelled visits under "upcoming".
+            final upcoming = response.data!.upcomingAppointment!
+                .where((a) => !isCancelledStatus(a.appointmentStatus));
+            upcomingAppointmentReq.addAll(upcoming);
+            _userDetails.addAll(upcoming);
           }
         }
       });
