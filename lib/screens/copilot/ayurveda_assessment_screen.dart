@@ -137,7 +137,8 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
       dismissed: Set.of(_dismissed));
 
   void _say(String message) => ScaffoldMessenger.of(context)
-      .showSnackBar(SnackBar(content: Text(message)));
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(message)));
 
   void _setModality(String m) {
     final cleared = <String>[
