@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/constant/preferences.dart';
 import 'package:doctro/retrofit/apis.dart';
+import 'package:doctro/services/ayurveda_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 /// The doctor co-pilot at the gate: a pre-visit brief, a drafted visit note
@@ -114,13 +115,18 @@ class CopilotBrief {
   /// The patient's notes for this visit, newest first (always fresh).
   final List<VisitNote> visitNotes;
 
+  /// The newest clinician-confirmed Ayurveda findings (labelled; null when
+  /// none).
+  final AyurvedaBrief? ayurveda;
+
   const CopilotBrief(this.bullets,
       {this.source = 'rules',
       this.since,
       this.flagged = const [],
       this.cached = false,
       this.medicines = const PatientMedicines(),
-      this.visitNotes = const []});
+      this.visitNotes = const [],
+      this.ayurveda});
 
   bool get isEmpty => bullets.isEmpty;
 
@@ -139,6 +145,7 @@ class CopilotBrief {
       cached: map['cached'] == true,
       medicines: PatientMedicines.fromJson(map['medicines']),
       visitNotes: VisitNote.listFrom(map['visit_notes']),
+      ayurveda: AyurvedaBrief.fromJson(map['ayurveda']),
     );
   }
 }

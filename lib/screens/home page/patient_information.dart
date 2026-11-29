@@ -38,6 +38,7 @@ import 'package:doctro/widgets/copilot_brief.dart';
 import 'package:doctro/widgets/programme_card.dart';
 import 'package:doctro/screens/copilot/dictate_notes_screen.dart';
 import 'package:doctro/widgets/clay_ui.dart';
+import 'package:doctro/widgets/ayurveda_card.dart';
 import 'package:doctro/helpers/appointment_filters.dart';
 
 class patientDetailsScreen extends StatefulWidget {
@@ -264,6 +265,15 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                       ProgrammeCard(
                         key: ValueKey('programme-${_copilotPatient ?? ''}'),
                         patient: _copilotPatient,
+                      ),
+                      // The visit's Ayurveda assessment (spec §26): last
+                      // confirmed findings and the way into the record.
+                      AyurvedaCard(
+                        key: ValueKey('ayurveda-${_copilotPatient ?? ''}-$id'),
+                        patient: _copilotPatient,
+                        patientName: name ?? "Patient",
+                        appointmentId: id?.toString(),
+                        appointmentType: appointmentType,
                       ),
                       if (_copilotPatient != null)
                         Padding(

@@ -1,6 +1,8 @@
+import 'package:doctro/constant/ayurveda_strings.dart';
 import 'package:doctro/constant/care_plan_strings.dart';
 import 'package:doctro/screens/astra/prescription_submit.dart';
 import 'package:doctro/localization/localization_constant.dart';
+import 'package:doctro/services/ayurveda_service.dart';
 import 'package:doctro/services/care_plan_service.dart';
 import 'package:doctro/services/copilot_service.dart';
 import 'package:doctro/widgets/clay_ui.dart';
@@ -27,6 +29,10 @@ class CarePlanScreen extends StatefulWidget {
   final String aiNote;
   final CarePlanService? service;
 
+  /// Where the last confirmed Ayurveda findings come from (shown as context
+  /// for Pathya/Apathya; never copied into the plan).
+  final AyurvedaService? ayurveda;
+
   const CarePlanScreen({
     super.key,
     required this.patient,
@@ -36,6 +42,7 @@ class CarePlanScreen extends StatefulWidget {
     this.prescriptionId,
     this.aiNote = '',
     this.service,
+    this.ayurveda,
   });
 
   @override
@@ -69,6 +76,7 @@ class _MedRow {
 class _CarePlanScreenState extends State<CarePlanScreen> {
   late final CarePlanService _service = widget.service ?? CarePlanService();
   CarePlanView? _view;
+  List<String> _ayurvedaHints = const [];
   String? _error;
   bool _busy = false;
   bool _editing = false;
@@ -91,6 +99,7 @@ class _CarePlanScreenState extends State<CarePlanScreen> {
   @override
   void initState() {
     super.initState();
+    _loadAyurvedaHints();
     _prescriptionId = widget.prescriptionId;
     _load(
         prefill:
@@ -113,6 +122,20 @@ class _CarePlanScreenState extends State<CarePlanScreen> {
       m.dispose();
     }
     super.dispose();
+  }
+
+  /// The last clinician-confirmed Ayurveda findings, as labelled context.
+  Future<void> _loadAyurvedaHints() async {
+    final source =
+        widget.ayurveda ?? (widget.service == null ? AyurvedaService() : null);
+    if (source == null) return;
+    try {
+      final v = await source.view(widget.patient);
+      final hints = ayurvedaCarePlanHints(v.latestConfirmed);
+      if (mounted) setState(() => _ayurvedaHints = hints);
+    } catch (_) {
+      // Context only: the plan works without it.
+    }
   }
 
   Future<void> _load({bool prefill = false}) async {
@@ -468,6 +491,27 @@ class _CarePlanScreenState extends State<CarePlanScreen> {
               onPressed: () =>
                   setState(() => _meds.add(_MedRow(const PlanMedicine('')))),
             ),
+            if (_ayurvedaHints.isNotEmpty)
+              Container(
+                key: const ValueKey('care-plan-ayurveda-hints'),
+                width: double.infinity,
+                margin: const EdgeInsets.only(top: 10),
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                    color: Clay.mint, borderRadius: BorderRadius.circular(12)),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                          t(AyurvedaStrings.carePlanHint,
+                              AyurvedaStrings.fallback(
+                                  AyurvedaStrings.carePlanHint)),
+                          style: Clay.text(13.5,
+                              color: Clay.deep, weight: FontWeight.w700)),
+                      for (final h in _ayurvedaHints)
+                        Text(h, style: Clay.text(14)),
+                    ]),
+              ),
             _field(_pathya, t(CarePlanStrings.pathya, 'Pathya (one per line)'),
                 lines: 2),
             _field(

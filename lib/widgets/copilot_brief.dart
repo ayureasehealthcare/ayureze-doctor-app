@@ -1,3 +1,6 @@
+import 'package:doctro/constant/ayurveda_strings.dart';
+import 'package:doctro/localization/localization_constant.dart';
+import 'package:doctro/services/ayurveda_service.dart';
 import 'package:doctro/services/copilot_service.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/clay_ui.dart';
@@ -157,6 +160,34 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
       ]),
     );
   }
+
+  /// The newest clinician-confirmed Ayurveda findings, labelled as such
+  /// (from the doctor's own record, not from the patient's app).
+  Widget _ayurvedaSection(AyurvedaBrief a) => Container(
+        key: const ValueKey('brief-ayurveda'),
+        width: double.infinity,
+        margin: const EdgeInsets.only(top: 10),
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+            color: Clay.mint, borderRadius: BorderRadius.circular(12)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(
+              tr(context, AyurvedaStrings.briefLabel,
+                  AyurvedaStrings.fallback(AyurvedaStrings.briefLabel)),
+              style: Clay.text(13.5, color: Clay.deep, weight: FontWeight.w700)),
+          Text(
+              [a.doctorName, a.confirmedOn ?? '']
+                  .where((s) => s.isNotEmpty)
+                  .join(' · '),
+              style: const TextStyle(
+                  fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
+          for (final l in a.lines)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(l, style: const TextStyle(fontSize: 14)),
+            ),
+        ]),
+      );
 
   /// The patient's other medicines and the pairs their app flagged.
   Widget _medicinesSection(PatientMedicines meds) {
@@ -324,6 +355,7 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
                     ]),
               ),
             if (_notes.isNotEmpty) _notesSection(_notes),
+            if (brief.ayurveda != null) _ayurvedaSection(brief.ayurveda!),
             if (_medicines != null && !_medicines!.isEmpty)
               _medicinesSection(_medicines!),
             const SizedBox(height: 8),
