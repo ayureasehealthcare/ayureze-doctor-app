@@ -204,12 +204,15 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final gate = FakeGate((o) {
-        if (o.path.endsWith('/draft'))
+        if (o.path.endsWith('/draft')) {
           return (200, {'draft': stored(ai: aiNote.isNotEmpty)});
-        if (o.path.endsWith('/approve'))
+        }
+        if (o.path.endsWith('/approve')) {
           return (200, {'plan': stored(version: 1, status: 'approved')});
-        if (o.path.endsWith('/withdraw'))
+        }
+        if (o.path.endsWith('/withdraw')) {
           return (200, {'plan': stored(version: 1, status: 'withdrawn')});
+        }
         return (
           200,
           {'current': current, 'draft': null, 'history': [], 'conflicts': []}

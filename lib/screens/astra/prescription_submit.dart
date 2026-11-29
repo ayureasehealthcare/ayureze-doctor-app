@@ -25,8 +25,7 @@ Map<String, dynamic> createPrescriptionMedicine(Map medicine) {
   final variant = text('shopify_variant_id');
   final days = int.tryParse(text('duration_days'));
   final instructions = text('instructions');
-  final name =
-      text('medicine_name').isNotEmpty ? text('medicine_name') : text('name');
+  final name = text('medicine_name').isNotEmpty ? text('medicine_name') : text('name');
   return {
     'name': name,
     if (variant.isNotEmpty) 'shopify_variant_id': variant,
@@ -81,8 +80,7 @@ String? createdPrescriptionId(Map<String, dynamic>? response) {
   return isAstraPrescriptionId(value) ? value : null;
 }
 
-typedef AstraCall = Future<Map<String, dynamic>> Function(
-    Map<String, dynamic> body);
+typedef AstraCall = Future<Map<String, dynamic>> Function(Map<String, dynamic> body);
 
 /// Creates the prescription in Astra, then runs the workflow on the id Astra
 /// returned. Keeps that id, so a retry after a failed workflow call reuses
@@ -93,10 +91,9 @@ class PrescriptionSubmitter {
     required this.create,
     required this.execute,
     String? existingPrescriptionId,
-  })  : _prescriptionId = isAstraPrescriptionId(existingPrescriptionId)
-            ? existingPrescriptionId!.trim()
-            : null,
-        _existing = isAstraPrescriptionId(existingPrescriptionId);
+  }) : _prescriptionId =
+            isAstraPrescriptionId(existingPrescriptionId) ? existingPrescriptionId!.trim() : null,
+       _existing = isAstraPrescriptionId(existingPrescriptionId);
 
   final AstraCall create;
   final AstraCall execute;
@@ -132,12 +129,10 @@ class PrescriptionSubmitter {
 String prescriptionSubmitErrorMessage(Object error) {
   final String err = error.toString();
   if (error is AstraApiException &&
-      (error.statusCode == 403 ||
-          error.message.contains('Doctor privileges required'))) {
+      (error.statusCode == 403 || error.message.contains('Doctor privileges required'))) {
     return prescribingNotEnabledMessage;
   }
-  if (err.contains('Doctor privileges required'))
-    return prescribingNotEnabledMessage;
+  if (err.contains('Doctor privileges required')) return prescribingNotEnabledMessage;
   if (err.contains('Doctor ID missing')) {
     return 'Doctor session missing. Please login again.';
   }
@@ -149,10 +144,7 @@ String prescriptionSubmitErrorMessage(Object error) {
   }
   final String message = error is AstraApiException
       ? error.message.trim()
-      : err
-          .replaceFirst('Exception: ', '')
-          .replaceFirst('AstraApiException: ', '')
-          .trim();
+      : err.replaceFirst('Exception: ', '').replaceFirst('AstraApiException: ', '').trim();
   return message.isEmpty ? 'Submission failed. Please try again.' : message;
 }
 
@@ -166,6 +158,5 @@ class PrescriptionSent {
   /// from a dictation (an AI draft for the doctor to check).
   final String aiPlanNote;
 
-  const PrescriptionSent(
-      {this.prescriptionId, this.medicines = const [], this.aiPlanNote = ''});
+  const PrescriptionSent({this.prescriptionId, this.medicines = const [], this.aiPlanNote = ''});
 }
