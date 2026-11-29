@@ -11,8 +11,13 @@ import 'package:doctro/services/copilot_service.dart';
 /// Findings the visit can't give (Nadi on a video call) are recorded as
 /// "not assessed (video)" and never take a value. The gate keeps the
 /// versions (one per confirmation, per visit) and lets only a doctor with
-/// a visit with the patient read or write. The patient sees only what the
-/// doctor shares: today a confirmed Prakriti.
+/// a visit with the patient read or write. Sharing with the patient is per
+/// finding and off by default: the doctor switches on "Share with patient"
+/// for individual findings they confirm, and the confirm request carries
+/// that list. AI drafts, self-assessments not yet reviewed, notes and
+/// findings not assessed are never shared. The patient's app shows, per
+/// visit, only the latest confirmed version's shared findings, each with
+/// where it came from.
 
 String _s(Object? v) => v is String ? v.trim() : (v == null ? '' : '$v'.trim());
 
@@ -388,6 +393,24 @@ class AssessmentDraft {
       this.shared = const {},
       this.dismissed = const {}});
 
+  /// Findings that may be shared once confirmed: a value the doctor
+  /// observed or accepted (not a draft waiting for review, not a note on
+  /// its own, not one the visit couldn't give).
+  bool shareable(String key) {
+    final x = fields[key];
+    return x != null &&
+        x.hasValue &&
+        x.notAssessed == null &&
+        x.provenance == Provenance.observed &&
+        !ayurvedaBlocked(key, modality);
+  }
+
+  /// What the doctor switched on, in catalogue order, shareable ones only.
+  List<String> get sharedList => [
+        for (final f in ayurvedaFields)
+          if (shared.contains(f.key) && shareable(f.key)) f.key
+      ];
+
   List<String> get pending => [
         for (final f in ayurvedaFields)
           if (fields[f.key]?.pending == true) f.key
@@ -414,10 +437,7 @@ class AssessmentDraft {
                 when !x.isEmpty && !ayurvedaBlocked(f.key, modality))
               f.key: x.toJson()
         },
-        'shared': [
-          for (final s in shared)
-            if (fields[s]?.hasValue == true && fields[s]?.notAssessed == null) s
-        ],
+        'shared': sharedList,
         'dismissed': dismissed.toList()..sort(),
       };
 }
@@ -752,13 +772,19 @@ class AyurvedaService {
         return saved;
       });
 
-  /// Confirms exactly the draft the doctor reviewed.
-  Future<StoredAssessment> confirm(String patient, StoredAssessment draft) =>
+  /// Confirms exactly the draft the doctor reviewed, with the findings the
+  /// doctor chose to share with the patient ([shared]; none by default).
+  Future<StoredAssessment> confirm(String patient, StoredAssessment draft,
+          {List<String> shared = const []}) =>
       _call(() async {
         final r = await _dio.post('${_base(patient)}/${draft.id}/confirm',
             data: {
               'confirm': 'confirm_findings',
-              'fingerprint': draft.fingerprint
+              'fingerprint': draft.fingerprint,
+              'shared': [
+                for (final f in ayurvedaFields)
+                  if (shared.contains(f.key)) f.key
+              ],
             },
             options: await _auth());
         final a = StoredAssessment.fromJson(

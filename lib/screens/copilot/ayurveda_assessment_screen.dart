@@ -264,14 +264,18 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AyurvedaConfirmDialog(
-          patientName: widget.patientName, assessment: saved),
+          patientName: widget.patientName,
+          assessment: saved,
+          shared: _draft.sharedList),
     );
     if (ok != true || !mounted) return;
     setState(() => _busy = true);
     try {
-      final a = await _service.confirm(widget.patient, saved);
+      final a = await _service.confirm(widget.patient, saved,
+          shared: _draft.sharedList);
       if (!mounted) return;
-      _say(t(AyurvedaStrings.confirmed).replaceAll('{v}', '${a.version ?? ''}'));
+      _say(
+          t(AyurvedaStrings.confirmed).replaceAll('{v}', '${a.version ?? ''}'));
       await _load();
     } on CopilotException catch (e) {
       _say(e.message);
@@ -373,9 +377,18 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
           ),
         const SizedBox(height: 6),
         Text(
-            t(AyurvedaStrings.recorded)
-                .replaceAll('{n}', '${_draft.recorded}'),
+            t(AyurvedaStrings.recorded).replaceAll('{n}', '${_draft.recorded}'),
             style: Clay.text(14, color: Clay.muted)),
+        const SizedBox(height: 4),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Icon(Icons.lock_outline_rounded, size: 16, color: Clay.muted),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(t(AyurvedaStrings.shareHint),
+                key: const ValueKey('ayur-share-hint'),
+                style: Clay.text(13.5, color: Clay.muted)),
+          ),
+        ]),
       ]),
     );
   }
@@ -493,10 +506,14 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(label,
-                  style: Clay.text(15.5, weight: FontWeight.w700, color: Clay.ink)),
-              if (x != null && x.notAssessed == null && (x.hasValue || x.note.isNotEmpty))
+                  style: Clay.text(15.5,
+                      weight: FontWeight.w700, color: Clay.ink)),
+              if (x != null &&
+                  x.notAssessed == null &&
+                  (x.hasValue || x.note.isNotEmpty))
                 _badge(x.provenance),
-              if (_shared.contains(f.key)) ClayChip(t(AyurvedaStrings.sharedTag)),
+              if (_shared.contains(f.key) && _draft.shareable(f.key))
+                ClayChip(t(AyurvedaStrings.sharedTag)),
             ]),
         if (blocked)
           Padding(
@@ -598,14 +615,18 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
               child: Text(t(AyurvedaStrings.markNotDone)),
             ),
           ]),
-          if (f.key == 'prakriti' && x != null && x.hasValue && !pending)
+          // Per finding, off by default, only for a finding the doctor
+          // will confirm (never a draft waiting for review or a note alone).
+          if (_draft.shareable(f.key))
             SwitchListTile(
-              key: const ValueKey('ayur-share-prakriti'),
+              key: ValueKey('ayur-share-${f.key}'),
               contentPadding: EdgeInsets.zero,
-              value: _shared.contains('prakriti'),
-              onChanged: (on) => setState(
-                  () => on ? _shared.add('prakriti') : _shared.remove('prakriti')),
-              title: Text(t(AyurvedaStrings.sharePrakriti),
+              value: _shared.contains(f.key),
+              onChanged: _busy
+                  ? null
+                  : (on) => setState(
+                      () => on ? _shared.add(f.key) : _shared.remove(f.key)),
+              title: Text('${t(AyurvedaStrings.shareField)}: $label',
                   style: Clay.text(14.5, weight: FontWeight.w600)),
               subtitle: Text(t(AyurvedaStrings.shareNote),
                   style: Clay.text(13, color: Clay.muted)),
@@ -712,12 +733,20 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
                         '${t(AyurvedaStrings.version)} ${h.version ?? '—'} · ${h.status}',
                         style: Clay.text(15, weight: FontWeight.w700)),
                     Text(
-                        [h.doctorName, h.confirmedOn ?? '', _modalityName(h.modality)]
-                            .where((s) => s.isNotEmpty)
-                            .join(' · '),
+                        [
+                          h.doctorName,
+                          h.confirmedOn ?? '',
+                          _modalityName(h.modality)
+                        ].where((s) => s.isNotEmpty).join(' · '),
                         style: Clay.text(13.5, color: Clay.muted)),
-                    for (final l in h.summary())
-                      Text(l, style: Clay.text(14)),
+                    for (final l in h.summary()) Text(l, style: Clay.text(14)),
+                    if (h.status == 'confirmed')
+                      Text(
+                          h.shared.isEmpty
+                              ? t(AyurvedaStrings.sharedNone)
+                              : '${t(AyurvedaStrings.sharedTag)}: ${h.shared.map(ayurvedaTerm).join(', ')}',
+                          style: Clay.text(13.5,
+                              color: Clay.deep, weight: FontWeight.w600)),
                     for (final a in h.audit)
                       Text(
                           '${DateTime.fromMillisecondsSinceEpoch(a.at * 1000).toLocal().toString().substring(0, 16)} '
@@ -741,8 +770,15 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
 class AyurvedaConfirmDialog extends StatefulWidget {
   final String patientName;
   final StoredAssessment assessment;
+
+  /// The findings that will be shared with the patient (sent with the
+  /// confirmation); none by default.
+  final List<String> shared;
   const AyurvedaConfirmDialog(
-      {super.key, required this.patientName, required this.assessment});
+      {super.key,
+      required this.patientName,
+      required this.assessment,
+      this.shared = const []});
 
   @override
   State<AyurvedaConfirmDialog> createState() => _AyurvedaConfirmDialogState();
@@ -785,9 +821,12 @@ class _AyurvedaConfirmDialogState extends State<AyurvedaConfirmDialog> {
                       '${t(AyurvedaStrings.notAssessed)}: ${notAssessed.join(', ')}',
                       style: const TextStyle(color: Clay.muted)),
                 ),
-              if (a.shared.isNotEmpty)
-                Text('${t(AyurvedaStrings.sharedTag)}: ${a.shared.map(ayurvedaTerm).join(', ')}',
-                    style: const TextStyle(fontWeight: FontWeight.w700)),
+              Text(
+                  widget.shared.isEmpty
+                      ? t(AyurvedaStrings.sharedNone)
+                      : '${t(AyurvedaStrings.sharedTag)}: ${widget.shared.map(ayurvedaTerm).join(', ')}',
+                  key: const ValueKey('ayur-confirm-shared'),
+                  style: const TextStyle(fontWeight: FontWeight.w700)),
               CheckboxListTile(
                 key: const ValueKey('ayur-confirm-tick'),
                 contentPadding: EdgeInsets.zero,

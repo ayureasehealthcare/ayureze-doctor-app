@@ -1,7 +1,9 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:doctro/constant/ayurveda_strings.dart';
 import 'package:doctro/screens/copilot/ayurveda_assessment_screen.dart';
 import 'package:doctro/screens/copilot/care_plan_screen.dart';
 import 'package:doctro/services/ayurveda_service.dart';
@@ -294,18 +296,77 @@ void main() {
 
     test('shared only with a finding; problems named before sending', () {
       expect(const AssessmentDraft().problem(), 'modality');
-      expect(const AssessmentDraft(modality: Modality.phone).problem(), 'empty');
-      final d = AssessmentDraft(
-          modality: Modality.inPerson,
-          fields: {
-            'agni': const Finding(value: 'manda', provenance: Provenance.observed)
-          },
-          shared: {'prakriti'});
+      expect(
+          const AssessmentDraft(modality: Modality.phone).problem(), 'empty');
+      final d = AssessmentDraft(modality: Modality.inPerson, fields: {
+        'agni': const Finding(value: 'manda', provenance: Provenance.observed)
+      }, shared: {
+        'prakriti'
+      });
       expect(d.problem(), isNull);
       expect(d.toJson()['shared'], isEmpty);
     });
 
-    test('care plan hints and the brief carry only confirmed findings, labelled',
+    test('sharing is per finding: only values the doctor will confirm', () {
+      const observed = Finding(value: 'manda', provenance: Provenance.observed);
+      final d = AssessmentDraft(modality: Modality.video, fields: {
+        'agni': observed,
+        'koshta':
+            const Finding(value: 'krura', provenance: Provenance.observed),
+        'bp': const Finding(
+            value: '130/85',
+            provenance: Provenance.observed,
+            source: 'patient_reported'),
+        'prakriti': const Finding(
+            value: 'vata',
+            provenance: Provenance.selfAssessed,
+            source: 'patient_app'),
+        'ama': const Finding(
+            value: 'mild', provenance: Provenance.aiDraft, source: 'ai'),
+        'nidra': const Finding(
+            note: 'wakes at 3 am', provenance: Provenance.observed),
+        'mala': const Finding(notAssessed: 'not_done'),
+        'nadi': observed, // can't be assessed on a video visit
+      }, shared: {
+        'bp',
+        'agni',
+        'prakriti',
+        'ama',
+        'nidra',
+        'mala',
+        'nadi',
+        'vaya'
+      });
+      expect(d.shareable('agni'), isTrue);
+      expect(d.shareable('koshta'), isTrue);
+      for (final k in ['prakriti', 'ama', 'nidra', 'mala', 'nadi', 'vaya']) {
+        expect(d.shareable(k), isFalse, reason: k);
+      }
+      // catalogue order; koshta was not switched on (off by default)
+      expect(d.sharedList, ['agni', 'bp']);
+      expect(d.toJson()['shared'], ['agni', 'bp']);
+    });
+
+    test('the confirm request carries the shared findings (none by default)',
+        () async {
+      final gate = gateFor();
+      final service = ayurvedaWith(gate);
+      final draft = StoredAssessment.fromJson(
+          {'id': 7, 'status': 'draft', 'fingerprint': 'fp-7'})!;
+      await service.confirm('9876543210', draft);
+      await service.confirm('9876543210', draft, shared: ['bp', 'prakriti']);
+      expect(gate.posts('/7/confirm').map((o) => o.data), [
+        {'confirm': 'confirm_findings', 'fingerprint': 'fp-7', 'shared': []},
+        {
+          'confirm': 'confirm_findings',
+          'fingerprint': 'fp-7',
+          'shared': ['prakriti', 'bp']
+        },
+      ]);
+    });
+
+    test(
+        'care plan hints and the brief carry only confirmed findings, labelled',
         () {
       final a = StoredAssessment.fromJson(confirmedRow())!;
       expect(ayurvedaCarePlanHints(a),
@@ -355,7 +416,7 @@ void main() {
       await tester.tap(confirm);
       await tester.pumpAndSettle();
       expect(gate.posts('/7/confirm').single.data,
-          {'confirm': 'confirm_findings', 'fingerprint': 'fp-7'});
+          {'confirm': 'confirm_findings', 'fingerprint': 'fp-7', 'shared': []});
     });
 
     testWidgets('cancelling the confirmation confirms nothing', (tester) async {
@@ -430,39 +491,104 @@ void main() {
       await tapKey(tester, 'ayur-modality-in_person');
       await tapKey(tester, 'ayur-chip-agni-manda'); // off again: nothing left
       await tapKey(tester, 'ayur-save');
-      expect(find.textContaining('Record at least one finding'), findsOneWidget);
+      expect(
+          find.textContaining('Record at least one finding'), findsOneWidget);
       expect(gate.posts('/draft'), isEmpty);
     });
 
-    testWidgets('sharing the Prakriti is an explicit switch, off by default',
+    testWidgets(
+        'share with patient: a switch per confirmed finding, off by default, sent with the confirmation',
         (tester) async {
-      final gate = await openScreen(tester);
-      await tapKey(tester, 'ayur-chip-prakriti-vata_kapha');
-      final share = find.byKey(const ValueKey('ayur-share-prakriti'));
-      expect(tester.widget<SwitchListTile>(share).value, isFalse);
-      await tapKey(tester, 'ayur-share-prakriti');
-      await tapKey(tester, 'ayur-save');
+      final gate = await openScreen(tester,
+          suggestions: prakritiSuggestion, ai: const {'agni': 'tikshna'});
+      expect(find.byKey(const ValueKey('ayur-share-hint')), findsOneWidget);
+      // a draft waiting for review has no switch
+      expect(find.byKey(const ValueKey('ayur-share-prakriti')), findsNothing);
+      // (the AI draft opened its group)
+      expect(find.byKey(const ValueKey('ayur-accept-agni')), findsOneWidget);
+      expect(find.byKey(const ValueKey('ayur-share-agni')), findsNothing);
+      await tapKey(tester, 'ayur-accept-prakriti');
+      await tapKey(tester, 'ayur-reject-agni');
+      await tapKey(tester, 'ayur-reject-bp');
+      await tapKey(tester, 'ayur-chip-koshta-krura');
+      for (final k in ['prakriti', 'koshta']) {
+        final share = find.byKey(ValueKey('ayur-share-$k'));
+        expect(tester.widget<SwitchListTile>(share).value, isFalse, reason: k);
+      }
+      expect(
+          find.textContaining('Share with patient: Prakriti'), findsOneWidget);
+      expect(find.byKey(const ValueKey('ayur-share-agni')), findsNothing);
+      await tapKey(tester, 'ayur-share-koshta');
+      expect(find.text('Shared with the patient'), findsOneWidget);
+      await tapKey(tester, 'ayur-confirm');
       final a = (gate.posts('/draft').single.data as Map)['assessment'] as Map;
-      expect(a['shared'], ['prakriti']);
+      expect(a['shared'], ['koshta']);
+      expect(find.text('Shared with the patient: Koshta'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('ayur-confirm-tick')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('ayur-confirm-final')));
+      await tester.pumpAndSettle();
+      expect(gate.posts('/7/confirm').single.data, {
+        'confirm': 'confirm_findings',
+        'fingerprint': 'fp-7',
+        'shared': ['koshta']
+      });
+    });
+
+    testWidgets('nothing switched on: the confirmation says nothing is shared',
+        (tester) async {
+      await openScreen(tester);
+      await openGroup(tester, 'agni');
+      await tapKey(tester, 'ayur-chip-agni-manda');
+      await tapKey(tester, 'ayur-confirm');
+      expect(find.byKey(const ValueKey('ayur-confirm-shared')), findsOneWidget);
+      expect(find.text('Shared with the patient: nothing'), findsOneWidget);
+    });
+
+    test('every new sharing word is in en, hi, ta, te, kn and ml', () {
+      for (final lang in ['en', 'hi', 'ta', 'te', 'kn', 'ml']) {
+        final raw = File('lib/localization/language/$lang.json')
+            .readAsStringSync()
+            .replaceFirst('\uFEFF', '');
+        final words = jsonDecode(raw) as Map;
+        for (final k in [
+          AyurvedaStrings.shareField,
+          AyurvedaStrings.shareNote,
+          AyurvedaStrings.shareHint,
+          AyurvedaStrings.sharedTag,
+          AyurvedaStrings.sharedNone,
+        ]) {
+          expect(words[k], isA<String>(), reason: '$lang: $k');
+          if (lang != 'en') {
+            expect(words[k], isNot(AyurvedaStrings.en[k]), reason: '$lang: $k');
+          }
+        }
+        expect(words.containsKey('ayur_share_prakriti'), isFalse);
+      }
     });
 
     testWidgets('history lists earlier visits; a draft can be discarded',
         (tester) async {
-      final gate = await openScreen(tester,
-          draft: {
-            'id': 7,
-            'status': 'draft',
-            'modality': 'in_person',
-            'appointment_id': '21',
-            'fingerprint': 'fp-7',
-            'fields': {
-              'agni': {'value': 'manda', 'provenance': 'clinician_observed', 'source': 'clinician'}
-            }
-          },
-          history: [confirmedRow()]);
+      final gate = await openScreen(tester, draft: {
+        'id': 7,
+        'status': 'draft',
+        'modality': 'in_person',
+        'appointment_id': '21',
+        'fingerprint': 'fp-7',
+        'fields': {
+          'agni': {
+            'value': 'manda',
+            'provenance': 'clinician_observed',
+            'source': 'clinician'
+          }
+        }
+      }, history: [
+        confirmedRow()
+      ]);
       expect(find.byKey(const ValueKey('ayur-history')), findsOneWidget);
       expect(find.text('Visit 18 · Version 1 · confirmed'), findsOneWidget);
       expect(find.text('Agni: Manda (weak)'), findsOneWidget);
+      expect(find.text('Shared with the patient: nothing'), findsOneWidget);
       await tapKey(tester, 'ayur-discard');
       expect(gate.posts('/7/discard'), hasLength(1));
     });

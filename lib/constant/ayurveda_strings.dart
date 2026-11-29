@@ -36,8 +36,9 @@ abstract class AyurvedaStrings {
   static const String confirmTick = 'ayur_confirm_tick';
   static const String confirmTickDrafts = 'ayur_confirm_tick_drafts';
   static const String cancel = 'ayur_cancel';
-  static const String sharePrakriti = 'ayur_share_prakriti';
+  static const String shareField = 'ayur_share_field';
   static const String shareNote = 'ayur_share_note';
+  static const String shareHint = 'ayur_share_hint';
   static const String history = 'ayur_history';
   static const String visit = 'ayur_visit';
   static const String version = 'ayur_version';
@@ -54,6 +55,7 @@ abstract class AyurvedaStrings {
   static const String sampraptiHint = 'ayur_samprapti_hint';
   static const String noVisit = 'ayur_no_visit';
   static const String sharedTag = 'ayur_shared_tag';
+  static const String sharedNone = 'ayur_shared_none';
 
   static String group(String g) => 'ayur_g_$g';
   static String field(String f) => 'ayur_f_$f';
@@ -97,8 +99,11 @@ abstract class AyurvedaStrings {
     confirmTickDrafts:
         'I checked each finding that started as a self-assessment or AI draft and confirm them as my findings.',
     cancel: 'Cancel',
-    sharePrakriti: 'Share the confirmed Prakriti with the patient',
-    shareNote: 'The patient sees nothing else from this record.',
+    shareField: 'Share with patient',
+    shareNote:
+        'Off by default. Once you confirm, the patient sees this finding and that you confirmed it; never your note.',
+    shareHint:
+        'Sharing is per finding and off by default. Only findings you confirm can be shared; AI drafts and notes never are.',
     history: 'Earlier assessments',
     visit: 'Visit',
     version: 'Version',
@@ -116,7 +121,9 @@ abstract class AyurvedaStrings {
     sampraptiHint: 'Agni and Ama are recorded under digestion above.',
     noVisit: 'Open the assessment from a visit to save it.',
     sharedTag: 'Shared with the patient',
-    'ayur_g_prakriti': 'Prakriti and Vikriti · constitution and current imbalance',
+    sharedNone: 'Shared with the patient: nothing',
+    'ayur_g_prakriti':
+        'Prakriti and Vikriti · constitution and current imbalance',
     'ayur_g_agni': 'Agni, Ama, Koshta · digestion',
     'ayur_g_bala': 'Nidra, Bala, Satva · sleep, strength, mind',
     'ayur_g_ahara': 'Ahara and Vihara · diet and lifestyle',
