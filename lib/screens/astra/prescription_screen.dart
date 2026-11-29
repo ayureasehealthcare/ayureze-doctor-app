@@ -36,6 +36,10 @@ class PrescriptionScreen extends StatefulWidget {
   /// The doctor's own assessment from a dictated note.
   final String? initialDiagnosis;
 
+  /// The plan Swastu drafted in the visit note (an AI draft), offered as
+  /// the care plan's instructions after the prescription is sent.
+  final String? aiPlanNote;
+
   /// Loads the patient's Astra view; defaults to Astra's patient profile.
   final Future<Map<String, dynamic>> Function(String patientId)?
       loadPatientProfile;
@@ -51,6 +55,7 @@ class PrescriptionScreen extends StatefulWidget {
     this.astraFillData,
     this.initialMedicines,
     this.initialDiagnosis,
+    this.aiPlanNote,
     this.loadPatientProfile,
   }) : super(key: key);
 
@@ -368,7 +373,15 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
         duration: Duration(seconds: 4),
       ));
 
-      Navigator.pop(context);
+      // The patient page offers a care plan from what was just sent.
+      Navigator.pop(
+          context,
+          PrescriptionSent(
+              prescriptionId: _submitter.prescriptionId,
+              medicines: [
+                for (final m in _medicines) Map<String, dynamic>.from(m)
+              ],
+              aiPlanNote: widget.aiPlanNote ?? ''));
     } catch (e) {
       final String message = prescriptionSubmitErrorMessage(e);
       if (mounted) {

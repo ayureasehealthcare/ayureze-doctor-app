@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:doctro/chat/providers/home_provider.dart';
 import 'package:doctro/constant/app_string.dart';
+import 'package:doctro/constant/care_plan_strings.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/constant/preferences.dart';
 import 'package:doctro/localization/localization_constant.dart';
@@ -25,6 +26,7 @@ import '../../chat/constants/firestore_constants.dart';
 import '../../chat/models/user_chat.dart';
 import '../../chat/pages/chat_page.dart';
 import '../videoCall/video_Call.dart';
+import 'package:doctro/screens/copilot/care_plan_screen.dart';
 import 'package:doctro/screens/astra/prescription_screen.dart';
 import 'package:doctro/widgets/astra_fill_display.dart';
 import 'package:doctro/widgets/patient_readings.dart';
@@ -268,15 +270,27 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: Align(
                             alignment: Alignment.centerLeft,
-                            // Swastu drafts the note from the dictation.
-                            child: ClayButton(
-                              label: tr(context, AppString.info_dictate_notes,
-                                  'Dictate notes'),
-                              tone: ClayTone.white,
-                              leading:
-                                  const SwastuAvatar(mood: 'talking', size: 26),
-                              onPressed: _openDictation,
-                            ),
+                            child: Wrap(spacing: 10, runSpacing: 10, children: [
+                              // Swastu drafts the note from the dictation.
+                              ClayButton(
+                                label: tr(context, AppString.info_dictate_notes,
+                                    'Dictate notes'),
+                                tone: ClayTone.white,
+                                leading: const SwastuAvatar(
+                                    mood: 'talking', size: 26),
+                                onPressed: _openDictation,
+                              ),
+                              // The doctor-approved care plan (versions,
+                              // approve, withdraw).
+                              ClayButton(
+                                key: const ValueKey('patient-care-plan'),
+                                label: tr(context, CarePlanStrings.button,
+                                    'Care plan'),
+                                tone: ClayTone.white,
+                                icon: Icons.assignment_turned_in_rounded,
+                                onPressed: _openCarePlan,
+                              ),
+                            ]),
                           ),
                         ),
                       Container(
@@ -947,8 +961,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                       leading:
                                           const ClayIcon('capsule', size: 24),
                                       expand: true,
-                                      onPressed: () {
-                                        Navigator.push(
+                                      onPressed: () async {
+                                        final sent = await Navigator.push(
                                           context,
                                           MaterialPageRoute(
                                             builder: (context) =>
@@ -966,6 +980,15 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                             ),
                                           ),
                                         );
+                                        // Offer a care plan from what was sent.
+                                        if (context.mounted) {
+                                          await offerCarePlanAfterPrescription(
+                                              context,
+                                              result: sent,
+                                              patient: _copilotPatient,
+                                              patientName: name ?? 'Patient',
+                                              appointmentId: id?.toString());
+                                        }
                                       },
                                     ),
                                   ),
@@ -1305,6 +1328,21 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
   /// The patient for the co-pilot: the visit's phone, else the user id.
   String? get _copilotPatient =>
       copilotPatientRef(phone: phoneNo, userId: userId);
+
+  void _openCarePlan() {
+    final patient = _copilotPatient;
+    if (patient == null) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => CarePlanScreen(
+          patient: patient,
+          patientName: name ?? "Patient",
+          appointmentId: id?.toString(),
+        ),
+      ),
+    );
+  }
 
   void _openDictation() {
     final patient = _copilotPatient;

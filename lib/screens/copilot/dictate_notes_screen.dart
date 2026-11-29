@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:doctro/screens/astra/prescription_screen.dart';
+import 'package:doctro/screens/copilot/care_plan_screen.dart';
 import 'package:doctro/services/astra_api_service.dart';
 import 'package:doctro/services/copilot_service.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
@@ -201,19 +202,30 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
     final items =
         prescriptionItemsFromDraft(draft.medicines, _formulary ?? const []);
     final open = widget.openPrescription ??
-        (context, items, diagnosis) => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => PrescriptionScreen(
-                  patientId: widget.patientId,
-                  patientName: widget.patientName,
-                  patientPhone: widget.patientPhone,
-                  appointmentId: widget.appointmentId,
-                  initialMedicines: items,
-                  initialDiagnosis: diagnosis,
-                ),
+        (context, items, diagnosis) async {
+          final sent = await Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => PrescriptionScreen(
+                patientId: widget.patientId,
+                patientName: widget.patientName,
+                patientPhone: widget.patientPhone,
+                appointmentId: widget.appointmentId,
+                initialMedicines: items,
+                initialDiagnosis: diagnosis,
+                // Swastu's drafted plan, for the care plan (an AI draft).
+                aiPlanNote: _soap['plan']!.text.trim(),
               ),
-            );
+            ),
+          );
+          if (context.mounted) {
+            await offerCarePlanAfterPrescription(context,
+                result: sent,
+                patient: widget.patient,
+                patientName: widget.patientName,
+                appointmentId: widget.appointmentId);
+          }
+        };
     open(context, items, _soap['assessment']!.text.trim());
   }
 
