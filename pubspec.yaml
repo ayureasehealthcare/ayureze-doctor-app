@@ -45,6 +45,7 @@ dependencies:
   retrofit: ^4.0.1
   country_picker: ^2.0.19
   shared_preferences: ^2.0.15
+  crypto: ^3.0.3
 #  fluttertoast: ^8.1.2
   fluttertoast: ^8.2.12
 #  pinput: ^3.0.1

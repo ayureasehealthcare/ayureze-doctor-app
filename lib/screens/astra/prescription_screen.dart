@@ -10,6 +10,7 @@ import 'package:doctro/widgets/osler_dropdown.dart';
 import 'package:doctro/constant/preferences.dart';
 import 'package:doctro/widgets/astra_fill_display.dart';
 import 'package:doctro/screens/astra/prescription_submit.dart';
+import 'package:doctro/screens/astra/prescription_delivery.dart';
 import 'dart:async';
 import 'dart:typed_data';
 import 'dart:convert';
@@ -44,6 +45,14 @@ class PrescriptionScreen extends StatefulWidget {
   final Future<Map<String, dynamic>> Function(String patientId)?
       loadPatientProfile;
 
+  /// Where sends are remembered across restarts; defaults to the phone's
+  /// storage. Tests pass their own, and their own Astra calls.
+  final RxSendLog? sendLog;
+  final AstraCall? createCall;
+  final AstraCall? executeCall;
+  final Future<Map<String, dynamic>> Function(String id)? loadDelivery;
+  final Future<Map<String, dynamic>> Function(String id)? retryWhatsApp;
+
   const PrescriptionScreen({
     Key? key,
     required this.patientId,
@@ -57,6 +66,11 @@ class PrescriptionScreen extends StatefulWidget {
     this.initialDiagnosis,
     this.aiPlanNote,
     this.loadPatientProfile,
+    this.sendLog,
+    this.createCall,
+    this.executeCall,
+    this.loadDelivery,
+    this.retryWhatsApp,
   }) : super(key: key);
 
   @override
@@ -69,11 +83,33 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
 
   /// Kept for the life of the screen, so a retry reuses the prescription
   /// already created in Astra instead of creating another.
+  late final RxSendLog _sendLog = widget.sendLog ?? PrefsRxSendLog();
   late final PrescriptionSubmitter _submitter = PrescriptionSubmitter(
-    create: _astraApiService.createPrescription,
-    execute: _astraApiService.executePrescriptionWorkflow,
+    create: widget.createCall ??
+        (body, key) =>
+            _astraApiService.createPrescription(body, idempotencyKey: key),
+    execute: widget.executeCall ??
+        (body, key) => _astraApiService.executePrescriptionWorkflow(body,
+            idempotencyKey: key),
     existingPrescriptionId: widget.prescriptionId,
+    log: _sendLog,
   );
+
+  final _instructionsController = TextEditingController();
+  final _pathyaController = TextEditingController();
+  final _apathyaController = TextEditingController();
+  DateTime? _followUp;
+  bool _noFollowUp = false;
+
+  /// The diagnosis text Astra suggested (an AI draft) while unchanged.
+  String? _aiDiagnosis;
+
+  /// The fingerprint of the content the doctor confirmed; any edit changes
+  /// the content's fingerprint, so they must confirm again.
+  String? _confirmedFingerprint;
+
+  /// Sends from before (e.g. the app closed mid-send) still being checked.
+  List<RxSendEntry> _openSends = [];
 
   List<Map<String, dynamic>> _medicines = [];
   bool _isLoading = false;
@@ -88,6 +124,9 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
   void dispose() {
     _profileCancel.cancel('screen closed');
     _diagnosisController.dispose();
+    _instructionsController.dispose();
+    _pathyaController.dispose();
+    _apathyaController.dispose();
     super.dispose();
   }
 
@@ -100,11 +139,21 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
     } else {
       _loadPatientData();
     }
+    // Rows from a dictated note were drafted by Swastu (AI): the doctor
+    // checks each one (pencil, Save) before the prescription can be sent.
     for (final m in widget.initialMedicines ?? const <Map<String, dynamic>>[]) {
-      _medicines.add(Map<String, dynamic>.from(m));
+      _medicines.add({...Map<String, dynamic>.from(m), '_ai': true});
     }
     final diagnosis = widget.initialDiagnosis?.trim() ?? '';
     if (diagnosis.isNotEmpty) _diagnosisController.text = diagnosis;
+    _loadOpenSends();
+  }
+
+  Future<void> _loadOpenSends() async {
+    final open = (await _sendLog.forPatient(widget.patientId))
+        .where((e) => e.open)
+        .toList();
+    if (mounted && open.isNotEmpty) setState(() => _openSends = open);
   }
 
   void _processAstraFillData(Map<String, dynamic> astraFill) {
@@ -116,6 +165,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
         if ((widget.initialDiagnosis ?? '').trim().isEmpty) {
           _diagnosisController.text =
               "Possible condition related to: $symptomsText";
+          _aiDiagnosis = _diagnosisController.text;
         }
       }
     }
@@ -176,6 +226,9 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
         "duration_days": 5,
         "quantity": 1,
         "instructions": "",
+        // Route and Anupana are the doctor's to choose: never prefilled.
+        "route": "",
+        "anupana": "",
       });
     });
   }
@@ -192,6 +245,13 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
         TextEditingController(text: (med['dosage'] ?? '1 tablet').toString());
     final TextEditingController durationController =
         TextEditingController(text: (med['duration_days'] ?? '').toString());
+    final TextEditingController anupanaController =
+        TextEditingController(text: (med['anupana'] ?? '').toString());
+    final TextEditingController instructionsController =
+        TextEditingController(text: (med['instructions'] ?? '').toString());
+    String? route = prescriptionRoutes.contains(med['route'])
+        ? med['route'] as String
+        : null;
     final Map<String, String> frequencyLabelToValue = const {
       'Once daily': 'once_daily',
       'Twice daily': 'twice_daily',
@@ -218,7 +278,8 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
           title: const Text("Edit Dosage"),
           content: StatefulBuilder(
             builder: (context, setLocalState) {
-              return Column(
+              return SingleChildScrollView(
+                  child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   TextField(
@@ -257,8 +318,30 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                     decoration:
                         const InputDecoration(labelText: "Duration (days)"),
                   ),
+                  const SizedBox(height: 10),
+                  OslerDropdown(
+                    key: const Key('rx-route'),
+                    label: '',
+                    hint: "Route (how it is taken)",
+                    value: route,
+                    items: prescriptionRoutes,
+                    onChanged: (v) => setLocalState(() => route = v),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    key: const Key('rx-anupana'),
+                    controller: anupanaController,
+                    decoration: const InputDecoration(
+                        labelText: "Anupana (e.g. warm water, honey; or None)"),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: instructionsController,
+                    decoration: const InputDecoration(
+                        labelText: "Instructions for this medicine (optional)"),
+                  ),
                 ],
-              );
+              ));
             },
           ),
           actions: [
@@ -278,6 +361,12 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                       ? null
                       : (parsedDays < 1 ? 1 : parsedDays);
                   _medicines[index]['timing'] = foodLabel;
+                  _medicines[index]['route'] = route ?? '';
+                  _medicines[index]['anupana'] = anupanaController.text.trim();
+                  _medicines[index]['instructions'] =
+                      instructionsController.text.trim();
+                  // Saved by the doctor: no longer an unchecked AI draft.
+                  _medicines[index].remove('_ai');
                 });
                 Navigator.pop(context);
               },
@@ -289,108 +378,203 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
     );
   }
 
-  Future<void> _submitPrescription() async {
-    if (_medicines.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Please add at least one medicine")));
-      return;
-    }
+  void _say(String text, {Color? color, int seconds = 4}) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(text),
+        backgroundColor: color,
+        duration: Duration(seconds: seconds)));
+  }
 
+  String get _followUpText => _followUp == null
+      ? ''
+      : '${_followUp!.year.toString().padLeft(4, '0')}-'
+          '${_followUp!.month.toString().padLeft(2, '0')}-'
+          '${_followUp!.day.toString().padLeft(2, '0')}';
+
+  /// What still blocks confirming: the first problem, said plainly.
+  String? _whatIsMissing() {
+    if (_medicines.isEmpty) return "Please add at least one medicine";
+    final ai = _medicines.where((m) => m['_ai'] == true).toList();
+    if (ai.isNotEmpty) {
+      return "Check the AI-drafted medicine ${ai.first['medicine_name'] ?? ''} "
+          "(tap the pencil, then Save).";
+    }
     final incomplete =
         _medicines.where((m) => prescriptionMissing(m).isNotEmpty).toList();
     if (incomplete.isNotEmpty) {
       final m = incomplete.first;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(
-              "Fill in ${prescriptionMissing(m).join(', ')} for ${m['medicine_name'] ?? 'a medicine'} "
-              "(tap the pencil).")));
+      return "Fill in ${prescriptionMissing(m).join(', ')} for ${m['medicine_name'] ?? 'a medicine'} "
+          "(tap the pencil).";
+    }
+    final form = prescriptionFormMissing(
+      diagnosis: _diagnosisController.text,
+      instructions: _instructionsController.text,
+      pathya: _pathyaController.text,
+      apathya: _apathyaController.text,
+      followUpDate: _followUpText,
+      noFollowUp: _noFollowUp,
+    );
+    if (form.isNotEmpty) return "Fill in ${form.join(', ')}.";
+    if (_signatureBytes == null) return "Please provide your signature";
+    return null;
+  }
+
+  Future<void> _submitPrescription({bool resend = false}) async {
+    if (_isLoading || _submitter.busy) return; // a second tap does nothing
+    final missing = _whatIsMissing();
+    if (missing != null) {
+      _say(missing);
+      return;
+    }
+    // "0" / "N_A" / empty are placeholders, never a real doctor id.
+    final String? doctorId =
+        SharedPreferenceHelper.isUsableDoctorId(widget.doctorId)
+            ? widget.doctorId!.trim()
+            : SharedPreferenceHelper.doctorIdOrNull();
+    if (doctorId == null) {
+      _say(prescriptionSubmitErrorMessage(
+          Exception("Doctor ID missing. Please re-login once.")));
       return;
     }
 
-    if (_signatureBytes == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Please provide your signature")));
-      return;
+    final createBody = buildCreatePrescriptionBody(
+      patientId: widget.patientId,
+      patientName: widget.patientName,
+      patientPhone: widget.patientPhone,
+      doctorId: doctorId,
+      appointmentId: widget.appointmentId,
+      diagnosis: _diagnosisController.text.trim(),
+      medicines: _medicines,
+      lifestyleAdvice: prescriptionAdvice(
+          instructions: _instructionsController.text,
+          pathya: _pathyaController.text,
+          apathya: _apathyaController.text,
+          noFollowUp: _noFollowUp),
+      followUpDate: _noFollowUp ? null : _followUpText,
+    );
+    final fingerprint = prescriptionFingerprint(createBody);
+    // The doctor confirms exactly this content; a retry of the same content
+    // needs no second confirmation, an edit does.
+    if (_confirmedFingerprint != fingerprint) {
+      final ok = await showPrescriptionReview(context,
+          patientName: widget.patientName,
+          createBody: createBody,
+          aiDiagnosis: _aiDiagnosis != null &&
+              _diagnosisController.text.trim() == _aiDiagnosis!.trim());
+      if (ok != true || !mounted) return;
+      setState(() => _confirmedFingerprint = fingerprint);
     }
+
+    bool allHaveShopify = _medicines.every((m) =>
+        m['shopify_variant_id'] != null &&
+        m['shopify_variant_id'].toString().isNotEmpty);
+    final workflowBody = {
+      "doctor_id": doctorId,
+      "patient_id": widget.patientId,
+      "patient_name": widget.patientName,
+      "patient_phone": widget.patientPhone,
+      "diagnosis": createBody['diagnosis'],
+      "medicines": createBody['medicines'],
+      "lifestyle_advice": createBody['lifestyle_advice'],
+      "auto_process": true,
+      "create_shopify_cart": allHaveShopify,
+      "signature_image": base64Encode(_signatureBytes!),
+    };
 
     setState(() => _isLoading = true);
+    RxSendOutcome? outcome;
     try {
-      // "0" / "N_A" / empty are placeholders, never a real doctor id.
-      final String? doctorId =
-          SharedPreferenceHelper.isUsableDoctorId(widget.doctorId)
-              ? widget.doctorId!.trim()
-              : SharedPreferenceHelper.doctorIdOrNull();
-      if (doctorId == null) {
-        throw Exception("Doctor ID missing. Please re-login once.");
-      }
-
-      bool allHaveShopify = _medicines.every((m) =>
-          m['shopify_variant_id'] != null &&
-          m['shopify_variant_id'].toString().isNotEmpty);
-      const lifestyleAdvice = "Rest and hydration";
-
-      // Astra needs the prescription to exist before the workflow runs:
-      // create it, then run the workflow on the id Astra returns.
-      final createBody = buildCreatePrescriptionBody(
-        patientId: widget.patientId,
-        patientName: widget.patientName,
-        patientPhone: widget.patientPhone,
-        doctorId: doctorId,
-        appointmentId: widget.appointmentId,
-        diagnosis: _diagnosisController.text,
-        medicines: _medicines,
-        lifestyleAdvice: lifestyleAdvice,
-      );
-      final workflowBody = {
-        "doctor_id": doctorId,
-        "patient_id": widget.patientId,
-        "patient_name": widget.patientName,
-        "patient_phone": widget.patientPhone,
-        "diagnosis": _diagnosisController.text,
-        "medicines": _medicines,
-        "lifestyle_advice": lifestyleAdvice,
-        "auto_process": true,
-        "create_shopify_cart": allHaveShopify,
-        "signature_image": base64Encode(_signatureBytes!),
-      };
-
-      await _submitter.submit(
-          createBody: createBody, workflowBody: workflowBody);
-
-      if (!mounted) return;
-
-      String msg = "Prescription Sent via WhatsApp!";
-      if (allHaveShopify) {
-        msg += " & Shopify Cart Created!";
-      } else {
-        msg += "\n(Note: Some items were not in stock, Shopify cart skipped)";
-      }
-
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(msg),
-        backgroundColor:
-            allHaveShopify ? AyurezeTheme.forestDeep : AyurezeTheme.warning,
-        duration: Duration(seconds: 4),
-      ));
-
-      // The patient page offers a care plan from what was just sent.
-      Navigator.pop(
-          context,
-          PrescriptionSent(
-              prescriptionId: _submitter.prescriptionId,
-              medicines: [
-                for (final m in _medicines) Map<String, dynamic>.from(m)
-              ],
-              aiPlanNote: widget.aiPlanNote ?? ''));
+      outcome = await _submitter.submit(
+          createBody: createBody,
+          workflowBody: workflowBody,
+          confirmedFingerprint: _confirmedFingerprint,
+          resend: resend);
+    } on PrescriptionNotConfirmed catch (e) {
+      setState(() => _confirmedFingerprint = null);
+      _say(e.toString());
     } catch (e) {
-      final String message = prescriptionSubmitErrorMessage(e);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(message)),
-        );
-      }
+      _say(prescriptionSubmitErrorMessage(e));
     } finally {
       if (mounted) setState(() => _isLoading = false);
+    }
+    if (outcome == null || !mounted) return;
+
+    if (outcome.result == RxSendResult.unknown) {
+      final again = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text("Was it sent?"),
+          content: const Text(
+              "We couldn't confirm whether the last send finished. Sending again "
+              "may make a second medicine order and second reminders for the "
+              "patient. Check its status first, or send again anyway."),
+          actions: [
+            TextButton(
+                key: const Key('rx-unknown-status'),
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text("Check status")),
+            TextButton(
+                key: const Key('rx-unknown-resend'),
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text("Send again")),
+          ],
+        ),
+      );
+      if (!mounted) return;
+      if (again == true) return _submitPrescription(resend: true);
+    }
+
+    final delivery = RxDelivery.fromJson(outcome.delivery);
+    _say(rxSendSummary(outcome.result, delivery),
+        color: outcome.result == RxSendResult.sent && delivery?.state == 'ran'
+            ? AyurezeTheme.forestDeep
+            : AyurezeTheme.warning);
+    await _showDelivery(outcome.prescriptionId, outcome.result,
+        initial: outcome.delivery);
+    if (!mounted) return;
+
+    // The patient page offers a care plan from what was just sent.
+    Navigator.pop(
+        context,
+        PrescriptionSent(
+            prescriptionId: _submitter.prescriptionId,
+            medicines: [
+              for (final m in _medicines)
+                Map<String, dynamic>.from(m)..remove('_ai')
+            ],
+            aiPlanNote: widget.aiPlanNote ?? ''));
+  }
+
+  Future<void> _showDelivery(String id, RxSendResult result,
+      {Map<String, dynamic>? initial}) {
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => PrescriptionDeliverySheet(
+        prescriptionId: id,
+        result: result,
+        initial: initial,
+        load: widget.loadDelivery ?? _astraApiService.getPrescriptionDelivery,
+        retryWhatsApp:
+            widget.retryWhatsApp ?? _astraApiService.retryPrescriptionWhatsApp,
+      ),
+    );
+  }
+
+  Future<void> _pickFollowUp() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _followUp ?? now.add(const Duration(days: 14)),
+      firstDate: now,
+      lastDate: now.add(const Duration(days: 365)),
+    );
+    if (picked != null && mounted) {
+      setState(() {
+        _followUp = picked;
+        _noFollowUp = false;
+      });
     }
   }
 
@@ -428,13 +612,37 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                       _patientData!['latest_astra_fill'] != null)
                     AstraFillCompactWidget(
                         astraFillData: _patientData!['latest_astra_fill']),
+                  for (final e in _openSends)
+                    Card(
+                      key: Key('rx-open-send-${e.prescriptionId}'),
+                      color: AyurezeTheme.warning.withValues(alpha: 0.1),
+                      child: ListTile(
+                        leading: Icon(Icons.hourglass_top_rounded,
+                            color: AyurezeTheme.warning),
+                        title: Text(
+                            "A prescription (${e.prescriptionId}) is still being checked"),
+                        subtitle: const Text(
+                            "It may have been sent before the app closed. Check its status before sending it again."),
+                        trailing: TextButton(
+                          onPressed: () => _showDelivery(
+                              e.prescriptionId, RxSendResult.checking),
+                          child: const Text("Status"),
+                        ),
+                      ),
+                    ),
                   SizedBox(height: 20),
                   TextField(
                     controller: _diagnosisController,
+                    onChanged: (_) => setState(() {}),
                     decoration: InputDecoration(
                       labelText: "Diagnosis",
                       border: OutlineInputBorder(),
                       suffixIcon: Icon(Icons.medical_services_rounded),
+                      helperText: _aiDiagnosis != null &&
+                              _diagnosisController.text.trim() ==
+                                  _aiDiagnosis!.trim()
+                          ? "AI suggestion from the patient's intake: check and edit"
+                          : null,
                     ),
                   ),
                   SizedBox(height: 20),
@@ -494,6 +702,20 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                               Text(
                                 "${med['dosage']} | ${((med['frequency'] ?? '').toString().replaceAll('_', ' '))} | ${med['duration_days'] ?? '-'} days",
                               ),
+                              if ('${med['route'] ?? ''}${med['anupana'] ?? ''}'
+                                  .trim()
+                                  .isNotEmpty)
+                                Text(
+                                    "Route: ${med['route'] ?? '-'} | Anupana: ${med['anupana'] ?? '-'}"),
+                              if (med['_ai'] == true)
+                                Text(
+                                  "AI draft from your dictation: check it (tap the pencil, then Save)",
+                                  key: Key('rx-ai-row-$idx'),
+                                  style: TextStyle(
+                                      color: AyurezeTheme.warning,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600),
+                                ),
                               if (prescriptionMissing(med).isNotEmpty)
                                 Text(
                                   "Needed: ${prescriptionMissing(med).join(', ')}",
@@ -556,7 +778,71 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                     expand: true,
                     onPressed: _showSearchSheet,
                   ),
-                  SizedBox(height: 32),
+                  SizedBox(height: 24),
+                  TextField(
+                    key: const Key('rx-instructions'),
+                    controller: _instructionsController,
+                    maxLines: 3,
+                    minLines: 1,
+                    decoration: const InputDecoration(
+                      labelText: "Instructions for the patient",
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  SizedBox(height: 12),
+                  TextField(
+                    key: const Key('rx-pathya'),
+                    controller: _pathyaController,
+                    maxLines: 3,
+                    minLines: 1,
+                    decoration: const InputDecoration(
+                      labelText: "Pathya (diet and habits to follow)",
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  SizedBox(height: 12),
+                  TextField(
+                    key: const Key('rx-apathya'),
+                    controller: _apathyaController,
+                    maxLines: 3,
+                    minLines: 1,
+                    decoration: const InputDecoration(
+                      labelText: "Apathya (what to avoid)",
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          _noFollowUp
+                              ? "Follow-up: not needed"
+                              : _followUp == null
+                                  ? "Follow-up date: not set"
+                                  : "Follow-up: $_followUpText",
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                      TextButton(
+                        key: const Key('rx-follow-up'),
+                        onPressed: _pickFollowUp,
+                        child: const Text("Pick date"),
+                      ),
+                    ],
+                  ),
+                  CheckboxListTile(
+                    key: const Key('rx-no-follow-up'),
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    value: _noFollowUp,
+                    title: const Text("No follow-up needed"),
+                    onChanged: (v) => setState(() {
+                      _noFollowUp = v ?? false;
+                      if (_noFollowUp) _followUp = null;
+                    }),
+                  ),
+                  SizedBox(height: 24),
                   Text("Doctor Digital Signature",
                       style: TextStyle(
                           fontSize: 18,
@@ -599,7 +885,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                     icon: Icons.send_rounded,
                     expand: true,
                     loading: _isLoading,
-                    onPressed: _isLoading ? null : _submitPrescription,
+                    onPressed: _isLoading ? null : () => _submitPrescription(),
                   ),
                 ],
               ),
@@ -608,16 +894,113 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
   }
 }
 
-/// What a prescription row still lacks before it can be sent: a dictated
-/// item carries only what the doctor said.
+/// How a medicine is taken (spec §23 route), for the doctor to choose.
+const List<String> prescriptionRoutes = [
+  'Oral',
+  'External (on the skin)',
+  'Nasal (Nasya)',
+  'Eye (Netra)',
+  'Ear (Karna)',
+  'Rectal (Basti)',
+  'Gargle / mouth (Gandusha)',
+];
+
+/// What a prescription row still lacks before it can be confirmed: a
+/// dictated item carries only what the doctor said, and route and Anupana
+/// are never prefilled.
 List<String> prescriptionMissing(Map med) {
   String v(String k) => '${med[k] ?? ''}'.trim();
   return [
+    if (v('medicine_name').isEmpty && v('name').isEmpty) 'medicine',
     if (v('dosage').isEmpty) 'dose',
     if (v('frequency').isEmpty) 'how often',
     if (int.tryParse(v('duration_days')) == null) 'duration',
     if (v('timing').isEmpty) 'before/after food',
+    if (v('route').isEmpty) 'route',
+    if (v('anupana').isEmpty) 'Anupana',
   ];
+}
+
+/// Every line the doctor confirms: exactly what goes to Astra.
+List<String> prescriptionReviewLines(Map<String, dynamic> createBody,
+    {bool aiDiagnosis = false}) {
+  final lines = <String>[
+    "Patient: ${createBody['patient_name']}",
+    "Diagnosis${aiDiagnosis ? ' (AI suggestion, unchanged)' : ''}: ${createBody['diagnosis']}",
+  ];
+  final meds = createBody['medicines'] is List ? createBody['medicines'] as List : const [];
+  for (var i = 0; i < meds.length; i++) {
+    final m = meds[i] as Map;
+    lines.add("${i + 1}. ${m['name']}: ${m['dosage']}, "
+        "${'${m['frequency'] ?? ''}'.replaceAll('_', ' ')}, ${m['timing'] ?? ''}, "
+        "${m['duration_days'] ?? '?'} days. ${m['instructions'] ?? ''}"
+            .trim());
+  }
+  lines.addAll('${createBody['lifestyle_advice'] ?? ''}'
+      .split('\n')
+      .where((l) => l.trim().isNotEmpty));
+  final followUp = '${createBody['follow_up_date'] ?? ''}';
+  if (followUp.isNotEmpty) lines.add("Follow-up: $followUp");
+  return lines;
+}
+
+/// The doctor's final, explicit confirmation of exactly this content.
+/// True only when they ticked the review and tapped Confirm and send.
+Future<bool?> showPrescriptionReview(BuildContext context,
+    {required String patientName,
+    required Map<String, dynamic> createBody,
+    bool aiDiagnosis = false}) {
+  bool ticked = false;
+  final lines = prescriptionReviewLines(createBody, aiDiagnosis: aiDiagnosis);
+  return showDialog<bool>(
+    context: context,
+    barrierDismissible: false,
+    builder: (context) => StatefulBuilder(
+      builder: (context, setLocal) => AlertDialog(
+        title: const Text("Review and confirm"),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final l in lines)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Text(l),
+                  ),
+                const SizedBox(height: 8),
+                CheckboxListTile(
+                  key: const Key('rx-review-tick'),
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  value: ticked,
+                  onChanged: (v) => setLocal(() => ticked = v ?? false),
+                  title: Text(
+                      "I have reviewed this prescription for $patientName and it is correct"
+                      "${aiDiagnosis ? ', including the AI-suggested diagnosis' : ''}."),
+                ),
+                const Text(
+                    "It goes to Astra for the PDF, reminders and order, and the patient is told on WhatsApp. Any change after this needs a new confirmation.",
+                    style: TextStyle(fontSize: 12)),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+              key: const Key('rx-review-cancel'),
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text("Back to edit")),
+          TextButton(
+              key: const Key('rx-review-confirm'),
+              onPressed: ticked ? () => Navigator.pop(context, true) : null,
+              child: const Text("Confirm and send")),
+        ],
+      ),
+    ),
+  );
 }
 
 class SearchMedicineSheet extends StatefulWidget {

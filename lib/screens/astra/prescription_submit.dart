@@ -1,6 +1,8 @@
 import 'dart:convert';
 
+import 'package:crypto/crypto.dart';
 import 'package:doctro/services/astra_api_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Shown when Astra answers 403 "Doctor privileges required": the doctor's
 /// Astra account doesn't carry the doctor role yet, which only an admin
@@ -20,11 +22,19 @@ bool isAstraPrescriptionId(String? id) {
 /// One medicine as POST api/v1/api/prescriptions/create expects it
 /// (Astra's MedicineItem: name, dosage, frequency, timing, duration_days,
 /// shopify_variant_id as a string, instructions).
+///
+/// Astra's medicine has no route or Anupana field, so both go first in the
+/// instructions ("Route: Oral. Anupana: warm water. ..."), which the PDF
+/// prints with the medicine.
 Map<String, dynamic> createPrescriptionMedicine(Map medicine) {
   String text(String key) => '${medicine[key] ?? ''}'.trim();
   final variant = text('shopify_variant_id');
   final days = int.tryParse(text('duration_days'));
-  final instructions = text('instructions');
+  final instructions = [
+    if (text('route').isNotEmpty) 'Route: ${text('route')}.',
+    if (text('anupana').isNotEmpty) 'Anupana: ${text('anupana')}.',
+    if (text('instructions').isNotEmpty) text('instructions'),
+  ].join(' ');
   final name = text('medicine_name').isNotEmpty ? text('medicine_name') : text('name');
   return {
     'name': name,
@@ -50,10 +60,12 @@ Map<String, dynamic> buildCreatePrescriptionBody({
   required String diagnosis,
   required List<Map<String, dynamic>> medicines,
   String? lifestyleAdvice,
+  String? followUpDate,
 }) {
   final phone = patientPhone?.trim() ?? '';
   final appointment = appointmentId?.trim() ?? '';
   final advice = lifestyleAdvice?.trim() ?? '';
+  final followUp = followUpDate?.trim() ?? '';
   return {
     'patient_id': patientId,
     'patient_name': patientName,
@@ -63,8 +75,77 @@ Map<String, dynamic> buildCreatePrescriptionBody({
     'diagnosis': diagnosis,
     'medicines': [for (final m in medicines) createPrescriptionMedicine(m)],
     if (advice.isNotEmpty) 'lifestyle_advice': advice,
+    if (followUp.isNotEmpty) 'follow_up_date': followUp,
     'auto_process': false,
   };
+}
+
+/// The doctor's instructions, Pathya and Apathya as Astra's one
+/// `lifestyle_advice` text (Astra has no fields for Pathya/Apathya).
+String prescriptionAdvice({
+  required String instructions,
+  required String pathya,
+  required String apathya,
+  bool noFollowUp = false,
+}) {
+  return [
+    'Instructions: ${instructions.trim()}',
+    'Pathya (follow): ${pathya.trim()}',
+    'Apathya (avoid): ${apathya.trim()}',
+    if (noFollowUp) 'Follow-up: not needed unless symptoms change.',
+  ].join('\n');
+}
+
+/// What the prescription as a whole still lacks before the doctor can
+/// confirm it (spec §23).
+List<String> prescriptionFormMissing({
+  required String diagnosis,
+  required String instructions,
+  required String pathya,
+  required String apathya,
+  required String followUpDate,
+  required bool noFollowUp,
+}) {
+  return [
+    if (diagnosis.trim().isEmpty) 'diagnosis',
+    if (instructions.trim().isEmpty) 'instructions',
+    if (pathya.trim().isEmpty) 'Pathya (what to follow)',
+    if (apathya.trim().isEmpty) 'Apathya (what to avoid)',
+    if (followUpDate.trim().isEmpty && !noFollowUp) 'follow-up date',
+  ];
+}
+
+/// The same content always gives the same text: map keys sorted.
+String canonicalJson(Object? value) {
+  Object? sort(Object? v) {
+    if (v is Map) {
+      final keys = v.keys.map((k) => '$k').toList()..sort();
+      return {for (final k in keys) k: sort(v[k])};
+    }
+    if (v is List) return [for (final x in v) sort(x)];
+    return v;
+  }
+
+  return jsonEncode(sort(value));
+}
+
+/// The fingerprint of exactly what the doctor reviewed: sha256 of the
+/// create body (patient, doctor, visit, diagnosis, every medicine field,
+/// instructions, Pathya/Apathya, follow-up). Any edit changes it, and the
+/// gate sends a confirmed prescription only with the fingerprint confirmed.
+String prescriptionFingerprint(Map<String, dynamic> createBody) =>
+    sha256.convert(utf8.encode(canonicalJson(createBody))).toString();
+
+String _safeKey(String s) => s.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '');
+
+/// One key per content: a retried create gives the same prescription.
+String createIdempotencyKey(String fingerprint) =>
+    'rxc-${fingerprint.substring(0, 48)}';
+
+/// One key per confirmed version of one prescription.
+String executeIdempotencyKey(String prescriptionId, String fingerprint) {
+  final id = _safeKey(prescriptionId);
+  return 'rxe-${id.length > 60 ? id.substring(0, 60) : id}-${fingerprint.substring(0, 32)}';
 }
 
 /// The id from a prescriptions/create answer
@@ -80,49 +161,276 @@ String? createdPrescriptionId(Map<String, dynamic>? response) {
   return isAstraPrescriptionId(value) ? value : null;
 }
 
-typedef AstraCall = Future<Map<String, dynamic>> Function(Map<String, dynamic> body);
+/// An Astra call through the gate with its idempotency key.
+typedef AstraCall = Future<Map<String, dynamic>> Function(
+    Map<String, dynamic> body, String idempotencyKey);
+
+/// The doctor hasn't confirmed this exact content (never confirmed, or
+/// edited since): nothing is sent.
+class PrescriptionNotConfirmed implements Exception {
+  @override
+  String toString() =>
+      'Review the prescription and confirm it again: it changed since you confirmed it.';
+}
+
+/// Which prescription id Astra issued for which reviewed content, kept on
+/// the phone so an app restart mid-send reuses the same prescription (and
+/// shows the send still being checked) instead of creating another.
+abstract class RxSendLog {
+  Future<RxSendEntry?> forFingerprint(String fingerprint);
+  Future<List<RxSendEntry>> forPatient(String patientId);
+  Future<void> save(RxSendEntry entry);
+}
+
+class RxSendEntry {
+  final String fingerprint;
+  final String prescriptionId;
+  final String patientId;
+  final String patientName;
+  final int at;
+
+  /// created | sending | sent | failed | checking
+  final String state;
+
+  const RxSendEntry({
+    required this.fingerprint,
+    required this.prescriptionId,
+    required this.patientId,
+    this.patientName = '',
+    required this.at,
+    required this.state,
+  });
+
+  RxSendEntry copyWith({String? state}) => RxSendEntry(
+      fingerprint: fingerprint,
+      prescriptionId: prescriptionId,
+      patientId: patientId,
+      patientName: patientName,
+      at: at,
+      state: state ?? this.state);
+
+  Map<String, dynamic> toJson() => {
+        'fp': fingerprint,
+        'id': prescriptionId,
+        'patient': patientId,
+        'name': patientName,
+        'at': at,
+        'state': state,
+      };
+
+  static RxSendEntry? fromJson(Object? j) {
+    if (j is! Map) return null;
+    final fp = '${j['fp'] ?? ''}';
+    final id = '${j['id'] ?? ''}';
+    if (fp.length < 48 || !isAstraPrescriptionId(id)) return null;
+    return RxSendEntry(
+        fingerprint: fp,
+        prescriptionId: id,
+        patientId: '${j['patient'] ?? ''}',
+        patientName: '${j['name'] ?? ''}',
+        at: j['at'] is int ? j['at'] as int : 0,
+        state: '${j['state'] ?? 'created'}');
+  }
+
+  /// Still worth showing: not finally sent or failed, within two days.
+  bool get open =>
+      (state == 'created' || state == 'sending' || state == 'checking') &&
+      DateTime.now().millisecondsSinceEpoch - at < 2 * 86400000;
+}
+
+/// Kept in memory only (tests, or when the phone's storage isn't there).
+class MemoryRxSendLog implements RxSendLog {
+  final Map<String, RxSendEntry> entries = {};
+
+  @override
+  Future<RxSendEntry?> forFingerprint(String fingerprint) async => entries[fingerprint];
+
+  @override
+  Future<List<RxSendEntry>> forPatient(String patientId) async =>
+      entries.values.where((e) => e.patientId == patientId).toList()
+        ..sort((a, b) => b.at.compareTo(a.at));
+
+  @override
+  Future<void> save(RxSendEntry entry) async => entries[entry.fingerprint] = entry;
+}
+
+/// Kept in SharedPreferences: the last 30 sends, 14 days at most.
+class PrefsRxSendLog implements RxSendLog {
+  static const _key = 'astra_rx_send_log_v1';
+
+  Future<List<RxSendEntry>> _all() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_key);
+      if (raw == null) return [];
+      final list = jsonDecode(raw);
+      final cutoff = DateTime.now().millisecondsSinceEpoch - 14 * 86400000;
+      return [
+        for (final j in list is List ? list : const [])
+          if (RxSendEntry.fromJson(j) case final e? when e.at > cutoff) e
+      ];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  @override
+  Future<RxSendEntry?> forFingerprint(String fingerprint) async {
+    for (final e in await _all()) {
+      if (e.fingerprint == fingerprint) return e;
+    }
+    return null;
+  }
+
+  @override
+  Future<List<RxSendEntry>> forPatient(String patientId) async =>
+      (await _all()).where((e) => e.patientId == patientId).toList()
+        ..sort((a, b) => b.at.compareTo(a.at));
+
+  @override
+  Future<void> save(RxSendEntry entry) async {
+    try {
+      final all = (await _all()).where((e) => e.fingerprint != entry.fingerprint).toList()
+        ..add(entry)
+        ..sort((a, b) => b.at.compareTo(a.at));
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_key, jsonEncode([for (final e in all.take(30)) e.toJson()]));
+    } catch (_) {
+      // The gate's idempotency keys still prevent a second prescription.
+    }
+  }
+}
+
+/// How a send ended, as far as anyone knows.
+enum RxSendResult {
+  /// Astra ran the workflow on the confirmed prescription (now or earlier).
+  sent,
+
+  /// No answer in time, or still running: being checked, never "sent".
+  checking,
+
+  /// The gate couldn't tell whether the last send finished; sending again
+  /// may make a second order and reminders, so only on the doctor's say.
+  unknown,
+}
+
+class RxSendOutcome {
+  final RxSendResult result;
+  final String prescriptionId;
+  final Map<String, dynamic>? delivery;
+  final bool duplicate;
+
+  const RxSendOutcome(this.result, this.prescriptionId,
+      {this.delivery, this.duplicate = false});
+}
 
 /// Creates the prescription in Astra, then runs the workflow on the id Astra
-/// returned. Keeps that id, so a retry after a failed workflow call reuses
-/// it instead of creating a second prescription. If the doctor changes the
-/// prescription before retrying, a new one is created for the new content.
+/// returned, only for the content the doctor confirmed. Keeps that id (and
+/// the phone's send log keeps it across restarts), so a retry after a failed
+/// or timed-out call reuses it instead of creating a second prescription.
+/// The gate makes both calls idempotent with the keys sent. If the doctor
+/// changes the prescription, its fingerprint changes: a new confirmation and
+/// a new prescription.
 class PrescriptionSubmitter {
   PrescriptionSubmitter({
     required this.create,
     required this.execute,
     String? existingPrescriptionId,
-  }) : _prescriptionId =
+    RxSendLog? log,
+  })  : _prescriptionId =
             isAstraPrescriptionId(existingPrescriptionId) ? existingPrescriptionId!.trim() : null,
-       _existing = isAstraPrescriptionId(existingPrescriptionId);
+        _existing = isAstraPrescriptionId(existingPrescriptionId),
+        log = log ?? MemoryRxSendLog();
 
   final AstraCall create;
   final AstraCall execute;
+  final RxSendLog log;
 
   String? _prescriptionId;
   String? _createdFor;
   final bool _existing;
+  bool _busy = false;
 
   /// The Astra prescription id in use, once there is one.
   String? get prescriptionId => _prescriptionId;
 
-  Future<Map<String, dynamic>> submit({
+  /// A send is in flight (a second tap does nothing).
+  bool get busy => _busy;
+
+  Future<RxSendOutcome> submit({
     required Map<String, dynamic> createBody,
     required Map<String, dynamic> workflowBody,
+    required String? confirmedFingerprint,
+    bool resend = false,
   }) async {
-    final fingerprint = jsonEncode(createBody);
-    String? id = _prescriptionId;
-    if (id == null || (!_existing && _createdFor != fingerprint)) {
-      final response = await create(createBody);
-      id = createdPrescriptionId(response);
-      if (id == null) {
-        throw AstraApiException(
-            'Astra did not return a prescription id. Please try again.', null);
-      }
-      _prescriptionId = id;
-      _createdFor = fingerprint;
+    final fingerprint = prescriptionFingerprint(createBody);
+    if (confirmedFingerprint != fingerprint) throw PrescriptionNotConfirmed();
+    if (_busy) {
+      throw AstraApiException('This prescription is already being sent.', 409);
     }
-    return execute({...workflowBody, 'prescription_id': id});
+    _busy = true;
+    try {
+      String? id = _prescriptionId;
+      if (id == null || (!_existing && _createdFor != fingerprint)) {
+        id = (await log.forFingerprint(fingerprint))?.prescriptionId;
+        if (id == null) {
+          final response = await create(createBody, createIdempotencyKey(fingerprint));
+          id = createdPrescriptionId(response);
+          if (id == null) {
+            throw AstraApiException(
+                'Astra did not return a prescription id. Please try again.', null);
+          }
+        }
+        _prescriptionId = id;
+        _createdFor = fingerprint;
+      }
+      final entry = RxSendEntry(
+          fingerprint: fingerprint,
+          prescriptionId: id,
+          patientId: '${createBody['patient_id'] ?? ''}',
+          patientName: '${createBody['patient_name'] ?? ''}',
+          at: DateTime.now().millisecondsSinceEpoch,
+          state: 'sending');
+      await log.save(entry);
+      try {
+        final answer = await execute({
+          ...workflowBody,
+          'prescription_id': id,
+          'confirmation': {'confirm': resend ? 'resend' : 'send', 'fingerprint': fingerprint},
+        }, executeIdempotencyKey(id, fingerprint));
+        await log.save(entry.copyWith(state: 'sent'));
+        final delivery = answer['delivery'];
+        return RxSendOutcome(RxSendResult.sent, id,
+            delivery: delivery is Map ? Map<String, dynamic>.from(delivery) : null,
+            duplicate: answer['duplicate'] == true);
+      } on AstraApiException catch (e) {
+        final kind = rxSendFailureKind(e);
+        if (kind == RxSendResult.checking || kind == RxSendResult.unknown) {
+          await log.save(entry.copyWith(state: 'checking'));
+          return RxSendOutcome(kind!, id);
+        }
+        await log.save(entry.copyWith(state: 'failed'));
+        rethrow;
+      }
+    } finally {
+      _busy = false;
+    }
   }
+}
+
+/// A timeout or "still running" is being checked; the gate's "couldn't
+/// confirm whether it finished" is unknown; anything else is a failure.
+RxSendResult? rxSendFailureKind(AstraApiException e) {
+  final m = e.message.toLowerCase();
+  if (m.contains("couldn't confirm whether") || m.contains('could not confirm whether')) {
+    return RxSendResult.unknown;
+  }
+  if (e.statusCode == 504 ||
+      (e.statusCode == 409 && (m.contains('being sent') || m.contains('still being created'))) ||
+      (e.statusCode == null && (m.contains('timeout') || m.contains('timed out')))) {
+    return RxSendResult.checking;
+  }
+  return null;
 }
 
 /// What to tell the doctor when sending a prescription fails.

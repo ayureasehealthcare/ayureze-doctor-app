@@ -283,12 +283,16 @@ class AstraApiService {
   // PRESCRIPTION ENDPOINTS
   // ============================================================
 
-  /// Create a new prescription
-  Future<Map<String, dynamic>> createPrescription(
-      Map<String, dynamic> data) async {
+  /// Create a new prescription. With [idempotencyKey] the gate answers a
+  /// repeat with the same prescription instead of creating another.
+  Future<Map<String, dynamic>> createPrescription(Map<String, dynamic> data,
+      {String? idempotencyKey}) async {
     try {
-      final response =
-          await _dio.post(Apis.astra_create_prescription, data: data);
+      final response = await _dio.post(Apis.astra_create_prescription,
+          data: data,
+          options: idempotencyKey == null
+              ? null
+              : Options(headers: {'Idempotency-Key': idempotencyKey}));
       return response.data;
     } catch (e) {
       throw _handleError(e);
@@ -423,11 +427,44 @@ class AstraApiService {
   // ============================================================
 
   /// Execute unified prescription workflow (Save, PDF, WhatsApp, Cart, Reminders)
+  /// The gate runs it only with the doctor's confirmation in [data] and an
+  /// [idempotencyKey] per confirmed version.
   Future<Map<String, dynamic>> executePrescriptionWorkflow(
-      Map<String, dynamic> data) async {
+      Map<String, dynamic> data,
+      {String? idempotencyKey}) async {
     try {
-      final response = await _dio.post(Apis.astra_execute_workflow, data: data);
+      final response = await _dio.post(Apis.astra_execute_workflow,
+          data: data,
+          options: idempotencyKey == null
+              ? null
+              : Options(headers: {'Idempotency-Key': idempotencyKey}));
       return response.data;
+    } catch (e) {
+      throw _handleError(e);
+    }
+  }
+
+  /// What really happened to a confirmed prescription (the gate's record):
+  /// workflow, PDF queued, WhatsApp, the patient's app.
+  Future<Map<String, dynamic>> getPrescriptionDelivery(
+      String prescriptionId) async {
+    try {
+      final response = await _dio.get(
+          'api/v1/doctor/prescriptions/${Uri.encodeComponent(prescriptionId)}');
+      return Map<String, dynamic>.from(response.data as Map);
+    } catch (e) {
+      throw _handleError(e);
+    }
+  }
+
+  /// Try WhatsApp again after it failed (the doctor tapped retry).
+  Future<Map<String, dynamic>> retryPrescriptionWhatsApp(
+      String prescriptionId) async {
+    try {
+      final response = await _dio.post(
+          'api/v1/doctor/prescriptions/${Uri.encodeComponent(prescriptionId)}/whatsapp',
+          data: {'confirm': 'resend'});
+      return Map<String, dynamic>.from(response.data as Map);
     } catch (e) {
       throw _handleError(e);
     }

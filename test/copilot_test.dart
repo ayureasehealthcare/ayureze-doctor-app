@@ -152,12 +152,12 @@ void main() {
     expect(ash['frequency'], 'twice_daily');
     expect(ash['timing'], 'After Food');
     expect(ash['duration_days'], 30);
-    expect(prescriptionMissing(ash), isEmpty);
+    expect(prescriptionMissing(ash), ['route', 'Anupana']); // never in a draft: the doctor chooses them
     final tri = items[1];
     expect(tri['shopify_variant_id'], 222);
     expect(tri['dosage'], '');
     expect(tri['duration_days'], isNull);
-    expect(prescriptionMissing(tri), ['dose', 'how often', 'duration', 'before/after food']);
+    expect(prescriptionMissing(tri), ['dose', 'how often', 'duration', 'before/after food', 'route', 'Anupana']);
   });
 
   test('the service asks the gate as the doctor and shows its refusals', () async {
@@ -315,7 +315,8 @@ void main() {
     await tester.pump();
     expect(find.text('Sandhigata Vata.'), findsOneWidget); // the intake never overwrites it
     expect(find.text('AyurEze Ashwagandha Capsules 60'), findsOneWidget);
-    expect(find.text('Needed: dose, how often, duration, before/after food'), findsOneWidget);
+    expect(find.text('Needed: dose, how often, duration, before/after food, route, Anupana'), findsOneWidget);
+    expect(find.byKey(const Key('rx-ai-row-0')), findsOneWidget); // dictated rows are labelled AI drafts
   });
 
   group('medicine check', () {
