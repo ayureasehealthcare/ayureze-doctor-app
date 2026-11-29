@@ -8,8 +8,6 @@ import 'package:doctro/constant/color_constant.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/constant/preferences.dart';
 import 'package:doctro/localization/localization_constant.dart';
-import 'package:doctro/model/EducationCertificate.dart';
-import 'package:doctro/model/EducationModel.dart';
 import 'package:doctro/model/Treatment.dart';
 import 'package:doctro/model/UpdateProfile.dart';
 import 'package:doctro/model/categories.dart';
@@ -36,6 +34,8 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:doctro/helpers/doctor_education.dart';
+import 'package:doctro/helpers/doctor_certificate.dart';
+import 'package:doctro/helpers/profile_rows.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({Key? key}) : super(key: key);
@@ -55,8 +55,12 @@ class _ProfileScreen extends State<ProfileScreen> {
   Future? doctorLoader;
 
   //Add List Data
-  List<EducationModel> educationList = [];
-  List<EducationCertificate> certificateList = [];
+  // Server values as loaded and the editor columns built from them, so an
+  // unchanged field is saved back exactly as it came.
+  String? _loadedEducationRaw;
+  List<String>? _loadedEducationColumns;
+  String? _loadedCertificateRaw;
+  List<String>? _loadedCertificateColumns;
 
   bool oldPassword = false;
 
@@ -1940,37 +1944,6 @@ class _ProfileScreen extends State<ProfileScreen> {
                         .toString());
               }
             } else if (_currentStep == 1 && _step2.currentState!.validate()) {
-              List<String> degree = [];
-              List<String> college = [];
-              List<String> year = [];
-              List<String> certificate = [];
-              List<String> certificateYear = [];
-
-              degree = _pDegree.text.toString().split(",");
-              college = _pCollege.text.toString().split(',');
-              year = _pCollegeYear.text.toString().split(',');
-              certificate = _pCertificate.text.toString().split(',');
-              certificateYear = _pCertificateYear.text.toString().split(',');
-
-              educationList.clear();
-              certificateList.clear();
-
-              for (int i = 0; i < degree.length; i++) {
-                EducationModel education = new EducationModel();
-                education.degree = degree[i];
-                education.college = college[i];
-                education.year = year[i];
-                educationList.add(education);
-              }
-
-              for (int i = 0; i < certificate.length; i++) {
-                EducationCertificate certificateData =
-                    new EducationCertificate();
-                certificateData.certificate = certificate[i];
-                certificateData.certificateYear = certificateYear[i];
-                certificateList.add(certificateData);
-              }
-
               continued();
             } else {
               if (_currentStep == 2 && _formkey.currentState!.validate()) {
@@ -1984,8 +1957,16 @@ class _ProfileScreen extends State<ProfileScreen> {
   }
 
   Future<BaseModel<UpdateProfile>> updateProfile() async {
-    var eEducationList = JsonEncoder().convert(educationList);
-    var cCertificateList = JsonEncoder().convert(certificateList);
+    final eEducationList = columnsForSave(
+        [_pDegree.text, _pCollege.text, _pCollegeYear.text],
+        _loadedEducationColumns,
+        _loadedEducationRaw,
+        educationKeys);
+    final cCertificateList = columnsForSave(
+        [_pCertificate.text, _pCertificateYear.text],
+        _loadedCertificateColumns,
+        _loadedCertificateRaw,
+        certificateKeys);
 
     //pass date formate
     if (_selectedDate != null) {
@@ -2061,61 +2042,27 @@ class _ProfileScreen extends State<ProfileScreen> {
       response =
           await RestClient(await RetroApi().dioData(context)).doctorProfile();
 
-      var convertDegree;
-      var eduCertificate;
-      if (response.data!.education != null) {
-        convertDegree = parseEducation(response.data!.education);
-      }
-
-      if (response.data!.certificate != null) {
-        eduCertificate = json.decode(response.data!.certificate!);
-      }
       _pName.text = response.data!.name!;
       showFormat = response.data!.dob;
 
       _genderSelect = response.data!.gender!;
 
-      if (convertDegree != null) {
-        for (int i = 0; i < convertDegree.length; i++) {
-          if (_pDegree.text.length == 0) {
-            _pDegree.text = _pDegree.text + convertDegree[i]['degree'];
-          } else {
-            _pDegree.text = _pDegree.text + ',' + convertDegree[i]['degree'];
-          }
-          if (_pCollege.text.length == 0) {
-            _pCollege.text = _pCollege.text + convertDegree[i]['college'];
-          } else {
-            _pCollege.text = _pCollege.text + ',' + convertDegree[i]['college'];
-          }
-          if (_pCollegeYear.text.length == 0) {
-            _pCollegeYear.text = _pCollegeYear.text + convertDegree[i]['year'];
-          } else {
-            _pCollegeYear.text =
-                _pCollegeYear.text + ',' + convertDegree[i]['year'];
-          }
-        }
-      }
+      // Either shape (JSON list, plain text or URL, empty, malformed)
+      // loads without throwing.
+      _loadedEducationRaw = response.data!.education;
+      final educationColumns =
+          rowsToColumns(parseEducation(_loadedEducationRaw), educationKeys);
+      _loadedEducationColumns = educationColumns;
+      _pDegree.text = educationColumns[0];
+      _pCollege.text = educationColumns[1];
+      _pCollegeYear.text = educationColumns[2];
 
-      if (eduCertificate != null) {
-        for (int i = 0; i < eduCertificate.length; i++) {
-          if (_pCertificate.text.length == 0) {
-            _pCertificate.text =
-                _pCertificate.text + eduCertificate[i]['certificate'];
-          } else {
-            _pCertificate.text =
-                _pCertificate.text + ',' + eduCertificate[i]['certificate'];
-          }
-
-          if (_pCertificateYear.text.length == 0) {
-            _pCertificateYear.text =
-                _pCertificateYear.text + eduCertificate[i]['certificate_year'];
-          } else {
-            _pCertificateYear.text = _pCertificateYear.text +
-                ',' +
-                eduCertificate[i]['certificate_year'];
-          }
-        }
-      }
+      _loadedCertificateRaw = response.data!.certificate;
+      final certificateColumns = rowsToColumns(
+          parseCertificates(_loadedCertificateRaw), certificateKeys);
+      _loadedCertificateColumns = certificateColumns;
+      _pCertificate.text = certificateColumns[0];
+      _pCertificateYear.text = certificateColumns[1];
 
       if (response.data!.experience != null) {
         _pExperience.text = response.data!.experience!;

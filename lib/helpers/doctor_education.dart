@@ -1,13 +1,18 @@
 import 'dart:convert';
 
+import 'package:doctro/helpers/profile_rows.dart';
+
 /// The doctor profile `education` field is a plain string on the server.
 /// The Profile editor stores a JSON-encoded list of
 /// `{"degree", "college", "year"}` maps in it; older sign-ups stored free
 /// text such as "BAMS, MD". These helpers read either shape, show it as
 /// readable text and write it back in the shape it came in.
 
+/// Keys of one education entry, in the Profile editor's column order.
+const educationKeys = ['degree', 'college', 'year'];
+
 /// Whether [raw] holds the JSON list shape (as written by the Profile editor).
-bool isEducationJsonList(String? raw) => _decodeList(raw) != null;
+bool isEducationJsonList(String? raw) => isJsonList(raw);
 
 /// Parses [raw] into entries with string `degree`, `college` and `year`.
 ///
@@ -15,28 +20,8 @@ bool isEducationJsonList(String? raw) => _decodeList(raw) != null;
 /// skipped; non-string values become strings). Any other non-empty value,
 /// including malformed JSON, is kept as one entry whose `degree` is the
 /// trimmed text, so nothing the doctor typed is lost. Empty gives `[]`.
-List<Map<String, String>> parseEducation(String? raw) {
-  final text = (raw ?? '').trim();
-  if (text.isEmpty) return [];
-  final list = _decodeList(text);
-  if (list == null) {
-    return [
-      {'degree': text, 'college': '', 'year': ''}
-    ];
-  }
-  final entries = <Map<String, String>>[];
-  for (final item in list) {
-    if (item is! Map) continue;
-    final entry = {
-      'degree': _str(item['degree']),
-      'college': _str(item['college']),
-      'year': _str(item['year']),
-    };
-    if (entry.values.every((v) => v.isEmpty)) continue;
-    entries.add(entry);
-  }
-  return entries;
-}
+List<Map<String, String>> parseEducation(String? raw) =>
+    parseJsonRows(raw, educationKeys);
 
 /// Readable text for [raw], e.g. "BAMS, Govt Ayurveda College (2010)";
 /// several entries are joined with "; ".
@@ -89,16 +74,3 @@ String _formatEntry(Map<String, String> e) {
   if (year.isEmpty) return head;
   return head.isEmpty ? year : '$head ($year)';
 }
-
-List<dynamic>? _decodeList(String? raw) {
-  final text = (raw ?? '').trim();
-  if (!text.startsWith('[')) return null;
-  try {
-    final decoded = jsonDecode(text);
-    return decoded is List ? decoded : null;
-  } on FormatException {
-    return null;
-  }
-}
-
-String _str(dynamic v) => v == null ? '' : v.toString().trim();

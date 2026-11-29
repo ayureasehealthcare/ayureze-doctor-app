@@ -22,6 +22,8 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:doctro/helpers/doctor_education.dart';
+import 'package:doctro/helpers/doctor_certificate.dart';
+import 'package:doctro/helpers/profile_rows.dart';
 
 class ChangeLanguage extends StatefulWidget {
   const ChangeLanguage({Key? key}) : super(key: key);
@@ -38,6 +40,7 @@ class _ChangeLanguageState extends State<ChangeLanguage> {
   // Server value of `education` as loaded; this screen does not edit it,
   // so it is sent back unchanged.
   String? _educationRaw;
+  String? _certificateRaw;
   var eduCertificate;
 
   final TextEditingController _pDegree = TextEditingController();
@@ -262,8 +265,9 @@ class _ChangeLanguageState extends State<ChangeLanguage> {
           convertDegree = parseEducation(response.data!.education);
         }
 
+        _certificateRaw = response.data!.certificate;
         if (response.data!.certificate != null) {
-          eduCertificate = json.decode(response.data!.certificate!);
+          eduCertificate = parseCertificates(response.data!.certificate);
         }
 
         _pName.text = response.data!.name!;
@@ -274,33 +278,16 @@ class _ChangeLanguageState extends State<ChangeLanguage> {
 
         _genderSelect = response.data!.gender!;
 
-        if (convertDegree != null) {
-          for (int i = 0; i < convertDegree.length; i++) {
-            _pDegree.text = _pDegree.text.length == 0
-                ? _pDegree.text + convertDegree[i]['degree']
-                : _pDegree.text + ',' + convertDegree[i]['degree'];
-            _pCollege.text = _pCollege.text.length == 0
-                ? _pCollege.text + convertDegree[i]['college']
-                : _pCollege.text + ',' + convertDegree[i]['college'];
-            _pCollegeYear.text = _pCollegeYear.text.length == 0
-                ? _pCollegeYear.text + convertDegree[i]['year']
-                : _pCollegeYear.text + ',' + convertDegree[i]['year'];
-          }
-        }
+        final educationColumns =
+            rowsToColumns(parseEducation(_educationRaw), educationKeys);
+        _pDegree.text = educationColumns[0];
+        _pCollege.text = educationColumns[1];
+        _pCollegeYear.text = educationColumns[2];
 
-        if (eduCertificate != null) {
-          for (int i = 0; i < eduCertificate.length; i++) {
-            _pCertificate.text = _pCertificate.text.length == 0
-                ? _pCertificate.text + eduCertificate[i]['certificate']
-                : _pCertificate.text + ',' + eduCertificate[i]['certificate'];
-
-            _pCertificateYear.text = _pCertificateYear.text.length == 0
-                ? _pCertificateYear.text + eduCertificate[i]['certificate_year']
-                : _pCertificateYear.text +
-                    ',' +
-                    eduCertificate[i]['certificate_year'];
-          }
-        }
+        final certificateColumns =
+            rowsToColumns(parseCertificates(_certificateRaw), certificateKeys);
+        _pCertificate.text = certificateColumns[0];
+        _pCertificateYear.text = certificateColumns[1];
 
         _pExperience.text = response.data!.experience!;
         _pAppointmentFees.text = response.data!.appointmentFees!;
@@ -332,8 +319,9 @@ class _ChangeLanguageState extends State<ChangeLanguage> {
       "gender": _genderSelect,
       "education": _educationRaw ??
           (convertDegree != null ? json.encode(convertDegree) : _pDegree.text),
-      "certificate":
-          eduCertificate != null ? json.encode(eduCertificate) : null,
+      // Not edited here: sent back exactly as loaded.
+      "certificate": _certificateRaw ??
+          (eduCertificate != null ? json.encode(eduCertificate) : null),
       "video_appointment_fees": videoAppointmentFees,
       "experience": _pExperience.text,
       "appointment_fees": _pAppointmentFees.text,
