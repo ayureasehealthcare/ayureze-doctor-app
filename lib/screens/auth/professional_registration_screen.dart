@@ -16,6 +16,7 @@ import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/model/register.dart';
 import 'package:doctro/screens/auth/doctor_registration.dart';
 import 'package:doctro/helpers/doctor_identity.dart';
+import 'package:doctro/helpers/doctor_education.dart';
 import 'package:intl/intl.dart';
 
 class ProfessionalRegistrationScreen extends StatefulWidget {
@@ -40,6 +41,8 @@ class _ProfessionalRegistrationScreenState
   final TextEditingController _dobController = TextEditingController();
   final TextEditingController _licenseController = TextEditingController();
   final TextEditingController _educationController = TextEditingController();
+  // Server value of `education` as loaded, so saving keeps its shape.
+  String? _loadedEducationRaw;
   final TextEditingController _experienceController = TextEditingController();
   final TextEditingController _feesController = TextEditingController();
   final TextEditingController _videoFeesController = TextEditingController();
@@ -141,7 +144,8 @@ class _ProfessionalRegistrationScreenState
                   (data.hospitalId ?? "").trim().isNotEmpty
               ? data.hospitalId!.trim()
               : (savedLicence == 'N_A' ? "" : savedLicence);
-          _educationController.text = data.education ?? "";
+          _loadedEducationRaw = data.education;
+          _educationController.text = formatEducation(data.education);
           _experienceController.text = data.experience ?? "";
           _feesController.text = data.appointmentFees ?? "";
           _videoFeesController.text = data.videoAppointmentFees ?? "";
@@ -228,7 +232,8 @@ class _ProfessionalRegistrationScreenState
       "category_id": safeCategoryId,
       "treatment": safeTreatmentId.toString(),
       "category": safeCategoryId.toString(),
-      "education": _educationController.text,
+      "education":
+          educationForSave(_educationController.text, _loadedEducationRaw),
       "experience": _experienceController.text,
       "appointment_fees": _feesController.text,
       "clinic_fee": _feesController.text, // User recommended field

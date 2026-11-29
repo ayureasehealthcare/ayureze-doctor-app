@@ -35,6 +35,7 @@ import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import 'package:doctro/helpers/doctor_education.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({Key? key}) : super(key: key);
@@ -2063,7 +2064,7 @@ class _ProfileScreen extends State<ProfileScreen> {
       var convertDegree;
       var eduCertificate;
       if (response.data!.education != null) {
-        convertDegree = json.decode(response.data!.education!);
+        convertDegree = parseEducation(response.data!.education);
       }
 
       if (response.data!.certificate != null) {

@@ -21,6 +21,7 @@ import 'package:doctro/main.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import 'package:doctro/helpers/doctor_education.dart';
 
 class ChangeLanguage extends StatefulWidget {
   const ChangeLanguage({Key? key}) : super(key: key);
@@ -34,6 +35,9 @@ class _ChangeLanguageState extends State<ChangeLanguage> {
   String? name;
 
   var convertDegree;
+  // Server value of `education` as loaded; this screen does not edit it,
+  // so it is sent back unchanged.
+  String? _educationRaw;
   var eduCertificate;
 
   final TextEditingController _pDegree = TextEditingController();
@@ -253,8 +257,9 @@ class _ChangeLanguageState extends State<ChangeLanguage> {
       response =
           await RestClient(await RetroApi().dioData(context)).doctorProfile();
       setState(() {
+        _educationRaw = response.data!.education;
         if (response.data!.education != null) {
-          convertDegree = json.decode(response.data!.education!);
+          convertDegree = parseEducation(response.data!.education);
         }
 
         if (response.data!.certificate != null) {
@@ -325,8 +330,8 @@ class _ChangeLanguageState extends State<ChangeLanguage> {
       "name": _pName.text,
       "dob": _pDob.text,
       "gender": _genderSelect,
-      "education":
-          convertDegree != null ? json.encode(convertDegree) : _pDegree.text,
+      "education": _educationRaw ??
+          (convertDegree != null ? json.encode(convertDegree) : _pDegree.text),
       "certificate":
           eduCertificate != null ? json.encode(eduCertificate) : null,
       "video_appointment_fees": videoAppointmentFees,
