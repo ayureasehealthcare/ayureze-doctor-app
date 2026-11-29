@@ -300,7 +300,7 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
     return Scaffold(
       appBar: AppBar(
           title: Text('${t(AyurvedaStrings.title)}: ${widget.patientName}',
-              maxLines: 2,
+              maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Clay.heading(20))),
       body: _busy && v == null
@@ -331,6 +331,11 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        // The name again here: the app bar shortens it on big text.
+        Text(
+            '${widget.patientName}${widget.appointmentId != null ? ' · ${t(AyurvedaStrings.visit)} ${widget.appointmentId}' : ''}',
+            style: Clay.heading(19)),
+        const SizedBox(height: 8),
         Text(t(AyurvedaStrings.modality),
             style: Clay.text(15, weight: FontWeight.w700, color: Clay.deep)),
         const SizedBox(height: 8),
