@@ -1,3 +1,6 @@
+import 'package:doctro/localization/localization_constant.dart';
+import 'package:doctro/constant/copilot_strings.dart';
+import 'package:doctro/constant/screen_strings.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
@@ -194,14 +197,13 @@ class _ProfessionalRegistrationScreenState
     if (!_formKey.currentState!.validate() ||
         _licenseController.text.isEmpty ||
         _videoFeesController.text.isEmpty) {
-      OslerToast.warning(context, "Please fill all required fields");
+      OslerToast.warning(context, _t(ScreenStrings.rgFillAll));
       return;
     }
 
     if ((_certificateImage == null && _existingCertificateUrl == null) ||
         (_idProofImage == null && _existingIdProofUrl == null)) {
-      OslerToast.warning(
-          context, "Both Medical Certificate and ID Proof are required");
+      OslerToast.warning(context, _t(ScreenStrings.rgBothDocs));
       return;
     }
 
@@ -216,8 +218,7 @@ class _ProfessionalRegistrationScreenState
 
     final parsedDob = _parseDobFlexible(_dobController.text);
     if (_dobController.text.isNotEmpty && parsedDob == null) {
-      OslerToast.warning(
-          context, "DOB must be in dd-MM-yyyy or yyyy-MM-dd format");
+      OslerToast.warning(context, _t(ScreenStrings.rgDob));
       return;
     }
 
@@ -341,7 +342,7 @@ class _ProfessionalRegistrationScreenState
           (route) => false,
         );
       } else {
-        OslerToast.error(context, response.msg ?? "Registration failed");
+        OslerToast.error(context, response.msg ?? _t(ScreenStrings.rgFailed));
       }
     } catch (e, stack) {
       if (e is DioException) {
@@ -349,7 +350,7 @@ class _ProfessionalRegistrationScreenState
         debugPrint("Registration Error Status: ${e.response?.statusCode}");
         debugPrint("Registration Error Response: ${e.response?.data}");
 
-        String errorMsg = "Registration failed";
+        String errorMsg = _t(ScreenStrings.rgFailed);
         if (e.response?.data is Map) {
           errorMsg = e.response?.data['msg'] ??
               e.response?.data['message'] ??
@@ -359,7 +360,8 @@ class _ProfessionalRegistrationScreenState
       } else {
         debugPrint("Non-Dio Error during registration: $e");
         debugPrint("Stacktrace: $stack");
-        OslerToast.error(context, "An unexpected error occurred: $e");
+        OslerToast.error(context,
+            CopilotStrings.fill(_t(ScreenStrings.rgUnexpected), {'error': e}));
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -416,10 +418,11 @@ class _ProfessionalRegistrationScreenState
           .updateProfile(body);
 
       if (response.success == true) {
-        OslerToast.success(context, "Clinical Profile Updated");
+        OslerToast.success(context, _t(ScreenStrings.rgUpdated));
         Navigator.pop(context);
       } else {
-        OslerToast.error(context, response.msg ?? "Update failed");
+        OslerToast.error(
+            context, response.msg ?? _t(ScreenStrings.rgUpdateFailed));
       }
     } catch (e, stack) {
       if (e is DioException) {
@@ -427,7 +430,7 @@ class _ProfessionalRegistrationScreenState
         debugPrint("Update Error Status: ${e.response?.statusCode}");
         debugPrint("Update Error Response: ${e.response?.data}");
 
-        String errorMsg = "Profile update failed";
+        String errorMsg = _t(ScreenStrings.rgProfileFailed);
         if (e.response?.data is Map) {
           errorMsg = e.response?.data['msg'] ??
               e.response?.data['message'] ??
@@ -437,7 +440,8 @@ class _ProfessionalRegistrationScreenState
       } else {
         debugPrint("Non-Dio Error during update: $e");
         debugPrint("Stacktrace: $stack");
-        OslerToast.error(context, "An error occurred: $e");
+        OslerToast.error(context,
+            CopilotStrings.fill(_t(ScreenStrings.rgError), {'error': e}));
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -448,7 +452,7 @@ class _ProfessionalRegistrationScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Clinical Profile"),
+        title: Text(_t(ScreenStrings.rgTitle)),
         leading: IconButton(
             icon: Icon(Icons.arrow_back_ios_new_rounded,
                 color: AyurezeTheme.textPrimary, size: 20),
@@ -466,18 +470,18 @@ class _ProfessionalRegistrationScreenState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _buildSectionHeader(
-                        "Personal Information", Icons.person_rounded),
+                        _t(ScreenStrings.rgPersonal), Icons.person_rounded),
                     const SizedBox(height: 15),
                     widget.personalData != null
                         ? _buildPersonalSummaryCard()
                         : Column(
                             children: [
-                              _buildTextField("Full Name", _nameController,
-                                  Icons.badge_rounded),
-                              _buildTextField("Email Address", _emailController,
-                                  Icons.email_rounded),
-                              _buildTextField("Phone Number", _phoneController,
-                                  AppIcons.phone,
+                              _buildTextField(_t(ScreenStrings.rgFullName),
+                                  _nameController, Icons.badge_rounded),
+                              _buildTextField(_t(ScreenStrings.rgEmail),
+                                  _emailController, Icons.email_rounded),
+                              _buildTextField(_t(ScreenStrings.rgPhone),
+                                  _phoneController, AppIcons.phone,
                                   isNumber: true),
                               Row(
                                 children: [
@@ -486,7 +490,7 @@ class _ProfessionalRegistrationScreenState
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        _buildLabel("Gender"),
+                                        _buildLabel(_t(ScreenStrings.rgGender)),
                                         _buildGenericDropdown(
                                             _genders,
                                             (val) => setState(
@@ -497,8 +501,10 @@ class _ProfessionalRegistrationScreenState
                                   ),
                                   const SizedBox(width: 15),
                                   Expanded(
-                                      child: _buildTextField("Date of Birth",
-                                          _dobController, Icons.cake_rounded,
+                                      child: _buildTextField(
+                                          _t(ScreenStrings.rgDobLabel),
+                                          _dobController,
+                                          Icons.cake_rounded,
                                           isReadOnly: true,
                                           onTap: () => _selectDate(context))),
                                 ],
@@ -508,65 +514,65 @@ class _ProfessionalRegistrationScreenState
                     const SizedBox(height: 10),
                     const SizedBox(height: 35),
                     _buildSectionHeader(
-                        "Professional Credentials", Icons.badge_rounded),
+                        _t(ScreenStrings.rgCredentials), Icons.badge_rounded),
                     const SizedBox(height: 15),
-                    _buildTextField("Medical Registration / License Number",
+                    _buildTextField(_t(ScreenStrings.rgLicence),
                         _licenseController, Icons.verified_user_rounded),
-                    _buildTextField("Medical Education (e.g. BAMS, MD)",
+                    _buildTextField(_t(ScreenStrings.rgEducation),
                         _educationController, Icons.school_rounded),
-                    _buildTextField("Years of Experience",
+                    _buildTextField(_t(ScreenStrings.rgExperience),
                         _experienceController, Icons.history_rounded,
                         isNumber: true),
                     const SizedBox(height: 35),
-                    _buildSectionHeader("Consultation Rates",
+                    _buildSectionHeader(_t(ScreenStrings.rgRates),
                         Icons.account_balance_wallet_rounded),
                     const SizedBox(height: 15),
                     Row(
                       children: [
                         Expanded(
-                            child: _buildTextField("Audio call fee (₹)",
+                            child: _buildTextField(_t(ScreenStrings.rgAudioFee),
                                 _feesController, Icons.phone_android_rounded,
                                 isNumber: true)),
                         const SizedBox(width: 15),
                         Expanded(
-                            child: _buildTextField("Video call fee (₹)",
+                            child: _buildTextField(_t(ScreenStrings.rgVideoFee),
                                 _videoFeesController, Icons.videocam_rounded,
                                 isNumber: true)),
                       ],
                     ),
                     const SizedBox(height: 10),
-                    _buildLabel("Revenue Model"),
+                    _buildLabel(_t(ScreenStrings.rgRevenue)),
                     _buildGenericDropdown(
                         _revenueModels,
                         (val) => setState(() => _selectedRevenueModel = val),
                         _selectedRevenueModel),
                     const SizedBox(height: 35),
-                    _buildSectionHeader(
-                        "Practice Details", Icons.description_rounded),
+                    _buildSectionHeader(_t(ScreenStrings.rgPractice),
+                        Icons.description_rounded),
                     const SizedBox(height: 15),
-                    _buildTextField("Languages Spoken (e.g. English, Hindi)",
+                    _buildTextField(_t(ScreenStrings.rgLanguages),
                         _languageController, Icons.translate_rounded),
-                    _buildTextField("Professional Bio / Description",
-                        _descController, Icons.article_rounded,
+                    _buildTextField(_t(ScreenStrings.rgBio), _descController,
+                        Icons.article_rounded,
                         maxLines: 3),
                     const SizedBox(height: 35),
                     _buildSectionHeader(
-                        "Verification Documents", Icons.cloud_upload_rounded),
+                        _t(ScreenStrings.rgDocs), Icons.cloud_upload_rounded),
                     const SizedBox(height: 15),
-                    _buildLabel("Medical Degree / Certificate"),
+                    _buildLabel(_t(ScreenStrings.rgCertificate)),
                     _buildUploadBox(
                       onTap: () => _pickImage(true),
                       file: _certificateImage,
                       url: _existingCertificateUrl,
-                      placeholder: "Upload Medical Certificate",
+                      placeholder: _t(ScreenStrings.rgUploadCertificate),
                     ),
                     const SizedBox(height: 25),
-                    _buildLabel("Identification Proof (Aadhar / PAN / DL)"),
+                    _buildLabel(_t(ScreenStrings.rgIdProof)),
                     _buildUploadBox(
                       onTap: () => _pickImage(false),
                       file: _idProofImage,
                       url: _existingIdProofUrl,
-                      placeholder: "Upload ID Proof",
+                      placeholder: _t(ScreenStrings.rgUploadId),
                     ),
                     const SizedBox(height: 45),
                     SizedBox(
@@ -574,8 +580,8 @@ class _ProfessionalRegistrationScreenState
                       height: 58,
                       child: OslerButton(
                         text: widget.personalData != null
-                            ? "Complete Registration"
-                            : "Save Profile Details",
+                            ? _t(ScreenStrings.rgComplete)
+                            : _t(ScreenStrings.rgSave),
                         onPressed: _submitData,
                       ),
                     ),
@@ -632,7 +638,7 @@ class _ProfessionalRegistrationScreenState
                               fontWeight: FontWeight.w600,
                               fontSize: 13)),
                       const SizedBox(height: 4),
-                      Text("Tap to select image/PDF",
+                      Text(_t(ScreenStrings.rgTapToSelect),
                           style: TextStyle(
                               color: AyurezeTheme.textSecondary, fontSize: 10)),
                     ],
@@ -654,6 +660,20 @@ class _ProfessionalRegistrationScreenState
       ],
     );
   }
+
+  String _t(String key) => ScreenStrings.of(context)(key);
+
+  /// The label of a dropdown value; the value itself ("Male",
+  /// "Commission") is what the server gets.
+  String _optionLabel(String value) => switch (value.toLowerCase()) {
+        'male' ||
+        'female' ||
+        'other' =>
+          genderLabel(context, value.toLowerCase()),
+        'commission' => _t(ScreenStrings.rgCommission),
+        'subscription' => _t(ScreenStrings.rgSubscription),
+        _ => value,
+      };
 
   Widget _buildLabel(String label) {
     return Padding(
@@ -688,13 +708,13 @@ class _ProfessionalRegistrationScreenState
           isExpanded: true,
           icon: Icon(Icons.keyboard_arrow_down_rounded,
               color: AyurezeTheme.textSecondary),
-          hint: Text("Select",
+          hint: Text(_t(ScreenStrings.rgSelect),
               style:
                   TextStyle(fontSize: 14, color: AyurezeTheme.textSecondary)),
           items: items.map((item) {
             return DropdownMenuItem<String>(
               value: item,
-              child: Text(item,
+              child: Text(_optionLabel(item),
                   style: const TextStyle(
                       fontSize: 14, fontWeight: FontWeight.w500)),
             );
@@ -749,8 +769,9 @@ class _ProfessionalRegistrationScreenState
                   borderSide:
                       const BorderSide(color: AyurezeTheme.remoteRed50)),
             ),
-            validator: (value) =>
-                value == null || value.isEmpty ? "Required" : null,
+            validator: (value) => value == null || value.isEmpty
+                ? _t(ScreenStrings.rgRequired)
+                : null,
           ),
         ],
       ),
@@ -784,14 +805,21 @@ class _ProfessionalRegistrationScreenState
       ),
       child: Column(
         children: [
-          _buildSummaryRow(Icons.person_rounded, "Name", _nameController.text),
+          _buildSummaryRow(Icons.person_rounded, _t(ScreenStrings.rgName),
+              _nameController.text),
           const Divider(height: 20),
-          _buildSummaryRow(Icons.email_rounded, "Email", _emailController.text),
+          _buildSummaryRow(Icons.email_rounded, _t(ScreenStrings.rgEmailShort),
+              _emailController.text),
           const Divider(height: 20),
-          _buildSummaryRow(Icons.cake_rounded, "DOB", _dobController.text),
+          _buildSummaryRow(Icons.cake_rounded, _t(ScreenStrings.rgDobShort),
+              _dobController.text),
           const Divider(height: 20),
           _buildSummaryRow(
-              Icons.wc_rounded, "Gender", _genderSelect ?? "Not selected"),
+              Icons.wc_rounded,
+              _t(ScreenStrings.rgGender),
+              _genderSelect == null
+                  ? _t(ScreenStrings.rgNotSelected)
+                  : _optionLabel(_genderSelect!)),
         ],
       ),
     );

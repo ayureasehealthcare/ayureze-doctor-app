@@ -1,3 +1,5 @@
+import 'package:doctro/constant/copilot_strings.dart';
+import 'package:doctro/constant/screen_strings.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:record/record.dart';
@@ -30,13 +32,24 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
 
   bool _isLoading = false;
   bool _isBrainOnline = true;
-  String _brainStatusLabel = "Always Active";
+  bool _greeted = false;
+
+  String _t(String key) => ScreenStrings.of(context)(key);
 
   @override
   void initState() {
     super.initState();
-    _addInitialMessage();
     _refreshBrainStatus();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The greeting needs the app language, which initState can't read.
+    if (!_greeted) {
+      _greeted = true;
+      _addInitialMessage();
+    }
   }
 
   Future<void> _refreshBrainStatus() async {
@@ -47,13 +60,11 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
       if (!mounted) return;
       setState(() {
         _isBrainOnline = engineOnline;
-        _brainStatusLabel = engineOnline ? "Always Active" : "Brain Offline";
       });
     } catch (_) {
       if (!mounted) return;
       setState(() {
         _isBrainOnline = false;
-        _brainStatusLabel = "Brain Offline";
       });
     }
   }
@@ -68,15 +79,13 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
 
   String? _sessionId;
 
+  /// Called before the first build, so no setState.
   void _addInitialMessage() {
-    setState(() {
-      _messages.add(ChatMessage(
-        text:
-            "Hello Doctor! I'm Astra, your AI clinical assistant. How can I help you today?",
-        isMe: false,
-        time: DateTime.now(),
-      ));
-    });
+    _messages.add(ChatMessage(
+      text: _t(ScreenStrings.axHello),
+      isMe: false,
+      time: DateTime.now(),
+    ));
   }
 
   Future<void> _sendMessage({String? voicePath}) async {
@@ -132,7 +141,7 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
         if (mounted) {
           setState(() {
             _messages.add(ChatMessage(
-              text: "Processing voice recording...",
+              text: _t(ScreenStrings.axProcessingVoice),
               isMe: true,
               time: DateTime.now(),
               isSystem: true,
@@ -180,8 +189,7 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
       if (mounted) {
         setState(() {
           _messages.add(ChatMessage(
-            text: aiResponse.response ??
-                "I apologize, I couldn't process that request.",
+            text: aiResponse.response ?? _t(ScreenStrings.axNoReply),
             isMe: false,
             time: DateTime.now(),
           ));
@@ -191,17 +199,16 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
     } catch (e) {
       final String errorText = e.toString();
       // Improved error reporting
-      String friendlyMessage =
-          "Connection failed: $errorText. Please check internet.";
+      if (!mounted) return;
+      String friendlyMessage = CopilotStrings.fill(
+          _t(ScreenStrings.axConnection), {'error': errorText});
 
       if (errorText.contains('401') || errorText.contains('Unauthorized')) {
-        friendlyMessage = "Session expired. Please re-login.";
+        friendlyMessage = _t(ScreenStrings.axSession);
       } else if (errorText.contains('500') || errorText.contains('Server')) {
-        friendlyMessage =
-            "Astra server error. Please try again in a few moments.";
+        friendlyMessage = _t(ScreenStrings.axServer);
       } else if (errorText.contains('Timeout')) {
-        friendlyMessage =
-            "Astra server taking too long to respond. Please try again.";
+        friendlyMessage = _t(ScreenStrings.axSlow);
       }
 
       if (mounted) {
@@ -235,7 +242,9 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
       }
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Recording error: $e")),
+        SnackBar(
+            content: Text(CopilotStrings.fill(
+                _t(ScreenStrings.axRecordError), {'error': e}))),
       );
     }
   }
@@ -254,7 +263,9 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
     } catch (e) {
       setState(() => _isRecording = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Recording error: $e")),
+        SnackBar(
+            content: Text(CopilotStrings.fill(
+                _t(ScreenStrings.axRecordError), {'error': e}))),
       );
     }
   }
@@ -291,7 +302,7 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text("Astra AI Assistant",
+                Text(_t(ScreenStrings.axTitle),
                     style: TextStyle(
                         color: AyurezeTheme.textPrimary,
                         fontSize: 16,
@@ -309,7 +320,10 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
                       ),
                     ),
                     const SizedBox(width: 4),
-                    Text(_brainStatusLabel,
+                    Text(
+                        _t(_isBrainOnline
+                            ? ScreenStrings.axActive
+                            : ScreenStrings.axOffline),
                         style: TextStyle(
                             color: AyurezeTheme.textSecondary, fontSize: 10)),
                   ],
@@ -354,7 +368,7 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
                       child: CircularProgressIndicator(
                           strokeWidth: 2, color: AyurezeTheme.forestDeep)),
                   const SizedBox(width: 10),
-                  Text("Astra is thinking...",
+                  Text(_t(ScreenStrings.axThinking),
                       style: TextStyle(
                           color: AyurezeTheme.textSecondary, fontSize: 12)),
                 ],
@@ -471,7 +485,7 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
                 child: TextField(
                   controller: _messageController,
                   decoration: InputDecoration(
-                    hintText: "Type or hold mic to dictate...",
+                    hintText: _t(ScreenStrings.axHint),
                     border: InputBorder.none,
                     enabledBorder: InputBorder.none,
                     focusedBorder: InputBorder.none,

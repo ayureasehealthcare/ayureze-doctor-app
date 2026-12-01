@@ -1,3 +1,4 @@
+import 'package:doctro/constant/screen_strings.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -51,9 +52,10 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final t = ScreenStrings.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Medical Registry"),
+        title: Text(t(ScreenStrings.drTitle)),
       ),
       body: Column(
         children: [
@@ -62,9 +64,9 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
             child: TextField(
               controller: _searchController,
               onChanged: _filterDoctors,
-              decoration: const InputDecoration(
-                hintText: "Search Doctors...",
-                prefixIcon: Icon(Icons.search_rounded, size: 21),
+              decoration: InputDecoration(
+                hintText: t(ScreenStrings.drSearch),
+                prefixIcon: const Icon(Icons.search_rounded, size: 21),
               ),
             ),
           ),
@@ -86,6 +88,7 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
   }
 
   Widget _buildDoctorCard(dynamic doc) {
+    final t = ScreenStrings.of(context);
     return GlassCard(
       margin: const EdgeInsets.only(bottom: 12),
       radius: 22,
@@ -98,12 +101,12 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(doc.name ?? "Unknown",
+                Text(doc.name ?? t(ScreenStrings.drUnknown),
                     style: Clay.text(16, weight: FontWeight.w700)),
                 const SizedBox(height: 3),
                 Text(doc.uniqueId ?? "ID: ---", style: Clay.label(size: 11.5)),
                 const SizedBox(height: 3),
-                Text(doc.treatmentName ?? "General",
+                Text(doc.treatmentName ?? t(ScreenStrings.drGeneral),
                     style: Clay.text(13.5, color: Clay.muted)),
               ],
             ),

@@ -1,3 +1,5 @@
+import 'package:doctro/constant/copilot_strings.dart';
+import 'package:doctro/constant/screen_strings.dart';
 import 'package:doctro/services/copilot_service.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:flutter/material.dart';
@@ -41,6 +43,7 @@ class _ProgrammeCardState extends State<ProgrammeCard> {
     final p = _p;
     if (p == null) return const SizedBox.shrink();
     final first = p.firstScore, last = p.latestScore;
+    final t = ScreenStrings.of(context);
     return Card(
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       child: Padding(
@@ -53,7 +56,8 @@ class _ProgrammeCardState extends State<ProgrammeCard> {
                   color: AyurezeTheme.forestDeep, size: 20),
               const SizedBox(width: 8),
               Expanded(
-                child: Text('${p.name} · ${p.progress}',
+                child: Text(
+                    '${p.name} · ${ScreenStrings.programmeProgress(p.status, p.week, p.weeksTotal, t)}',
                     style: TextStyle(
                         fontWeight: FontWeight.w700,
                         color: AyurezeTheme.forestDeep)),
@@ -71,8 +75,13 @@ class _ProgrammeCardState extends State<ProgrammeCard> {
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
                     first != null && p.scores.length > 1
-                        ? 'Swastu Score $last (week ${p.scores.first.$1}: $first)'
-                        : 'Swastu Score $last',
+                        ? CopilotStrings.fill(t(ScreenStrings.pcScoreSince), {
+                            'score': last,
+                            'week': p.scores.first.$1,
+                            'first': first
+                          })
+                        : CopilotStrings.fill(
+                            t(ScreenStrings.pcScore), {'score': last}),
                     style: const TextStyle(
                         fontSize: 13, color: AyurezeTheme.lightTextSecondary)),
               ),
@@ -105,15 +114,16 @@ class _ProgrammeCardState extends State<ProgrammeCard> {
             if (p.reviewsDue.isNotEmpty && p.status == 'active')
               Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: Text('Day-${p.reviewsDue.last} review is due.',
+                child: Text(
+                    CopilotStrings.fill(t(ScreenStrings.pcReviewDue),
+                        {'day': p.reviewsDue.last}),
                     style: TextStyle(
                         fontWeight: FontWeight.w600,
                         color: AyurezeTheme.warning)),
               ),
             const SizedBox(height: 8),
-            const Text(
-                "Lifestyle programme in the patient's app (habits, weekly measures). Self-reported; no medicines.",
-                style: TextStyle(
+            Text(t(ScreenStrings.pcNote),
+                style: const TextStyle(
                     fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
           ],
         ),

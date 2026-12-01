@@ -1,3 +1,4 @@
+import 'package:doctro/constant/screen_strings.dart';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -197,11 +198,8 @@ class PatientProgramme {
   int? get firstScore => scores.isEmpty ? null : scores.first.$2;
 
   /// "Week 5 of 13", "Finished, maintain mode", "Finished".
-  String get progress => switch (status) {
-        'active' => 'Week $week of $weeksTotal',
-        'maintain' => 'Finished · maintain mode',
-        _ => 'Finished',
-      };
+  String get progress =>
+      ScreenStrings.programmeProgress(status, week, weeksTotal);
 
   /// Null when the patient has no programme.
   static PatientProgramme? fromJson(Object? data) {
