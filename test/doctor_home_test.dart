@@ -143,7 +143,7 @@ void main() {
       'Today: greeting, ring, next visit with Start visit and Join call, Swastu noticed',
       (tester) async {
     await pumpHome(tester);
-    expect(find.text('Good afternoon, Dr Meena'), findsOneWidget);
+    expect(find.text('Good afternoon, Dr\u00A0Meena'), findsOneWidget);
     expect(find.text('3'), findsOneWidget, reason: '3 visits left today');
     expect(find.textContaining('NEXT · 1:30 PM · IN 20 MIN'), findsOneWidget);
     expect(find.text('Start visit'), findsOneWidget);

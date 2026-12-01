@@ -250,7 +250,7 @@ class DoctorHomeView extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
       children: [
         Text(
-          '${greetingFor(context, now)}, ${doctorShortName(doctorName)}',
+          '${greetingFor(context, now)}, ${doctorShortName(doctorName).replaceFirst(' ', '\u00A0')}',
           textAlign: TextAlign.center,
           style: Clay.heading(30),
         ),
@@ -667,10 +667,7 @@ class VisitRing extends StatelessWidget {
         Text('$left', style: Clay.heading(64, color: Clay.deep)),
         Text(tr(context, AppString.home_left_today, 'left today'),
             style: Clay.text(14, color: Clay.muted, weight: FontWeight.w600)),
-        const SizedBox(height: 2),
-        Text(
-            '${visits.length} ${tr(context, AppString.home_visits_today, 'visits today')}',
-            style: Clay.text(12.5, color: Clay.muted)),
+        // The day's total is in the chip above the ring; not repeated here.
       ]),
     );
   }

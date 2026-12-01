@@ -165,8 +165,7 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
         _fields.remove(f.key);
         _shared.remove(f.key);
       } else {
-        _fields[f.key] =
-            editFinding(f.key, before, value, modality: _modality);
+        _fields[f.key] = editFinding(f.key, before, value, modality: _modality);
       }
     });
   }
@@ -209,8 +208,7 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
       setState(() => _reset(merged.draft));
       _say(merged.added == 0
           ? t(AyurvedaStrings.aiNone)
-          : t(AyurvedaStrings.aiAdded)
-              .replaceAll('{n}', '${merged.added}'));
+          : t(AyurvedaStrings.aiAdded).replaceAll('{n}', '${merged.added}'));
     } on CopilotException catch (e) {
       if (mounted) _say(e.message);
     } finally {
@@ -349,11 +347,12 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
                   ),
                 _top(),
                 for (final g in ayurvedaGroups) _group(g),
-                const SizedBox(height: 8),
-                _actions(),
+                if (v?.draft != null) _discardButton(v!.draft!),
                 if (v != null && v.history.isNotEmpty) _history(v),
               ],
             ),
+      // Save and Confirm stay in reach at the bottom: the groups run long.
+      bottomNavigationBar: _busy && v == null ? null : _actions(),
     );
   }
 
@@ -387,6 +386,16 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
             ),
         ]),
         const SizedBox(height: 10),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: OutlinedButton.icon(
+            key: const ValueKey('ayur-ai-draft'),
+            onPressed: _busy ? null : _aiDraft,
+            icon: const Icon(Icons.auto_awesome_rounded, size: 18),
+            label: Text(t(AyurvedaStrings.aiButton), style: Clay.text(15)),
+          ),
+        ),
+        const SizedBox(height: 10),
         Wrap(spacing: 6, runSpacing: 6, children: [
           _badge(Provenance.selfAssessed),
           _badge(Provenance.aiDraft),
@@ -408,17 +417,7 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
         Text(
             t(AyurvedaStrings.recorded).replaceAll('{n}', '${_draft.recorded}'),
             style: Clay.text(14, color: Clay.muted)),
-        const SizedBox(height: 8),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: OutlinedButton.icon(
-            key: const ValueKey('ayur-ai-draft'),
-            onPressed: _busy ? null : _aiDraft,
-            icon: const Icon(Icons.auto_awesome_rounded, size: 18),
-            label: Text(t(AyurvedaStrings.aiButton), style: Clay.text(15)),
-          ),
-        ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 6),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Icon(Icons.lock_outline_rounded, size: 16, color: Clay.muted),
           const SizedBox(width: 6),
@@ -434,7 +433,10 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
 
   Widget _badge(String? provenance) {
     final (key, color) = switch (provenance) {
-      Provenance.selfAssessed => (AyurvedaStrings.provSelf, const Color(0xFF2F6FA3)),
+      Provenance.selfAssessed => (
+          AyurvedaStrings.provSelf,
+          const Color(0xFF2F6FA3)
+        ),
       Provenance.aiDraft => (AyurvedaStrings.provAi, Clay.accent),
       Provenance.confirmed => (AyurvedaStrings.provConfirmed, Clay.deep),
       _ => (AyurvedaStrings.provObserved, Clay.green1),
@@ -471,8 +473,8 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
         InkWell(
           key: ValueKey('ayur-group-toggle-$g'),
           borderRadius: BorderRadius.circular(14),
-          onTap: () => setState(
-              () => open ? _openGroups.remove(g) : _openGroups.add(g)),
+          onTap: () =>
+              setState(() => open ? _openGroups.remove(g) : _openGroups.add(g)),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Row(children: [
@@ -515,10 +517,10 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
   }
 
   /// The kind of draft waiting in a group (self-assessed first).
-  String _pendingKind(List<AyurvedaField> fields) => fields.any(
-          (f) => _fields[f.key]?.provenance == Provenance.selfAssessed)
-      ? Provenance.selfAssessed
-      : Provenance.aiDraft;
+  String _pendingKind(List<AyurvedaField> fields) =>
+      fields.any((f) => _fields[f.key]?.provenance == Provenance.selfAssessed)
+          ? Provenance.selfAssessed
+          : Provenance.aiDraft;
 
   Widget _fieldRow(AyurvedaField f) {
     final blocked = ayurvedaBlocked(f.key, _modality);
@@ -528,6 +530,8 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
     final suggestion = _view?.suggestions[f.key];
     return Container(
       key: ValueKey('ayur-field-${f.key}'),
+      // Full width, so every card in a group lines up whatever its chips.
+      width: double.infinity,
       margin: const EdgeInsets.only(top: 8),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
@@ -611,7 +615,9 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
           ],
           const SizedBox(height: 6),
           _input(f, x),
-          if (f.isMeasure && _modality != null && _modality != Modality.inPerson)
+          if (f.isMeasure &&
+              _modality != null &&
+              _modality != Modality.inPerson)
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
@@ -682,7 +688,8 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
           for (final c in f.choices)
             ChoiceChip(
               key: ValueKey('ayur-chip-${f.key}-$c'),
-              label: Text(ayurvedaChoiceLabel(f.key, c), style: Clay.text(14.5)),
+              label:
+                  Text(ayurvedaChoiceLabel(f.key, c), style: Clay.text(14.5)),
               selected: x?.text == c,
               onSelected: (on) => _edit(f, on ? c : ''),
             ),
@@ -693,7 +700,8 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
           for (final c in f.choices)
             FilterChip(
               key: ValueKey('ayur-chip-${f.key}-$c'),
-              label: Text(ayurvedaChoiceLabel(f.key, c), style: Clay.text(14.5)),
+              label:
+                  Text(ayurvedaChoiceLabel(f.key, c), style: Clay.text(14.5)),
               selected: chosen.contains(c),
               onSelected: (on) => _edit(f, [
                 for (final k in f.choices)
@@ -723,36 +731,48 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
     }
   }
 
-  Widget _actions() {
-    final draft = _view?.draft;
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Wrap(spacing: 10, runSpacing: 10, children: [
-        ClayButton(
-          key: const ValueKey('ayur-save'),
-          label: t(AyurvedaStrings.save),
-          tone: ClayTone.white,
-          onPressed: _busy ? null : _saveDraft,
-        ),
-        ClayButton(
-          key: const ValueKey('ayur-confirm'),
-          label: t(AyurvedaStrings.confirm),
-          icon: Icons.verified_rounded,
-          loading: _busy,
-          onPressed: _busy ? null : _confirm,
-        ),
-      ]),
-      if (draft != null)
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton(
-            key: const ValueKey('ayur-discard'),
-            onPressed: _busy ? null : () => _discard(draft),
-            child: Text(t(AyurvedaStrings.discard),
-                style: Clay.text(14.5, color: Clay.red)),
+  Widget _actions() => Material(
+        color: Colors.white.withValues(alpha: 0.92),
+        elevation: 8,
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+            child: Row(children: [
+              Expanded(
+                child: ClayButton(
+                  key: const ValueKey('ayur-save'),
+                  label: t(AyurvedaStrings.save),
+                  tone: ClayTone.white,
+                  expand: true,
+                  onPressed: _busy ? null : _saveDraft,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: ClayButton(
+                  key: const ValueKey('ayur-confirm'),
+                  label: t(AyurvedaStrings.confirm),
+                  icon: Icons.verified_rounded,
+                  expand: true,
+                  loading: _busy,
+                  onPressed: _busy ? null : _confirm,
+                ),
+              ),
+            ]),
           ),
         ),
-    ]);
-  }
+      );
+
+  Widget _discardButton(StoredAssessment draft) => Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton(
+          key: const ValueKey('ayur-discard'),
+          onPressed: _busy ? null : () => _discard(draft),
+          child: Text(t(AyurvedaStrings.discard),
+              style: Clay.text(14.5, color: Clay.red)),
+        ),
+      );
 
   Widget _history(AyurvedaView v) => Padding(
         key: const ValueKey('ayur-history'),
@@ -845,7 +865,8 @@ class _AyurvedaConfirmDialogState extends State<AyurvedaConfirmDialog> {
             children: [
               for (final f in ayurvedaFields)
                 if (a.fields[f.key] case final Finding x
-                    when x.notAssessed == null && (x.hasValue || x.note.isNotEmpty))
+                    when x.notAssessed == null &&
+                        (x.hasValue || x.note.isNotEmpty))
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Text(
