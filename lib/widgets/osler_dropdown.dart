@@ -10,6 +10,10 @@ class OslerDropdown extends StatelessWidget {
   final String? Function(String?)? validator;
   final IconData? prefixIcon;
 
+  /// What each item shows, when that differs from the value sent (e.g. a
+  /// translated "Male" for the stored "male").
+  final String Function(String item)? itemLabel;
+
   const OslerDropdown({
     super.key,
     required this.label,
@@ -19,6 +23,7 @@ class OslerDropdown extends StatelessWidget {
     required this.onChanged,
     this.validator,
     this.prefixIcon,
+    this.itemLabel,
   });
 
   @override
@@ -51,8 +56,8 @@ class OslerDropdown extends StatelessWidget {
           borderRadius: BorderRadius.circular(18),
           dropdownColor: AyurezeTheme.lightSurface,
           items: items
-              .map((String item) =>
-                  DropdownMenuItem(value: item, child: Text(item)))
+              .map((String item) => DropdownMenuItem(
+                  value: item, child: Text(itemLabel?.call(item) ?? item)))
               .toList(),
           onChanged: onChanged,
           validator: validator,

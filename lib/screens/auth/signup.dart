@@ -43,7 +43,8 @@ class _CreateAccountState extends State<CreateAccount> {
 
   bool _isHidden = true;
 
-  List<String> gender = ["Male", "Female"];
+  // The values sent to the server; the dropdown shows genderLabel.
+  final List<String> gender = const ["male", "female"];
   String? _genderSelect;
 
   @override
@@ -53,13 +54,6 @@ class _CreateAccountState extends State<CreateAccount> {
       _name.text = widget.prefillData!['name'] ?? "";
       _email.text = widget.prefillData!['email'] ?? "";
     }
-
-    Future.delayed(Duration.zero, () {
-      gender = [
-        getTranslated(context, AppString.gender_male).toString(),
-        getTranslated(context, AppString.gender_female).toString(),
-      ];
-    });
   }
 
   @override
@@ -266,6 +260,7 @@ class _CreateAccountState extends State<CreateAccount> {
                             .toString(),
                         value: _genderSelect,
                         items: gender,
+                        itemLabel: (v) => genderLabel(context, v),
                         prefixIcon: Icons.people_alt_rounded,
                         onChanged: (newValue) =>
                             setState(() => _genderSelect = newValue),

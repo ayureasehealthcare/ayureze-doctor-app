@@ -674,5 +674,14 @@
     "intake_vitals":  "ವೈಟಲ್ಸ್",
     "intake_surgery":  "ಶಸ್ತ್ರಚಿಕಿತ್ಸೆ: {v}",
     "intake_summary":  "Astra AI ಸಾರಾಂಶ",
-    "intake_symptoms":  "ರೋಗಲಕ್ಷಣಗಳು: {v}"
+    "intake_symptoms":  "ರೋಗಲಕ್ಷಣಗಳು: {v}",
+    "badge_pending":  "ಬಾಕಿ",
+    "badge_approved":  "ಅನುಮೋದಿತ",
+    "badge_complete":  "ಪೂರ್ಣಗೊಂಡಿದೆ",
+    "badge_cancel":  "ರದ್ದು",
+    "badge_waiting":  "ಕಾಯುತ್ತಿದೆ",
+    "badge_rejected":  "ತಿರಸ್ಕೃತ",
+    "load_failed":  "ಲೋಡ್ ಆಗಲಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+    "load_retry":  "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
+    "schedule_day_off":  "ರಜೆಯ ದಿನ"
 }

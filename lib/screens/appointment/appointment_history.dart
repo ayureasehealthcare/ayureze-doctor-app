@@ -16,6 +16,8 @@ import 'package:doctro/widgets/modern_drawer.dart';
 import 'package:doctro/widgets/osler_card.dart';
 import 'package:doctro/widgets/osler_status_badge.dart';
 import 'package:doctro/widgets/clay_ui.dart';
+import 'package:doctro/helpers/appointment_time.dart';
+import 'package:intl/intl.dart';
 import 'package:flutter/material.dart';
 
 class AppointmentHistoryScreen extends StatefulWidget {
@@ -75,7 +77,12 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
       }
     });
     Future.delayed(Duration.zero, () {
-      appointment = appointmentHistoryScreen();
+      // setState: the FutureBuilder must see the new future, or a failed
+      // load leaves the spinner up for good.
+      if (mounted)
+        setState(() {
+          appointment = appointmentHistoryScreen();
+        });
       dName = SharedPreferenceHelper.getString(Preferences.name);
       dFullImage = SharedPreferenceHelper.getString(Preferences.image);
       phone = SharedPreferenceHelper.getString(Preferences.phone_no);
@@ -143,6 +150,19 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
                         ),
                       );
                     }
+                    final result = snapshot.data;
+                    if (result is BaseModel && result.data == null) {
+                      return ClayEmptyState(
+                        key: const ValueKey('appointments-load-failed'),
+                        icon: 'calendar',
+                        message: tr(context, 'load_failed',
+                            "Couldn't load. Check your internet and try again."),
+                        actionLabel: tr(context, 'load_retry', 'Try again'),
+                        onAction: () => setState(() {
+                          appointment = appointmentHistoryScreen();
+                        }),
+                      );
+                    }
                     if (_tabController.index == 0) {
                       return _buildUpcomingList();
                     } else {
@@ -157,6 +177,10 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
       ),
     );
   }
+
+  /// Counts are shown only once a load has worked: "0 total" while
+  /// loading or offline would read as "you have no appointments".
+  bool _loaded = false;
 
   Widget _buildHeroSummary() {
     final int upcomingCount = upcomingAppointmentReq.length;
@@ -187,7 +211,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
           ),
           const SizedBox(height: 14),
           Text(
-            "$total total appointments",
+            _loaded ? "$total total appointments" : "Your appointments",
             style: const TextStyle(
               fontFamily: AyurezeTheme.fontSerif,
               color: Colors.white,
@@ -196,15 +220,16 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
               fontWeight: FontWeight.w500,
             ),
           ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              _buildPill(
-                  "$upcomingCount upcoming", AyurezeTheme.healingGreen10),
-              const SizedBox(width: 8),
-              _buildPill("$pastCount past", Colors.white.withOpacity(0.18)),
-            ],
-          ),
+          if (_loaded) const SizedBox(height: 8),
+          if (_loaded)
+            Row(
+              children: [
+                _buildPill(
+                    "$upcomingCount upcoming", AyurezeTheme.healingGreen10),
+                const SizedBox(width: 8),
+                _buildPill("$pastCount past", Colors.white.withOpacity(0.18)),
+              ],
+            ),
         ],
       ),
     );
@@ -326,7 +351,6 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
     final String treatment = appt.treatment ?? "";
     final String date = appt.date ?? "";
     final String time = appt.time ?? "";
-    final String doctor = appt.doctorName ?? "";
     final String status = (appt.appointmentStatus ?? "pending").toLowerCase();
 
     return OslerCard(
@@ -384,28 +408,18 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
               children: [
                 Icon(AppIcons.clock, size: 14, color: AyurezeTheme.forestDeep),
                 const SizedBox(width: 6),
+                // The doctor's own name isn't repeated on every card of
+                // their own list; the date reads like the home screen's.
                 Expanded(
                   child: Text(
-                    "$date  •  $time",
+                    visitWhenLabel(date, time),
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 12.5,
                       fontWeight: FontWeight.w700,
                       color: AyurezeTheme.textPrimary,
                     ),
                   ),
                 ),
-                if (doctor.isNotEmpty)
-                  Flexible(
-                    child: Text(
-                      "Dr. $doctor",
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AyurezeTheme.textSecondary,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
               ],
             ),
           ),
@@ -444,7 +458,6 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
     final String treatment = appt.treatment ?? "";
     final String date = appt.date ?? "";
     final String time = appt.time ?? "";
-    final String doctor = appt.doctorName ?? "";
     final String status = (appt.appointmentStatus ?? "complete").toLowerCase();
 
     return OslerCard(
@@ -502,28 +515,18 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
               children: [
                 Icon(AppIcons.clock, size: 14, color: AyurezeTheme.forestDeep),
                 const SizedBox(width: 6),
+                // The doctor's own name isn't repeated on every card of
+                // their own list; the date reads like the home screen's.
                 Expanded(
                   child: Text(
-                    "$date  •  $time",
+                    visitWhenLabel(date, time),
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 12.5,
                       fontWeight: FontWeight.w700,
                       color: AyurezeTheme.textPrimary,
                     ),
                   ),
                 ),
-                if (doctor.isNotEmpty)
-                  Flexible(
-                    child: Text(
-                      "Dr. $doctor",
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AyurezeTheme.textSecondary,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
               ],
             ),
           ),
@@ -543,6 +546,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
           .appointmentHistoryScreenRequest();
       if (!mounted) return BaseModel()..data = response;
       setState(() {
+        _loaded = true;
         if (response.data != null) {
           if (response.data!.pastAppointment != null) {
             pastAppointmentReq.addAll(response.data!.pastAppointment!);
@@ -589,4 +593,18 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
     }
     setState(() {});
   }
+}
+
+/// "Wed 2 Dec · 9:30 AM" for a visit's date ("yyyy-MM-dd") and time
+/// ("h:mm a" / "HH:mm"); the raw text when it can't be read.
+String visitWhenLabel(String date, String time) {
+  if (date.trim().isEmpty) return time;
+  final at = appointmentDateTime(date, time);
+  if (DateFormat('yyyy-MM-dd').format(at) != date.trim()) {
+    return [date, time].where((x) => x.trim().isNotEmpty).join('  •  ');
+  }
+  final day = DateFormat('EEE d MMM').format(at);
+  return time.trim().isEmpty
+      ? day
+      : '$day · ${DateFormat('h:mm a').format(at)}';
 }

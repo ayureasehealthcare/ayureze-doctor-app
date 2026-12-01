@@ -568,6 +568,9 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                           .toString(),
                                                       value: _genderSelect,
                                                       items: gender,
+                                                      itemLabel: (v) =>
+                                                          genderLabel(
+                                                              context, v),
                                                       onChanged: (value) {
                                                         myState(() {
                                                           _genderSelect = value;
@@ -610,16 +613,22 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                       fontSize: width! * 0.04,
                                                       color: hintColor),
                                                 ),
+                                                // A few lines, any language, digits and
+                                                // punctuation ("15 years' experience");
+                                                // only markup characters are kept out.
                                                 TextFormField(
+                                                  key: const ValueKey(
+                                                      'profile-description'),
                                                   controller: _pDesc,
-                                                  enableInteractiveSelection:
-                                                      false,
+                                                  minLines: 3,
+                                                  maxLines: 6,
+                                                  maxLength: 1000,
                                                   keyboardType:
-                                                      TextInputType.name,
+                                                      TextInputType.multiline,
                                                   inputFormatters: [
                                                     FilteringTextInputFormatter
-                                                        .allow(RegExp(
-                                                            "[a-zA-Z &.,]")),
+                                                        .deny(RegExp(
+                                                            r'[<>{}\\]')),
                                                   ],
                                                   style: TextStyle(
                                                       fontSize: 14,
@@ -2045,7 +2054,7 @@ class _ProfileScreen extends State<ProfileScreen> {
       _pName.text = response.data!.name!;
       showFormat = response.data!.dob;
 
-      _genderSelect = response.data!.gender!;
+      _genderSelect = response.data!.gender?.toLowerCase();
 
       // Either shape (JSON list, plain text or URL, empty, malformed)
       // loads without throwing.
@@ -2101,7 +2110,11 @@ class _ProfileScreen extends State<ProfileScreen> {
       _pTimeSlot.text = response.data!.timeslot!;
       _pStartTime.text = response.data!.startTime!;
       _pEndTime.text = response.data!.endTime!;
-      _pBasedOn.text = response.data!.basedOn!;
+      // Shown as the matching choice whatever its capitals ("commission").
+      final basedOn = response.data!.basedOn ?? '';
+      _pBasedOn.text = const ['Commission', 'Subscription'].firstWhere(
+          (o) => o.toLowerCase() == basedOn.trim().toLowerCase(),
+          orElse: () => basedOn);
 
       _selectedPopular = response.data!.isPopular.toString();
 

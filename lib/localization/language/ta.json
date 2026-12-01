@@ -674,5 +674,14 @@
     "intake_vitals":  "உயிர் அளவீடுகள்",
     "intake_surgery":  "அறுவை சிகிச்சை: {v}",
     "intake_summary":  "Astra AI சுருக்கம்",
-    "intake_symptoms":  "அறிகுறிகள்: {v}"
+    "intake_symptoms":  "அறிகுறிகள்: {v}",
+    "badge_pending":  "நிலுவையில்",
+    "badge_approved":  "ஏற்கப்பட்டது",
+    "badge_complete":  "முடிந்தது",
+    "badge_cancel":  "ரத்து",
+    "badge_waiting":  "காத்திருக்கிறது",
+    "badge_rejected":  "நிராகரிக்கப்பட்டது",
+    "load_failed":  "ஏற்ற முடியவில்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயலவும்.",
+    "load_retry":  "மீண்டும் முயல்க",
+    "schedule_day_off":  "விடுமுறை நாள்"
 }

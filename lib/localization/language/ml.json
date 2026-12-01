@@ -674,5 +674,14 @@
     "intake_vitals":  "വൈറ്റൽസ്",
     "intake_surgery":  "ശസ്ത്രക്രിയ: {v}",
     "intake_summary":  "Astra AI സംഗ്രഹം",
-    "intake_symptoms":  "ലക്ഷണങ്ങൾ: {v}"
+    "intake_symptoms":  "ലക്ഷണങ്ങൾ: {v}",
+    "badge_pending":  "തീർപ്പാകാത്തത്",
+    "badge_approved":  "അംഗീകരിച്ചു",
+    "badge_complete":  "പൂർത്തിയായി",
+    "badge_cancel":  "റദ്ദാക്കി",
+    "badge_waiting":  "കാത്തിരിക്കുന്നു",
+    "badge_rejected":  "നിരസിച്ചു",
+    "load_failed":  "ലോഡ് ചെയ്യാനായില്ല. ഇന്റർനെറ്റ് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.",
+    "load_retry":  "വീണ്ടും ശ്രമിക്കുക",
+    "schedule_day_off":  "അവധി ദിവസം"
 }

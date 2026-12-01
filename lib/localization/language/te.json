@@ -674,5 +674,14 @@
     "intake_vitals":  "వైటల్స్",
     "intake_surgery":  "శస్త్రచికిత్స: {v}",
     "intake_summary":  "Astra AI సారాంశం",
-    "intake_symptoms":  "లక్షణాలు: {v}"
+    "intake_symptoms":  "లక్షణాలు: {v}",
+    "badge_pending":  "పెండింగ్",
+    "badge_approved":  "ఆమోదించబడింది",
+    "badge_complete":  "పూర్తయింది",
+    "badge_cancel":  "రద్దు",
+    "badge_waiting":  "వేచి ఉంది",
+    "badge_rejected":  "తిరస్కరించబడింది",
+    "load_failed":  "లోడ్ కాలేదు. ఇంటర్నెట్ చూసి మళ్లీ ప్రయత్నించండి.",
+    "load_retry":  "మళ్లీ ప్రయత్నించండి",
+    "schedule_day_off":  "సెలవు రోజు"
 }

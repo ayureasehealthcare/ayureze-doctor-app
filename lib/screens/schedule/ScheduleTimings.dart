@@ -4,6 +4,7 @@ import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/color_constant.dart';
 import 'package:doctro/localization/localization_constant.dart';
+import 'package:doctro/widgets/clay_ui.dart';
 import 'package:doctro/model/working_hours.dart';
 import 'package:doctro/model/UpdateTiming.dart';
 import 'package:doctro/retrofit/api_header.dart';
@@ -183,9 +184,18 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                           startsTime.add(parseData[i]['start_time']);
                           endsTime.add(parseData[i]['end_time']);
                         }
+                        // A day switched off (status 0) reads as off, not
+                        // as a working day with its old slots.
+                        final dayOff = workingReq[index].status == 0;
                         return Container(
+                          key: ValueKey('schedule-day-$index'),
                           margin: const EdgeInsets.only(bottom: 12),
                           decoration: AyurezeTheme.panelDecoration(),
+                          foregroundDecoration: dayOff
+                              ? BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.4),
+                                  borderRadius: BorderRadius.circular(24))
+                              : null,
                           child: ListTile(
                             contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 16, vertical: 8),
@@ -210,44 +220,53 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                 const SizedBox(width: 8),
                                 Expanded(
                                   flex: 8,
-                                  child: ListView.builder(
-                                    itemCount: startsTime.length,
-                                    shrinkWrap: true,
-                                    physics:
-                                        const NeverScrollableScrollPhysics(),
-                                    itemBuilder: (context, index) {
-                                      return Padding(
-                                        padding:
-                                            const EdgeInsets.only(bottom: 4),
-                                        child: Wrap(
-                                          crossAxisAlignment:
-                                              WrapCrossAlignment.center,
-                                          children: [
-                                            Text(startsTime[index],
-                                                style: TextStyle(
-                                                    color: AyurezeTheme
-                                                        .textSecondary,
-                                                    fontSize: 13)),
-                                            const SizedBox(width: 4),
-                                            Text(
-                                                getTranslated(
-                                                        context, AppString.to)
-                                                    .toString(),
-                                                style: TextStyle(
-                                                    color: AyurezeTheme
-                                                        .textSecondary,
-                                                    fontSize: 11)),
-                                            const SizedBox(width: 4),
-                                            Text(endsTime[index],
-                                                style: TextStyle(
-                                                    color: AyurezeTheme
-                                                        .textSecondary,
-                                                    fontSize: 13)),
-                                          ],
+                                  child: dayOff
+                                      ? Align(
+                                          alignment:
+                                              AlignmentDirectional.centerStart,
+                                          child: ClayChip(
+                                              tr(context, 'schedule_day_off',
+                                                  'Day off'),
+                                              key: ValueKey(
+                                                  'schedule-day-off-$index')))
+                                      : ListView.builder(
+                                          itemCount: startsTime.length,
+                                          shrinkWrap: true,
+                                          physics:
+                                              const NeverScrollableScrollPhysics(),
+                                          itemBuilder: (context, index) {
+                                            return Padding(
+                                              padding: const EdgeInsets.only(
+                                                  bottom: 4),
+                                              child: Wrap(
+                                                crossAxisAlignment:
+                                                    WrapCrossAlignment.center,
+                                                children: [
+                                                  Text(startsTime[index],
+                                                      style: TextStyle(
+                                                          color: AyurezeTheme
+                                                              .textSecondary,
+                                                          fontSize: 13)),
+                                                  const SizedBox(width: 4),
+                                                  Text(
+                                                      getTranslated(context,
+                                                              AppString.to)
+                                                          .toString(),
+                                                      style: TextStyle(
+                                                          color: AyurezeTheme
+                                                              .textSecondary,
+                                                          fontSize: 11)),
+                                                  const SizedBox(width: 4),
+                                                  Text(endsTime[index],
+                                                      style: TextStyle(
+                                                          color: AyurezeTheme
+                                                              .textSecondary,
+                                                          fontSize: 13)),
+                                                ],
+                                              ),
+                                            );
+                                          },
                                         ),
-                                      );
-                                    },
-                                  ),
                                 ),
                                 Expanded(
                                   flex: 2,

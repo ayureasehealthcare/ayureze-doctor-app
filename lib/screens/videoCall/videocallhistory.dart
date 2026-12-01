@@ -62,41 +62,9 @@ class _VideoCallHistoryState extends State<VideoCallHistory> {
                       itemCount: callHistory.length,
                       scrollDirection: Axis.vertical,
                       itemBuilder: (context, index) {
-                        final now = Duration(
-                            seconds: int.parse(callHistory[index].duration!));
-                        String _printDuration(Duration duration) {
-                          String twoDigits(int n) =>
-                              n.toString().padLeft(2, "0");
-                          String twoDigitMinutes =
-                              twoDigits(duration.inMinutes.remainder(60));
-                          String twoDigitSeconds =
-                              twoDigits(duration.inSeconds.remainder(60));
-                          return "${twoDigits(duration.inHours)}:$twoDigitMinutes:$twoDigitSeconds";
-                        }
-
-                        // DurationTime split //
-                        String str;
-                        List<String> parts;
-                        String minuteType;
-                        String secondType;
-                        String hourPart;
-                        str = _printDuration(now);
-                        parts = str.split(":");
-                        hourPart = parts[0].trim();
-                        minuteType = parts[1].trim();
-                        secondType = parts[2].trim();
-
-                        if (hourPart != "00" && minuteType != "00") {
-                          duration =
-                              "${hourPart + "h " + minuteType + "m " + secondType + "s "}";
-                          // print("Time3 $duration");
-                        } else if (hourPart == "00" && minuteType != "00") {
-                          duration = "${minuteType + "m " + secondType + "s "}";
-                          // print("Time2 $duration ");
-                        } else {
-                          duration = "${secondType + "s "}";
-                          // print("Time1 $duration ");
-                        }
+                        duration = callDurationLabel(
+                            int.tryParse(callHistory[index].duration ?? '') ??
+                                0);
 
                         final call = callHistory[index];
                         return Padding(
@@ -199,4 +167,17 @@ class _VideoCallHistoryState extends State<VideoCallHistory> {
     }
     return BaseModel()..data = response;
   }
+}
+
+/// "1h 0m 10s", "2m 05s" or "10s" for a call of [seconds]: the hours never
+/// drop out of a call that ran over an hour.
+String callDurationLabel(int seconds) {
+  final d = Duration(seconds: seconds < 0 ? 0 : seconds);
+  final h = d.inHours,
+      m = d.inMinutes.remainder(60),
+      sec = d.inSeconds.remainder(60);
+  String two(int n) => n.toString().padLeft(2, '0');
+  if (h > 0) return '${h}h ${m}m ${two(sec)}s';
+  if (m > 0) return '${m}m ${two(sec)}s';
+  return '${sec}s';
 }

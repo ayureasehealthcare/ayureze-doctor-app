@@ -724,8 +724,18 @@ class ClayEmptyState extends StatelessWidget {
 
   /// Sit on a glass card (lists) or plainly (inside a card already).
   final bool card;
+
+  /// An optional button under the message (e.g. "Try again" after a
+  /// failed load).
+  final String? actionLabel;
+  final VoidCallback? onAction;
   const ClayEmptyState(
-      {super.key, required this.icon, required this.message, this.card = true});
+      {super.key,
+      required this.icon,
+      required this.message,
+      this.card = true,
+      this.actionLabel,
+      this.onAction});
 
   @override
   Widget build(BuildContext context) {
@@ -744,6 +754,15 @@ class ClayEmptyState extends StatelessWidget {
       Text(message,
           textAlign: TextAlign.center,
           style: Clay.text(14.5, color: Clay.muted, weight: FontWeight.w600)),
+      if (actionLabel != null && onAction != null) ...[
+        const SizedBox(height: 16),
+        ClayButton(
+            key: const ValueKey('empty-state-action'),
+            label: actionLabel!,
+            icon: Icons.refresh_rounded,
+            small: true,
+            onPressed: onAction),
+      ],
     ]);
     if (!card) {
       return Padding(

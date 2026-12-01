@@ -33,7 +33,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   void initState() {
     super.initState();
     Future.delayed(Duration.zero, () {
-      loadData = bookNotifications();
+      // setState: the FutureBuilder must see the future, or a failed load
+      // leaves the spinner up for good.
+      if (mounted)
+        setState(() {
+          loadData = bookNotifications();
+        });
       SharedPreferenceHelper.getString(Preferences.name);
     });
   }
@@ -63,14 +68,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             color: AyurezeTheme.textPrimary,
           ),
         ),
-        actions: [
-          IconButton(
-            onPressed: () {
-              _scaffoldKey.currentState!.openDrawer();
-            },
-            icon: const Icon(Icons.menu_rounded, size: 22),
-          ),
-        ],
       ),
       body: PopScope(
         canPop: false,
@@ -95,6 +92,24 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 );
               }
 
+              final result = snapshot.data;
+              if (result is BaseModel && result.data == null) {
+                return ListView(
+                  padding: AyurezeTheme.screenPadding,
+                  children: [
+                    ClayEmptyState(
+                      key: const ValueKey('notifications-load-failed'),
+                      icon: 'bell',
+                      message: tr(context, 'load_failed',
+                          "Couldn't load. Check your internet and try again."),
+                      actionLabel: tr(context, 'load_retry', 'Try again'),
+                      onAction: () => setState(() {
+                        loadData = bookNotifications();
+                      }),
+                    ),
+                  ],
+                );
+              }
               return SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: AyurezeTheme.screenPadding,
@@ -232,7 +247,18 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 6),
+                  if ((item.title ?? '').trim().isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      item.title!.trim(),
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: AyurezeTheme.forestDeep,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 4),
                   Text(
                     item.message ?? "",
                     maxLines: 2,

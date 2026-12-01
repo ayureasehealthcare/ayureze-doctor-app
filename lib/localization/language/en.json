@@ -674,5 +674,14 @@
     "intake_vitals":  "Vitals",
     "intake_surgery":  "Surgery: {v}",
     "intake_summary":  "Astra AI Summary",
-    "intake_symptoms":  "Symptoms: {v}"
+    "intake_symptoms":  "Symptoms: {v}",
+    "badge_pending":  "Pending",
+    "badge_approved":  "Approved",
+    "badge_complete":  "Completed",
+    "badge_cancel":  "Cancelled",
+    "badge_waiting":  "Waiting",
+    "badge_rejected":  "Rejected",
+    "load_failed":  "Couldn't load. Check your internet and try again.",
+    "load_retry":  "Try again",
+    "schedule_day_off":  "Day off"
 }

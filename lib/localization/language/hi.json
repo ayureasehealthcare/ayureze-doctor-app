@@ -674,5 +674,14 @@
     "intake_vitals":  "वाइटल्स",
     "intake_surgery":  "सर्जरी: {v}",
     "intake_summary":  "Astra AI सारांश",
-    "intake_symptoms":  "लक्षण: {v}"
+    "intake_symptoms":  "लक्षण: {v}",
+    "badge_pending":  "लंबित",
+    "badge_approved":  "स्वीकृत",
+    "badge_complete":  "पूरा",
+    "badge_cancel":  "रद्द",
+    "badge_waiting":  "प्रतीक्षा में",
+    "badge_rejected":  "अस्वीकृत",
+    "load_failed":  "लोड नहीं हो सका। इंटरनेट जाँचें और फिर कोशिश करें।",
+    "load_retry":  "फिर कोशिश करें",
+    "schedule_day_off":  "छुट्टी का दिन"
 }

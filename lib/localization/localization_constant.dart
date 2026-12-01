@@ -89,3 +89,12 @@ String tr(BuildContext context, String key, String fallback) {
   }
   return (value == null || value.isEmpty) ? fallback : value;
 }
+
+/// "Male" / "पुरुष" for the stored gender value ("male", "female"): the
+/// translation, capitalised when it is lower-case English.
+String genderLabel(BuildContext context, String value) {
+  final t = tr(context, 'gender_$value', value);
+  return t.isNotEmpty && RegExp('^[a-z]').hasMatch(t)
+      ? t[0].toUpperCase() + t.substring(1)
+      : t;
+}

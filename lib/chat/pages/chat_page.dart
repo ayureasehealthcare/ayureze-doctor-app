@@ -233,23 +233,38 @@ class ChatPageState extends State<ChatPage> {
     }
   }
 
+  double get _bubbleMaxWidth => MediaQuery.of(context).size.width * 0.72;
+
+  /// "30 Nov 18:02"; nothing for an unreadable timestamp.
+  String _messageTime(String timestamp) {
+    final ms = int.tryParse(timestamp);
+    if (ms == null) return '';
+    return DateFormat('dd MMM kk:mm')
+        .format(DateTime.fromMillisecondsSinceEpoch(ms));
+  }
+
   Widget buildItem(int index, DocumentSnapshot? document) {
     if (document != null) {
       MessageChat messageChat = MessageChat.fromDocument(document);
       if (messageChat.idFrom == currentUserId) {
-        return Row(
+        final row = Row(
           children: <Widget>[
             messageChat.type == TypeMessage.text
                 ? Container(
+                    key: ValueKey('chat-own-$index'),
                     child: Text(
                       messageChat.content,
-                      style:
-                          const TextStyle(color: ColorConstants.primaryColor),
+                      style: const TextStyle(
+                          color: ColorConstants.primaryColor, fontSize: 15),
                     ),
                     padding: const EdgeInsets.fromLTRB(15, 10, 15, 10),
-                    width: 200,
+                    // Fits the text, up to most of the screen width.
+                    constraints: BoxConstraints(maxWidth: _bubbleMaxWidth),
+                    // The doctor's own messages: a clear mint, not a beige
+                    // that disappears into the background.
                     decoration: BoxDecoration(
-                        color: ColorConstants.greyColor2,
+                        color: const Color(0xFFDDF0E4),
+                        border: Border.all(color: const Color(0xFFB9DCC6)),
                         borderRadius: BorderRadius.circular(18)),
                     margin: EdgeInsets.only(
                         bottom: isLastMessageRight(index) ? 20 : 10, right: 10),
@@ -346,6 +361,25 @@ class ChatPageState extends State<ChatPage> {
           ],
           mainAxisAlignment: MainAxisAlignment.end,
         );
+        if (!isLastMessageRight(index)) return row;
+        // The time under the doctor's last message of a run, as for the
+        // patient's.
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            row,
+            Padding(
+              padding: const EdgeInsets.only(right: 14, bottom: 8),
+              child: Text(
+                _messageTime(messageChat.timestamp),
+                style: const TextStyle(
+                    color: ColorConstants.greyColor,
+                    fontSize: 12,
+                    fontStyle: FontStyle.italic),
+              ),
+            ),
+          ],
+        );
       } else {
         return Container(
           child: Column(
@@ -396,7 +430,8 @@ class ChatPageState extends State<ChatPage> {
                             style: const TextStyle(color: colorWhite),
                           ),
                           padding: const EdgeInsets.fromLTRB(15, 10, 15, 10),
-                          width: 200,
+                          constraints:
+                              BoxConstraints(maxWidth: _bubbleMaxWidth),
                           decoration: BoxDecoration(
                               color: ColorConstants.primaryColor,
                               borderRadius: BorderRadius.circular(18)),
@@ -493,9 +528,7 @@ class ChatPageState extends State<ChatPage> {
               isLastMessageLeft(index)
                   ? Container(
                       child: Text(
-                        DateFormat('dd MMM kk:mm').format(
-                            DateTime.fromMillisecondsSinceEpoch(
-                                int.parse(messageChat.timestamp))),
+                        _messageTime(messageChat.timestamp),
                         style: const TextStyle(
                             color: ColorConstants.greyColor,
                             fontSize: 12,

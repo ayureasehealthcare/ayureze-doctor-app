@@ -15,6 +15,7 @@ import 'package:doctro/retrofit/server_error.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/osler_loader.dart';
 import 'package:doctro/widgets/osler_toast.dart';
+import 'package:doctro/widgets/osler_status_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:full_screen_image_null_safe/full_screen_image_null_safe.dart';
@@ -337,15 +338,17 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                           ),
                         ),
                       ),
-                      new Container(
-                        height: height * 0.54,
-                        child: new TabBarView(
-                          controller: _tabController,
-                          children: [
+                      // The chosen tab's content sits in the page (one
+                      // scroll), not in a box fixed at 54% of the screen.
+                      AnimatedBuilder(
+                        animation: _tabController ??
+                            const AlwaysStoppedAnimation<double>(0),
+                        builder: (context, _) => [
                             ///tab 1
                             SingleChildScrollView(
                               scrollDirection: Axis.vertical,
-                              physics: AlwaysScrollableScrollPhysics(),
+                              // The page scrolls as one: no inner scroll.
+                              physics: const NeverScrollableScrollPhysics(),
                               child: Column(
                                 children: [
                                   hideButton == false
@@ -413,12 +416,13 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                   right: width! * 0.06),
                                               alignment:
                                                   AlignmentDirectional.topStart,
-                                              child: Text(
-                                                '$appointmentStatus',
-                                                style: TextStyle(
-                                                    fontSize: 15,
-                                                    color: AyurezeTheme
-                                                        .textSecondary),
+                                              // The status as a badge, not
+                                              // the server's raw word.
+                                              child: OslerStatusBadge(
+                                                status: OslerStatusBadge
+                                                    .fromString(
+                                                        appointmentStatus ??
+                                                            ''),
                                               ),
                                             ),
                                           ],
@@ -750,7 +754,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                             ///tab 2
                             SingleChildScrollView(
                               scrollDirection: Axis.vertical,
-                              physics: AlwaysScrollableScrollPhysics(),
+                              // The page scrolls as one: no inner scroll.
+                              physics: const NeverScrollableScrollPhysics(),
                               child: Column(
                                 children: [
                                   // NEW: Astra Fill Widget - Shows health intake from patient's app
@@ -953,7 +958,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                             ///tab 3
                             SingleChildScrollView(
                               scrollDirection: Axis.vertical,
-                              physics: AlwaysScrollableScrollPhysics(),
+                              // The page scrolls as one: no inner scroll.
+                              physics: const NeverScrollableScrollPhysics(),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -1017,8 +1023,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                 ],
                               ),
                             ),
-                          ],
-                        ),
+                        ][_tabController?.index ?? 0],
                       ),
                     ],
                   ),
