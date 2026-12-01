@@ -632,6 +632,22 @@ AssessmentDraft assessmentStart({
         provenance: Provenance.selfAssessed,
         source: 'patient_app');
   }
+  _addAiDrafts(fields, dismissed, mode, ai);
+  return AssessmentDraft(
+      modality: mode,
+      fields: fields,
+      shared: {...?base?.shared},
+      dismissed: dismissed);
+}
+
+/// Adds [ai] (field key -> value) to [fields] as labelled AI drafts: only
+/// AI-draftable fields with a valid value, never over a finding already
+/// there (the doctor's, the patient's or an earlier draft), never one the
+/// doctor rejected, never one the visit's [mode] can't give. Returns how
+/// many were added.
+int _addAiDrafts(Map<String, Finding> fields, Set<String> dismissed,
+    String? mode, Map<String, Object> ai) {
+  var added = 0;
   for (final e in ai.entries) {
     final f = ayurvedaFieldByKey[e.key];
     if (f == null || !f.aiDraftable) continue;
@@ -644,12 +660,42 @@ AssessmentDraft assessmentStart({
         value: v is List ? [for (final x in v) '$x'] : '$v',
         provenance: Provenance.aiDraft,
         source: 'ai');
+    added++;
   }
-  return AssessmentDraft(
-      modality: mode,
-      fields: fields,
-      shared: {...?base?.shared},
-      dismissed: dismissed);
+  return added;
+}
+
+/// [draft] with Swastu's AI draft of the doctor's dictation added (the same
+/// rules as [assessmentStart]); `added` says how many findings it gave.
+({AssessmentDraft draft, int added}) withAiDraft(
+    AssessmentDraft draft, Map<String, Object> ai) {
+  final fields = Map.of(draft.fields);
+  final added = _addAiDrafts(fields, draft.dismissed, draft.modality, ai);
+  return (
+    draft: AssessmentDraft(
+        modality: draft.modality,
+        fields: fields,
+        shared: Set.of(draft.shared),
+        dismissed: Set.of(draft.dismissed)),
+    added: added
+  );
+}
+
+/// The gate's `ai-draft` answer as field key -> value (a String, or a list
+/// of Strings for a multi-choice field). Anything else is dropped.
+Map<String, Object> aiDraftValues(Object? data) {
+  final out = <String, Object>{};
+  final found = data is Map ? data['ai_suggestions'] : null;
+  if (found is! Map) return out;
+  for (final e in found.entries) {
+    final v = e.value is Map ? (e.value as Map)['value'] : null;
+    if (v is String && v.trim().isNotEmpty) {
+      out['${e.key}'] = v;
+    } else if (v is List && v.isNotEmpty && v.every((x) => x is String)) {
+      out['${e.key}'] = [for (final x in v) x as String];
+    }
+  }
+  return out;
 }
 
 /// The doctor accepts a drafted finding as their own observation (the
@@ -794,6 +840,23 @@ class AyurvedaService {
               'The findings were not confirmed. Try again.');
         }
         return a;
+      });
+
+  /// Swastu's AI draft of the doctor's dictation for this patient (the
+  /// gate's `ai-draft`, the visit-note drafter): history-based findings
+  /// only, never an examination or a measurement. Nothing is stored,
+  /// confirmed or shared by this call; the screen shows them as AI drafts.
+  Future<Map<String, Object>> aiDraft(String patient, String transcript,
+          {String? language}) =>
+      _call(() async {
+        final r = await _dio.post('${_base(patient)}/ai-draft',
+            data: {
+              'transcript': transcript,
+              if (language != null && language.isNotEmpty)
+                'language': language,
+            },
+            options: await _auth());
+        return aiDraftValues(r.data);
       });
 
   Future<void> discard(String patient, StoredAssessment draft) =>

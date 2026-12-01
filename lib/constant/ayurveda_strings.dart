@@ -56,6 +56,12 @@ abstract class AyurvedaStrings {
   static const String noVisit = 'ayur_no_visit';
   static const String sharedTag = 'ayur_shared_tag';
   static const String sharedNone = 'ayur_shared_none';
+  static const String aiButton = 'ayur_ai_button';
+  static const String aiTitle = 'ayur_ai_title';
+  static const String aiHint = 'ayur_ai_hint';
+  static const String aiGo = 'ayur_ai_go';
+  static const String aiAdded = 'ayur_ai_added';
+  static const String aiNone = 'ayur_ai_none';
 
   static String group(String g) => 'ayur_g_$g';
   static String field(String f) => 'ayur_f_$f';
@@ -172,6 +178,13 @@ abstract class AyurvedaStrings {
     'ayur_f_resp_rate': 'Breathing rate',
     'ayur_f_weight': 'Weight',
     'ayur_f_height': 'Height',
+    aiButton: 'Draft from my dictation',
+    aiTitle: 'Draft findings from your dictation',
+    aiHint:
+        'Dictate or type what the patient told you. Swastu suggests history-based findings only, never an examination or a measurement. Each one is marked AI draft for you to accept, edit or reject.',
+    aiGo: 'Draft findings',
+    aiAdded: 'AI drafts added: {n}. Check each one.',
+    aiNone: 'No findings to suggest from this dictation.',
   };
 
   static String fallback(String key) => en[key] ?? key;

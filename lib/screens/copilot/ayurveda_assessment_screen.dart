@@ -189,6 +189,35 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
     });
   }
 
+  /// "Draft from my dictation": the doctor dictates (keyboard mic) or types
+  /// what the patient said; the gate's AI drafter suggests history-based
+  /// findings, added as AI drafts the doctor accepts, edits or rejects.
+  /// Nothing is saved, confirmed or shared by this step.
+  Future<void> _aiDraft() async {
+    final transcript = await showDialog<String>(
+      context: context,
+      builder: (_) => _AiDictationDialog(t: t),
+    );
+    if (!mounted || transcript == null || transcript.isEmpty) return;
+    final language = Localizations.localeOf(context).languageCode;
+    setState(() => _busy = true);
+    try {
+      final ai = await _service.aiDraft(widget.patient, transcript,
+          language: language);
+      if (!mounted) return;
+      final merged = withAiDraft(_draft, ai);
+      setState(() => _reset(merged.draft));
+      _say(merged.added == 0
+          ? t(AyurvedaStrings.aiNone)
+          : t(AyurvedaStrings.aiAdded)
+              .replaceAll('{n}', '${merged.added}'));
+    } on CopilotException catch (e) {
+      if (mounted) _say(e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   void _accept(AyurvedaField f) =>
       setState(() => _fields[f.key] = acceptFinding(_fields[f.key]!));
 
@@ -379,6 +408,16 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
         Text(
             t(AyurvedaStrings.recorded).replaceAll('{n}', '${_draft.recorded}'),
             style: Clay.text(14, color: Clay.muted)),
+        const SizedBox(height: 8),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: OutlinedButton.icon(
+            key: const ValueKey('ayur-ai-draft'),
+            onPressed: _busy ? null : _aiDraft,
+            icon: const Icon(Icons.auto_awesome_rounded, size: 18),
+            label: Text(t(AyurvedaStrings.aiButton), style: Clay.text(15)),
+          ),
+        ),
         const SizedBox(height: 4),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Icon(Icons.lock_outline_rounded, size: 16, color: Clay.muted),
@@ -847,6 +886,61 @@ class _AyurvedaConfirmDialogState extends State<AyurvedaConfirmDialog> {
           onPressed: _ticked ? () => Navigator.pop(context, true) : null,
           child: Text(t(AyurvedaStrings.confirm)),
         ),
+      ],
+    );
+  }
+}
+
+/// The dictation box of "Draft from my dictation". It owns its text
+/// controller, so the controller lives until the dialog has finished
+/// closing.
+class _AiDictationDialog extends StatefulWidget {
+  final String Function(String key) t;
+  const _AiDictationDialog({required this.t});
+
+  @override
+  State<_AiDictationDialog> createState() => _AiDictationDialogState();
+}
+
+class _AiDictationDialogState extends State<_AiDictationDialog> {
+  final _text = TextEditingController();
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    return AlertDialog(
+      title: Text(t(AyurvedaStrings.aiTitle)),
+      content: SingleChildScrollView(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text(t(AyurvedaStrings.aiHint),
+              style: Clay.text(14, color: Clay.muted)),
+          const SizedBox(height: 12),
+          TextField(
+            key: const ValueKey('ayur-ai-text'),
+            controller: _text,
+            autofocus: true,
+            minLines: 4,
+            maxLines: 10,
+            maxLength: 6000,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: const InputDecoration(border: OutlineInputBorder()),
+          ),
+        ]),
+      ),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(t(AyurvedaStrings.cancel))),
+        FilledButton(
+            key: const ValueKey('ayur-ai-go'),
+            onPressed: () => Navigator.pop(context, _text.text.trim()),
+            child: Text(t(AyurvedaStrings.aiGo))),
       ],
     );
   }

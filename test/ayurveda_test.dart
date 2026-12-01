@@ -89,7 +89,8 @@ FakeGate gateFor(
     {Map<String, dynamic>? suggestions,
     Map<String, dynamic>? draft,
     Map<String, dynamic>? current,
-    List<Map<String, dynamic>> history = const []}) {
+    List<Map<String, dynamic>> history = const [],
+    Map<String, dynamic>? aiReply}) {
   late FakeGate gate;
   gate = FakeGate((o) {
     if (o.method == 'GET' && o.path.endsWith('/ayurveda')) {
@@ -124,6 +125,15 @@ FakeGate gateFor(
         }
       );
     }
+    if (o.path.endsWith('/ai-draft')) {
+      return (
+        200,
+        {
+          'ai_suggestions': aiReply ?? {},
+          'label': 'AI draft: check every finding before you accept it.'
+        }
+      );
+    }
     if (o.path.endsWith('/confirm')) {
       return (200, {'assessment': confirmedRow(id: 7, appointment: '21')});
     }
@@ -153,10 +163,15 @@ Future<FakeGate> openScreen(WidgetTester tester,
     Map<String, dynamic>? current,
     List<Map<String, dynamic>> history = const [],
     Map<String, Object> ai = const {},
+    Map<String, dynamic>? aiReply,
     Size size = const Size(900, 5000),
     double scale = 1.0}) async {
   final gate = gateFor(
-      suggestions: suggestions, draft: draft, current: current, history: history);
+      suggestions: suggestions,
+      draft: draft,
+      current: current,
+      history: history,
+      aiReply: aiReply);
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -386,6 +401,50 @@ void main() {
     });
   });
 
+  group('AI draft from the dictation', () {
+    test('reads only string or string-list values from the gate', () {
+      expect(
+          aiDraftValues({
+            'ai_suggestions': {
+              'agni': {'value': 'manda', 'provenance': 'ai_draft'},
+              'ahara': {'value': ['ushna', 'laghu']},
+              'bad1': {'value': 3},
+              'bad2': 'manda',
+              'bad3': {'value': ''},
+            }
+          }),
+          {
+            'agni': 'manda',
+            'ahara': ['ushna', 'laghu']
+          });
+      expect(aiDraftValues(null), isEmpty);
+      expect(aiDraftValues({'ai_suggestions': []}), isEmpty);
+    });
+
+    test('never overwrites a finding, a rejection or what the visit cannot give',
+        () {
+      const draft = AssessmentDraft(
+          modality: Modality.video,
+          fields: {
+            'agni': Finding(
+                value: 'sama',
+                provenance: Provenance.observed,
+                source: 'clinician')
+          },
+          dismissed: {'koshta'});
+      final r = withAiDraft(draft, const {
+        'agni': 'manda', // the doctor's own finding stays
+        'koshta': 'krura', // rejected before
+        'nadi': 'vata', // not AI-draftable, and not on video
+        'unknown_field': 'x',
+      });
+      expect(r.added, 0);
+      expect(r.draft.fields['agni']!.value, 'sama');
+      expect(r.draft.fields.containsKey('koshta'), isFalse);
+      expect(r.draft.fields.containsKey('nadi'), isFalse);
+    });
+  });
+
   group('the screen', () {
     testWidgets(
         'a self-assessed Prakriti is a labelled draft; confirm waits for it, then for the tick',
@@ -430,6 +489,37 @@ void main() {
       await tester.pumpAndSettle();
       expect(gate.posts('/draft'), hasLength(1));
       expect(gate.posts('/confirm'), isEmpty);
+    });
+
+    testWidgets(
+        'draft from my dictation: sent to the gate, shown as AI drafts, nothing saved',
+        (tester) async {
+      final gate = await openScreen(tester, aiReply: {
+        'agni': {'value': 'manda', 'provenance': 'ai_draft', 'source': 'ai'}
+      });
+      await tapKey(tester, 'ayur-ai-draft');
+      await tester.enterText(find.byKey(const ValueKey('ayur-ai-text')),
+          'Appetite low for two weeks. Agni: manda.');
+      await tapKey(tester, 'ayur-ai-go');
+      final sent = gate.posts('/ai-draft').single;
+      expect(sent.path, endsWith('/9876543210/ayurveda/ai-draft'));
+      expect((sent.data as Map)['transcript'],
+          'Appetite low for two weeks. Agni: manda.');
+      expect(find.text('AI draft'), findsWidgets);
+      expect(find.text('AI drafts added: 1. Check each one.'), findsOneWidget);
+      // Nothing is saved or confirmed by the draft itself.
+      expect(gate.posts('/draft'), isEmpty);
+      expect(gate.posts('/confirm'), isEmpty);
+    });
+
+    testWidgets('a dictation with nothing to suggest says so', (tester) async {
+      await openScreen(tester, aiReply: {});
+      await tapKey(tester, 'ayur-ai-draft');
+      await tester.enterText(
+          find.byKey(const ValueKey('ayur-ai-text')), 'Patient is well.');
+      await tapKey(tester, 'ayur-ai-go');
+      expect(find.text('No findings to suggest from this dictation.'),
+          findsOneWidget);
     });
 
     testWidgets('an AI draft is labelled and rejected without a trace in the record',
