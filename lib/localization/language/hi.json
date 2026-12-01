@@ -895,5 +895,11 @@
   "scr_rg_email_short": "ईमेल",
   "scr_rg_dob_short": "जन्म तिथि",
   "scr_rg_not_selected": "नहीं चुना",
-  "gender_other": "अन्य"
+  "gender_other": "अन्य",
+  "scr_call_name": "{name} को कॉल करें",
+  "scr_message_name": "{name} को संदेश भेजें",
+  "scr_intake_failed": "मरीज़ की स्वास्थ्य जानकारी लोड नहीं हो सकी।",
+  "scr_call_ended": "कॉल समाप्त हुई। क्या अभी विज़िट नोट्स बोलकर लिखवाएँ?",
+  "scr_dictate_notes": "नोट्स बोलें",
+  "scr_google": "Google से साइन इन करें"
 }

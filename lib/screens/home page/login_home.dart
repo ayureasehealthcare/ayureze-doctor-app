@@ -10,6 +10,8 @@ import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/constant/preferences.dart';
+import 'package:doctro/constant/copilot_strings.dart';
+import 'package:doctro/constant/screen_strings.dart';
 import 'package:doctro/localization/localization_constant.dart';
 import 'package:doctro/model/today_appointment.dart';
 import 'package:doctro/model/payment.dart';
@@ -260,7 +262,9 @@ class _LoginHomeScreenState extends State<LoginHomeScreen>
         child: Wrap(children: [
           ListTile(
             leading: const ClayIcon('call', size: 28),
-            title: Text("Call ${p.name}"),
+            title: Text(CopilotStrings.fill(
+                ScreenStrings.of(context)(ScreenStrings.callName),
+                {'name': p.name})),
             onTap: () {
               Navigator.pop(sheet);
               launchUrl(Uri.parse("tel:${p.phone}"));
@@ -268,7 +272,9 @@ class _LoginHomeScreenState extends State<LoginHomeScreen>
           ),
           ListTile(
             leading: const Icon(Icons.sms_rounded),
-            title: Text("Message ${p.name}"),
+            title: Text(CopilotStrings.fill(
+                ScreenStrings.of(context)(ScreenStrings.messageName),
+                {'name': p.name})),
             onTap: () {
               Navigator.pop(sheet);
               launchUrl(Uri.parse("sms:${p.phone}"));

@@ -4,6 +4,7 @@ import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/care_plan_strings.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/constant/preferences.dart';
+import 'package:doctro/constant/screen_strings.dart';
 import 'package:doctro/localization/localization_constant.dart';
 import 'package:doctro/model/DoctorStatusChange.dart';
 import 'package:doctro/model/AllMedicines.dart';
@@ -197,13 +198,13 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                "Couldn't load the patient's health intake.",
+                ScreenStrings.of(context)(ScreenStrings.intakeFailed),
                 style: TextStyle(color: AyurezeTheme.textSecondary),
               ),
             ),
             TextButton(
               onPressed: _isLoadingAstraFill ? null : _loadAstraFillData,
-              child: const Text("Retry"),
+              child: Text(ScreenStrings.of(context)('copilot_retry')),
             ),
           ],
         ),
@@ -1388,9 +1389,11 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
     // The call ended: offer to dictate the visit notes while they're fresh.
     if (!mounted || _copilotPatient == null) return;
     ScaffoldMessenger.of(this.context).showSnackBar(SnackBar(
-      content: const Text("Call ended. Dictate the visit notes now?"),
+      content: Text(ScreenStrings.of(this.context)(ScreenStrings.callEnded)),
       duration: const Duration(seconds: 12),
-      action: SnackBarAction(label: "Dictate notes", onPressed: _openDictation),
+      action: SnackBarAction(
+          label: ScreenStrings.of(this.context)(ScreenStrings.dictateNotes),
+          onPressed: _openDictation),
     ));
     // OverlayService().addVideosOverlay(
     //   context,

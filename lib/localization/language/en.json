@@ -895,5 +895,11 @@
   "scr_rg_email_short": "Email",
   "scr_rg_dob_short": "DOB",
   "scr_rg_not_selected": "Not selected",
-  "gender_other": "Other"
+  "gender_other": "Other",
+  "scr_call_name": "Call {name}",
+  "scr_message_name": "Message {name}",
+  "scr_intake_failed": "Couldn't load the patient's health intake.",
+  "scr_call_ended": "Call ended. Dictate the visit notes now?",
+  "scr_dictate_notes": "Dictate notes",
+  "scr_google": "Sign in with Google"
 }

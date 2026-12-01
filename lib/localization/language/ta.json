@@ -895,5 +895,11 @@
   "scr_rg_email_short": "மின்னஞ்சல்",
   "scr_rg_dob_short": "பிறந்த தேதி",
   "scr_rg_not_selected": "தேர்ந்தெடுக்கவில்லை",
-  "gender_other": "பிற"
+  "gender_other": "பிற",
+  "scr_call_name": "{name} அவர்களை அழைக்கவும்",
+  "scr_message_name": "{name} அவர்களுக்குச் செய்தி அனுப்பவும்",
+  "scr_intake_failed": "நோயாளியின் உடல்நலத் தகவலை ஏற்ற முடியவில்லை.",
+  "scr_call_ended": "அழைப்பு முடிந்தது. வருகைக் குறிப்புகளை இப்போது சொல்லிப் பதிவு செய்யவா?",
+  "scr_dictate_notes": "குறிப்புகளைச் சொல்லவும்",
+  "scr_google": "Google மூலம் உள்நுழையவும்"
 }

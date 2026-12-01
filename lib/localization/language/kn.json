@@ -895,5 +895,11 @@
   "scr_rg_email_short": "ಇಮೇಲ್",
   "scr_rg_dob_short": "ಜನ್ಮ ದಿನಾಂಕ",
   "scr_rg_not_selected": "ಆಯ್ಕೆ ಮಾಡಿಲ್ಲ",
-  "gender_other": "ಇತರ"
+  "gender_other": "ಇತರ",
+  "scr_call_name": "{name} ಅವರಿಗೆ ಕರೆ ಮಾಡಿ",
+  "scr_message_name": "{name} ಅವರಿಗೆ ಸಂದೇಶ ಕಳುಹಿಸಿ",
+  "scr_intake_failed": "ರೋಗಿಯ ಆರೋಗ್ಯ ಮಾಹಿತಿಯನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.",
+  "scr_call_ended": "ಕರೆ ಮುಗಿದಿದೆ. ಭೇಟಿಯ ಟಿಪ್ಪಣಿಗಳನ್ನು ಈಗಲೇ ಹೇಳಿ ಬರೆಸುವಿರಾ?",
+  "scr_dictate_notes": "ಟಿಪ್ಪಣಿ ಹೇಳಿ",
+  "scr_google": "Google ಮೂಲಕ ಸೈನ್ ಇನ್ ಮಾಡಿ"
 }

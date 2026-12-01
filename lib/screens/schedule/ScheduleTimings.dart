@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/color_constant.dart';
+import 'package:doctro/constant/screen_strings.dart';
 import 'package:doctro/localization/localization_constant.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:doctro/model/working_hours.dart';
@@ -621,7 +622,9 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                                 ),
                                                 actions: <Widget>[
                                                   TextButton(
-                                                    child: Text("Cancel",
+                                                    child: Text(
+                                                        ScreenStrings.of(context)(
+                                                            'cancel_button'),
                                                         style: TextStyle(
                                                             color: AyurezeTheme
                                                                 .textSecondary)),

@@ -102,6 +102,14 @@ abstract class ScreenStrings {
   static const String rgNotSelected = 'scr_rg_not_selected';
   static const String genderOther = 'gender_other';
 
+  // Home follow-ups, patient page, sign-in
+  static const String callName = 'scr_call_name';
+  static const String messageName = 'scr_message_name';
+  static const String intakeFailed = 'scr_intake_failed';
+  static const String callEnded = 'scr_call_ended';
+  static const String dictateNotes = 'scr_dictate_notes';
+  static const String google = 'scr_google';
+
   static const Map<String, String> en = {
     'scr_pc_score': 'Swastu Score {score}',
     'scr_pc_score_since': 'Swastu Score {score} (week {week}: {first})',
@@ -187,6 +195,12 @@ abstract class ScreenStrings {
     'scr_rg_dob_short': 'DOB',
     'scr_rg_not_selected': 'Not selected',
     'gender_other': 'Other',
+    'scr_call_name': 'Call {name}',
+    'scr_message_name': 'Message {name}',
+    'scr_intake_failed': "Couldn't load the patient's health intake.",
+    'scr_call_ended': 'Call ended. Dictate the visit notes now?',
+    'scr_dictate_notes': 'Dictate notes',
+    'scr_google': 'Sign in with Google',
   };
 
   static String fallback(String key) => en[key] ?? key;

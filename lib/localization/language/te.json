@@ -895,5 +895,11 @@
   "scr_rg_email_short": "ఈమెయిల్",
   "scr_rg_dob_short": "పుట్టిన తేదీ",
   "scr_rg_not_selected": "ఎంచుకోలేదు",
-  "gender_other": "ఇతర"
+  "gender_other": "ఇతర",
+  "scr_call_name": "{name}కి కాల్ చేయండి",
+  "scr_message_name": "{name}కి సందేశం పంపండి",
+  "scr_intake_failed": "రోగి ఆరోగ్య సమాచారాన్ని లోడ్ చేయలేకపోయాం.",
+  "scr_call_ended": "కాల్ ముగిసింది. విజిట్ నోట్స్‌ను ఇప్పుడే చెప్పి రాయించాలా?",
+  "scr_dictate_notes": "నోట్స్ చెప్పండి",
+  "scr_google": "Googleతో సైన్ ఇన్ చేయండి"
 }

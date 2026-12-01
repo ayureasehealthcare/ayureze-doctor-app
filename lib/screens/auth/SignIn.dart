@@ -9,6 +9,7 @@ import 'package:doctro/constant/color_constant.dart';
 import 'package:doctro/constant/common_function.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/constant/preferences.dart';
+import 'package:doctro/constant/screen_strings.dart';
 import 'package:doctro/localization/localization_constant.dart';
 import 'package:doctro/model/login.dart';
 import 'package:doctro/model/otp_verify.dart';
@@ -308,7 +309,7 @@ class _SignInState extends State<SignIn> {
                         // The glass (white) raised button; Google's own
                         // mark stays in its brand colours.
                         ClayButton(
-                          label: "Sign in with Google",
+                          label: ScreenStrings.of(context)(ScreenStrings.google),
                           tone: ClayTone.white,
                           expand: true,
                           leading: SvgPicture.string(
