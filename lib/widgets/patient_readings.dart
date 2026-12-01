@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:doctro/constant/copilot_strings.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/constant/preferences.dart';
 import 'package:doctro/retrofit/apis.dart';
@@ -60,7 +61,11 @@ class PatientReading {
   /// Read from a lab report photo (not taken at home).
   bool get fromReport => labKinds.contains(kind);
 
-  String get label => _labels[kind]?.$1 ?? kind;
+  String get label => labelIn(CopilotStrings.fallback);
+
+  /// The name of the reading in the app's language ([t]).
+  String labelIn(CopilotTr t) =>
+      _labels.containsKey(kind) ? t(CopilotStrings.reading(kind)) : kind;
   String get display => kind == 'prakriti' && prakriti != null
       ? prakriti!.summary
       : '$value ${_labels[kind]?.$2 ?? ''}'.trim();
@@ -119,8 +124,12 @@ class PrakritiReading {
   String get summary => '$type (Vata $vata%, Pitta $pitta%, Kapha $kapha%)';
 
   /// "Lately: Vata raised" / "Lately: in balance".
-  String get latelyLine =>
-      lately == null ? 'Lately: in balance' : 'Lately: $lately raised';
+  String get latelyLine => latelyIn(CopilotStrings.fallback);
+
+  String latelyIn(CopilotTr t) => lately == null
+      ? t(CopilotStrings.rdLatelyBalance)
+      : CopilotStrings.fill(
+          t(CopilotStrings.rdLatelyRaised), {'dosha': lately});
 }
 
 /// One 7-day average from the patient's watch (steps, sleep, resting heart
@@ -145,13 +154,23 @@ class WatchAverage {
     return m == null ? s : '${m.group(1)},${m.group(2)}';
   }
 
-  String _value(num v) => kind == 'steps' ? '${_grouped(v)}/day' : '$v $unit';
+  String _value(num v, CopilotTr t) => kind == 'steps'
+      ? CopilotStrings.fill(t(CopilotStrings.rdPerDay), {'n': _grouped(v)})
+      : '$v $unit';
 
   /// "Steps 6,420/day ↓ from 7,100".
-  String get line {
-    var text = '$label ${_value(avg)}';
+  String get line => lineIn(CopilotStrings.fallback);
+
+  String lineIn(CopilotTr t) {
+    final name = CopilotStrings.en.containsKey(CopilotStrings.watch(kind))
+        ? t(CopilotStrings.watch(kind))
+        : label;
+    var text = '$name ${_value(avg, t)}';
     if (trend.isNotEmpty && trend != '→' && before != null) {
-      text += ' $trend from ${kind == 'steps' ? _grouped(before!) : before}';
+      text += ' ${CopilotStrings.fill(t(CopilotStrings.rdTrendFrom), {
+            'trend': trend,
+            'before': kind == 'steps' ? _grouped(before!) : before
+          })}';
     } else if (trend == '→') {
       text += ' →';
     }
@@ -202,16 +221,21 @@ class ManasShared {
   bool get atCutOff => (phq2?.value ?? 0) >= 3 || (gad2?.value ?? 0) >= 3;
 
   /// "Mood 3.4 / 5, 7-day average ↓ from 4.1 · 5 days".
-  String? get moodLine {
+  String? get moodLine => moodLineIn(CopilotStrings.fallback);
+
+  String? moodLineIn(CopilotTr t) {
     final a = moodAvg;
     if (a == null) return null;
-    var text = 'Mood $a / 5, 7-day average';
+    var text = CopilotStrings.fill(t(CopilotStrings.rdMood), {'avg': a});
     if ((moodTrend == '↑' || moodTrend == '↓') && moodBefore != null) {
-      text += ' $moodTrend from $moodBefore';
+      text += ' ${CopilotStrings.fill(t(CopilotStrings.rdTrendFrom), {
+            'trend': moodTrend,
+            'before': moodBefore
+          })}';
     } else if (moodTrend == '→') {
       text += ' →';
     }
-    return '$text  ·  $moodDays day${moodDays == 1 ? '' : 's'}';
+    return '$text  ·  ${CopilotStrings.dayCount(moodDays, t)}';
   }
 
   static ManasShared from(Object? data) {
@@ -365,6 +389,7 @@ class _PatientReadingsCardState extends State<PatientReadingsCard> {
       numbers.add(r);
     }
     final day = DateFormat('d MMM');
+    final t = CopilotStrings.of(context);
     return Card(
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       child: Padding(
@@ -376,21 +401,18 @@ class _PatientReadingsCardState extends State<PatientReadingsCard> {
               Icon(Icons.monitor_heart_rounded,
                   color: AyurezeTheme.forestDeep, size: 20),
               const SizedBox(width: 8),
-              Text('Readings from Swastu',
+              Text(t(CopilotStrings.rdTitle),
                   style: TextStyle(
                       fontWeight: FontWeight.w700,
                       color: AyurezeTheme.forestDeep)),
             ]),
             const SizedBox(height: 4),
-            const Text(
-                'What the patient told Swastu at home, and values Swastu read from a lab report photo '
-                'that the patient checked (the report itself is in their documents). Self-reported: '
-                'confirm before relying on it.',
-                style: TextStyle(
+            Text(t(CopilotStrings.rdNote),
+                style: const TextStyle(
                     fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
             const SizedBox(height: 10),
             if (_failed)
-              const Text("Couldn't load the readings just now.")
+              Text(t(CopilotStrings.rdFailed))
             else if (list == null)
               const LinearProgressIndicator(minHeight: 2)
             else ...[
@@ -401,7 +423,7 @@ class _PatientReadingsCardState extends State<PatientReadingsCard> {
                 for (final r in latest.values)
                   Chip(
                     label: Text(
-                        '${r.label}: ${r.display}  ·  ${day.format(r.at)}${r.fromReport ? '  ·  lab report' : ''}'),
+                        '${r.labelIn(t)}: ${r.display}  ·  ${day.format(r.at)}${r.fromReport ? '  ·  ${t(CopilotStrings.rdLabReport)}' : ''}'),
                     visualDensity: VisualDensity.compact,
                   ),
               ]),
@@ -410,7 +432,8 @@ class _PatientReadingsCardState extends State<PatientReadingsCard> {
                 for (final r in numbers.take(12))
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
-                    child: Text('${day.format(r.at)}  ${r.label} ${r.display}',
+                    child: Text(
+                        '${day.format(r.at)}  ${r.labelIn(t)} ${r.display}',
                         style: const TextStyle(fontSize: 13)),
                   ),
               ],
@@ -431,6 +454,7 @@ class _WatchBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = CopilotStrings.of(context);
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 10),
@@ -445,7 +469,7 @@ class _WatchBlock extends StatelessWidget {
           Row(children: [
             Icon(Icons.watch_rounded, size: 18, color: AyurezeTheme.forestDeep),
             const SizedBox(width: 6),
-            Text('From the patient\'s watch, 7-day average',
+            Text(t(CopilotStrings.rdWatchTitle),
                 style: TextStyle(
                     fontWeight: FontWeight.w700,
                     color: AyurezeTheme.forestDeep)),
@@ -455,13 +479,12 @@ class _WatchBlock extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 2),
               child: Text(
-                  '${w.line}  ·  ${w.days} day${w.days == 1 ? '' : 's'}',
+                  '${w.lineIn(t)}  ·  ${CopilotStrings.dayCount(w.days, t)}',
                   style: const TextStyle(fontSize: 13)),
             ),
           const SizedBox(height: 4),
-          const Text(
-              'Read from Health Connect with the patient\'s permission (sleep includes check-ins).',
-              style: TextStyle(
+          Text(t(CopilotStrings.rdWatchNote),
+              style: const TextStyle(
                   fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
         ],
       ),
@@ -479,7 +502,8 @@ class _ManasBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final day = DateFormat('d MMM');
-    final mood = manas.moodLine;
+    final t = CopilotStrings.of(context);
+    final mood = manas.moodLineIn(t);
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 10),
@@ -496,7 +520,7 @@ class _ManasBlock extends StatelessWidget {
                 size: 18, color: AyurezeTheme.forestDeep),
             const SizedBox(width: 6),
             Expanded(
-              child: Text('Mood and weekly check (shared by the patient)',
+              child: Text(t(CopilotStrings.rdManasTitle),
                   style: TextStyle(
                       fontWeight: FontWeight.w700,
                       color: AyurezeTheme.forestDeep)),
@@ -513,17 +537,15 @@ class _ManasBlock extends StatelessWidget {
                 'GAD-2 ${manas.gad2!.value} / 6  ·  ${day.format(manas.gad2!.at)}',
                 style: const TextStyle(fontSize: 13)),
           if (manas.atCutOff)
-            const Padding(
-              padding: EdgeInsets.only(top: 2),
-              child: Text(
-                  'At or above the usual cut-off (3): worth a gentle conversation.',
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(t(CopilotStrings.rdCutOff),
+                  style: const TextStyle(
+                      fontSize: 13, fontWeight: FontWeight.w600)),
             ),
           const SizedBox(height: 4),
-          const Text(
-              'Self-reported in Swastu with the patient\'s consent. Screening scores, not a diagnosis; '
-              'mood is 1 (very low) to 5 (great).',
-              style: TextStyle(
+          Text(t(CopilotStrings.rdManasNote),
+              style: const TextStyle(
                   fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
         ],
       ),
@@ -542,6 +564,7 @@ class _PrakritiBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = reading.prakriti;
     final day = DateFormat('d MMM yyyy').format(reading.at);
+    final t = CopilotStrings.of(context);
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 10),
@@ -553,7 +576,7 @@ class _PrakritiBlock extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Prakriti (self-assessed)',
+          Text(t(CopilotStrings.reading('prakriti')),
               style: TextStyle(
                   fontWeight: FontWeight.w700, color: AyurezeTheme.forestDeep)),
           const SizedBox(height: 4),
@@ -565,10 +588,12 @@ class _PrakritiBlock extends StatelessWidget {
                     const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
             const SizedBox(height: 4),
             Text('Vata ${p.vata}%  ·  Pitta ${p.pitta}%  ·  Kapha ${p.kapha}%'),
-            Text(p.latelyLine),
+            Text(p.latelyIn(t)),
           ],
           const SizedBox(height: 4),
-          Text('Patient questionnaire, $day. Please confirm in consultation.',
+          Text(
+              CopilotStrings.fill(
+                  t(CopilotStrings.rdQuestionnaire), {'date': day}),
               style: const TextStyle(
                   fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
         ],

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:doctro/constant/app_string.dart';
+import 'package:doctro/constant/copilot_strings.dart';
 import 'package:doctro/helpers/appointment_filters.dart';
 import 'package:doctro/helpers/appointment_time.dart';
 import 'package:doctro/localization/localization_constant.dart';
@@ -198,7 +199,9 @@ class DoctorHomeView extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
               child: Row(children: [
                 ClayIconButton(
-                    icon: Icons.menu_rounded, tooltip: 'Menu', onTap: onMenu),
+                    icon: Icons.menu_rounded,
+                    tooltip: CopilotStrings.of(context)(CopilotStrings.menu),
+                    onTap: onMenu),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Center(
@@ -221,7 +224,7 @@ class DoctorHomeView extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
                 ClayIconButton(
-                  tooltip: 'Profile',
+                  tooltip: CopilotStrings.of(context)(CopilotStrings.profile),
                   onTap: onProfile,
                   child: PersonAvatar(
                       name: doctorName, imageUrl: doctorPhoto, size: 40),
@@ -885,7 +888,7 @@ class _SwastuNoticedCardState extends State<SwastuNoticedCard> {
         Text(_error!, style: Clay.text(14, color: Clay.muted)),
         const SizedBox(height: 10),
         ClayButton(
-            label: 'Retry',
+            label: CopilotStrings.of(context)(CopilotStrings.retry),
             small: true,
             tone: ClayTone.white,
             onPressed: _fetch),

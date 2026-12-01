@@ -1,4 +1,5 @@
 import 'package:doctro/constant/ayurveda_strings.dart';
+import 'package:doctro/constant/copilot_strings.dart';
 import 'package:doctro/localization/localization_constant.dart';
 import 'package:doctro/services/ayurveda_service.dart';
 import 'package:doctro/services/copilot_service.dart';
@@ -36,6 +37,8 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
   bool _marking = false;
   List<VisitNote> _notes = const [];
   bool _markingNotes = false;
+
+  String t(String key) => CopilotStrings.of(context)(key);
 
   @override
   void initState() {
@@ -123,9 +126,9 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
           Icon(Icons.edit_note_rounded,
               size: 18, color: AyurezeTheme.forestDeep),
           const SizedBox(width: 6),
-          const Expanded(
-              child: Text("Patient's notes for this visit",
-                  style: TextStyle(fontWeight: FontWeight.w700))),
+          Expanded(
+              child: Text(t(CopilotStrings.briefNotesTitle),
+                  style: const TextStyle(fontWeight: FontWeight.w700))),
         ]),
         for (final n in notes)
           Padding(
@@ -135,16 +138,15 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
                   text: '"${n.text}"', style: const TextStyle(fontSize: 14)),
               TextSpan(
                   text:
-                      '${n.day.isNotEmpty ? ' (${n.day})' : ''}${n.seen ? ' · seen' : ''}',
+                      '${n.day.isNotEmpty ? ' (${n.day})' : ''}${n.seen ? ' · ${t(CopilotStrings.briefSeen)}' : ''}',
                   style: TextStyle(
                       fontSize: 12, color: AyurezeTheme.textSecondary)),
             ])),
           ),
-        const Padding(
-          padding: EdgeInsets.only(top: 6),
-          child: Text(
-              "In the patient's own words, from their app. Not checked by anyone.",
-              style: TextStyle(
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(t(CopilotStrings.briefNotesNote),
+              style: const TextStyle(
                   fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
         ),
         if (unseen > 0)
@@ -154,7 +156,9 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
               key: const ValueKey('brief-notes-seen'),
               onPressed: _markingNotes ? null : _markNotesSeen,
               icon: const Icon(Icons.done_all_rounded, size: 18),
-              label: Text(_markingNotes ? 'Marking…' : 'Mark seen'),
+              label: Text(_markingNotes
+                  ? t(CopilotStrings.briefMarking)
+                  : t(CopilotStrings.briefMarkSeen)),
             ),
           ),
       ]),
@@ -205,14 +209,16 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
           Icon(Icons.medication_rounded,
               size: 18, color: AyurezeTheme.forestDeep),
           const SizedBox(width: 6),
-          const Expanded(
-              child: Text('Other medicines and medicine check',
-                  style: TextStyle(fontWeight: FontWeight.w700))),
+          Expanded(
+              child: Text(t(CopilotStrings.briefMedsTitle),
+                  style: const TextStyle(fontWeight: FontWeight.w700))),
         ]),
         if (meds.other.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: Text('Also takes: ${meds.other.join(', ')}',
+            child: Text(
+                CopilotStrings.fill(t(CopilotStrings.briefAlsoTakes),
+                    {'list': meds.other.join(', ')}),
                 style: const TextStyle(fontSize: 14)),
           ),
         for (final f in meds.flags)
@@ -226,7 +232,10 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
                   color: f.high ? AyurezeTheme.danger : AyurezeTheme.warning,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Text(f.high ? 'High' : 'Moderate',
+                child: Text(
+                    f.high
+                        ? t(CopilotStrings.briefHigh)
+                        : t(CopilotStrings.briefModerate),
                     style: const TextStyle(
                         fontSize: 11,
                         color: Colors.white,
@@ -234,8 +243,8 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
               ),
               Expanded(
                 child: Text(
-                    '${f.a} + ${f.b}${f.kind == 'duplicate' ? ' (same ingredient)' : ''}: ${f.reason}'
-                    '${f.day.isNotEmpty ? ' (${f.day})' : ''}${f.reviewed ? ' · reviewed' : ''}',
+                    '${f.a} + ${f.b}${f.kind == 'duplicate' ? ' ${t(CopilotStrings.briefSameIngredient)}' : ''}: ${f.reason}'
+                    '${f.day.isNotEmpty ? ' (${f.day})' : ''}${f.reviewed ? ' · ${t(CopilotStrings.briefReviewedTag)}' : ''}',
                     style: TextStyle(
                         fontSize: 14,
                         color: f.reviewed ? AyurezeTheme.textSecondary : null)),
@@ -243,12 +252,10 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
             ]),
           ),
         if (meds.flags.isNotEmpty)
-          const Padding(
-            padding: EdgeInsets.only(top: 6),
-            child: Text(
-                "Flagged by the patient's app from a curated rules list (draft, under review); not a diagnosis. "
-                'The patient was told only to check with you before taking them together.',
-                style: TextStyle(
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(t(CopilotStrings.briefFlagsNote),
+                style: const TextStyle(
                     fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
           ),
         if (meds.pending > 0)
@@ -257,14 +264,15 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
             child: TextButton.icon(
               onPressed: _marking ? null : _markReviewed,
               icon: const Icon(Icons.task_alt_rounded, size: 18),
-              label: Text(_marking ? 'Marking…' : 'Mark reviewed'),
+              label: Text(_marking
+                  ? t(CopilotStrings.briefMarking)
+                  : t(CopilotStrings.briefMarkReviewed)),
             ),
           )
         else if (meds.flags.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: Text(
-                'Reviewed. The patient sees "Your doctor reviewed this".',
+            child: Text(t(CopilotStrings.briefReviewedNote),
                 style: TextStyle(fontSize: 12, color: AyurezeTheme.forestDeep)),
           ),
       ]),
@@ -274,8 +282,9 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
   String _sinceLabel(String? since) {
     final at = since == null ? null : DateTime.tryParse(since);
     return at == null
-        ? 'Since last visit'
-        : 'Since last visit (${DateFormat('d MMM').format(at)})';
+        ? t(CopilotStrings.briefSince)
+        : CopilotStrings.fill(t(CopilotStrings.briefSinceDate),
+            {'date': DateFormat('d MMM').format(at)});
   }
 
   bool _alert(String b) => b.startsWith('Swastu alert');
@@ -303,7 +312,7 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text("SWASTU'S BRIEF",
+                    Text(t(CopilotStrings.briefTitle),
                         style: Clay.label(
                             color: alert ? Clay.red : Clay.accent, size: 11)),
                     Text(_sinceLabel(brief?.since),
@@ -312,7 +321,7 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
                   ]),
             ),
             IconButton(
-              tooltip: 'Refresh',
+              tooltip: t(CopilotStrings.refresh),
               visualDensity: VisualDensity.compact,
               icon: const Icon(Icons.refresh_rounded, size: 20),
               onPressed: _loading ? null : () => _fetch(refresh: true),
@@ -325,7 +334,9 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
               Expanded(
                   child: Text(_error!,
                       style: TextStyle(color: AyurezeTheme.textSecondary))),
-              TextButton(onPressed: () => _fetch(), child: const Text('Retry')),
+              TextButton(
+                  onPressed: () => _fetch(),
+                  child: Text(t(CopilotStrings.retry))),
             ])
           else if (brief != null) ...[
             for (final b in brief.bullets)
@@ -361,8 +372,8 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
             const SizedBox(height: 8),
             Text(
                 brief.source == 'model'
-                    ? "Summarised by Swastu from the patient's app. Self-reported; no diagnosis. Confirm in consultation."
-                    : "From the patient's Swastu records. Self-reported; confirm in consultation.",
+                    ? t(CopilotStrings.briefSourceModel)
+                    : t(CopilotStrings.briefSourceRecords),
                 style: const TextStyle(
                     fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
           ],

@@ -1,3 +1,4 @@
+import 'package:doctro/constant/copilot_strings.dart';
 import 'package:doctro/services/copilot_service.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:flutter/material.dart';
@@ -41,6 +42,7 @@ class _FollowupQueueCardState extends State<FollowupQueueCard> {
   @override
   Widget build(BuildContext context) {
     final rows = _rows;
+    final t = CopilotStrings.of(context);
     return Card(
       margin: const EdgeInsets.only(top: 4, bottom: 4),
       child: Padding(
@@ -53,7 +55,7 @@ class _FollowupQueueCardState extends State<FollowupQueueCard> {
                   color: AyurezeTheme.forestDeep, size: 20),
               const SizedBox(width: 8),
               Expanded(
-                child: Text('Patients who may need you',
+                child: Text(t(CopilotStrings.queueTitle),
                     style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 16,
@@ -71,13 +73,13 @@ class _FollowupQueueCardState extends State<FollowupQueueCard> {
                 Expanded(
                     child: Text(_error!,
                         style: TextStyle(color: AyurezeTheme.textSecondary))),
-                TextButton(onPressed: _fetch, child: const Text('Retry')),
+                TextButton(
+                    onPressed: _fetch, child: Text(t(CopilotStrings.retry))),
               ])
             else if (rows == null)
               const LinearProgressIndicator(minHeight: 2)
             else if (rows.isEmpty)
-              Text(
-                  "No signals from Swastu for your patients in the last 14 days.",
+              Text(t(CopilotStrings.queueEmpty),
                   style: TextStyle(color: AyurezeTheme.textSecondary))
             else
               for (final p in rows.take(10)) _row(p),
@@ -88,6 +90,7 @@ class _FollowupQueueCardState extends State<FollowupQueueCard> {
   }
 
   Widget _row(FollowupPatient p) {
+    final t = CopilotStrings.of(context);
     return Container(
       margin: const EdgeInsets.only(top: 8),
       padding: const EdgeInsets.all(10),
@@ -123,13 +126,13 @@ class _FollowupQueueCardState extends State<FollowupQueueCard> {
               TextButton.icon(
                 onPressed: () => widget.onContact(p),
                 icon: const Icon(Icons.call_rounded, size: 18),
-                label: const Text('Message/Call'),
+                label: Text(t(CopilotStrings.queueContact)),
               ),
             if (p.appointmentId != null)
               TextButton.icon(
                 onPressed: () => widget.onOpen(p),
                 icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                label: const Text('Open'),
+                label: Text(t(CopilotStrings.open)),
               ),
           ]),
         ],

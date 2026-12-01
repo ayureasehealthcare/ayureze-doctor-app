@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:doctro/constant/copilot_strings.dart';
 import 'package:doctro/screens/astra/prescription_screen.dart';
 import 'package:doctro/screens/copilot/care_plan_screen.dart';
 import 'package:doctro/services/astra_api_service.dart';
@@ -105,6 +106,8 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
   NoteDraft? _draft;
   List<dynamic>? _formulary;
 
+  String _t(String key) => CopilotStrings.of(context)(key);
+
   @override
   void dispose() {
     _recorder?.dispose();
@@ -122,20 +125,21 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
       if (!mounted) return;
       setState(() {
         _recording = ok;
-        _status = ok
-            ? 'Listening… tap again when you are done.'
-            : 'Allow the microphone to dictate.';
+        _status =
+            ok ? _t(CopilotStrings.dnListening) : _t(CopilotStrings.dnAllowMic);
       });
       return;
     }
     setState(() {
       _recording = false;
       _busy = true;
-      _status = 'Turning your words into text…';
+      _status = _t(CopilotStrings.dnTranscribing);
     });
     try {
       final file = await _recorder!.stop();
-      if (file == null) throw const CopilotException('Nothing was recorded.');
+      if (file == null) {
+        throw CopilotException(_t(CopilotStrings.dnNothingRecorded));
+      }
       final text = await _service.transcribe(file,
           languageCode: _language == 'hi' ? 'hi-IN' : 'en-IN',
           userId: 'doctor-${widget.patientId}');
@@ -149,9 +153,7 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
           if (before.isNotEmpty) before,
           if (text.isNotEmpty) text
         ].join(' ');
-        _status = text.isEmpty
-            ? "Couldn't hear any words. Try again closer to the phone."
-            : null;
+        _status = text.isEmpty ? _t(CopilotStrings.dnNoWords) : null;
       });
     } catch (e) {
       if (mounted) setState(() => _status = '$e');
@@ -165,7 +167,7 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
     if (text.isEmpty) return;
     setState(() {
       _busy = true;
-      _status = 'Swastu is drafting the note…';
+      _status = _t(CopilotStrings.dnDrafting);
     });
     try {
       _formulary ??= await (widget.formulary ?? loadFormulary)();
@@ -232,18 +234,20 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
   @override
   Widget build(BuildContext context) {
     final draft = _draft;
+    final t = CopilotStrings.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text('Visit notes: ${widget.patientName}'),
+        title: Text(CopilotStrings.fill(
+            t(CopilotStrings.dnTitle), {'name': widget.patientName})),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Row(children: [
-            const Text('Speaking in'),
+            Text(t(CopilotStrings.dnSpeakingIn)),
             const SizedBox(width: 8),
             ChoiceChip(
-                label: const Text('English / Hinglish'),
+                label: Text(t(CopilotStrings.dnEnglish)),
                 selected: _language == 'en',
                 onSelected: _recording
                     ? null
@@ -262,7 +266,9 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
               key: const Key('dictate'),
               onPressed: _busy && !_recording ? null : _toggleRecording,
               icon: _recording ? Icons.stop_rounded : Icons.mic_rounded,
-              label: _recording ? 'Stop' : 'Dictate notes',
+              label: _recording
+                  ? t(CopilotStrings.dnStop)
+                  : t(CopilotStrings.dnDictate),
               tone: _recording ? ClayTone.danger : ClayTone.green,
             ),
           ),
@@ -284,8 +290,8 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
             maxLines: 8,
             maxLength: 8000,
             onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(
-              labelText: 'Transcript (check it; you can type or correct here)',
+            decoration: InputDecoration(
+              labelText: t(CopilotStrings.dnTranscriptLabel),
             ),
           ),
           ClayButton(
@@ -295,26 +301,26 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
                 : _draftNote,
             icon: Icons.auto_awesome_rounded,
             label: draft == null
-                ? 'Draft the note'
-                : 'Draft again from the transcript',
+                ? t(CopilotStrings.dnDraft)
+                : t(CopilotStrings.dnDraftAgain),
             expand: true,
           ),
-          if (draft != null) ..._draftView(draft),
+          if (draft != null) ..._draftView(draft, t),
         ],
       ),
     );
   }
 
-  List<Widget> _draftView(NoteDraft draft) {
-    const labels = {
-      'subjective': 'Subjective',
-      'objective': 'Objective',
-      'assessment': 'Assessment (your words)',
-      'plan': 'Plan',
+  List<Widget> _draftView(NoteDraft draft, CopilotTr t) {
+    final labels = {
+      'subjective': t(CopilotStrings.dnSubjective),
+      'objective': t(CopilotStrings.dnObjective),
+      'assessment': t(CopilotStrings.dnAssessment),
+      'plan': t(CopilotStrings.dnPlan),
     };
     return [
       const SizedBox(height: 16),
-      Text('Draft: check every field', style: Clay.heading(22)),
+      Text(t(CopilotStrings.dnCheckEvery), style: Clay.heading(22)),
       if (draft.note.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(top: 4),
@@ -333,23 +339,26 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
           ),
         ),
       const SizedBox(height: 16),
-      Text('Medicines you said', style: Clay.heading(19)),
+      Text(t(CopilotStrings.dnMedsSaid), style: Clay.heading(19)),
       if (draft.dropped > 0)
         Text(
-            '${draft.dropped} name${draft.dropped == 1 ? ' was' : 's were'} not in your dictation '
-            '(or you said to stop them) and ${draft.dropped == 1 ? 'was' : 'were'} left out.',
+            CopilotStrings.fill(
+                t(draft.dropped == 1
+                    ? CopilotStrings.dnDroppedOne
+                    : CopilotStrings.dnDroppedMany),
+                {'n': draft.dropped}),
             style: TextStyle(fontSize: 12, color: AyurezeTheme.textSecondary)),
       if (draft.medicines.isEmpty)
         Padding(
           padding: const EdgeInsets.only(top: 6),
-          child: Text('No medicines found in the dictation.',
+          child: Text(t(CopilotStrings.dnNoMeds),
               style: TextStyle(color: AyurezeTheme.textSecondary)),
         ),
-      for (final m in draft.medicines) _medicineCard(m),
+      for (final m in draft.medicines) _medicineCard(m, t),
       const SizedBox(height: 12),
       ExpansionTile(
         tilePadding: EdgeInsets.zero,
-        title: const Text('Transcript'),
+        title: Text(t(CopilotStrings.dnTranscript)),
         children: [
           Align(
               alignment: Alignment.centerLeft,
@@ -363,12 +372,12 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
             onPressed: () async {
               await Clipboard.setData(ClipboardData(text: _noteText));
               if (mounted) {
-                ScaffoldMessenger.of(context)
-                    .showSnackBar(const SnackBar(content: Text('Note copied')));
+                ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(t(CopilotStrings.dnCopied))));
               }
             },
             icon: Icons.copy_rounded,
-            label: 'Copy note',
+            label: t(CopilotStrings.dnCopy),
             tone: ClayTone.white,
             expand: true,
           ),
@@ -379,20 +388,19 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
             key: const Key('open-prescription'),
             onPressed: _openPrescription,
             icon: Icons.medication_rounded,
-            label: 'Open in prescription',
+            label: t(CopilotStrings.dnOpenRx),
             expand: true,
           ),
         ),
       ]),
       const SizedBox(height: 6),
-      Text(
-          'The prescription opens pre-filled for you to check, sign and send. Nothing is sent from here.',
+      Text(t(CopilotStrings.dnRxNote),
           style: TextStyle(fontSize: 12, color: AyurezeTheme.textSecondary)),
       const SizedBox(height: 24),
     ];
   }
 
-  Widget _medicineCard(DraftMedicine m) {
+  Widget _medicineCard(DraftMedicine m, CopilotTr t) {
     final known = m.inFormulary;
     return Card(
       margin: const EdgeInsets.only(top: 8),
@@ -417,8 +425,13 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
                           style: const TextStyle(fontWeight: FontWeight.w700)),
                       Text(
                           known
-                              ? 'You said "${m.spoken}" · match ${(m.confidence * 100).round()}%'
-                              : 'You said "${m.spoken}"',
+                              ? CopilotStrings.fill(
+                                  t(CopilotStrings.dnYouSaidMatch), {
+                                  'spoken': m.spoken,
+                                  'percent': (m.confidence * 100).round()
+                                })
+                              : CopilotStrings.fill(t(CopilotStrings.dnYouSaid),
+                                  {'spoken': m.spoken}),
                           style: TextStyle(
                               fontSize: 12, color: AyurezeTheme.textSecondary)),
                     ]),
@@ -427,7 +440,7 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
             if (!known && m.candidates.isNotEmpty)
               DropdownButton<String>(
                 isExpanded: true,
-                hint: const Text('Pick the formulary item'),
+                hint: Text(t(CopilotStrings.dnPick)),
                 value: null,
                 items: [
                   for (final c in m.candidates)
@@ -450,7 +463,8 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
               Expanded(
                 child: TextFormField(
                   initialValue: m.dose,
-                  decoration: const InputDecoration(labelText: 'Dose'),
+                  decoration:
+                      InputDecoration(labelText: t(CopilotStrings.dnDose)),
                   onChanged: (v) => m.dose = v,
                 ),
               ),
@@ -459,7 +473,8 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
                 child: TextFormField(
                   initialValue: m.durationDays?.toString() ?? '',
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Days'),
+                  decoration:
+                      InputDecoration(labelText: t(CopilotStrings.dnDays)),
                   onChanged: (v) => m.durationDays = int.tryParse(v.trim()),
                 ),
               ),
@@ -469,14 +484,17 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
                 child: DropdownButton<String>(
                   isExpanded: true,
                   value: m.frequency.isEmpty ? null : m.frequency,
-                  hint: const Text('How often'),
-                  items: const [
+                  hint: Text(t(CopilotStrings.dnHowOften)),
+                  items: [
                     DropdownMenuItem(
-                        value: 'once_daily', child: Text('Once daily')),
+                        value: 'once_daily',
+                        child: Text(t(CopilotStrings.dnOnceDaily))),
                     DropdownMenuItem(
-                        value: 'twice_daily', child: Text('Twice daily')),
+                        value: 'twice_daily',
+                        child: Text(t(CopilotStrings.dnTwiceDaily))),
                     DropdownMenuItem(
-                        value: 'thrice_daily', child: Text('Thrice daily')),
+                        value: 'thrice_daily',
+                        child: Text(t(CopilotStrings.dnThriceDaily))),
                   ],
                   onChanged: (v) => setState(() => m.frequency = v ?? ''),
                 ),
@@ -486,19 +504,26 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
                 child: DropdownButton<String>(
                   isExpanded: true,
                   value: m.food.isEmpty ? null : m.food,
-                  hint: const Text('Food'),
-                  items: const [
+                  hint: Text(t(CopilotStrings.dnFood)),
+                  items: [
                     DropdownMenuItem(
-                        value: 'before', child: Text('Before food')),
-                    DropdownMenuItem(value: 'after', child: Text('After food')),
-                    DropdownMenuItem(value: 'with', child: Text('With food')),
+                        value: 'before',
+                        child: Text(t(CopilotStrings.dnBeforeFood))),
+                    DropdownMenuItem(
+                        value: 'after',
+                        child: Text(t(CopilotStrings.dnAfterFood))),
+                    DropdownMenuItem(
+                        value: 'with',
+                        child: Text(t(CopilotStrings.dnWithFood))),
                   ],
                   onChanged: (v) => setState(() => m.food = v ?? ''),
                 ),
               ),
             ]),
             if (m.timing.isNotEmpty)
-              Text('Timing said: ${m.timing}',
+              Text(
+                  CopilotStrings.fill(
+                      t(CopilotStrings.dnTimingSaid), {'timing': m.timing}),
                   style: TextStyle(
                       fontSize: 12, color: AyurezeTheme.textSecondary)),
           ],

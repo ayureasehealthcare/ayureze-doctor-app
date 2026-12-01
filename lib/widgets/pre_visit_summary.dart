@@ -1,3 +1,4 @@
+import 'package:doctro/constant/copilot_strings.dart';
 import 'package:doctro/services/astra_api_service.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:flutter/material.dart';
@@ -42,11 +43,13 @@ String previsitNotes({
 }
 
 /// Swastu's summary as label/value lines, whatever shape Astra answers in.
-List<MapEntry<String, String>> summaryLines(Object? response) {
+/// A plain-text answer is labelled [summaryLabel].
+List<MapEntry<String, String>> summaryLines(Object? response,
+    {String summaryLabel = 'Summary'}) {
   Object? body = response;
   if (body is Map && body['summary'] != null) body = body['summary'];
   if (body is Map && body['data'] is Map) body = body['data'];
-  if (body is String) return [MapEntry('Summary', body.trim())];
+  if (body is String) return [MapEntry(summaryLabel, body.trim())];
   final out = <MapEntry<String, String>>[];
   if (body is Map) {
     body.forEach((k, v) {
@@ -80,6 +83,7 @@ class _PreVisitSummaryCardState extends State<PreVisitSummaryCard> {
   List<MapEntry<String, String>>? _lines;
 
   Future<void> _run() async {
+    final t = CopilotStrings.of(context);
     setState(() {
       _loading = true;
       _error = null;
@@ -88,13 +92,13 @@ class _PreVisitSummaryCardState extends State<PreVisitSummaryCard> {
       final call = widget.summarise ??
           (n) => AstraApiService()
               .generateDoctorSummary({'notes': n, 'patient_notes': n});
-      final lines = summaryLines(await call(widget.notes));
+      final lines = summaryLines(await call(widget.notes),
+          summaryLabel: t(CopilotStrings.pvSummary));
       setState(() => _lines = lines.isEmpty
-          ? [const MapEntry('Summary', 'Nothing to summarise yet.')]
+          ? [MapEntry(t(CopilotStrings.pvSummary), t(CopilotStrings.pvNothing))]
           : lines);
     } catch (_) {
-      setState(() => _error =
-          "Swastu couldn't prepare the summary. Try again in a minute.");
+      setState(() => _error = t(CopilotStrings.pvFailed));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -103,6 +107,7 @@ class _PreVisitSummaryCardState extends State<PreVisitSummaryCard> {
   @override
   Widget build(BuildContext context) {
     final empty = widget.notes.trim().isEmpty;
+    final t = CopilotStrings.of(context);
     return Card(
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       child: Padding(
@@ -115,7 +120,7 @@ class _PreVisitSummaryCardState extends State<PreVisitSummaryCard> {
                   color: AyurezeTheme.forestDeep, size: 20),
               const SizedBox(width: 8),
               Expanded(
-                child: Text('Swastu pre-visit summary',
+                child: Text(t(CopilotStrings.pvTitle),
                     style: TextStyle(
                         fontWeight: FontWeight.w700,
                         color: AyurezeTheme.forestDeep)),
@@ -123,9 +128,7 @@ class _PreVisitSummaryCardState extends State<PreVisitSummaryCard> {
             ]),
             const SizedBox(height: 6),
             Text(
-              empty
-                  ? 'The patient hasn\'t shared any details for this visit yet.'
-                  : 'From what the patient shared before the visit. AI-written: check it with the patient.',
+              empty ? t(CopilotStrings.pvEmpty) : t(CopilotStrings.pvFrom),
               style: const TextStyle(
                   fontSize: 12, color: AyurezeTheme.lightTextSecondary),
             ),
@@ -154,8 +157,10 @@ class _PreVisitSummaryCardState extends State<PreVisitSummaryCard> {
                 child: TextButton(
                   onPressed: _loading ? null : _run,
                   child: Text(_loading
-                      ? 'Preparing…'
-                      : (_lines == null ? 'Prepare summary' : 'Refresh')),
+                      ? t(CopilotStrings.pvPreparing)
+                      : (_lines == null
+                          ? t(CopilotStrings.pvPrepare)
+                          : t(CopilotStrings.refresh))),
                 ),
               ),
           ],

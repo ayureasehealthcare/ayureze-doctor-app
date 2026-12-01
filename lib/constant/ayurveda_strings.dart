@@ -62,6 +62,7 @@ abstract class AyurvedaStrings {
   static const String aiGo = 'ayur_ai_go';
   static const String aiAdded = 'ayur_ai_added';
   static const String aiNone = 'ayur_ai_none';
+  static const String retry = 'ayur_retry';
 
   static String group(String g) => 'ayur_g_$g';
   static String field(String f) => 'ayur_f_$f';
@@ -185,6 +186,7 @@ abstract class AyurvedaStrings {
     aiGo: 'Draft findings',
     aiAdded: 'AI drafts added: {n}. Check each one.',
     aiNone: 'No findings to suggest from this dictation.',
+    retry: 'Retry',
   };
 
   static String fallback(String key) => en[key] ?? key;

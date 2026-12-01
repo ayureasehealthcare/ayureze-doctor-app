@@ -1,5 +1,6 @@
 import 'package:doctro/constant/ayurveda_strings.dart';
 import 'package:doctro/constant/care_plan_strings.dart';
+import 'package:doctro/constant/copilot_strings.dart';
 import 'package:doctro/screens/astra/prescription_submit.dart';
 import 'package:doctro/localization/localization_constant.dart';
 import 'package:doctro/services/ayurveda_service.dart';
@@ -223,7 +224,8 @@ class _CarePlanScreenState extends State<CarePlanScreen> {
     final c = _content;
     final problem = c.problem();
     if (problem != null) {
-      _say(problem);
+      final key = CarePlanStrings.problems[problem];
+      _say(key == null ? problem : t(key, problem));
       return null;
     }
     setState(() => _busy = true);
@@ -428,8 +430,14 @@ class _CarePlanScreenState extends State<CarePlanScreen> {
             for (final c in v.conflicts)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
-                child: Text(
-                    '${c.medicine}: plan "${c.planSays}" / prescription "${c.prescriptionSays}"'),
+                child: Text(CopilotStrings.fill(
+                    t(CarePlanStrings.conflictLine,
+                        '{medicine}: plan "{plan}" / prescription "{rx}"'),
+                    {
+                      'medicine': c.medicine,
+                      'plan': c.planSays,
+                      'rx': c.prescriptionSays
+                    })),
               ),
             const SizedBox(height: 6),
             Text(
@@ -656,6 +664,8 @@ class _CarePlanApproveDialogState extends State<CarePlanApproveDialog> {
   Widget build(BuildContext context) {
     final c = widget.content;
     String t(String k, String f) => tr(context, k, f);
+    String line(String k, String f, String v) =>
+        t(k, f).replaceAll('{v}', v);
     final lines = <String>[
       if (c.instructions.trim().isNotEmpty) c.instructions.trim(),
       for (final m in c.medicines)
@@ -664,16 +674,29 @@ class _CarePlanApproveDialogState extends State<CarePlanApproveDialog> {
           m.dose,
           m.frequency,
           m.timing,
-          if (m.anupana.isNotEmpty) 'Anupana: ${m.anupana}',
-          if (m.durationDays != null) '${m.durationDays} days'
+          if (m.anupana.isNotEmpty)
+            line(CarePlanStrings.lineAnupana, 'Anupana: {v}', m.anupana),
+          if (m.durationDays != null)
+            line(CarePlanStrings.lineDays, '{v} days', '${m.durationDays}')
         ].where((x) => x.isNotEmpty).join(' · '),
-      if (c.pathya.isNotEmpty) 'Pathya: ${c.pathya.join('; ')}',
-      if (c.apathya.isNotEmpty) 'Apathya: ${c.apathya.join('; ')}',
-      if (c.activity.isNotEmpty) 'Activity: ${c.activity.join('; ')}',
+      if (c.pathya.isNotEmpty)
+        line(CarePlanStrings.linePathya, 'Pathya: {v}', c.pathya.join('; ')),
+      if (c.apathya.isNotEmpty)
+        line(CarePlanStrings.lineApathya, 'Apathya: {v}',
+            c.apathya.join('; ')),
+      if (c.activity.isNotEmpty)
+        line(CarePlanStrings.lineActivity, 'Activity: {v}',
+            c.activity.join('; ')),
       if (c.monitoring.isNotEmpty)
-        'Monitor: ${c.monitoring.map((m) => '${m.what} ${m.howOften}'.trim()).join('; ')}',
+        line(
+            CarePlanStrings.lineMonitor,
+            'Monitor: {v}',
+            c.monitoring
+                .map((m) => '${m.what} ${m.howOften}'.trim())
+                .join('; ')),
       if (c.warningSigns.isNotEmpty)
-        'Warning signs: ${c.warningSigns.join('; ')}',
+        line(CarePlanStrings.lineWarning, 'Warning signs: {v}',
+            c.warningSigns.join('; ')),
       '${c.effectiveFrom.day}/${c.effectiveFrom.month}/${c.effectiveFrom.year} → ${c.effectiveTo.day}/${c.effectiveTo.month}/${c.effectiveTo.year}',
     ];
     return AlertDialog(

@@ -130,7 +130,8 @@ class _AyurvedaCardState extends State<AyurvedaCard> {
           if (_failed)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: TextButton(onPressed: _load, child: const Text('Retry')),
+              child: TextButton(
+                  onPressed: _load, child: Text(t(AyurvedaStrings.retry))),
             ),
           const SizedBox(height: 10),
           ClayButton(

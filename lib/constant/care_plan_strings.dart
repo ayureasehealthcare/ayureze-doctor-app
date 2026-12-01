@@ -46,4 +46,24 @@ abstract class CarePlanStrings {
   static const String approve = 'care_plan_approve';
   static const String withdrawTitle = 'care_plan_withdraw_title';
   static const String withdrawReason = 'care_plan_withdraw_reason';
+  static const String conflictLine = 'care_plan_conflict_line';
+  static const String lineAnupana = 'care_plan_line_anupana';
+  static const String lineDays = 'care_plan_line_days';
+  static const String linePathya = 'care_plan_line_pathya';
+  static const String lineApathya = 'care_plan_line_apathya';
+  static const String lineActivity = 'care_plan_line_activity';
+  static const String lineMonitor = 'care_plan_line_monitor';
+  static const String lineWarning = 'care_plan_line_warning';
+
+  /// The keys of the care plan's problem() messages (shown as they are
+  /// when a message has no key).
+  static const Map<String, String> problems = {
+    'The plan is empty.': 'care_plan_p_empty',
+    'Each medicine needs a name.': 'care_plan_p_med_name',
+    'A medicine is in the plan twice.': 'care_plan_p_med_twice',
+    'The last day is before the first day.': 'care_plan_p_dates',
+    'A plan runs at most 365 days.': 'care_plan_p_too_long',
+    'The follow-up date must be on or after the first day.':
+        'care_plan_p_follow_up',
+  };
 }
