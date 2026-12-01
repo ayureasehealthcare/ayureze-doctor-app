@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:doctro/constant/rx_strings.dart';
 import 'package:doctro/screens/astra/prescription_submit.dart';
 import 'package:doctro/services/astra_api_service.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
@@ -62,7 +63,8 @@ class RxDelivery {
       remindersCreated: result['reminders_created'] == true,
       smartOrder: result['smart_order'] == true,
       errors: [
-        for (final e in (result['errors'] is List ? result['errors'] as List : const []))
+        for (final e
+            in (result['errors'] is List ? result['errors'] as List : const []))
           if (_s(e) != null) _s(e)!
       ],
       whatsapp: _s(wa['state']) ?? 'not_started',
@@ -73,11 +75,16 @@ class RxDelivery {
   }
 
   bool get whatsappCanRetry =>
-      state == 'ran' && (whatsapp == 'failed' || whatsapp == 'not_set_up' || whatsapp == 'unknown');
+      state == 'ran' &&
+      (whatsapp == 'failed' ||
+          whatsapp == 'not_set_up' ||
+          whatsapp == 'unknown');
 
   /// Nothing more will change without the doctor (worth no more polling).
   bool get settled =>
-      (state == 'ran' || state == 'failed') && whatsapp != 'unknown' && whatsapp != 'pending';
+      (state == 'ran' || state == 'failed') &&
+      whatsapp != 'unknown' &&
+      whatsapp != 'pending';
 }
 
 enum RxTone { done, wait, warn, bad, none }
@@ -100,12 +107,19 @@ String _when(String? iso) {
 
 /// Each step as it really is. "PDF queued" is never "delivered"; WhatsApp
 /// "sent" means WhatsApp took it; a timeout is "checking", never "sent".
+/// In the language of [t]; Astra's own error texts are shown as sent.
 List<RxStatusLine> rxStatusLines(
-    {required String prescriptionId, required RxSendResult result, RxDelivery? delivery}) {
+    {required String prescriptionId,
+    required RxSendResult result,
+    RxDelivery? delivery,
+    RxTr t = RxStrings.fallback}) {
   final d = delivery;
+  String f(String key, [Map<String, Object?> values = const {}]) =>
+      RxStrings.fill(t(key), values);
   final lines = <RxStatusLine>[
-    RxStatusLine('Prescription created in Astra ($prescriptionId)', RxTone.done),
-    RxStatusLine('You confirmed it${_when(d?.confirmedAt)}', RxTone.done),
+    RxStatusLine(f(RxStrings.stCreated, {'id': prescriptionId}), RxTone.done),
+    RxStatusLine(
+        f(RxStrings.stConfirmed, {'when': _when(d?.confirmedAt)}), RxTone.done),
   ];
   final state = d?.state ??
       (result == RxSendResult.sent
@@ -116,69 +130,81 @@ List<RxStatusLine> rxStatusLines(
   switch (state) {
     case 'ran':
       final extras = [
-        if (d?.remindersCreated ?? false) 'reminders set up',
-        if (d?.smartOrder ?? false) 'medicine order ready for the patient',
+        if (d?.remindersCreated ?? false) t(RxStrings.stReminders),
+        if (d?.smartOrder ?? false) t(RxStrings.stOrder),
       ];
+      final when = _when(d?.ranAt);
       lines.add(RxStatusLine(
-          'Astra processed it${_when(d?.ranAt)}${extras.isEmpty ? '' : ': ${extras.join(', ')}'}',
+          extras.isEmpty
+              ? f(RxStrings.stProcessed, {'when': when})
+              : f(RxStrings.stProcessedWith,
+                  {'when': when, 'list': extras.join(', ')}),
           RxTone.done));
       for (final e in d?.errors ?? const <String>[]) {
-        lines.add(RxStatusLine('Astra reported: $e', RxTone.warn));
+        lines.add(
+            RxStatusLine(f(RxStrings.stReported, {'error': e}), RxTone.warn));
       }
       break;
     case 'failed':
       lines.add(RxStatusLine(
-          "Astra couldn't process it${d?.detail == null ? '' : ': ${d!.detail}'}. Send it again.",
+          d?.detail == null
+              ? t(RxStrings.stFailed)
+              : f(RxStrings.stFailedDetail, {'detail': d!.detail}),
           RxTone.bad));
       break;
     case 'unknown':
-      lines.add(const RxStatusLine(
-          "No answer from Astra in time. Checking whether it finished; it isn't marked sent.",
-          RxTone.wait));
+      lines.add(RxStatusLine(t(RxStrings.stUnknown), RxTone.wait));
       break;
     default:
-      lines.add(const RxStatusLine('Checking with Astra…', RxTone.wait));
+      lines.add(RxStatusLine(t(RxStrings.stChecking), RxTone.wait));
   }
   if (state == 'ran') {
     lines.add(d?.pdf == 'not_queued'
-        ? const RxStatusLine('PDF was not queued', RxTone.bad)
-        : const RxStatusLine(
-            'PDF queued for making and e-mail (not proof the patient got it)', RxTone.wait));
+        ? RxStatusLine(t(RxStrings.stPdfNotQueued), RxTone.bad)
+        : RxStatusLine(t(RxStrings.stPdfQueued), RxTone.wait));
     final why = d?.whatsappDetail;
     lines.add(switch (d?.whatsapp ?? 'pending') {
-      'delivered' => const RxStatusLine('Delivered on WhatsApp', RxTone.done),
-      'read' => const RxStatusLine('Read on WhatsApp', RxTone.done),
-      'sent' => const RxStatusLine('Sent to WhatsApp, delivery not confirmed', RxTone.warn),
-      'failed' => RxStatusLine('WhatsApp message failed${why == null ? '' : ': $why'}', RxTone.bad),
-      'off' => const RxStatusLine('Patient has WhatsApp messages turned off', RxTone.warn),
-      'not_set_up' => const RxStatusLine("WhatsApp isn't set up on the server", RxTone.warn),
-      'no_number' => const RxStatusLine('No phone number to WhatsApp', RxTone.warn),
-      _ => const RxStatusLine('Checking WhatsApp…', RxTone.wait),
+      'delivered' => RxStatusLine(t(RxStrings.stWaDelivered), RxTone.done),
+      'read' => RxStatusLine(t(RxStrings.stWaRead), RxTone.done),
+      'sent' => RxStatusLine(t(RxStrings.stWaSent), RxTone.warn),
+      'failed' => RxStatusLine(
+          why == null
+              ? t(RxStrings.stWaFailed)
+              : f(RxStrings.stWaFailedDetail, {'detail': why}),
+          RxTone.bad),
+      'off' => RxStatusLine(t(RxStrings.stWaOff), RxTone.warn),
+      'not_set_up' => RxStatusLine(t(RxStrings.stWaNotSetUp), RxTone.warn),
+      'no_number' => RxStatusLine(t(RxStrings.stWaNoNumber), RxTone.warn),
+      _ => RxStatusLine(t(RxStrings.stWaChecking), RxTone.wait),
     });
     lines.add(d?.viewedAt != null
-        ? RxStatusLine('Patient opened it in the app${_when(d!.viewedAt)}', RxTone.done)
+        ? RxStatusLine(
+            f(RxStrings.stAppOpened, {'when': _when(d!.viewedAt)}), RxTone.done)
         : d?.receivedAt != null
-            ? RxStatusLine("Patient's app received it${_when(d!.receivedAt)}", RxTone.done)
-            : const RxStatusLine("Not yet seen in the patient's app", RxTone.none));
+            ? RxStatusLine(
+                f(RxStrings.stAppReceived, {'when': _when(d!.receivedAt)}),
+                RxTone.done)
+            : RxStatusLine(t(RxStrings.stAppNotSeen), RxTone.none));
   }
   return lines;
 }
 
 /// The one-line summary after sending: honest about what is known.
-String rxSendSummary(RxSendResult result, RxDelivery? d) {
+String rxSendSummary(RxSendResult result, RxDelivery? d,
+    {RxTr t = RxStrings.fallback}) {
   if (result == RxSendResult.unknown) {
-    return "We couldn't confirm the prescription was sent. Check its status before sending again.";
+    return t(RxStrings.sumUnknown);
   }
   if (result == RxSendResult.checking || d == null || d.state != 'ran') {
-    return 'Prescription confirmed. Checking whether Astra finished sending it.';
+    return t(RxStrings.sumChecking);
   }
   final wa = switch (d.whatsapp) {
-    'delivered' || 'read' => 'delivered on WhatsApp',
-    'sent' => 'sent to WhatsApp, delivery not confirmed',
-    'failed' => 'WhatsApp failed (retry in status)',
-    _ => 'WhatsApp not sent',
+    'delivered' || 'read' => t(RxStrings.sumWaDelivered),
+    'sent' => t(RxStrings.sumWaSent),
+    'failed' => t(RxStrings.sumWaFailed),
+    _ => t(RxStrings.sumWaNone),
   };
-  return 'Prescription sent to Astra. PDF queued; $wa.';
+  return RxStrings.fill(t(RxStrings.sumSent), {'whatsapp': wa});
 }
 
 /// Shows each step of a confirmed prescription, refreshes it, and offers a
@@ -201,7 +227,8 @@ class PrescriptionDeliverySheet extends StatefulWidget {
   });
 
   @override
-  State<PrescriptionDeliverySheet> createState() => _PrescriptionDeliverySheetState();
+  State<PrescriptionDeliverySheet> createState() =>
+      _PrescriptionDeliverySheetState();
 }
 
 class _PrescriptionDeliverySheetState extends State<PrescriptionDeliverySheet> {
@@ -224,12 +251,14 @@ class _PrescriptionDeliverySheetState extends State<PrescriptionDeliverySheet> {
     try {
       final answer = await call(widget.prescriptionId);
       if (!mounted) return;
-      setState(() => _delivery = RxDelivery.fromJson(answer['delivery']) ?? _delivery);
+      setState(() =>
+          _delivery = RxDelivery.fromJson(answer['delivery']) ?? _delivery);
     } catch (e) {
       if (!mounted) return;
+      final t = RxStrings.of(context);
       setState(() => _error = e is AstraApiException && e.statusCode == 404
-          ? 'No record of this send yet. Checking again shortly.'
-          : "Couldn't check just now. Try again.");
+          ? t(RxStrings.sheetNoRecord)
+          : t(RxStrings.sheetCheckFailed));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -239,8 +268,12 @@ class _PrescriptionDeliverySheetState extends State<PrescriptionDeliverySheet> {
 
   @override
   Widget build(BuildContext context) {
+    final t = RxStrings.of(context);
     final lines = rxStatusLines(
-        prescriptionId: widget.prescriptionId, result: widget.result, delivery: _delivery);
+        prescriptionId: widget.prescriptionId,
+        result: widget.result,
+        delivery: _delivery,
+        t: t);
     IconData icon(RxTone t) => switch (t) {
           RxTone.done => Icons.check_circle_rounded,
           RxTone.wait => Icons.hourglass_top_rounded,
@@ -262,7 +295,7 @@ class _PrescriptionDeliverySheetState extends State<PrescriptionDeliverySheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Prescription status', style: Clay.heading(20)),
+            Text(t(RxStrings.sheetTitle), style: Clay.heading(20)),
             const SizedBox(height: 12),
             for (final l in lines)
               Padding(
@@ -279,7 +312,8 @@ class _PrescriptionDeliverySheetState extends State<PrescriptionDeliverySheet> {
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: Text(_error!, style: Clay.text(13, color: AyurezeTheme.danger)),
+                child: Text(_error!,
+                    style: Clay.text(13, color: AyurezeTheme.danger)),
               ),
             const SizedBox(height: 16),
             Wrap(
@@ -288,7 +322,7 @@ class _PrescriptionDeliverySheetState extends State<PrescriptionDeliverySheet> {
               children: [
                 ClayButton(
                   key: const Key('rx-status-refresh'),
-                  label: 'Check again',
+                  label: t(RxStrings.sheetCheckAgain),
                   tone: ClayTone.white,
                   small: true,
                   icon: Icons.refresh_rounded,
@@ -298,14 +332,14 @@ class _PrescriptionDeliverySheetState extends State<PrescriptionDeliverySheet> {
                 if (_delivery?.whatsappCanRetry ?? false)
                   ClayButton(
                     key: const Key('rx-status-retry-whatsapp'),
-                    label: 'Retry WhatsApp',
+                    label: t(RxStrings.sheetRetryWa),
                     small: true,
                     icon: Icons.send_rounded,
                     onPressed: _busy ? null : () => _run(widget.retryWhatsApp),
                   ),
                 ClayButton(
                   key: const Key('rx-status-done'),
-                  label: 'Done',
+                  label: t(RxStrings.sheetDone),
                   small: true,
                   onPressed: () => Navigator.of(context).pop(),
                 ),

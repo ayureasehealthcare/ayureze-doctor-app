@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
+import 'package:doctro/constant/rx_strings.dart';
 import 'package:doctro/services/astra_api_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -35,7 +36,8 @@ Map<String, dynamic> createPrescriptionMedicine(Map medicine) {
     if (text('anupana').isNotEmpty) 'Anupana: ${text('anupana')}.',
     if (text('instructions').isNotEmpty) text('instructions'),
   ].join(' ');
-  final name = text('medicine_name').isNotEmpty ? text('medicine_name') : text('name');
+  final name =
+      text('medicine_name').isNotEmpty ? text('medicine_name') : text('name');
   return {
     'name': name,
     if (variant.isNotEmpty) 'shopify_variant_id': variant,
@@ -97,7 +99,7 @@ String prescriptionAdvice({
 }
 
 /// What the prescription as a whole still lacks before the doctor can
-/// confirm it (spec §23).
+/// confirm it (spec §23), named in the language of [t].
 List<String> prescriptionFormMissing({
   required String diagnosis,
   required String instructions,
@@ -105,13 +107,14 @@ List<String> prescriptionFormMissing({
   required String apathya,
   required String followUpDate,
   required bool noFollowUp,
+  RxTr t = RxStrings.fallback,
 }) {
   return [
-    if (diagnosis.trim().isEmpty) 'diagnosis',
-    if (instructions.trim().isEmpty) 'instructions',
-    if (pathya.trim().isEmpty) 'Pathya (what to follow)',
-    if (apathya.trim().isEmpty) 'Apathya (what to avoid)',
-    if (followUpDate.trim().isEmpty && !noFollowUp) 'follow-up date',
+    if (diagnosis.trim().isEmpty) t(RxStrings.missDiagnosis),
+    if (instructions.trim().isEmpty) t(RxStrings.missInstructions),
+    if (pathya.trim().isEmpty) t(RxStrings.missPathya),
+    if (apathya.trim().isEmpty) t(RxStrings.missApathya),
+    if (followUpDate.trim().isEmpty && !noFollowUp) t(RxStrings.missFollowUp),
   ];
 }
 
@@ -169,8 +172,7 @@ typedef AstraCall = Future<Map<String, dynamic>> Function(
 /// edited since): nothing is sent.
 class PrescriptionNotConfirmed implements Exception {
   @override
-  String toString() =>
-      'Review the prescription and confirm it again: it changed since you confirmed it.';
+  String toString() => RxStrings.fallback(RxStrings.notConfirmed);
 }
 
 /// Which prescription id Astra issued for which reviewed content, kept on
@@ -243,7 +245,8 @@ class MemoryRxSendLog implements RxSendLog {
   final Map<String, RxSendEntry> entries = {};
 
   @override
-  Future<RxSendEntry?> forFingerprint(String fingerprint) async => entries[fingerprint];
+  Future<RxSendEntry?> forFingerprint(String fingerprint) async =>
+      entries[fingerprint];
 
   @override
   Future<List<RxSendEntry>> forPatient(String patientId) async =>
@@ -251,7 +254,8 @@ class MemoryRxSendLog implements RxSendLog {
         ..sort((a, b) => b.at.compareTo(a.at));
 
   @override
-  Future<void> save(RxSendEntry entry) async => entries[entry.fingerprint] = entry;
+  Future<void> save(RxSendEntry entry) async =>
+      entries[entry.fingerprint] = entry;
 }
 
 /// Kept in SharedPreferences: the last 30 sends, 14 days at most.
@@ -290,11 +294,14 @@ class PrefsRxSendLog implements RxSendLog {
   @override
   Future<void> save(RxSendEntry entry) async {
     try {
-      final all = (await _all()).where((e) => e.fingerprint != entry.fingerprint).toList()
+      final all = (await _all())
+          .where((e) => e.fingerprint != entry.fingerprint)
+          .toList()
         ..add(entry)
         ..sort((a, b) => b.at.compareTo(a.at));
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_key, jsonEncode([for (final e in all.take(30)) e.toJson()]));
+      await prefs.setString(
+          _key, jsonEncode([for (final e in all.take(30)) e.toJson()]));
     } catch (_) {
       // The gate's idempotency keys still prevent a second prescription.
     }
@@ -337,8 +344,9 @@ class PrescriptionSubmitter {
     required this.execute,
     String? existingPrescriptionId,
     RxSendLog? log,
-  })  : _prescriptionId =
-            isAstraPrescriptionId(existingPrescriptionId) ? existingPrescriptionId!.trim() : null,
+  })  : _prescriptionId = isAstraPrescriptionId(existingPrescriptionId)
+            ? existingPrescriptionId!.trim()
+            : null,
         _existing = isAstraPrescriptionId(existingPrescriptionId),
         log = log ?? MemoryRxSendLog();
 
@@ -366,7 +374,7 @@ class PrescriptionSubmitter {
     final fingerprint = prescriptionFingerprint(createBody);
     if (confirmedFingerprint != fingerprint) throw PrescriptionNotConfirmed();
     if (_busy) {
-      throw AstraApiException('This prescription is already being sent.', 409);
+      throw AstraApiException(RxStrings.fallback(RxStrings.errBusy), 409);
     }
     _busy = true;
     try {
@@ -374,11 +382,12 @@ class PrescriptionSubmitter {
       if (id == null || (!_existing && _createdFor != fingerprint)) {
         id = (await log.forFingerprint(fingerprint))?.prescriptionId;
         if (id == null) {
-          final response = await create(createBody, createIdempotencyKey(fingerprint));
+          final response =
+              await create(createBody, createIdempotencyKey(fingerprint));
           id = createdPrescriptionId(response);
           if (id == null) {
             throw AstraApiException(
-                'Astra did not return a prescription id. Please try again.', null);
+                RxStrings.fallback(RxStrings.errNoId), null);
           }
         }
         _prescriptionId = id;
@@ -396,12 +405,16 @@ class PrescriptionSubmitter {
         final answer = await execute({
           ...workflowBody,
           'prescription_id': id,
-          'confirmation': {'confirm': resend ? 'resend' : 'send', 'fingerprint': fingerprint},
+          'confirmation': {
+            'confirm': resend ? 'resend' : 'send',
+            'fingerprint': fingerprint
+          },
         }, executeIdempotencyKey(id, fingerprint));
         await log.save(entry.copyWith(state: 'sent'));
         final delivery = answer['delivery'];
         return RxSendOutcome(RxSendResult.sent, id,
-            delivery: delivery is Map ? Map<String, dynamic>.from(delivery) : null,
+            delivery:
+                delivery is Map ? Map<String, dynamic>.from(delivery) : null,
             duplicate: answer['duplicate'] == true);
       } on AstraApiException catch (e) {
         final kind = rxSendFailureKind(e);
@@ -422,38 +435,55 @@ class PrescriptionSubmitter {
 /// confirm whether it finished" is unknown; anything else is a failure.
 RxSendResult? rxSendFailureKind(AstraApiException e) {
   final m = e.message.toLowerCase();
-  if (m.contains("couldn't confirm whether") || m.contains('could not confirm whether')) {
+  if (m.contains("couldn't confirm whether") ||
+      m.contains('could not confirm whether')) {
     return RxSendResult.unknown;
   }
   if (e.statusCode == 504 ||
-      (e.statusCode == 409 && (m.contains('being sent') || m.contains('still being created'))) ||
-      (e.statusCode == null && (m.contains('timeout') || m.contains('timed out')))) {
+      (e.statusCode == 409 &&
+          (m.contains('being sent') || m.contains('still being created'))) ||
+      (e.statusCode == null &&
+          (m.contains('timeout') || m.contains('timed out')))) {
     return RxSendResult.checking;
   }
   return null;
 }
 
-/// What to tell the doctor when sending a prescription fails.
-String prescriptionSubmitErrorMessage(Object error) {
+/// What to tell the doctor when sending a prescription fails, in the
+/// language of [t]. Astra's own error text is shown as Astra sent it; only
+/// the app's own messages are translated.
+String prescriptionSubmitErrorMessage(Object error,
+    {RxTr t = RxStrings.fallback}) {
   final String err = error.toString();
   if (error is AstraApiException &&
-      (error.statusCode == 403 || error.message.contains('Doctor privileges required'))) {
-    return prescribingNotEnabledMessage;
+      (error.statusCode == 403 ||
+          error.message.contains('Doctor privileges required'))) {
+    return t(RxStrings.errNotEnabled);
   }
-  if (err.contains('Doctor privileges required')) return prescribingNotEnabledMessage;
+  if (err.contains('Doctor privileges required')) {
+    return t(RxStrings.errNotEnabled);
+  }
   if (err.contains('Doctor ID missing')) {
-    return 'Doctor session missing. Please login again.';
+    return t(RxStrings.errSession);
   }
   if (err.contains('unreachable') ||
       err.contains('Network error') ||
       err.contains('connection') ||
       err.contains('timeout')) {
-    return 'Astra server unreachable. Check internet/VPN and retry.';
+    return t(RxStrings.errUnreachable);
   }
   final String message = error is AstraApiException
       ? error.message.trim()
-      : err.replaceFirst('Exception: ', '').replaceFirst('AstraApiException: ', '').trim();
-  return message.isEmpty ? 'Submission failed. Please try again.' : message;
+      : err
+          .replaceFirst('Exception: ', '')
+          .replaceFirst('AstraApiException: ', '')
+          .trim();
+  if (message.isEmpty) return t(RxStrings.errFailed);
+  // The submitter's own messages (not Astra's).
+  for (final key in const [RxStrings.errBusy, RxStrings.errNoId]) {
+    if (message == RxStrings.fallback(key)) return t(key);
+  }
+  return message;
 }
 
 /// What Smart Prescribe returns when the prescription was sent: the id
@@ -466,5 +496,6 @@ class PrescriptionSent {
   /// from a dictation (an AI draft for the doctor to check).
   final String aiPlanNote;
 
-  const PrescriptionSent({this.prescriptionId, this.medicines = const [], this.aiPlanNote = ''});
+  const PrescriptionSent(
+      {this.prescriptionId, this.medicines = const [], this.aiPlanNote = ''});
 }

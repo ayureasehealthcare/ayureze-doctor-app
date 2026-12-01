@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/services/astra_api_service.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
-import 'package:doctro/constant/app_string.dart';
-import 'package:doctro/localization/localization_constant.dart';
+import 'package:doctro/constant/rx_strings.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:doctro/widgets/osler_dropdown.dart';
@@ -94,6 +93,10 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
     existingPrescriptionId: widget.prescriptionId,
     log: _sendLog,
   );
+
+  /// The text of [key] in the app language (English when there is none).
+  String _t(String key) => RxStrings.of(context)(key);
+  RxTr get _tr => RxStrings.of(context);
 
   final _instructionsController = TextEditingController();
   final _pathyaController = TextEditingController();
@@ -193,7 +196,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text("Failed to load patient AI view")));
+            SnackBar(content: Text(_t(RxStrings.loadPatientFailed))));
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -252,30 +255,39 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
     String? route = prescriptionRoutes.contains(med['route'])
         ? med['route'] as String
         : null;
-    final Map<String, String> frequencyLabelToValue = const {
-      'Once daily': 'once_daily',
-      'Twice daily': 'twice_daily',
-      'Thrice daily': 'thrice_daily',
-    };
-    final Map<String, String> frequencyValueToLabel = const {
-      'once_daily': 'Once daily',
-      'twice_daily': 'Twice daily',
-      'thrice_daily': 'Thrice daily',
+    // The values stay as Astra stores them; only the labels shown are in
+    // the app language.
+    final t = _tr;
+    String capital(String s) =>
+        s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+    const frequencyValues = ['once_daily', 'twice_daily', 'thrice_daily'];
+    final frequencyLabels = {
+      for (final v in frequencyValues) v: capital(RxStrings.frequency(v, t))
     };
     final rawFrequency =
         (med['frequency'] ?? 'twice_daily').toString().toLowerCase();
-    String frequencyLabel =
-        frequencyValueToLabel[rawFrequency] ?? 'Twice daily';
-    const foodLabels = ['Before Food', 'After Food', 'With Food'];
-    String foodLabel = foodLabels.contains(med['timing'])
+    String frequency =
+        frequencyValues.contains(rawFrequency) ? rawFrequency : 'twice_daily';
+    const foodValues = ['Before Food', 'After Food', 'With Food'];
+    final foodLabels = {for (final v in foodValues) v: RxStrings.food(v, t)};
+    String food = foodValues.contains(med['timing'])
         ? med['timing'] as String
         : 'After Food';
+    final routeLabels = {
+      for (final v in prescriptionRoutes) v: RxStrings.route(v, t)
+    };
+    String? valueOf(Map<String, String> labels, String? label) {
+      for (final e in labels.entries) {
+        if (e.value == label) return e.key;
+      }
+      return null;
+    }
 
     await showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text("Edit Dosage"),
+          title: Text(t(RxStrings.editDosageTitle)),
           content: StatefulBuilder(
             builder: (context, setLocalState) {
               return SingleChildScrollView(
@@ -284,30 +296,32 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                 children: [
                   TextField(
                     controller: dosageController,
-                    decoration: const InputDecoration(
-                        labelText: "Dosage (e.g. 1 tablet)"),
+                    decoration:
+                        InputDecoration(labelText: t(RxStrings.dosageLabel)),
                   ),
                   const SizedBox(height: 10),
                   OslerDropdown(
                     label: '',
-                    hint: "Select frequency",
-                    value: frequencyLabel,
-                    items: const ['Once daily', 'Twice daily', 'Thrice daily'],
+                    hint: t(RxStrings.frequencyHint),
+                    value: frequencyLabels[frequency],
+                    items: frequencyLabels.values.toList(),
                     onChanged: (v) {
-                      if (v != null) {
-                        setLocalState(() => frequencyLabel = v);
+                      final value = valueOf(frequencyLabels, v);
+                      if (value != null) {
+                        setLocalState(() => frequency = value);
                       }
                     },
                   ),
                   const SizedBox(height: 10),
                   OslerDropdown(
                     label: '',
-                    hint: "Before or after food",
-                    value: foodLabel,
-                    items: foodLabels,
+                    hint: t(RxStrings.foodHint),
+                    value: foodLabels[food],
+                    items: foodLabels.values.toList(),
                     onChanged: (v) {
-                      if (v != null) {
-                        setLocalState(() => foodLabel = v);
+                      final value = valueOf(foodLabels, v);
+                      if (value != null) {
+                        setLocalState(() => food = value);
                       }
                     },
                   ),
@@ -316,29 +330,30 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                     controller: durationController,
                     keyboardType: TextInputType.number,
                     decoration:
-                        const InputDecoration(labelText: "Duration (days)"),
+                        InputDecoration(labelText: t(RxStrings.durationLabel)),
                   ),
                   const SizedBox(height: 10),
                   OslerDropdown(
                     key: const Key('rx-route'),
                     label: '',
-                    hint: "Route (how it is taken)",
-                    value: route,
-                    items: prescriptionRoutes,
-                    onChanged: (v) => setLocalState(() => route = v),
+                    hint: t(RxStrings.routeHint),
+                    value: route == null ? null : routeLabels[route],
+                    items: routeLabels.values.toList(),
+                    onChanged: (v) =>
+                        setLocalState(() => route = valueOf(routeLabels, v)),
                   ),
                   const SizedBox(height: 10),
                   TextField(
                     key: const Key('rx-anupana'),
                     controller: anupanaController,
-                    decoration: const InputDecoration(
-                        labelText: "Anupana (e.g. warm water, honey; or None)"),
+                    decoration:
+                        InputDecoration(labelText: t(RxStrings.anupanaLabel)),
                   ),
                   const SizedBox(height: 10),
                   TextField(
                     controller: instructionsController,
-                    decoration: const InputDecoration(
-                        labelText: "Instructions for this medicine (optional)"),
+                    decoration: InputDecoration(
+                        labelText: t(RxStrings.medInstructionsLabel)),
                   ),
                 ],
               ));
@@ -347,7 +362,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text("Cancel")),
+                child: Text(t(RxStrings.cancel))),
             TextButton(
               onPressed: () {
                 final int? parsedDays =
@@ -355,12 +370,11 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                 setState(() {
                   // Left empty, it stays empty: the doctor fills it in before sending.
                   _medicines[index]['dosage'] = dosageController.text.trim();
-                  _medicines[index]['frequency'] =
-                      frequencyLabelToValue[frequencyLabel] ?? 'twice_daily';
+                  _medicines[index]['frequency'] = frequency;
                   _medicines[index]['duration_days'] = parsedDays == null
                       ? null
                       : (parsedDays < 1 ? 1 : parsedDays);
-                  _medicines[index]['timing'] = foodLabel;
+                  _medicines[index]['timing'] = food;
                   _medicines[index]['route'] = route ?? '';
                   _medicines[index]['anupana'] = anupanaController.text.trim();
                   _medicines[index]['instructions'] =
@@ -370,7 +384,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                 });
                 Navigator.pop(context);
               },
-              child: const Text("Save"),
+              child: Text(t(RxStrings.save)),
             ),
           ],
         );
@@ -394,18 +408,21 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
 
   /// What still blocks confirming: the first problem, said plainly.
   String? _whatIsMissing() {
-    if (_medicines.isEmpty) return "Please add at least one medicine";
+    final t = _tr;
+    if (_medicines.isEmpty) return t(RxStrings.needOneMedicine);
     final ai = _medicines.where((m) => m['_ai'] == true).toList();
     if (ai.isNotEmpty) {
-      return "Check the AI-drafted medicine ${ai.first['medicine_name'] ?? ''} "
-          "(tap the pencil, then Save).";
+      return RxStrings.fill(t(RxStrings.checkAiMedicine),
+          {'name': ai.first['medicine_name'] ?? ''});
     }
     final incomplete =
         _medicines.where((m) => prescriptionMissing(m).isNotEmpty).toList();
     if (incomplete.isNotEmpty) {
       final m = incomplete.first;
-      return "Fill in ${prescriptionMissing(m).join(', ')} for ${m['medicine_name'] ?? 'a medicine'} "
-          "(tap the pencil).";
+      return RxStrings.fill(t(RxStrings.fillInFor), {
+        'list': prescriptionMissing(m, t: t).join(', '),
+        'name': m['medicine_name'] ?? t(RxStrings.aMedicine),
+      });
     }
     final form = prescriptionFormMissing(
       diagnosis: _diagnosisController.text,
@@ -414,9 +431,12 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
       apathya: _apathyaController.text,
       followUpDate: _followUpText,
       noFollowUp: _noFollowUp,
+      t: t,
     );
-    if (form.isNotEmpty) return "Fill in ${form.join(', ')}.";
-    if (_signatureBytes == null) return "Please provide your signature";
+    if (form.isNotEmpty) {
+      return RxStrings.fill(t(RxStrings.fillIn), {'list': form.join(', ')});
+    }
+    if (_signatureBytes == null) return t(RxStrings.needSignature);
     return null;
   }
 
@@ -434,7 +454,8 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
             : SharedPreferenceHelper.doctorIdOrNull();
     if (doctorId == null) {
       _say(prescriptionSubmitErrorMessage(
-          Exception("Doctor ID missing. Please re-login once.")));
+          Exception("Doctor ID missing. Please re-login once."),
+          t: _tr));
       return;
     }
 
@@ -490,11 +511,11 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
           workflowBody: workflowBody,
           confirmedFingerprint: _confirmedFingerprint,
           resend: resend);
-    } on PrescriptionNotConfirmed catch (e) {
+    } on PrescriptionNotConfirmed {
       setState(() => _confirmedFingerprint = null);
-      _say(e.toString());
+      _say(_t(RxStrings.notConfirmed));
     } catch (e) {
-      _say(prescriptionSubmitErrorMessage(e));
+      _say(prescriptionSubmitErrorMessage(e, t: _tr));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -504,20 +525,17 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
       final again = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text("Was it sent?"),
-          content: const Text(
-              "We couldn't confirm whether the last send finished. Sending again "
-              "may make a second medicine order and second reminders for the "
-              "patient. Check its status first, or send again anyway."),
+          title: Text(_t(RxStrings.unknownTitle)),
+          content: Text(_t(RxStrings.unknownBody)),
           actions: [
             TextButton(
                 key: const Key('rx-unknown-status'),
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text("Check status")),
+                child: Text(_t(RxStrings.checkStatus))),
             TextButton(
                 key: const Key('rx-unknown-resend'),
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text("Send again")),
+                child: Text(_t(RxStrings.sendAgain))),
           ],
         ),
       );
@@ -526,7 +544,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
     }
 
     final delivery = RxDelivery.fromJson(outcome.delivery);
-    _say(rxSendSummary(outcome.result, delivery),
+    _say(rxSendSummary(outcome.result, delivery, t: _tr),
         color: outcome.result == RxSendResult.sent && delivery?.state == 'ran'
             ? AyurezeTheme.forestDeep
             : AyurezeTheme.warning);
@@ -591,11 +609,19 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
     );
   }
 
+  /// One heading style for every section of the form.
+  Widget _sectionTitle(String text) => Padding(
+        padding: const EdgeInsets.only(bottom: 2),
+        child: Text(text, style: Clay.heading(19)),
+      );
+
   @override
   Widget build(BuildContext context) {
+    final t = _tr;
     return Scaffold(
       appBar: AppBar(
-        title: Text("Prescription for ${widget.patientName}",
+        title: Text(
+            RxStrings.fill(t(RxStrings.title), {'name': widget.patientName}),
             style: Clay.heading(21)),
         surfaceTintColor: Colors.transparent,
         foregroundColor: Clay.deep,
@@ -619,36 +645,38 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                       child: ListTile(
                         leading: Icon(Icons.hourglass_top_rounded,
                             color: AyurezeTheme.warning),
-                        title: Text(
-                            "A prescription (${e.prescriptionId}) is still being checked"),
-                        subtitle: const Text(
-                            "It may have been sent before the app closed. Check its status before sending it again."),
+                        title: Text(RxStrings.fill(t(RxStrings.openSendTitle),
+                            {'id': e.prescriptionId})),
+                        subtitle: Text(t(RxStrings.openSendBody)),
                         trailing: TextButton(
                           onPressed: () => _showDelivery(
                               e.prescriptionId, RxSendResult.checking),
-                          child: const Text("Status"),
+                          child: Text(t(RxStrings.statusButton)),
                         ),
                       ),
                     ),
-                  SizedBox(height: 20),
+                  SizedBox(height: 16),
+                  // Say up front what Send needs, not only after a failed send.
+                  Text(t(RxStrings.neededNote),
+                      key: const Key('rx-needed-note'),
+                      style: Clay.text(14, color: Clay.muted, height: 1.35)),
+                  SizedBox(height: 16),
                   TextField(
                     controller: _diagnosisController,
                     onChanged: (_) => setState(() {}),
                     decoration: InputDecoration(
-                      labelText: "Diagnosis",
+                      labelText: t(RxStrings.diagnosis),
                       border: OutlineInputBorder(),
                       suffixIcon: Icon(Icons.medical_services_rounded),
                       helperText: _aiDiagnosis != null &&
                               _diagnosisController.text.trim() ==
                                   _aiDiagnosis!.trim()
-                          ? "AI suggestion from the patient's intake: check and edit"
+                          ? t(RxStrings.aiDiagnosisHelper)
                           : null,
                     ),
                   ),
                   SizedBox(height: 20),
-                  Text("Medicines",
-                      style:
-                          TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  _sectionTitle(t(RxStrings.medicines)),
                   SizedBox(height: 10),
                   ..._medicines.asMap().entries.map((entry) {
                     int idx = entry.key;
@@ -685,12 +713,14 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                           title: Row(
                             children: [
                               Expanded(
-                                  child: Text(med['medicine_name'] ?? 'Unknown',
+                                  child: Text(
+                                      med['medicine_name'] ??
+                                          t(RxStrings.unknownMedicine),
                                       style: TextStyle(
                                           fontWeight: FontWeight.bold))),
                               if (noShopify)
                                 Tooltip(
-                                  message: "Not available for Auto-Cart",
+                                  message: t(RxStrings.notInShop),
                                   child: Icon(Icons.warning_amber_rounded,
                                       color: AyurezeTheme.warning, size: 20),
                                 ),
@@ -700,16 +730,25 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                "${med['dosage']} | ${((med['frequency'] ?? '').toString().replaceAll('_', ' '))} | ${med['duration_days'] ?? '-'} days",
+                                RxStrings.fill(t(RxStrings.medSummary), {
+                                  'dosage': '${med['dosage']}',
+                                  'frequency': RxStrings.frequency(
+                                      '${med['frequency'] ?? ''}', t),
+                                  'days': med['duration_days'] ?? '-',
+                                }),
                               ),
                               if ('${med['route'] ?? ''}${med['anupana'] ?? ''}'
                                   .trim()
                                   .isNotEmpty)
-                                Text(
-                                    "Route: ${med['route'] ?? '-'} | Anupana: ${med['anupana'] ?? '-'}"),
+                                Text(RxStrings.fill(t(RxStrings.medRoute), {
+                                  'route': med['route'] == null
+                                      ? '-'
+                                      : RxStrings.route('${med['route']}', t),
+                                  'anupana': med['anupana'] ?? '-',
+                                })),
                               if (med['_ai'] == true)
                                 Text(
-                                  "AI draft from your dictation: check it (tap the pencil, then Save)",
+                                  t(RxStrings.aiRow),
                                   key: Key('rx-ai-row-$idx'),
                                   style: TextStyle(
                                       color: AyurezeTheme.warning,
@@ -718,7 +757,10 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                                 ),
                               if (prescriptionMissing(med).isNotEmpty)
                                 Text(
-                                  "Needed: ${prescriptionMissing(med).join(', ')}",
+                                  RxStrings.fill(t(RxStrings.needed), {
+                                    'list': prescriptionMissing(med, t: t)
+                                        .join(', ')
+                                  }),
                                   style: TextStyle(
                                       color: AyurezeTheme.danger,
                                       fontSize: 12,
@@ -730,10 +772,10 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                                     icon: Icon(Icons.edit_rounded,
                                         size: 18,
                                         color: AyurezeTheme.forestDeep),
-                                    tooltip: "Edit dosage",
+                                    tooltip: t(RxStrings.editDosage),
                                     onPressed: () => _editMedicineDetails(idx),
                                   ),
-                                  Text("Qty: ",
+                                  Text(t(RxStrings.qty),
                                       style: TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.bold)),
@@ -771,21 +813,22 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                   }).toList(),
                   SizedBox(height: 16),
                   ClayButton(
-                    label:
-                        tr(context, AppString.rx_add_medicine, 'Add medicine'),
+                    label: t(RxStrings.addMedicine),
                     tone: ClayTone.white,
                     leading: const ClayIcon('capsule', size: 22),
                     expand: true,
                     onPressed: _showSearchSheet,
                   ),
                   SizedBox(height: 24),
+                  _sectionTitle(t(RxStrings.sectionAdvice)),
+                  SizedBox(height: 10),
                   TextField(
                     key: const Key('rx-instructions'),
                     controller: _instructionsController,
                     maxLines: 3,
                     minLines: 1,
-                    decoration: const InputDecoration(
-                      labelText: "Instructions for the patient",
+                    decoration: InputDecoration(
+                      labelText: t(RxStrings.instructionsLabel),
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -795,8 +838,8 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                     controller: _pathyaController,
                     maxLines: 3,
                     minLines: 1,
-                    decoration: const InputDecoration(
-                      labelText: "Pathya (diet and habits to follow)",
+                    decoration: InputDecoration(
+                      labelText: t(RxStrings.pathyaLabel),
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -806,48 +849,59 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                     controller: _apathyaController,
                     maxLines: 3,
                     minLines: 1,
-                    decoration: const InputDecoration(
-                      labelText: "Apathya (what to avoid)",
+                    decoration: InputDecoration(
+                      labelText: t(RxStrings.apathyaLabel),
                       border: OutlineInputBorder(),
                     ),
                   ),
-                  SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          _noFollowUp
-                              ? "Follow-up: not needed"
-                              : _followUp == null
-                                  ? "Follow-up date: not set"
-                                  : "Follow-up: $_followUpText",
-                          style: TextStyle(fontWeight: FontWeight.w600),
+                  SizedBox(height: 24),
+                  // The date, Pick date and "No follow-up needed" together.
+                  Container(
+                    key: const Key('rx-follow-up-panel'),
+                    width: double.infinity,
+                    padding: const EdgeInsets.fromLTRB(16, 14, 8, 4),
+                    decoration: AyurezeTheme.panelDecoration(),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _sectionTitle(t(RxStrings.sectionFollowUp)),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                _noFollowUp
+                                    ? t(RxStrings.followUpNotNeeded)
+                                    : _followUp == null
+                                        ? t(RxStrings.followUpNotSet)
+                                        : RxStrings.fill(
+                                            t(RxStrings.followUpOn),
+                                            {'date': _followUpText}),
+                                style: TextStyle(fontWeight: FontWeight.w600),
+                              ),
+                            ),
+                            TextButton(
+                              key: const Key('rx-follow-up'),
+                              onPressed: _pickFollowUp,
+                              child: Text(t(RxStrings.pickDate)),
+                            ),
+                          ],
                         ),
-                      ),
-                      TextButton(
-                        key: const Key('rx-follow-up'),
-                        onPressed: _pickFollowUp,
-                        child: const Text("Pick date"),
-                      ),
-                    ],
-                  ),
-                  CheckboxListTile(
-                    key: const Key('rx-no-follow-up'),
-                    contentPadding: EdgeInsets.zero,
-                    controlAffinity: ListTileControlAffinity.leading,
-                    value: _noFollowUp,
-                    title: const Text("No follow-up needed"),
-                    onChanged: (v) => setState(() {
-                      _noFollowUp = v ?? false;
-                      if (_noFollowUp) _followUp = null;
-                    }),
+                        CheckboxListTile(
+                          key: const Key('rx-no-follow-up'),
+                          contentPadding: EdgeInsets.zero,
+                          controlAffinity: ListTileControlAffinity.leading,
+                          value: _noFollowUp,
+                          title: Text(t(RxStrings.noFollowUp)),
+                          onChanged: (v) => setState(() {
+                            _noFollowUp = v ?? false;
+                            if (_noFollowUp) _followUp = null;
+                          }),
+                        ),
+                      ],
+                    ),
                   ),
                   SizedBox(height: 24),
-                  Text("Doctor Digital Signature",
-                      style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          color: AyurezeTheme.textPrimary)),
+                  _sectionTitle(t(RxStrings.signatureTitle)),
                   SizedBox(height: 12),
                   Container(
                     height: 160,
@@ -869,8 +923,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                     child: Padding(
                       padding: const EdgeInsets.only(top: 10),
                       child: ClayButton(
-                        label: tr(context, AppString.rx_clear_signature,
-                            'Clear signature'),
+                        label: t(RxStrings.clearSignature),
                         tone: ClayTone.white,
                         small: true,
                         icon: Icons.clear_rounded,
@@ -880,8 +933,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                   ),
                   SizedBox(height: 20),
                   ClayButton(
-                    label: tr(context, AppString.rx_submit,
-                        'Send prescription (PDF + WhatsApp)'),
+                    label: t(RxStrings.submit),
                     icon: Icons.send_rounded,
                     expand: true,
                     loading: _isLoading,
@@ -907,40 +959,58 @@ const List<String> prescriptionRoutes = [
 
 /// What a prescription row still lacks before it can be confirmed: a
 /// dictated item carries only what the doctor said, and route and Anupana
-/// are never prefilled.
-List<String> prescriptionMissing(Map med) {
+/// are never prefilled. Named in the language of [t].
+List<String> prescriptionMissing(Map med, {RxTr t = RxStrings.fallback}) {
   String v(String k) => '${med[k] ?? ''}'.trim();
   return [
-    if (v('medicine_name').isEmpty && v('name').isEmpty) 'medicine',
-    if (v('dosage').isEmpty) 'dose',
-    if (v('frequency').isEmpty) 'how often',
-    if (int.tryParse(v('duration_days')) == null) 'duration',
-    if (v('timing').isEmpty) 'before/after food',
-    if (v('route').isEmpty) 'route',
-    if (v('anupana').isEmpty) 'Anupana',
+    if (v('medicine_name').isEmpty && v('name').isEmpty)
+      t(RxStrings.missMedicine),
+    if (v('dosage').isEmpty) t(RxStrings.missDose),
+    if (v('frequency').isEmpty) t(RxStrings.missHowOften),
+    if (int.tryParse(v('duration_days')) == null) t(RxStrings.missDuration),
+    if (v('timing').isEmpty) t(RxStrings.missFood),
+    if (v('route').isEmpty) t(RxStrings.missRoute),
+    if (v('anupana').isEmpty) t(RxStrings.missAnupana),
   ];
 }
 
-/// Every line the doctor confirms: exactly what goes to Astra.
+/// Every line the doctor confirms: exactly what goes to Astra. The labels
+/// are in the language of [t]; the medicine instructions ("Route: ...
+/// Anupana: ...") and the advice lines are shown exactly as Astra gets them
+/// (and prints them on the PDF), so they are never translated.
 List<String> prescriptionReviewLines(Map<String, dynamic> createBody,
-    {bool aiDiagnosis = false}) {
+    {bool aiDiagnosis = false, RxTr t = RxStrings.fallback}) {
   final lines = <String>[
-    "Patient: ${createBody['patient_name']}",
-    "Diagnosis${aiDiagnosis ? ' (AI suggestion, unchanged)' : ''}: ${createBody['diagnosis']}",
+    RxStrings.fill(
+        t(RxStrings.reviewPatient), {'name': createBody['patient_name']}),
+    RxStrings.fill(
+        t(aiDiagnosis
+            ? RxStrings.reviewDiagnosisAi
+            : RxStrings.reviewDiagnosis),
+        {'diagnosis': createBody['diagnosis']}),
   ];
-  final meds = createBody['medicines'] is List ? createBody['medicines'] as List : const [];
+  final meds = createBody['medicines'] is List
+      ? createBody['medicines'] as List
+      : const [];
   for (var i = 0; i < meds.length; i++) {
     final m = meds[i] as Map;
-    lines.add("${i + 1}. ${m['name']}: ${m['dosage']}, "
-        "${'${m['frequency'] ?? ''}'.replaceAll('_', ' ')}, ${m['timing'] ?? ''}, "
-        "${m['duration_days'] ?? '?'} days. ${m['instructions'] ?? ''}"
-            .trim());
+    lines.add(RxStrings.fill(t(RxStrings.reviewMedicine), {
+      'n': i + 1,
+      'name': '${m['name']}',
+      'dosage': '${m['dosage']}',
+      'frequency': RxStrings.frequency('${m['frequency'] ?? ''}', t),
+      'timing': RxStrings.food('${m['timing'] ?? ''}', t),
+      'days': m['duration_days'] ?? '?',
+      'instructions': m['instructions'] ?? '',
+    }).trim());
   }
   lines.addAll('${createBody['lifestyle_advice'] ?? ''}'
       .split('\n')
       .where((l) => l.trim().isNotEmpty));
   final followUp = '${createBody['follow_up_date'] ?? ''}';
-  if (followUp.isNotEmpty) lines.add("Follow-up: $followUp");
+  if (followUp.isNotEmpty) {
+    lines.add(RxStrings.fill(t(RxStrings.followUpOn), {'date': followUp}));
+  }
   return lines;
 }
 
@@ -951,13 +1021,15 @@ Future<bool?> showPrescriptionReview(BuildContext context,
     required Map<String, dynamic> createBody,
     bool aiDiagnosis = false}) {
   bool ticked = false;
-  final lines = prescriptionReviewLines(createBody, aiDiagnosis: aiDiagnosis);
+  final t = RxStrings.of(context);
+  final lines =
+      prescriptionReviewLines(createBody, aiDiagnosis: aiDiagnosis, t: t);
   return showDialog<bool>(
     context: context,
     barrierDismissible: false,
     builder: (context) => StatefulBuilder(
       builder: (context, setLocal) => AlertDialog(
-        title: const Text("Review and confirm"),
+        title: Text(t(RxStrings.reviewTitle)),
         content: SizedBox(
           width: double.maxFinite,
           child: SingleChildScrollView(
@@ -977,13 +1049,14 @@ Future<bool?> showPrescriptionReview(BuildContext context,
                   controlAffinity: ListTileControlAffinity.leading,
                   value: ticked,
                   onChanged: (v) => setLocal(() => ticked = v ?? false),
-                  title: Text(
-                      "I have reviewed this prescription for $patientName and it is correct"
-                      "${aiDiagnosis ? ', including the AI-suggested diagnosis' : ''}."),
+                  title: Text(RxStrings.fill(
+                      t(aiDiagnosis
+                          ? RxStrings.reviewTickAi
+                          : RxStrings.reviewTick),
+                      {'name': patientName})),
                 ),
-                const Text(
-                    "It goes to Astra for the PDF, reminders and order, and the patient is told on WhatsApp. Any change after this needs a new confirmation.",
-                    style: TextStyle(fontSize: 12)),
+                Text(t(RxStrings.reviewNote),
+                    style: const TextStyle(fontSize: 12)),
               ],
             ),
           ),
@@ -992,11 +1065,11 @@ Future<bool?> showPrescriptionReview(BuildContext context,
           TextButton(
               key: const Key('rx-review-cancel'),
               onPressed: () => Navigator.pop(context, false),
-              child: const Text("Back to edit")),
+              child: Text(t(RxStrings.reviewBack))),
           TextButton(
               key: const Key('rx-review-confirm'),
               onPressed: ticked ? () => Navigator.pop(context, true) : null,
-              child: const Text("Confirm and send")),
+              child: Text(t(RxStrings.reviewConfirm))),
         ],
       ),
     ),
@@ -1019,6 +1092,8 @@ class _SearchMedicineSheetState extends State<SearchMedicineSheet> {
   bool _isLoading = false;
   bool _isSyncing = false;
   Timer? _debounce;
+
+  String _t(String key) => RxStrings.of(context)(key);
 
   @override
   void dispose() {
@@ -1048,8 +1123,8 @@ class _SearchMedicineSheetState extends State<SearchMedicineSheet> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text("Failed to load medicines")));
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(_t(RxStrings.loadMedicinesFailed))));
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -1063,12 +1138,12 @@ class _SearchMedicineSheetState extends State<SearchMedicineSheet> {
       await _loadAvailableMedicines();
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text("Shopify Sync Complete")));
+            .showSnackBar(SnackBar(content: Text(_t(RxStrings.syncDone))));
       }
     } catch (e) {
       if (mounted)
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text("Sync failed")));
+            .showSnackBar(SnackBar(content: Text(_t(RxStrings.syncFailed))));
     } finally {
       if (mounted) setState(() => _isSyncing = false);
     }
@@ -1095,7 +1170,7 @@ class _SearchMedicineSheetState extends State<SearchMedicineSheet> {
     } catch (e) {
       if (mounted)
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text("Search failed")));
+            .showSnackBar(SnackBar(content: Text(_t(RxStrings.searchFailed))));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -1111,7 +1186,7 @@ class _SearchMedicineSheetState extends State<SearchMedicineSheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text("Search Medicines",
+              Text(_t(RxStrings.searchTitle),
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
               if (_isSyncing)
                 SizedBox(
@@ -1122,7 +1197,7 @@ class _SearchMedicineSheetState extends State<SearchMedicineSheet> {
                 TextButton.icon(
                   onPressed: _syncShopify,
                   icon: Icon(Icons.sync_rounded, size: 16),
-                  label: Text("Sync Shopify"),
+                  label: Text(_t(RxStrings.syncShopify)),
                 ),
             ],
           ),
@@ -1130,7 +1205,7 @@ class _SearchMedicineSheetState extends State<SearchMedicineSheet> {
           TextField(
             controller: _searchController,
             decoration: InputDecoration(
-              hintText: "Type medicine name",
+              hintText: _t(RxStrings.searchHint),
               prefixIcon: Icon(AppIcons.search),
               border:
                   OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
@@ -1148,7 +1223,7 @@ class _SearchMedicineSheetState extends State<SearchMedicineSheet> {
                       return ListTile(
                         title: Text(item['medicine_name'] ??
                             item['title'] ??
-                            'Unknown'),
+                            _t(RxStrings.unknownMedicine)),
                         subtitle: Text("₹ ${item['price'] ?? '0'}"),
                         trailing: Icon(Icons.add_circle_rounded,
                             color: AyurezeTheme.clayGreen),

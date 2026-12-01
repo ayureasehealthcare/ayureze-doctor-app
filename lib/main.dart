@@ -532,28 +532,17 @@ class _MyAppState extends State<MyApp> {
                       ? LoginHomeScreen(chat: "")
                       : SignIn(),
                   locale: _locale,
-                  supportedLocales: [
-                    Locale(ENGLISH, 'US'),
-                    // Locale(ARABIC, 'AE'),
-                  ],
+                  // Every language the app has text for: listing only English
+                  // made every chosen language resolve to English.
+                  supportedLocales: appLocales,
                   localizationsDelegates: [
                     LanguageLocalization.delegate,
                     GlobalMaterialLocalizations.delegate,
                     GlobalWidgetsLocalizations.delegate,
                     GlobalCupertinoLocalizations.delegate,
                   ],
-                  localeResolutionCallback: (deviceLocal, supportedLocales) {
-                    if (deviceLocal == null) {
-                      return supportedLocales.first;
-                    }
-                    for (var local in supportedLocales) {
-                      if (local.languageCode == deviceLocal.languageCode &&
-                          local.countryCode == deviceLocal.countryCode) {
-                        return deviceLocal;
-                      }
-                    }
-                    return supportedLocales.first;
-                  },
+                  localeResolutionCallback: (wanted, supported) =>
+                      resolveAppLocale(wanted, supported),
                   routes: {
                     // '/': (context) => SignIn(),
                     'SignIn': (context) => SignIn(),

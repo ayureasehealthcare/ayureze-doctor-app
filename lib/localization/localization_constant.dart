@@ -14,6 +14,29 @@ const String MALAYALAM = "ml";
 const String TELUGU = "te";
 const String KANNADA = "kn";
 
+/// The languages the app has text for (lib/localization/language/*.json),
+/// English first: the fallback.
+const List<Locale> appLocales = [
+  Locale(ENGLISH, 'US'),
+  Locale(HINDI, 'IN'),
+  Locale(TAMIL, 'IN'),
+  Locale(TELUGU, 'IN'),
+  Locale(KANNADA, 'IN'),
+  Locale(MALAYALAM, 'IN'),
+];
+
+/// The app's locale for the chosen (or the phone's) [wanted] one: matched
+/// on the language alone, so a phone set to Hindi in any region gets Hindi.
+/// Anything the app has no text for gets English.
+Locale resolveAppLocale(Locale? wanted, Iterable<Locale> supported) {
+  if (wanted != null) {
+    for (final l in supported) {
+      if (l.languageCode == wanted.languageCode) return l;
+    }
+  }
+  return supported.first;
+}
+
 Future<Locale> setLocale(String languageCode) async {
   await SharedPreferenceHelper.setString(
       Preferences.current_language_code, languageCode);
