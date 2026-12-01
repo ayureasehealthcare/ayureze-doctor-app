@@ -9,7 +9,7 @@ import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/constant/preferences.dart';
 
 /// Astra AI Healthcare API Service
-/// 
+///
 /// This service connects the Doctor App to the Astra AI Backend
 /// Includes essential endpoints for:
 /// - Authentication
@@ -42,20 +42,15 @@ class AstraApiService {
       receiveTimeout: const Duration(seconds: 90),
     ));
 
-    // Mobile network/TLS resilience for Astra endpoints
+    // Normal certificate validation: no badCertificateCallback.
     if (_dio.httpClientAdapter is IOHttpClientAdapter) {
       final adapter = _dio.httpClientAdapter as IOHttpClientAdapter;
       adapter.createHttpClient = () {
         final client = HttpClient();
         client.connectionTimeout = const Duration(seconds: 45);
-        client.badCertificateCallback = (cert, host, port) {
-          // Trust all certificates for Astra domain to bypass SSL/TLS handshake issues
-          return host.contains('astra.ayureze.in') || host.contains('82.25.105.156');
-        };
         return client;
       };
     }
-
 
     _dio.interceptors.add(InterceptorsWrapper(
       onRequest: (options, handler) async {
@@ -70,7 +65,8 @@ class AstraApiService {
 
         // Fallback to app auth token (doctor login token)
         if (options.headers['Authorization'] == null) {
-          final String appToken = SharedPreferenceHelper.getString(Preferences.auth_token);
+          final String appToken =
+              SharedPreferenceHelper.getString(Preferences.auth_token);
           if (appToken.isNotEmpty && appToken != 'N_A') {
             options.headers['Authorization'] = 'Bearer $appToken';
           }
@@ -143,7 +139,8 @@ class AstraApiService {
   /// Register a new doctor
   Future<Map<String, dynamic>> registerDoctor(Map<String, dynamic> data) async {
     try {
-      final response = await _dio.post('/api/v1/api/doctors/register', data: data);
+      final response =
+          await _dio.post('/api/v1/api/doctors/register', data: data);
       return response.data;
     } catch (e) {
       throw _handleError(e);
@@ -161,9 +158,11 @@ class AstraApiService {
   }
 
   /// Update doctor profile
-  Future<Map<String, dynamic>> updateDoctorProfile(String doctorId, Map<String, dynamic> data) async {
+  Future<Map<String, dynamic>> updateDoctorProfile(
+      String doctorId, Map<String, dynamic> data) async {
     try {
-      final response = await _dio.put('/api/v1/api/doctors/$doctorId', data: data);
+      final response =
+          await _dio.put('/api/v1/api/doctors/$doctorId', data: data);
       return response.data;
     } catch (e) {
       throw _handleError(e);
@@ -196,7 +195,8 @@ class AstraApiService {
   /// Get doctor dashboard stats
   Future<Map<String, dynamic>> getDashboardStats(String doctorId) async {
     try {
-      final response = await _dio.get('/api/v1/api/doctors/$doctorId/dashboard-stats');
+      final response =
+          await _dio.get('/api/v1/api/doctors/$doctorId/dashboard-stats');
       return response.data;
     } catch (e) {
       throw _handleError(e);
@@ -204,9 +204,11 @@ class AstraApiService {
   }
 
   /// Request withdrawal
-  Future<Map<String, dynamic>> requestWithdraw(String doctorId, Map<String, dynamic> data) async {
+  Future<Map<String, dynamic>> requestWithdraw(
+      String doctorId, Map<String, dynamic> data) async {
     try {
-      final response = await _dio.post('/api/v1/api/doctors/$doctorId/withdraw', data: data);
+      final response =
+          await _dio.post('/api/v1/api/doctors/$doctorId/withdraw', data: data);
       return response.data;
     } catch (e) {
       throw _handleError(e);
@@ -218,7 +220,8 @@ class AstraApiService {
   // ============================================================
 
   /// Register a new patient
-  Future<Map<String, dynamic>> registerPatient(Map<String, dynamic> data) async {
+  Future<Map<String, dynamic>> registerPatient(
+      Map<String, dynamic> data) async {
     try {
       final response = await _dio.post('/api/v1/patients/register', data: data);
       return response.data;
@@ -230,7 +233,8 @@ class AstraApiService {
   /// Search patients by name, phone, or ID
   Future<List<dynamic>> searchPatients(String searchTerm) async {
     try {
-      final String path = Apis.astra_search_patients.replaceFirst('{search_term}', searchTerm);
+      final String path =
+          Apis.astra_search_patients.replaceFirst('{search_term}', searchTerm);
       final response = await _dio.get(path);
       return response.data ?? [];
     } catch (e) {
@@ -241,7 +245,8 @@ class AstraApiService {
   /// Verify patient by code
   Future<Map<String, dynamic>> verifyPatientCode(String patientCode) async {
     try {
-      final String path = Apis.astra_verify_patient.replaceFirst('{patient_code}', patientCode);
+      final String path =
+          Apis.astra_verify_patient.replaceFirst('{patient_code}', patientCode);
       final response = await _dio.get(path);
       return response.data;
     } catch (e) {
@@ -250,10 +255,12 @@ class AstraApiService {
   }
 
   /// Get patient profile
-  Future<Map<String, dynamic>> getPatientProfile(String patientId) async {
+  Future<Map<String, dynamic>> getPatientProfile(String patientId,
+      {CancelToken? cancelToken}) async {
     try {
-      final String path = Apis.astra_patient_profile.replaceFirst('{patient_id}', patientId);
-      final response = await _dio.get(path);
+      final String path =
+          Apis.astra_patient_profile.replaceFirst('{patient_id}', patientId);
+      final response = await _dio.get(path, cancelToken: cancelToken);
       return response.data;
     } catch (e) {
       return {};
@@ -261,9 +268,11 @@ class AstraApiService {
   }
 
   /// Create consultation record
-  Future<Map<String, dynamic>> createConsultation(Map<String, dynamic> data) async {
+  Future<Map<String, dynamic>> createConsultation(
+      Map<String, dynamic> data) async {
     try {
-      final response = await _dio.post(Apis.astra_create_consultation, data: data);
+      final response =
+          await _dio.post(Apis.astra_create_consultation, data: data);
       return response.data;
     } catch (e) {
       throw _handleError(e);
@@ -274,10 +283,16 @@ class AstraApiService {
   // PRESCRIPTION ENDPOINTS
   // ============================================================
 
-  /// Create a new prescription
-  Future<Map<String, dynamic>> createPrescription(Map<String, dynamic> data) async {
+  /// Create a new prescription. With [idempotencyKey] the gate answers a
+  /// repeat with the same prescription instead of creating another.
+  Future<Map<String, dynamic>> createPrescription(Map<String, dynamic> data,
+      {String? idempotencyKey}) async {
     try {
-      final response = await _dio.post(Apis.astra_create_prescription, data: data);
+      final response = await _dio.post(Apis.astra_create_prescription,
+          data: data,
+          options: idempotencyKey == null
+              ? null
+              : Options(headers: {'Idempotency-Key': idempotencyKey}));
       return response.data;
     } catch (e) {
       throw _handleError(e);
@@ -287,7 +302,8 @@ class AstraApiService {
   /// Get prescription by ID
   Future<Map<String, dynamic>> getPrescription(String prescriptionId) async {
     try {
-      final String path = Apis.astra_get_prescription.replaceFirst('{prescription_id}', prescriptionId);
+      final String path = Apis.astra_get_prescription
+          .replaceFirst('{prescription_id}', prescriptionId);
       final response = await _dio.get(path);
       return response.data;
     } catch (e) {
@@ -296,9 +312,11 @@ class AstraApiService {
   }
 
   /// Update prescription
-  Future<Map<String, dynamic>> updatePrescription(String prescriptionId, Map<String, dynamic> data) async {
+  Future<Map<String, dynamic>> updatePrescription(
+      String prescriptionId, Map<String, dynamic> data) async {
     try {
-      final String path = Apis.astra_update_prescription.replaceFirst('{prescription_id}', prescriptionId);
+      final String path = Apis.astra_update_prescription
+          .replaceFirst('{prescription_id}', prescriptionId);
       final response = await _dio.put(path, data: data);
       return response.data;
     } catch (e) {
@@ -309,7 +327,8 @@ class AstraApiService {
   /// Get all prescriptions for a patient
   Future<List<dynamic>> getPatientPrescriptions(String patientId) async {
     try {
-      final String path = Apis.astra_patient_prescriptions.replaceFirst('{patient_id}', patientId);
+      final String path = Apis.astra_patient_prescriptions
+          .replaceFirst('{patient_id}', patientId);
       final response = await _dio.get(path);
       return response.data ?? [];
     } catch (e) {
@@ -318,9 +337,11 @@ class AstraApiService {
   }
 
   /// Process prescription (triggers automation)
-  Future<Map<String, dynamic>> processPrescription(String prescriptionId) async {
+  Future<Map<String, dynamic>> processPrescription(
+      String prescriptionId) async {
     try {
-      final response = await _dio.post('/api/v1/api/prescriptions/$prescriptionId/process');
+      final response =
+          await _dio.post('/api/v1/api/prescriptions/$prescriptionId/process');
       return response.data;
     } catch (e) {
       throw _handleError(e);
@@ -328,9 +349,11 @@ class AstraApiService {
   }
 
   /// Get prescription summary
-  Future<Map<String, dynamic>> getPrescriptionSummary(String prescriptionId) async {
+  Future<Map<String, dynamic>> getPrescriptionSummary(
+      String prescriptionId) async {
     try {
-      final response = await _dio.get('/api/v1/api/prescriptions/$prescriptionId/summary');
+      final response =
+          await _dio.get('/api/v1/api/prescriptions/$prescriptionId/summary');
       return response.data;
     } catch (e) {
       return {};
@@ -340,7 +363,8 @@ class AstraApiService {
   /// Get pending prescription queue
   Future<List<dynamic>> getPendingPrescriptionQueue() async {
     try {
-      final response = await _dio.get('/api/v1/api/prescriptions/queue/pending');
+      final response =
+          await _dio.get('/api/v1/api/prescriptions/queue/pending');
       return response.data ?? [];
     } catch (e) {
       throw _handleError(e);
@@ -375,9 +399,11 @@ class AstraApiService {
   }
 
   /// Generate catchy prescription from data
-  Future<Map<String, dynamic>> generateCatchyFromData(Map<String, dynamic> data) async {
+  Future<Map<String, dynamic>> generateCatchyFromData(
+      Map<String, dynamic> data) async {
     try {
-      final response = await _dio.post('/api/v1/prescriptions/catchy-from-data', data: data);
+      final response =
+          await _dio.post('/api/v1/prescriptions/catchy-from-data', data: data);
       return response.data;
     } catch (e) {
       throw _handleError(e);
@@ -385,9 +411,11 @@ class AstraApiService {
   }
 
   /// Auto-generate catchy prescription
-  Future<Map<String, dynamic>> autoGenerateCatchyPrescription(Map<String, dynamic> data) async {
+  Future<Map<String, dynamic>> autoGenerateCatchyPrescription(
+      Map<String, dynamic> data) async {
     try {
-      final response = await _dio.post('/api/v1/prescriptions/auto-generate-catchy', data: data);
+      final response = await _dio
+          .post('/api/v1/prescriptions/auto-generate-catchy', data: data);
       return response.data;
     } catch (e) {
       throw _handleError(e);
@@ -399,19 +427,55 @@ class AstraApiService {
   // ============================================================
 
   /// Execute unified prescription workflow (Save, PDF, WhatsApp, Cart, Reminders)
-  Future<Map<String, dynamic>> executePrescriptionWorkflow(Map<String, dynamic> data) async {
+  /// The gate runs it only with the doctor's confirmation in [data] and an
+  /// [idempotencyKey] per confirmed version.
+  Future<Map<String, dynamic>> executePrescriptionWorkflow(
+      Map<String, dynamic> data,
+      {String? idempotencyKey}) async {
     try {
-      final response = await _dio.post(Apis.astra_execute_workflow, data: data);
+      final response = await _dio.post(Apis.astra_execute_workflow,
+          data: data,
+          options: idempotencyKey == null
+              ? null
+              : Options(headers: {'Idempotency-Key': idempotencyKey}));
       return response.data;
     } catch (e) {
       throw _handleError(e);
     }
   }
 
-  /// Check workflow status
-  Future<Map<String, dynamic>> checkWorkflowStatus(String prescriptionId) async {
+  /// What really happened to a confirmed prescription (the gate's record):
+  /// workflow, PDF queued, WhatsApp, the patient's app.
+  Future<Map<String, dynamic>> getPrescriptionDelivery(
+      String prescriptionId) async {
     try {
-      final String path = Apis.astra_workflow_status.replaceFirst('{prescription_id}', prescriptionId);
+      final response = await _dio.get(
+          'api/v1/doctor/prescriptions/${Uri.encodeComponent(prescriptionId)}');
+      return Map<String, dynamic>.from(response.data as Map);
+    } catch (e) {
+      throw _handleError(e);
+    }
+  }
+
+  /// Try WhatsApp again after it failed (the doctor tapped retry).
+  Future<Map<String, dynamic>> retryPrescriptionWhatsApp(
+      String prescriptionId) async {
+    try {
+      final response = await _dio.post(
+          'api/v1/doctor/prescriptions/${Uri.encodeComponent(prescriptionId)}/whatsapp',
+          data: {'confirm': 'resend'});
+      return Map<String, dynamic>.from(response.data as Map);
+    } catch (e) {
+      throw _handleError(e);
+    }
+  }
+
+  /// Check workflow status
+  Future<Map<String, dynamic>> checkWorkflowStatus(
+      String prescriptionId) async {
+    try {
+      final String path = Apis.astra_workflow_status
+          .replaceFirst('{prescription_id}', prescriptionId);
       final response = await _dio.get(path);
       return response.data;
     } catch (e) {
@@ -456,7 +520,8 @@ class AstraApiService {
   /// AI Shop Assist - Smart medicine recommendations
   Future<Map<String, dynamic>> aiShopAssist(Map<String, dynamic> data) async {
     try {
-      final response = await _dio.post('/api/v1/shopify/ai-shop-assist', data: data);
+      final response =
+          await _dio.post('/api/v1/shopify/ai-shop-assist', data: data);
       return response.data;
     } catch (e) {
       throw _handleError(e);
@@ -464,9 +529,11 @@ class AstraApiService {
   }
 
   /// Create prescription draft order
-  Future<Map<String, dynamic>> createDraftOrder(Map<String, dynamic> data) async {
+  Future<Map<String, dynamic>> createDraftOrder(
+      Map<String, dynamic> data) async {
     try {
-      final response = await _dio.post('/api/v1/shopify/draft-order', data: data);
+      final response =
+          await _dio.post('/api/v1/shopify/draft-order', data: data);
       return response.data;
     } catch (e) {
       throw _handleError(e);
@@ -476,7 +543,8 @@ class AstraApiService {
   /// Search medicine products
   Future<List<dynamic>> searchMedicineProducts(String medicineName) async {
     try {
-      final response = await _dio.get('/api/v1/shopify/products/search/$medicineName');
+      final response =
+          await _dio.get('/api/v1/shopify/products/search/$medicineName');
       return _extractProducts(response.data);
     } catch (e) {
       return [];
@@ -518,7 +586,11 @@ class AstraApiService {
       try {
         final response = await _dio.get('/api/v1/shopify/products');
         List products = _extractProducts(response.data);
-        return {'success': true, 'products': products, 'count': products.length};
+        return {
+          'success': true,
+          'products': products,
+          'count': products.length
+        };
       } catch (e2) {
         return {'success': false, 'error': e2.toString()};
       }
@@ -538,7 +610,8 @@ class AstraApiService {
   /// Get draft order status
   Future<Map<String, dynamic>> getDraftOrderStatus(String draftOrderId) async {
     try {
-      final response = await _dio.get('/api/v1/shopify/draft-order/$draftOrderId');
+      final response =
+          await _dio.get('/api/v1/shopify/draft-order/$draftOrderId');
       return response.data;
     } catch (e) {
       throw _handleError(e);
@@ -546,9 +619,11 @@ class AstraApiService {
   }
 
   /// Validate prescription only (without creating order)
-  Future<Map<String, dynamic>> validatePrescription(Map<String, dynamic> data) async {
+  Future<Map<String, dynamic>> validatePrescription(
+      Map<String, dynamic> data) async {
     try {
-      final response = await _dio.post('/api/v1/shopify/validate-prescription', data: data);
+      final response =
+          await _dio.post('/api/v1/shopify/validate-prescription', data: data);
       return response.data;
     } catch (e) {
       throw _handleError(e);
@@ -566,11 +641,13 @@ class AstraApiService {
       // Ensure role is doctor
       if (data['user_metadata'] == null) {
         data['user_metadata'] = {'role': 'doctor'};
-      } else if (data['user_metadata'] is Map && data['user_metadata']['role'] == null) {
+      } else if (data['user_metadata'] is Map &&
+          data['user_metadata']['role'] == null) {
         data['user_metadata']['role'] = 'doctor';
       }
-      
-      final response = await _postWithDnsFallback(Apis.astra_brain_chat, data: data);
+
+      final response =
+          await _postWithDnsFallback(Apis.astra_brain_chat, data: data);
       return response.data;
     } catch (e) {
       throw _handleError(e);
@@ -578,9 +655,12 @@ class AstraApiService {
   }
 
   /// AI-powered doctor summary generation
-  Future<Map<String, dynamic>> generateDoctorSummary(Map<String, dynamic> data) async {
+  Future<Map<String, dynamic>> generateDoctorSummary(
+      Map<String, dynamic> data) async {
     try {
-      final response = await _dio.post('/api/v1/brain/doctor-summary', data: data);
+      // Astra's address uses an underscore (the engine's own uses a hyphen).
+      final response =
+          await _dio.post('/api/v1/brain/doctor_summary', data: data);
       return response.data;
     } catch (e) {
       throw _handleError(e);
@@ -590,7 +670,8 @@ class AstraApiService {
   /// Analyze medication safety
   Future<Map<String, dynamic>> analyzeSafety(Map<String, dynamic> data) async {
     try {
-      final response = await _dio.post('/api/v1/brain/analyze-safety', data: data);
+      final response =
+          await _dio.post('/api/v1/brain/analyze-safety', data: data);
       return response.data;
     } catch (e) {
       throw _handleError(e);
@@ -598,9 +679,11 @@ class AstraApiService {
   }
 
   /// Extract medication schedule from text
-  Future<Map<String, dynamic>> extractSchedule(Map<String, dynamic> data) async {
+  Future<Map<String, dynamic>> extractSchedule(
+      Map<String, dynamic> data) async {
     try {
-      final response = await _dio.post('/api/v1/brain/extract-schedule', data: data);
+      final response =
+          await _dio.post('/api/v1/brain/extract-schedule', data: data);
       return response.data;
     } catch (e) {
       throw _handleError(e);
@@ -608,9 +691,11 @@ class AstraApiService {
   }
 
   /// Patient profile analysis
-  Future<Map<String, dynamic>> profileAnalysis(Map<String, dynamic> data) async {
+  Future<Map<String, dynamic>> profileAnalysis(
+      Map<String, dynamic> data) async {
     try {
-      final response = await _dio.post('/api/v1/brain/profile-analysis', data: data);
+      final response =
+          await _dio.post('/api/v1/brain/profile-analysis', data: data);
       return response.data;
     } catch (e) {
       throw _handleError(e);
@@ -618,9 +703,11 @@ class AstraApiService {
   }
 
   /// Generate wellness recommendations
-  Future<Map<String, dynamic>> generateWellness(Map<String, dynamic> data) async {
+  Future<Map<String, dynamic>> generateWellness(
+      Map<String, dynamic> data) async {
     try {
-      final response = await _dio.post('/api/v1/brain/generate-wellness', data: data);
+      final response =
+          await _dio.post('/api/v1/brain/generate-wellness', data: data);
       return response.data;
     } catch (e) {
       throw _handleError(e);
@@ -630,7 +717,8 @@ class AstraApiService {
   /// Get order details
   Future<Map<String, dynamic>> getOrderDetails(String draftOrderId) async {
     try {
-      final response = await _dio.get('/api/v1/shopify/order-details/$draftOrderId');
+      final response =
+          await _dio.get('/api/v1/shopify/order-details/$draftOrderId');
       return response.data;
     } catch (e) {
       throw _handleError(e);
@@ -642,7 +730,8 @@ class AstraApiService {
   // ============================================================
 
   /// Process voice for prescription extraction
-  Future<Map<String, dynamic>> processVoice(File audioFile, String userId, {String languageCode = "en-IN"}) async {
+  Future<Map<String, dynamic>> processVoice(File audioFile, String userId,
+      {String languageCode = "en-IN"}) async {
     try {
       String fileName = p.basename(audioFile.path);
       FormData formData = FormData.fromMap({
@@ -669,7 +758,8 @@ class AstraApiService {
   /// Process text for prescription extraction
   Future<Map<String, dynamic>> processText(Map<String, dynamic> data) async {
     try {
-      final response = await _dio.post('/api/v1/astra-fill/process-text', data: data);
+      final response =
+          await _dio.post('/api/v1/astra-fill/process-text', data: data);
       return response.data;
     } catch (e) {
       throw _handleError(e);
@@ -677,9 +767,11 @@ class AstraApiService {
   }
 
   /// Confirm extraction data
-  Future<Map<String, dynamic>> confirmExtraction(Map<String, dynamic> data) async {
+  Future<Map<String, dynamic>> confirmExtraction(
+      Map<String, dynamic> data) async {
     try {
-      final response = await _dio.post('/api/v1/astra-fill/confirm', data: data);
+      final response =
+          await _dio.post('/api/v1/astra-fill/confirm', data: data);
       return response.data;
     } catch (e) {
       throw _handleError(e);
@@ -701,12 +793,13 @@ class AstraApiService {
   // ============================================================
 
   /// Upload a document (prescription image, lab report, etc.)
-  Future<Map<String, dynamic>> uploadDocument(File file, String patientId, String documentType) async {
+  Future<Map<String, dynamic>> uploadDocument(
+      File file, String patientId, String documentType) async {
     try {
       String fileName = p.basename(file.path);
       String ext = p.extension(file.path).replaceFirst('.', '').toLowerCase();
       String mimeType = ext == 'pdf' ? 'application/pdf' : 'image/$ext';
-      
+
       FormData formData = FormData.fromMap({
         "file": await MultipartFile.fromFile(
           file.path,
@@ -751,7 +844,8 @@ class AstraApiService {
   /// Generate shareable link for document
   Future<String> generateShareLink(String documentId) async {
     try {
-      final response = await _dio.get('/api/v1/documents/share-link/$documentId');
+      final response =
+          await _dio.get('/api/v1/documents/share-link/$documentId');
       return response.data['share_link'] ?? '';
     } catch (e) {
       return '';
@@ -759,9 +853,11 @@ class AstraApiService {
   }
 
   /// Share document via WhatsApp
-  Future<Map<String, dynamic>> shareDocumentViaWhatsApp(String documentId) async {
+  Future<Map<String, dynamic>> shareDocumentViaWhatsApp(
+      String documentId) async {
     try {
-      final response = await _dio.post('/api/v1/documents/share-whatsapp/$documentId');
+      final response =
+          await _dio.post('/api/v1/documents/share-whatsapp/$documentId');
       return response.data;
     } catch (e) {
       throw _handleError(e);
@@ -782,9 +878,11 @@ class AstraApiService {
   // ============================================================
 
   /// Save prescription record to orders
-  Future<Map<String, dynamic>> savePrescriptionRecord(Map<String, dynamic> data) async {
+  Future<Map<String, dynamic>> savePrescriptionRecord(
+      Map<String, dynamic> data) async {
     try {
-      final response = await _dio.post('/api/v1/orders/prescription/save', data: data);
+      final response =
+          await _dio.post('/api/v1/orders/prescription/save', data: data);
       return response.data;
     } catch (e) {
       throw _handleError(e);
@@ -792,9 +890,11 @@ class AstraApiService {
   }
 
   /// Update order status
-  Future<Map<String, dynamic>> updateOrderStatus(Map<String, dynamic> data) async {
+  Future<Map<String, dynamic>> updateOrderStatus(
+      Map<String, dynamic> data) async {
     try {
-      final response = await _dio.patch('/api/v1/orders/prescription/status', data: data);
+      final response =
+          await _dio.patch('/api/v1/orders/prescription/status', data: data);
       return response.data;
     } catch (e) {
       throw _handleError(e);
@@ -812,9 +912,11 @@ class AstraApiService {
   }
 
   /// Get prescription details from orders
-  Future<Map<String, dynamic>> getOrderPrescriptionDetails(String prescriptionId) async {
+  Future<Map<String, dynamic>> getOrderPrescriptionDetails(
+      String prescriptionId) async {
     try {
-      final response = await _dio.get('/api/v1/orders/prescription/$prescriptionId');
+      final response =
+          await _dio.get('/api/v1/orders/prescription/$prescriptionId');
       return response.data;
     } catch (e) {
       return {};
@@ -836,9 +938,11 @@ class AstraApiService {
   // ============================================================
 
   /// Store FCM token for push notifications
-  Future<Map<String, dynamic>> storeFcmToken(String token, String userId) async {
+  Future<Map<String, dynamic>> storeFcmToken(
+      String token, String userId) async {
     try {
-      final response = await _dio.post('/api/v1/notifications/store-fcm-token', data: {
+      final response =
+          await _dio.post('/api/v1/notifications/store-fcm-token', data: {
         'token': token,
         'user_id': userId,
         'user_type': 'doctor',
@@ -873,9 +977,12 @@ class AstraApiService {
   // ============================================================
 
   /// Create reminders from prescription
-  Future<Map<String, dynamic>> createRemindersFromPrescription(Map<String, dynamic> data) async {
+  Future<Map<String, dynamic>> createRemindersFromPrescription(
+      Map<String, dynamic> data) async {
     try {
-      final response = await _dio.post('/api/v1/medicine-reminders/create-from-prescription', data: data);
+      final response = await _dio.post(
+          '/api/v1/medicine-reminders/create-from-prescription',
+          data: data);
       return response.data;
     } catch (e) {
       throw _handleError(e);
@@ -887,7 +994,8 @@ class AstraApiService {
   // ============================================================
 
   /// Translate text
-  Future<Map<String, dynamic>> translateText(String text, String targetLanguage, {String? sourceLanguage}) async {
+  Future<Map<String, dynamic>> translateText(String text, String targetLanguage,
+      {String? sourceLanguage}) async {
     try {
       final response = await _dio.post('/api/v1/api/translate/', data: {
         'text': text,
@@ -913,7 +1021,8 @@ class AstraApiService {
   /// Auto-translate (detect source language)
   Future<Map<String, dynamic>> autoTranslate(Map<String, dynamic> data) async {
     try {
-      final response = await _dio.post('/api/v1/api/translate/auto-translate', data: data);
+      final response =
+          await _dio.post('/api/v1/api/translate/auto-translate', data: data);
       return response.data;
     } catch (e) {
       throw _handleError(e);
@@ -1010,9 +1119,11 @@ class AstraApiService {
   // ============================================================
 
   /// Send prescription PDF manually
-  Future<Map<String, dynamic>> sendPrescriptionPdf(Map<String, dynamic> data) async {
+  Future<Map<String, dynamic>> sendPrescriptionPdf(
+      Map<String, dynamic> data) async {
     try {
-      final response = await _dio.post('/api/v1/prescription-pdf/send', data: data);
+      final response =
+          await _dio.post('/api/v1/prescription-pdf/send', data: data);
       return response.data;
     } catch (e) {
       throw _handleError(e);
@@ -1027,7 +1138,7 @@ class AstraApiService {
   Exception _handleError(dynamic error) {
     if (error is DioException) {
       String message = 'Network error occurred';
-      
+
       if (error.response != null) {
         final data = error.response?.data;
         if (data is Map && data.containsKey('detail')) {
@@ -1044,9 +1155,10 @@ class AstraApiService {
       } else if (error.type == DioExceptionType.receiveTimeout) {
         message = 'Request timeout. Please try again.';
       } else if (error.type == DioExceptionType.connectionError) {
-        message = 'Unable to reach Astra server. Check internet/VPN or try again in a moment.';
+        message =
+            'Unable to reach Astra server. Check internet/VPN or try again in a moment.';
       }
-      
+
       return AstraApiException(message, error.response?.statusCode);
     }
     return Exception('An unexpected error occurred: $error');
@@ -1090,7 +1202,8 @@ class AstraApiService {
         text.contains('timed out');
   }
 
-  Future<Response<dynamic>> _postWithDnsFallback(String path, {dynamic data}) async {
+  Future<Response<dynamic>> _postWithDnsFallback(String path,
+      {dynamic data}) async {
     try {
       return await _dio.post(path, data: data);
     } on DioException catch (e) {
@@ -1118,23 +1231,27 @@ class AstraApiService {
     return dio.get(path);
   }
 
+  /// Same Astra URL, but the TCP connection goes to the host's IPv4
+  /// address (for networks with broken IPv6/DNS). TLS still runs against
+  /// the real host name, so the certificate is validated normally.
   Future<Dio> _createIpv4Dio() async {
-    final Uri uri = Uri.parse(baseUrl);
+    String sanitizedBaseUrl = baseUrl;
+    if (!sanitizedBaseUrl.endsWith('/')) {
+      sanitizedBaseUrl += '/';
+    }
+    final Uri uri = Uri.parse(sanitizedBaseUrl);
     final String host = uri.host;
     final List<InternetAddress> addresses =
         await InternetAddress.lookup(host, type: InternetAddressType.IPv4);
     if (addresses.isEmpty) {
       throw Exception('No IPv4 address resolved for Astra server.');
     }
+    final InternetAddress ipv4 = addresses.first;
 
-    final String ipBaseUrl = '${uri.scheme}://${addresses.first.address}';
     final Dio fallbackDio = Dio(BaseOptions(
-      baseUrl: ipBaseUrl,
+      baseUrl: sanitizedBaseUrl,
       connectTimeout: const Duration(seconds: 45),
       receiveTimeout: const Duration(seconds: 90),
-      headers: {
-        'Host': host,
-      },
     ));
 
     if (fallbackDio.httpClientAdapter is IOHttpClientAdapter) {
@@ -1142,7 +1259,18 @@ class AstraApiService {
       adapter.createHttpClient = () {
         final client = HttpClient();
         client.connectionTimeout = const Duration(seconds: 45);
-        client.badCertificateCallback = (cert, _, __) => true;
+        client.connectionFactory =
+            (Uri url, String? proxyHost, int? proxyPort) async {
+          final int port =
+              url.hasPort ? url.port : (url.isScheme('https') ? 443 : 80);
+          final ConnectionTask<Socket> task =
+              await Socket.startConnect(ipv4, port);
+          final Future<Socket> socket = url.isScheme('https')
+              ? task.socket
+                  .then((raw) => SecureSocket.secure(raw, host: url.host))
+              : task.socket;
+          return ConnectionTask.fromSocket(socket, task.cancel);
+        };
         return client;
       };
     }
@@ -1169,7 +1297,6 @@ class AstraApiService {
         if (options.headers['Content-Type'] == null) {
           options.headers['Content-Type'] = 'application/json';
         }
-        options.headers['Host'] = host;
         return handler.next(options);
       },
     ));

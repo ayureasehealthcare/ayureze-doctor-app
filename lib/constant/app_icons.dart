@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 class AppIcons {
-  static const Color iconPrimary = Color(0xFF24382C);
-  static const Color iconSecondary = Color(0xFF607063);
-  static const Color iconAccent = Color(0xFF2E7D32);
+  static const Color iconPrimary = Color(0xFF1D4A36);
+  static const Color iconSecondary = Color(0xFF6A756E);
+  static const Color iconAccent = Color(0xFF2F7A53);
 
   static IconData get home => Icons.home_rounded;
   static IconData get homeFilled => Icons.home_rounded;
@@ -29,7 +29,7 @@ class AppIcons {
 
   static IconData get back => Icons.arrow_back_ios_new_rounded;
 
-  static IconData get forward => Icons.arrow_forward_ios_rounded;
+  static IconData get forward => Icons.chevron_right_rounded;
 
   static IconData get add => Icons.add_circle_rounded;
   static IconData get addFilled => Icons.add_circle_rounded;

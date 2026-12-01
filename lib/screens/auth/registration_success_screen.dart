@@ -22,7 +22,6 @@ class RegistrationSuccessScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AyurezeTheme.canvas,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 30),
@@ -34,16 +33,18 @@ class RegistrationSuccessScreen extends StatelessWidget {
               Text(
                 "Welcome, Dr. $doctorName!",
                 style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
+                  fontFamily: AyurezeTheme.fontSerif,
+                  fontSize: 30,
+                  fontWeight: FontWeight.w500,
                   color: AyurezeTheme.textPrimary,
-                  letterSpacing: -1,
+                  letterSpacing: -0.5,
                 ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 12),
               Text(
-                subtitle ?? "Your professional account has been successfully created and secured.",
+                subtitle ??
+                    "Your professional account has been successfully created and secured.",
                 style: TextStyle(
                   fontSize: 16,
                   color: AyurezeTheme.textSecondary,
@@ -68,7 +69,7 @@ class RegistrationSuccessScreen extends StatelessWidget {
       width: 100,
       height: 100,
       decoration: BoxDecoration(
-        color: Colors.green.withOpacity(0.1),
+        color: AyurezeTheme.clayGreen.withOpacity(0.1),
         shape: BoxShape.circle,
       ),
       child: Center(
@@ -76,11 +77,11 @@ class RegistrationSuccessScreen extends StatelessWidget {
           width: 70,
           height: 70,
           decoration: BoxDecoration(
-            color: Colors.green,
+            color: AyurezeTheme.clayGreen,
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                color: Colors.green.withOpacity(0.3),
+                color: AyurezeTheme.clayGreen.withOpacity(0.3),
                 blurRadius: 15,
                 spreadRadius: 2,
               ),
@@ -122,7 +123,8 @@ class RegistrationSuccessScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildDetailRow(String label, String value, {bool isPrimary = false, bool isStatus = false}) {
+  Widget _buildDetailRow(String label, String value,
+      {bool isPrimary = false, bool isStatus = false}) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -131,7 +133,7 @@ class RegistrationSuccessScreen extends StatelessWidget {
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w800,
-              color: AyurezeTheme.textSecondary,
+            color: AyurezeTheme.textSecondary,
             letterSpacing: 0.5,
           ),
         ),
@@ -141,10 +143,13 @@ class RegistrationSuccessScreen extends StatelessWidget {
             value,
             style: TextStyle(
               fontSize: isPrimary ? 18 : 14,
-              fontWeight: isPrimary || isStatus ? FontWeight.bold : FontWeight.w600,
-          color: isStatus 
-                ? Colors.orange[800] 
-                : (isPrimary ? AyurezeTheme.healingGreen100 : AyurezeTheme.textPrimary),
+              fontWeight:
+                  isPrimary || isStatus ? FontWeight.bold : FontWeight.w600,
+              color: isStatus
+                  ? AyurezeTheme.caringViolet50
+                  : (isPrimary
+                      ? AyurezeTheme.healingGreen100
+                      : AyurezeTheme.textPrimary),
             ),
             textAlign: TextAlign.right,
             overflow: TextOverflow.ellipsis,
@@ -161,13 +166,14 @@ class RegistrationSuccessScreen extends StatelessWidget {
       child: OslerButton(
         text: "Continue",
         customColor: AyurezeTheme.healingGreen100,
-        onPressed: onContinue ?? () {
-          Navigator.pushAndRemoveUntil(
-            context,
-            MaterialPageRoute(builder: (context) => LoginHomeScreen()),
-            (route) => false,
-          );
-        },
+        onPressed: onContinue ??
+            () {
+              Navigator.pushAndRemoveUntil(
+                context,
+                MaterialPageRoute(builder: (context) => LoginHomeScreen()),
+                (route) => false,
+              );
+            },
       ),
     );
   }

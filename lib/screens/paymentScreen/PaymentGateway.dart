@@ -12,6 +12,7 @@ import 'package:doctro/retrofit/base_model.dart';
 import 'package:doctro/retrofit/network_api.dart';
 import 'package:doctro/retrofit/server_error.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
+import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:doctro/widgets/osler_toast.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
@@ -152,23 +153,20 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
     flutterWave = SharedPreferenceHelper.getInt(Preferences.FlutterWave);
 
     return Scaffold(
-      backgroundColor: AyurezeTheme.canvas,
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: AyurezeTheme.canvas,
         elevation: 0,
         title: Text(
           getTranslated(context, AppString.payment_method_heading).toString(),
           style: TextStyle(
             color: AyurezeTheme.textPrimary,
-            fontWeight: FontWeight.w800,
           ),
         ),
         leading: IconButton(
           icon: Icon(
-            Icons.keyboard_backspace_outlined,
+            Icons.arrow_back_ios_new_rounded,
             color: AyurezeTheme.forestDeep,
-            size: 35.0,
+            size: 20,
           ),
           onPressed: () {
             Navigator.pop(context);
@@ -176,7 +174,6 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
         ),
       ),
       body: Container(
-        color: AyurezeTheme.canvas,
         height: MediaQuery.of(context).size.height,
         width: MediaQuery.of(context).size.width,
         child: ListView(
@@ -191,7 +188,8 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
                       color: Colors.white.withOpacity(0.14),
                       borderRadius: BorderRadius.circular(999),
@@ -209,10 +207,11 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                   const Text(
                     "Choose the payment path that fits your clinic.",
                     style: TextStyle(
+                      fontFamily: AyurezeTheme.fontSerif,
                       color: Colors.white,
-                      fontSize: 24,
-                      height: 1.05,
-                      fontWeight: FontWeight.w800,
+                      fontSize: 26,
+                      height: 1.1,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -239,7 +238,8 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                             decoration: BoxDecoration(
                                 boxShadow: [
                                   BoxShadow(
-                                    color: AyurezeTheme.textSecondary.withOpacity(0.2),
+                                    color: AyurezeTheme.textSecondary
+                                        .withOpacity(0.2),
                                     spreadRadius: 2,
                                     blurRadius: 7,
                                     offset: Offset(
@@ -279,7 +279,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                                     ],
                                   ),
                                   value: SingingCharacter.PayPal,
-                                  activeColor: colorBlack,
+                                  activeColor: AyurezeTheme.clayGreen,
                                   groupValue: _character,
                                   onChanged: (SingingCharacter? value) {
                                     setState(() {
@@ -298,7 +298,8 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                             decoration: BoxDecoration(
                                 boxShadow: [
                                   BoxShadow(
-                                    color: AyurezeTheme.textSecondary.withOpacity(0.2),
+                                    color: AyurezeTheme.textSecondary
+                                        .withOpacity(0.2),
                                     spreadRadius: 2,
                                     blurRadius: 7,
                                     offset: Offset(
@@ -338,7 +339,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                                     ],
                                   ),
                                   value: SingingCharacter.RazorPay,
-                                  activeColor: colorBlack,
+                                  activeColor: AyurezeTheme.clayGreen,
                                   groupValue: _character,
                                   onChanged: (SingingCharacter? value) {
                                     setState(() {
@@ -357,7 +358,8 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                             decoration: BoxDecoration(
                                 boxShadow: [
                                   BoxShadow(
-                                    color: AyurezeTheme.textSecondary.withOpacity(0.2),
+                                    color: AyurezeTheme.textSecondary
+                                        .withOpacity(0.2),
                                     spreadRadius: 2,
                                     blurRadius: 7,
                                     offset: Offset(
@@ -397,7 +399,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                                     ],
                                   ),
                                   value: SingingCharacter.Stripe,
-                                  activeColor: colorBlack,
+                                  activeColor: AyurezeTheme.clayGreen,
                                   groupValue: _character,
                                   onChanged: (SingingCharacter? value) {
                                     setState(() {
@@ -416,7 +418,8 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                             decoration: BoxDecoration(
                                 boxShadow: [
                                   BoxShadow(
-                                      color: AyurezeTheme.textSecondary.withOpacity(0.2),
+                                      color: AyurezeTheme.textSecondary
+                                          .withOpacity(0.2),
                                       spreadRadius: 2,
                                       blurRadius: 7,
                                       offset: Offset(0, 3)),
@@ -454,7 +457,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                                     ],
                                   ),
                                   value: SingingCharacter.FlutterWave,
-                                  activeColor: colorBlack,
+                                  activeColor: AyurezeTheme.clayGreen,
                                   groupValue: _character,
                                   onChanged: (SingingCharacter? value) {
                                     setState(() {
@@ -473,7 +476,8 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                             decoration: BoxDecoration(
                                 boxShadow: [
                                   BoxShadow(
-                                    color: AyurezeTheme.textSecondary.withOpacity(0.2),
+                                    color: AyurezeTheme.textSecondary
+                                        .withOpacity(0.2),
                                     spreadRadius: 2,
                                     blurRadius: 7,
                                     offset: Offset(0, 3),
@@ -512,7 +516,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                                     ],
                                   ),
                                   value: SingingCharacter.PayStack,
-                                  activeColor: colorBlack,
+                                  activeColor: AyurezeTheme.clayGreen,
                                   groupValue: _character,
                                   onChanged: (SingingCharacter? value) {
                                     setState(() {
@@ -531,7 +535,8 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                             decoration: BoxDecoration(
                                 boxShadow: [
                                   BoxShadow(
-                                    color: AyurezeTheme.textSecondary.withOpacity(0.2),
+                                    color: AyurezeTheme.textSecondary
+                                        .withOpacity(0.2),
                                     spreadRadius: 2,
                                     blurRadius: 7,
                                     offset: Offset(0, 3),
@@ -563,7 +568,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                                     ],
                                   ),
                                   value: SingingCharacter.COD,
-                                  activeColor: colorBlack,
+                                  activeColor: AyurezeTheme.clayGreen,
                                   groupValue: _character,
                                   onChanged: (SingingCharacter? value) {
                                     setState(() {
@@ -584,8 +589,14 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
         color: Colors.transparent,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 30),
-          child: GestureDetector(
-            onTap: () {
+          // Money: the orange raised button.
+          child: ClayButton(
+            label: getTranslated(context, AppString.payment_gateway_pay)
+                .toString(),
+            tone: ClayTone.orange,
+            icon: Icons.lock_rounded,
+            expand: true,
+            onPressed: () {
               str = "$_character";
               parts = str.split(".");
               startPart = parts[0].trim();
@@ -636,24 +647,6 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                 Navigator.pushNamed(context, "loginHome");
               }
             },
-            child: Container(
-              decoration: BoxDecoration(boxShadow: [
-                BoxShadow(
-                    color: AyurezeTheme.textSecondary.withOpacity(0.2),
-                    spreadRadius: 2,
-                    blurRadius: 7,
-                    offset: Offset(0, 3)),
-              ], borderRadius: BorderRadius.circular(20), color: AyurezeTheme.forestDeep),
-              height: MediaQuery.of(context).size.height * 0.07,
-              width: MediaQuery.of(context).size.width,
-              child: Center(
-            child: Text(
-                  getTranslated(context, AppString.payment_gateway_pay)
-                      .toString(),
-                  style: TextStyle(color: Colors.white, fontSize: 20),
-                ),
-              ),
-            ),
           ),
         ),
       ),
@@ -748,7 +741,8 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
       setState(() {
         SharedPreferenceHelper.setInt(Preferences.subscription_status, 1);
         Navigator.pushNamed(context, "loginHome");
-        OslerToast.success(context, getTranslated(context, AppString.payment_success).toString());
+        OslerToast.success(context,
+            getTranslated(context, AppString.payment_success).toString());
       });
     } catch (error, stacktrace) {
       // print("Exception occur: $error stackTrace: $stacktrace");
@@ -841,7 +835,8 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
     // print(response.paymentId);
     aPaymentToken != ""
         ? purchaseSubscriptions()
-        : OslerToast.error(context, getTranslated(context, AppString.payment_not_complete).toString());
+        : OslerToast.error(context,
+            getTranslated(context, AppString.payment_not_complete).toString());
   }
 
   void _handlePaymentError(PaymentFailureResponse response) {}
@@ -850,4 +845,3 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
     OslerToast.warning(context, "EXTERNAL_WALLET: " + response.walletName!);
   }
 }
-

@@ -1,3 +1,4 @@
+import 'package:doctro/constant/screen_strings.dart';
 import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/color_constant.dart';
@@ -45,8 +46,8 @@ class _SettingScreenState extends State<SettingScreen> {
   void _loadSettings() {
     setState(() {
       isDarkMode = SharedPreferenceHelper.getBoolean(Preferences.is_dark_mode);
-      isNotificationEnabled =
-          SharedPreferenceHelper.getBoolean(Preferences.is_notification_enabled);
+      isNotificationEnabled = SharedPreferenceHelper.getBoolean(
+          Preferences.is_notification_enabled);
     });
   }
 
@@ -56,9 +57,7 @@ class _SettingScreenState extends State<SettingScreen> {
         SharedPreferenceHelper.getInt(Preferences.subscription_status) == 1;
 
     return Scaffold(
-      backgroundColor: AyurezeTheme.canvas,
       appBar: AppBar(
-        backgroundColor: AyurezeTheme.canvas,
         leading: IconButton(
           icon: Icon(
             AppIcons.back,
@@ -71,8 +70,6 @@ class _SettingScreenState extends State<SettingScreen> {
           getTranslated(context, AppString.drawer_setting).toString(),
           style: TextStyle(
             color: AyurezeTheme.textPrimary,
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
           ),
         ),
       ),
@@ -99,7 +96,12 @@ class _SettingScreenState extends State<SettingScreen> {
                     setState(() => isDarkMode = val);
                     // Use ThemeProvider for instant theme change
                     await context.read<ThemeProvider>().setDarkMode(val);
-                    OslerToast.success(context, "Dark mode: ${val ? 'ON' : 'OFF'}");
+                    if (!context.mounted) return;
+                    OslerToast.success(
+                        context,
+                        ScreenStrings.of(context)(val
+                            ? ScreenStrings.stDarkOn
+                            : ScreenStrings.stDarkOff));
                   },
                 ),
                 _buildNavigationItem(
@@ -141,7 +143,8 @@ class _SettingScreenState extends State<SettingScreen> {
                 ),
                 _buildToggleItem(
                   icon: AppIcons.videoCall,
-                  title: getTranslated(context, AppString.video_call).toString(),
+                  title:
+                      getTranslated(context, AppString.video_call).toString(),
                   subtitle: getTranslated(
                     context,
                     AppString.settings_video_call_desc,
@@ -209,15 +212,16 @@ class _SettingScreenState extends State<SettingScreen> {
               ).toString(),
               items: [
                 _buildNavigationItem(
-                  icon: Icons.support_agent_outlined,
-                  title: "Contact Support",
+                  icon: Icons.support_agent_rounded,
+                  title: ScreenStrings.of(context)(ScreenStrings.stContact),
                   color: const Color(0xFF7AA6D8),
                   onTap: () {
-                    OslerToast.info(context, "Support ticket system coming soon");
+                    OslerToast.info(context,
+                        ScreenStrings.of(context)(ScreenStrings.stContactSoon));
                   },
                 ),
                 _buildNavigationItem(
-                  icon: Icons.privacy_tip_outlined,
+                  icon: Icons.privacy_tip_rounded,
                   title: getTranslated(
                     context,
                     AppString.settings_privacy_policy,
@@ -226,7 +230,7 @@ class _SettingScreenState extends State<SettingScreen> {
                   onTap: () {},
                 ),
                 _buildNavigationItem(
-                  icon: Icons.description_outlined,
+                  icon: Icons.description_rounded,
                   title: getTranslated(
                     context,
                     AppString.settings_terms_conditions,
@@ -258,6 +262,7 @@ class _SettingScreenState extends State<SettingScreen> {
   }
 
   Widget _buildHeroCard() {
+    final t = ScreenStrings.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(22),
@@ -271,9 +276,9 @@ class _SettingScreenState extends State<SettingScreen> {
               color: Colors.white.withOpacity(0.14),
               borderRadius: BorderRadius.circular(999),
             ),
-            child: const Text(
-              "Workspace controls",
-              style: TextStyle(
+            child: Text(
+              t(ScreenStrings.stChip),
+              style: const TextStyle(
                 color: Colors.white,
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
@@ -281,18 +286,19 @@ class _SettingScreenState extends State<SettingScreen> {
             ),
           ),
           const SizedBox(height: 14),
-          const Text(
-            "Tune how your Ayureze desk behaves day to day.",
-            style: TextStyle(
+          Text(
+            t(ScreenStrings.stHeadline),
+            style: const TextStyle(
+              fontFamily: AyurezeTheme.fontSerif,
               color: Colors.white,
-              fontSize: 24,
-              height: 1.05,
-              fontWeight: FontWeight.w800,
+              fontSize: 26,
+              height: 1.1,
+              fontWeight: FontWeight.w500,
             ),
           ),
           const SizedBox(height: 8),
           Text(
-            "Appearance, patient call controls, account security, and support live here.",
+            t(ScreenStrings.stLead),
             style: TextStyle(
               color: Colors.white.withOpacity(0.78),
               fontSize: 14,
@@ -411,8 +417,8 @@ class _SettingScreenState extends State<SettingScreen> {
         ),
       ),
       trailing: Icon(
-        Icons.arrow_forward_ios_rounded,
-        size: 14,
+        Icons.chevron_right_rounded,
+        size: 21,
         color: AyurezeTheme.textSecondary,
       ),
     );
@@ -431,16 +437,17 @@ class _SettingScreenState extends State<SettingScreen> {
   }
 
   void _showDeleteAccountDialog() {
+    final t = ScreenStrings.of(context);
     OslerModal.show(
       context: context,
-      title: "Delete Account?",
-      message: "This action is permanent and cannot be undone. All your data will be removed from our servers.",
-      primaryText: "Cancel",
-      secondaryText: "Delete",
+      title: t(ScreenStrings.stDeleteTitle),
+      message: t(ScreenStrings.stDeleteBody),
+      primaryText: t(ScreenStrings.stCancel),
+      secondaryText: t(ScreenStrings.stDelete),
       primaryAction: () => Navigator.pop(context),
       secondaryAction: () {
         Navigator.pop(context);
-        OslerToast.success(context, "Request submitted to admin");
+        OslerToast.success(context, t(ScreenStrings.stDeleteSent));
       },
       isDanger: true,
     );
@@ -475,4 +482,3 @@ class _SettingScreenState extends State<SettingScreen> {
     return BaseModel()..data = response;
   }
 }
-

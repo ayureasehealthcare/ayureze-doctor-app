@@ -39,7 +39,10 @@ class OslerInput extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+          style: TextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: 14,
+              color: AyurezeTheme.textPrimary),
         ),
         const SizedBox(height: 8),
         TextFormField(
@@ -51,26 +54,15 @@ class OslerInput extends StatelessWidget {
           readOnly: readOnly,
           onTap: onTap,
           validator: validator,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          style: TextStyle(
+              fontSize: 15.5,
+              fontWeight: FontWeight.w600,
+              color: AyurezeTheme.textPrimary),
+          // Fill, borders and hint colours come from inputDecorationTheme.
           decoration: InputDecoration(
             hintText: hint,
-            filled: true,
-            fillColor: AyurezeTheme.oslerGray10,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
             prefixIcon: prefixIcon,
             suffixIcon: suffixIcon,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide.none,
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(color: Colors.transparent),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: AyurezeTheme.healingGreen50, width: 2),
-            ),
           ),
         ),
       ],

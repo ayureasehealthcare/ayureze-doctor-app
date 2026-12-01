@@ -62,8 +62,11 @@ class AuthProvider extends ChangeNotifier {
           .where(FirestoreConstants.id, isEqualTo: user.uid)
           .get();
       final List<DocumentSnapshot> documents = result.docs;
+      // The doctor id comes from the AyurEze server login only. The chat
+      // record just mirrors it; it never feeds back into Preferences.doctorId.
+      final String? serverDoctorId = SharedPreferenceHelper.doctorIdOrNull();
       if (documents.length == 0) {
-        firebaseFirestore
+        await firebaseFirestore
             .collection(FirestoreConstants.pathUserCollection)
             .doc(user.uid)
             .set({
@@ -72,8 +75,8 @@ class AuthProvider extends ChangeNotifier {
           FirestoreConstants.photoUrl:
               SharedPreferenceHelper.getString(Preferences.chat_profile),
           FirestoreConstants.userType: "doctor",
-          FirestoreConstants.doctorId:
-              SharedPreferenceHelper.getString(Preferences.doctorId),
+          if (serverDoctorId != null)
+            FirestoreConstants.doctorId: serverDoctorId,
           FirestoreConstants.id: user.uid,
           'createdAt': DateTime.now().millisecondsSinceEpoch.toString(),
           FirestoreConstants.chattingWith: null
@@ -92,13 +95,23 @@ class AuthProvider extends ChangeNotifier {
         await prefs.setString(FirestoreConstants.photoUrl, userChat.photoUrl);
         await prefs.setString(FirestoreConstants.shopId, userChat.shopId);
         await prefs.setString(FirestoreConstants.userType, userChat.userType);
-        await prefs.setString(Preferences.doctorId, userChat.doctorId);
+        if (serverDoctorId != null && userChat.doctorId != serverDoctorId) {
+          await firebaseFirestore
+              .collection(FirestoreConstants.pathUserCollection)
+              .doc(documentSnapshot.id)
+              .update({FirestoreConstants.doctorId: serverDoctorId});
+        }
       }
       _status = Status.authenticated;
       notifyListeners();
       return check = true;
     } on FirebaseAuthException catch (signUpError) {
       log("signUpError ${signUpError.code} ${signUpError.message}");
+      _status = Status.authenticateError;
+      notifyListeners();
+      return check = false;
+    } catch (e) {
+      log("Chat sign-in error: $e");
       _status = Status.authenticateError;
       notifyListeners();
       return check = false;
@@ -138,7 +151,9 @@ class AuthProvider extends ChangeNotifier {
               .get();
           final List<DocumentSnapshot> documents = result.docs;
           if (documents.length == 0) {
-            firebaseFirestore
+            // No doctor id yet: the server hasn't accepted this login.
+            // handleSignIn() writes the real id once it has.
+            await firebaseFirestore
                 .collection(FirestoreConstants.pathUserCollection)
                 .doc(user.uid)
                 .set({
@@ -148,8 +163,6 @@ class AuthProvider extends ChangeNotifier {
               'createdAt': DateTime.now().millisecondsSinceEpoch.toString(),
               FirestoreConstants.chattingWith: null,
               FirestoreConstants.userType: "doctor", // Defaulting to doctor
-
-              FirestoreConstants.doctorId: "0" 
             });
 
             await prefs.setString(FirestoreConstants.id, user.uid);
@@ -167,13 +180,12 @@ class AuthProvider extends ChangeNotifier {
             await prefs.setString(FirestoreConstants.photoUrl, userChat.photoUrl);
             await prefs.setString(FirestoreConstants.shopId, userChat.shopId);
             await prefs.setString(FirestoreConstants.userType, userChat.userType);
-            await prefs.setString(Preferences.doctorId, userChat.doctorId);
-             
 
              await prefs.setString(Preferences.image, userChat.photoUrl);
              await prefs.setString(Preferences.name, userChat.nickname);
           }
-          SharedPreferenceHelper.setBoolean(Preferences.is_logged_in, true);
+          // Not signed in yet: the caller marks the doctor signed in only
+          // after Doctro accepts the login and returns a session token.
           _status = Status.authenticated;
           notifyListeners();
           return user;
@@ -203,9 +215,20 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  /// Signs out of Firebase and Google. Each step is best effort so a
+  /// failure in one (e.g. not signed in with Google) doesn't block the other.
   Future<void> handleSignOut() async {
     _status = Status.uninitialized;
-    await firebaseAuth.signOut();
-    await GoogleSignIn().disconnect();
+    try {
+      await firebaseAuth.signOut();
+    } catch (e) {
+      log("Firebase sign-out error: $e");
+    }
+    try {
+      await GoogleSignIn().signOut();
+    } catch (e) {
+      log("Google sign-out error: $e");
+    }
+    notifyListeners();
   }
 }

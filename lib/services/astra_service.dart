@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:dio/dio.dart';
+import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/constant/preferences.dart';
 import 'package:doctro/retrofit/apis.dart';
 import 'package:doctro/model/astra/astra_models.dart';
@@ -31,12 +32,26 @@ class AstraService {
 
     _dio.interceptors.add(InterceptorsWrapper(
       onRequest: (options, handler) async {
-        // Add Firebase Auth Token
+        // Prefer the Firebase token when available
         User? user = FirebaseAuth.instance.currentUser;
         if (user != null) {
-          String? token = await user.getIdToken();
-          if (token != null) {
-            options.headers['Authorization'] = 'Bearer $token';
+          try {
+            String? token = await user.getIdToken();
+            if (token != null) {
+              options.headers['Authorization'] = 'Bearer $token';
+            }
+          } catch (e) {
+            print('AstraService: Firebase token unavailable: $e');
+          }
+        }
+
+        // Fallback to the AyurEze auth token (doctor login token), as
+        // AstraApiService does.
+        if (options.headers['Authorization'] == null) {
+          final String appToken =
+              SharedPreferenceHelper.getString(Preferences.auth_token);
+          if (appToken.isNotEmpty && appToken != 'N_A') {
+            options.headers['Authorization'] = 'Bearer $appToken';
           }
         }
         if (options.headers['Content-Type'] == null) {
@@ -135,6 +150,26 @@ class AstraService {
     }
   }
 
+  /// Like [getLatestAstraFill], but a failed call throws instead of looking
+  /// like "no intake". A 404 still means no intake.
+  Future<Map<String, dynamic>> getLatestAstraFillOrThrow(
+      String patientId) async {
+    try {
+      final response =
+          await _dio.get('/api/v1/astra-fill/patient/$patientId/latest');
+      final data = response.data;
+      if (data is List) {
+        return data.isNotEmpty && data[0] is Map
+            ? Map<String, dynamic>.from(data[0] as Map)
+            : {};
+      }
+      return data is Map ? Map<String, dynamic>.from(data) : {};
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) return {};
+      rethrow;
+    }
+  }
+
   /// Get all Astra Fill history for a patient
   Future<List<dynamic>> getAstraFillHistory(String patientId) async {
     try {
@@ -182,6 +217,19 @@ class AstraService {
       return response.data ?? [];
     } catch (e) {
       return [];
+    }
+  }
+
+  /// Like [searchPatients], but a failed call throws instead of looking
+  /// like "no patient". A 404 still means no match.
+  Future<List<dynamic>> searchPatientsOrThrow(String searchTerm) async {
+    try {
+      final response = await _dio.get('/api/v1/patients/search/$searchTerm');
+      final data = response.data;
+      return data is List ? data : [];
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) return [];
+      rethrow;
     }
   }
 

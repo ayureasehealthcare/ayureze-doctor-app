@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:doctro/constant/intake_strings.dart';
 import 'package:doctro/constant/color_constant.dart';
 import 'package:doctro/services/astra_api_service.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
@@ -74,11 +75,13 @@ class _AstraFillDisplayWidgetState extends State<AstraFillDisplayWidget> {
         child: Row(
           children: [
             SizedBox(
-              width: 20, height: 20,
+              width: 20,
+              height: 20,
               child: CircularProgressIndicator(strokeWidth: 2, color: purple),
             ),
             SizedBox(width: 12),
-            Text("Loading patient's health intake...", style: TextStyle(color: hintColor)),
+            Text(IntakeStrings.t(context, 'intake_loading'),
+                style: TextStyle(color: hintColor)),
           ],
         ),
       ),
@@ -88,17 +91,17 @@ class _AstraFillDisplayWidgetState extends State<AstraFillDisplayWidget> {
   Widget _buildNoDataCard() {
     return Card(
       margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      color: Colors.grey.shade100,
+      color: AyurezeTheme.oslerGray10,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: EdgeInsets.all(16),
         child: Row(
           children: [
-            Icon(Icons.info_outline, color: hintColor, size: 20),
+            Icon(Icons.info_rounded, color: hintColor, size: 20),
             SizedBox(width: 12),
             Expanded(
               child: Text(
-                "No health intake data available. Patient hasn't filled Astra form yet.",
+                IntakeStrings.t(context, 'intake_none'),
                 style: TextStyle(color: hintColor, fontSize: 13),
               ),
             ),
@@ -110,31 +113,37 @@ class _AstraFillDisplayWidgetState extends State<AstraFillDisplayWidget> {
 
   Widget _buildAstraFillCard() {
     // Standardize data from the NEW upgraded Astra Fill 20-parameter model Response
-    final chiefComplaint = _astraFillData?['primary_complaint'] ?? _astraFillData?['chief_complaint'] ?? '';
+    final chiefComplaint = _astraFillData?['primary_complaint'] ??
+        _astraFillData?['chief_complaint'] ??
+        '';
     final duration = _astraFillData?['duration'] ?? '';
     final severityDetails = _astraFillData?['severity_clues'] ?? '';
     final timing = _astraFillData?['pattern_or_timing'] ?? '';
-    
+
     // Ayurvedic / Lifestyle Parameters
     final sleepDetails = _astraFillData?['sleep'] ?? '';
     final appetiteDetails = _astraFillData?['appetite'] ?? '';
     final bowelDetails = _astraFillData?['bowel'] ?? '';
     final micturitionDetails = _astraFillData?['micturition'] ?? '';
-    
+
     // Medical History
     final pastHistory = _astraFillData?['past_history'] ?? '';
     final previousTreatment = _astraFillData?['previous_treatment'] ?? '';
-    
+
     // Boolean Flags
     final hasDiabetes = _astraFillData?['history_of_diabetes'] == true;
     final hasThyroid = _astraFillData?['history_of_thyroid'] == true;
     final hasBp = _astraFillData?['history_of_blood_pressure'] == true;
-    
+
     // Legacy support handles
-    final rawSymptoms = _astraFillData?['extracted_symptoms'] ?? _astraFillData?['symptoms'];
-    final List<String> symptoms = rawSymptoms is List ? List<String>.from(rawSymptoms) : (rawSymptoms != null ? [rawSymptoms.toString()] : []);
+    final rawSymptoms =
+        _astraFillData?['extracted_symptoms'] ?? _astraFillData?['symptoms'];
+    final List<String> symptoms = rawSymptoms is List
+        ? List<String>.from(rawSymptoms)
+        : (rawSymptoms != null ? [rawSymptoms.toString()] : []);
     final currentMedications = _astraFillData?['current_medications'] ?? [];
-    final timestamp = _astraFillData?['created_at'] ?? _astraFillData?['timestamp'] ?? '';
+    final timestamp =
+        _astraFillData?['created_at'] ?? _astraFillData?['timestamp'] ?? '';
     final severityScore = _astraFillData?['severity_score'];
 
     return Card(
@@ -171,7 +180,8 @@ class _AstraFillDisplayWidgetState extends State<AstraFillDisplayWidget> {
                         color: purple,
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: Icon(Icons.auto_awesome, color: Colors.white, size: 20),
+                      child: Icon(Icons.auto_awesome_rounded,
+                          color: Colors.white, size: 20),
                     ),
                     SizedBox(width: 12),
                     Expanded(
@@ -179,7 +189,7 @@ class _AstraFillDisplayWidgetState extends State<AstraFillDisplayWidget> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            "Astra AI Health Intake",
+                            IntakeStrings.t(context, 'intake_title'),
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
@@ -188,7 +198,7 @@ class _AstraFillDisplayWidgetState extends State<AstraFillDisplayWidget> {
                           ),
                           if (timestamp.isNotEmpty)
                             Text(
-                              "Submitted by patient",
+                              IntakeStrings.t(context, 'intake_submitted'),
                               style: TextStyle(fontSize: 12, color: hintColor),
                             ),
                         ],
@@ -196,13 +206,15 @@ class _AstraFillDisplayWidgetState extends State<AstraFillDisplayWidget> {
                     ),
                     if (severityScore != null)
                       Container(
-                        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        padding:
+                            EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                         decoration: BoxDecoration(
                           color: _getSeverityColor(severityScore),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
-                          "Severity: $severityScore/10",
+                          IntakeStrings.t(context, 'intake_severity_score',
+                              {'n': '$severityScore'}),
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 12,
@@ -212,7 +224,9 @@ class _AstraFillDisplayWidgetState extends State<AstraFillDisplayWidget> {
                       ),
                     SizedBox(width: 8),
                     Icon(
-                      _isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                      _isExpanded
+                          ? Icons.keyboard_arrow_up_rounded
+                          : Icons.keyboard_arrow_down_rounded,
                       color: purple,
                     ),
                   ],
@@ -230,72 +244,98 @@ class _AstraFillDisplayWidgetState extends State<AstraFillDisplayWidget> {
                     // Chief Complaint
                     if (chiefComplaint.toString().isNotEmpty)
                       _buildSection(
-                        icon: Icons.report_problem_outlined,
-                        title: "Primary Complaint",
+                        icon: Icons.report_problem_rounded,
+                        title: IntakeStrings.t(context, 'intake_primary'),
                         content: chiefComplaint.toString(),
-                        iconColor: Colors.orange,
+                        iconColor: AyurezeTheme.sunshineYellow50,
                       ),
-                      
+
                     // Severity & Timing
-                    if (severityDetails.toString().isNotEmpty || timing.toString().isNotEmpty)
+                    if (severityDetails.toString().isNotEmpty ||
+                        timing.toString().isNotEmpty)
                       _buildSection(
-                        icon: Icons.timeline,
-                        title: "Pattern & Severity",
-                        content: "${severityDetails.toString().isNotEmpty ? 'Severity: $severityDetails\n' : ''}"
-                                 "${timing.toString().isNotEmpty ? 'Timing: $timing' : ''}",
-                        iconColor: Colors.redAccent,
+                        icon: Icons.timeline_rounded,
+                        title: IntakeStrings.t(context, 'intake_pattern'),
+                        content:
+                            "${severityDetails.toString().isNotEmpty ? '${IntakeStrings.t(context, 'intake_severity', {
+                                    'v': '$severityDetails'
+                                  })}\n' : ''}"
+                            "${timing.toString().isNotEmpty ? IntakeStrings.t(context, 'intake_timing', {
+                                    'v': '$timing'
+                                  }) : ''}",
+                        iconColor: AyurezeTheme.remoteRed50,
                       ),
 
                     // Duration
                     if (duration.toString().isNotEmpty)
                       _buildSection(
-                        icon: Icons.schedule,
-                        title: "Duration",
+                        icon: Icons.schedule_rounded,
+                        title: IntakeStrings.t(context, 'intake_duration'),
                         content: duration.toString(),
-                        iconColor: Colors.blue,
+                        iconColor: AyurezeTheme.healingGreen100,
                       ),
 
                     // Lifestyle & Ayurvedic Parameters
-                    if (sleepDetails.toString().isNotEmpty || appetiteDetails.toString().isNotEmpty || bowelDetails.toString().isNotEmpty || micturitionDetails.toString().isNotEmpty)
+                    if (sleepDetails.toString().isNotEmpty ||
+                        appetiteDetails.toString().isNotEmpty ||
+                        bowelDetails.toString().isNotEmpty ||
+                        micturitionDetails.toString().isNotEmpty)
                       _buildSection(
-                        icon: Icons.self_improvement,
-                        title: "Lifestyle & Ashtavidha Pariksha",
-                        content: "${sleepDetails.toString().isNotEmpty ? '• Sleep: $sleepDetails\n' : ''}"
-                                 "${appetiteDetails.toString().isNotEmpty ? '• Appetite: $appetiteDetails\n' : ''}"
-                                 "${bowelDetails.toString().isNotEmpty ? '• Bowel: $bowelDetails\n' : ''}"
-                                 "${micturitionDetails.toString().isNotEmpty ? '• Urine: $micturitionDetails' : ''}".trim(),
-                        iconColor: Colors.green,
+                        icon: Icons.self_improvement_rounded,
+                        title: IntakeStrings.t(context, 'intake_lifestyle'),
+                        content: "${sleepDetails.toString().isNotEmpty ? '• ${IntakeStrings.t(context, 'intake_sleep', {
+                                        'v': '$sleepDetails'
+                                      })}\n' : ''}"
+                                "${appetiteDetails.toString().isNotEmpty ? '• ${IntakeStrings.t(context, 'intake_appetite', {
+                                        'v': '$appetiteDetails'
+                                      })}\n' : ''}"
+                                "${bowelDetails.toString().isNotEmpty ? '• ${IntakeStrings.t(context, 'intake_bowel', {
+                                        'v': '$bowelDetails'
+                                      })}\n' : ''}"
+                                "${micturitionDetails.toString().isNotEmpty ? '• ${IntakeStrings.t(context, 'intake_urine', {
+                                        'v': '$micturitionDetails'
+                                      })}' : ''}"
+                            .trim(),
+                        iconColor: AyurezeTheme.clayGreen,
                       ),
 
                     // Medical Flags
-                    if (hasDiabetes || hasThyroid || hasBp || pastHistory.toString().isNotEmpty)
+                    if (hasDiabetes ||
+                        hasThyroid ||
+                        hasBp ||
+                        pastHistory.toString().isNotEmpty)
                       _buildSection(
-                        icon: Icons.history,
-                        title: "Medical History",
-                        content: "${hasDiabetes ? '⚠️ Diabetes\n' : ''}"
-                                 "${hasThyroid ? '⚠️ Thyroid\n' : ''}"
-                                 "${hasBp ? '⚠️ Blood Pressure\n' : ''}"
-                                 "${pastHistory.toString().isNotEmpty ? 'Details: $pastHistory' : ''}".trim(),
+                        icon: Icons.history_rounded,
+                        title: IntakeStrings.t(context, 'intake_history'),
+                        content:
+                            "${hasDiabetes ? '${IntakeStrings.t(context, 'intake_diabetes')}\n' : ''}"
+                                    "${hasThyroid ? '${IntakeStrings.t(context, 'intake_thyroid')}\n' : ''}"
+                                    "${hasBp ? '${IntakeStrings.t(context, 'intake_bp')}\n' : ''}"
+                                    "${pastHistory.toString().isNotEmpty ? IntakeStrings.t(context, 'intake_details', {
+                                            'v': '$pastHistory'
+                                          }) : ''}"
+                                .trim(),
                         iconColor: AyurezeTheme.forestDeep,
                       ),
-                      
+
                     // Previous Treatment
                     if (previousTreatment.toString().isNotEmpty)
                       _buildSection(
-                        icon: Icons.medication_liquid,
-                        title: "Previous Treatment",
+                        icon: Icons.medication_liquid_rounded,
+                        title: IntakeStrings.t(context, 'intake_previous'),
                         content: previousTreatment.toString(),
-                        iconColor: Colors.teal,
+                        iconColor: AyurezeTheme.clayGreen,
                       ),
 
                     // Current Medications (Legacy/Standard)
-                    if (currentMedications != null && (currentMedications as List).isNotEmpty)
+                    if (currentMedications != null &&
+                        (currentMedications as List).isNotEmpty)
                       _buildChipsSection(
-                        icon: Icons.medication_outlined,
-                        title: "Current Medications",
+                        icon: Icons.medication_rounded,
+                        title: IntakeStrings.t(context, 'intake_current_meds'),
                         items: List<String>.from(currentMedications),
-                        chipColor: Colors.green.shade50,
-                        textColor: Colors.green.shade700,
+                        chipColor: AyurezeTheme.healingGreen10,
+                        textColor: AyurezeTheme.healingGreen100,
                       ),
                   ],
                 ),
@@ -334,7 +374,10 @@ class _AstraFillDisplayWidgetState extends State<AstraFillDisplayWidget> {
                 SizedBox(height: 4),
                 Text(
                   content,
-                  style: TextStyle(fontSize: 14, color: cardText, fontWeight: FontWeight.w500),
+                  style: TextStyle(
+                      fontSize: 14,
+                      color: cardText,
+                      fontWeight: FontWeight.w500),
                 ),
               ],
             ),
@@ -367,18 +410,24 @@ class _AstraFillDisplayWidgetState extends State<AstraFillDisplayWidget> {
           Wrap(
             spacing: 8,
             runSpacing: 8,
-            children: items.map((item) => Container(
-              padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: chipColor,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: textColor.withOpacity(0.3)),
-              ),
-              child: Text(
-                item,
-                style: TextStyle(color: textColor, fontSize: 13, fontWeight: FontWeight.w500),
-              ),
-            )).toList(),
+            children: items
+                .map((item) => Container(
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: chipColor,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: textColor.withOpacity(0.3)),
+                      ),
+                      child: Text(
+                        item,
+                        style: TextStyle(
+                            color: textColor,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500),
+                      ),
+                    ))
+                .toList(),
           ),
         ],
       ),
@@ -393,29 +442,38 @@ class _AstraFillDisplayWidgetState extends State<AstraFillDisplayWidget> {
         children: [
           Row(
             children: [
-              Icon(Icons.monitor_heart_outlined, color: Colors.red, size: 18),
+              Icon(Icons.monitor_heart_rounded,
+                  color: AyurezeTheme.remoteRed50, size: 18),
               SizedBox(width: 8),
-              Text("Vitals", style: TextStyle(fontSize: 12, color: hintColor)),
+              Text(IntakeStrings.t(context, 'intake_vitals'),
+                  style: TextStyle(fontSize: 12, color: hintColor)),
             ],
           ),
           SizedBox(height: 8),
           Container(
             padding: EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.blue.shade50,
+              color: AyurezeTheme.healingGreen10,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 if (vitals['blood_pressure'] != null)
-                  _buildVitalItem("BP", vitals['blood_pressure'].toString(), Icons.favorite),
+                  _buildVitalItem("BP", vitals['blood_pressure'].toString(),
+                      Icons.favorite_rounded),
                 if (vitals['heart_rate'] != null)
-                  _buildVitalItem("HR", "${vitals['heart_rate']} bpm", Icons.monitor_heart),
+                  _buildVitalItem("HR", "${vitals['heart_rate']} bpm",
+                      Icons.monitor_heart_rounded),
                 if (vitals['temperature'] != null)
-                  _buildVitalItem("Temp", "${vitals['temperature']}°F", Icons.thermostat),
-                if (vitals['oxygen_saturation'] != null || vitals['spo2'] != null)
-                  _buildVitalItem("SpO2", "${vitals['oxygen_saturation'] ?? vitals['spo2']}%", Icons.air),
+                  _buildVitalItem("Temp", "${vitals['temperature']}°F",
+                      Icons.thermostat_rounded),
+                if (vitals['oxygen_saturation'] != null ||
+                    vitals['spo2'] != null)
+                  _buildVitalItem(
+                      "SpO2",
+                      "${vitals['oxygen_saturation'] ?? vitals['spo2']}%",
+                      Icons.air_rounded),
               ],
             ),
           ),
@@ -427,17 +485,19 @@ class _AstraFillDisplayWidgetState extends State<AstraFillDisplayWidget> {
   Widget _buildVitalItem(String label, String value, IconData icon) {
     return Column(
       children: [
-        Icon(icon, color: Colors.blue.shade700, size: 20),
+        Icon(icon, color: AyurezeTheme.healingGreen100, size: 20),
         SizedBox(height: 4),
         Text(label, style: TextStyle(fontSize: 10, color: hintColor)),
-        Text(value, style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: cardText)),
+        Text(value,
+            style: TextStyle(
+                fontSize: 13, fontWeight: FontWeight.bold, color: cardText)),
       ],
     );
   }
 
   Widget _buildMedicalHistorySection(Map history) {
     List<String> conditions = [];
-    
+
     if (history['conditions'] != null) {
       if (history['conditions'] is List) {
         conditions.addAll(List<String>.from(history['conditions']));
@@ -454,17 +514,19 @@ class _AstraFillDisplayWidgetState extends State<AstraFillDisplayWidget> {
     }
     if (history['past_surgeries'] != null) {
       if (history['past_surgeries'] is List) {
-        conditions.addAll((history['past_surgeries'] as List).map((s) => "Surgery: $s"));
+        conditions.addAll((history['past_surgeries'] as List).map(
+            (s) => IntakeStrings.t(context, 'intake_surgery', {'v': '$s'})));
       } else {
-        conditions.add("Surgery: ${history['past_surgeries'].toString()}");
+        conditions.add(IntakeStrings.t(context, 'intake_surgery',
+            {'v': history['past_surgeries'].toString()}));
       }
     }
 
     if (conditions.isEmpty) return SizedBox.shrink();
 
     return _buildChipsSection(
-      icon: Icons.history,
-      title: "Medical History",
+      icon: Icons.history_rounded,
+      title: IntakeStrings.t(context, 'intake_history'),
       items: conditions,
       chipColor: AyurezeTheme.surfaceMuted,
       textColor: AyurezeTheme.forestDeep,
@@ -473,18 +535,18 @@ class _AstraFillDisplayWidgetState extends State<AstraFillDisplayWidget> {
 
   Color _getSeverityColor(dynamic score) {
     int severity = score is int ? score : int.tryParse(score.toString()) ?? 0;
-    if (severity <= 3) return Colors.green;
-    if (severity <= 6) return Colors.orange;
-    return Colors.red;
+    if (severity <= 3) return AyurezeTheme.clayGreen;
+    if (severity <= 6) return AyurezeTheme.sunshineYellow50;
+    return AyurezeTheme.remoteRed50;
   }
 }
-
 
 /// Compact version for inline display (e.g., in prescription screen)
 class AstraFillCompactWidget extends StatelessWidget {
   final Map<String, dynamic>? astraFillData;
 
-  const AstraFillCompactWidget({Key? key, this.astraFillData}) : super(key: key);
+  const AstraFillCompactWidget({Key? key, this.astraFillData})
+      : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -492,9 +554,9 @@ class AstraFillCompactWidget extends StatelessWidget {
       return SizedBox.shrink();
     }
 
-    final rawSymptoms = astraFillData?['extracted_symptoms'] ?? 
-                        astraFillData?['symptoms'];
-    final List<String> symptoms = rawSymptoms is List 
+    final rawSymptoms =
+        astraFillData?['extracted_symptoms'] ?? astraFillData?['symptoms'];
+    final List<String> symptoms = rawSymptoms is List
         ? List<String>.from(rawSymptoms)
         : (rawSymptoms != null ? [rawSymptoms.toString()] : []);
     final severityScore = astraFillData?['severity_score'];
@@ -509,11 +571,12 @@ class AstraFillCompactWidget extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(Icons.auto_awesome, color: purple, size: 18),
+                Icon(Icons.auto_awesome_rounded, color: purple, size: 18),
                 SizedBox(width: 8),
                 Text(
-                  "Astra AI Summary",
-                  style: TextStyle(fontWeight: FontWeight.bold, color: purple, fontSize: 14),
+                  IntakeStrings.t(context, 'intake_summary'),
+                  style: TextStyle(
+                      fontWeight: FontWeight.bold, color: purple, fontSize: 14),
                 ),
                 Spacer(),
                 if (severityScore != null)
@@ -525,15 +588,19 @@ class AstraFillCompactWidget extends StatelessWidget {
                     ),
                     child: Text(
                       "$severityScore/10",
-                      style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold),
                     ),
                   ),
               ],
             ),
-            if (symptoms != null) ...[
+            if (symptoms.isNotEmpty) ...[
               SizedBox(height: 8),
               Text(
-                "Symptoms: ${symptoms is List ? symptoms.join(', ') : symptoms.toString()}",
+                IntakeStrings.t(
+                    context, 'intake_symptoms', {'v': symptoms.join(', ')}),
                 style: TextStyle(fontSize: 13, color: cardText),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
@@ -547,8 +614,8 @@ class AstraFillCompactWidget extends StatelessWidget {
 
   Color _getSeverityColor(dynamic score) {
     int severity = score is int ? score : int.tryParse(score.toString()) ?? 0;
-    if (severity <= 3) return Colors.green;
-    if (severity <= 6) return Colors.orange;
-    return Colors.red;
+    if (severity <= 3) return AyurezeTheme.clayGreen;
+    if (severity <= 6) return AyurezeTheme.sunshineYellow50;
+    return AyurezeTheme.remoteRed50;
   }
 }

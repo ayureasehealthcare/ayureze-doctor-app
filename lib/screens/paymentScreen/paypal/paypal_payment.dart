@@ -2,6 +2,7 @@ import 'dart:core';
 
 import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/constant/preferences.dart';
+import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:flutter/material.dart';
 
 import 'paypal_services.dart';
@@ -123,12 +124,13 @@ class PaypalPaymentState extends State<PaypalPayment> {
         elevation: 0.0,
         backgroundColor: Theme.of(context).colorScheme.background,
         leading: GestureDetector(
-          child: const Icon(Icons.arrow_back),
+          child: const Icon(Icons.arrow_back_ios_new_rounded),
           onTap: () => Navigator.pop(context),
         ),
       ),
       body: const Center(
-          child: CircularProgressIndicator(color: Colors.orangeAccent)),
+          child:
+              CircularProgressIndicator(color: AyurezeTheme.sunshineYellow50)),
     );
   }
 }

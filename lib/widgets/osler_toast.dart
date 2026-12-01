@@ -18,22 +18,22 @@ class OslerToast {
       case OslerToastType.success:
         backgroundColor = AyurezeTheme.healingGreen100;
         textColor = Colors.white;
-        icon = Icons.check_circle_outline;
+        icon = Icons.check_circle_rounded;
         break;
       case OslerToastType.error:
         backgroundColor = AyurezeTheme.remoteRed100;
         textColor = Colors.white;
-        icon = Icons.error_outline;
+        icon = Icons.error_rounded;
         break;
       case OslerToastType.warning:
         backgroundColor = AyurezeTheme.sunshineYellow100;
-        textColor = Colors.black87;
-        icon = Icons.warning_amber_outlined;
+        textColor = Colors.white;
+        icon = Icons.warning_amber_rounded;
         break;
       case OslerToastType.info:
         backgroundColor = AyurezeTheme.connectivityBlue100;
         textColor = Colors.white;
-        icon = Icons.info_outline;
+        icon = Icons.info_rounded;
         break;
     }
 
@@ -58,7 +58,7 @@ class OslerToast {
         ),
         backgroundColor: backgroundColor,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         duration: duration,
         margin: const EdgeInsets.all(16),
       ),

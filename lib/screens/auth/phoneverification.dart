@@ -1,5 +1,4 @@
 import 'package:doctro/constant/app_string.dart';
-import 'package:doctro/constant/color_constant.dart';
 import 'package:doctro/widgets/osler_button.dart';
 import 'package:doctro/localization/localization_constant.dart';
 import 'package:doctro/model/ResentOtp.dart';
@@ -9,6 +8,7 @@ import 'package:doctro/retrofit/base_model.dart';
 import 'package:doctro/retrofit/network_api.dart';
 import 'package:doctro/retrofit/server_error.dart';
 import 'package:flutter/material.dart';
+import 'package:doctro/helpers/doctor_identity.dart';
 import 'package:doctro/widgets/osler_toast.dart';
 import 'package:pinput/pinput.dart';
 import 'package:provider/provider.dart';
@@ -50,7 +50,6 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
     width = MediaQuery.of(context).size.width;
     height = MediaQuery.of(context).size.height;
     return Scaffold(
-      backgroundColor: AyurezeTheme.canvas,
       appBar: PreferredSize(
         preferredSize: Size(width * 0.05, height * 0.05),
         child: SafeArea(
@@ -58,7 +57,8 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
               alignment: AlignmentDirectional.topStart,
               margin: EdgeInsets.only(top: height * 0.025, left: width * 0.05),
               child: GestureDetector(
-                child: Icon(Icons.arrow_back_ios, color: AyurezeTheme.forestDeep),
+                child: Icon(Icons.arrow_back_ios_rounded,
+                    color: AyurezeTheme.forestDeep),
                 onTap: () {
                   Navigator.pushNamed(context, 'SignIn');
                 },
@@ -75,8 +75,9 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
                 getTranslated(context, AppString.otp_verification_title)
                     .toString(),
                 style: TextStyle(
-                    fontSize: width * 0.09,
-                    fontWeight: FontWeight.bold,
+                    fontFamily: AyurezeTheme.fontSerif,
+                    fontSize: width * 0.085,
+                    fontWeight: FontWeight.w500,
                     color: AyurezeTheme.textPrimary),
               ),
             ),
@@ -85,7 +86,8 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
               child: Text(
                 getTranslated(context, AppString.phone_enter_your_otp_code)
                     .toString(),
-                style: TextStyle(fontSize: width * 0.040, color: AyurezeTheme.textSecondary),
+                style: TextStyle(
+                    fontSize: width * 0.040, color: AyurezeTheme.textSecondary),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -102,8 +104,12 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
                 focusNode: _pinPutFocusNode,
                 controller: _pinPutController,
                 submittedPinTheme: PinTheme().copyWith(
-                    textStyle: TextStyle(
-                      fontSize: 18,
+                    width: 58,
+                    height: 62,
+                    textStyle: const TextStyle(
+                      fontFamily: AyurezeTheme.fontSans,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
                       color: Colors.white,
                     ),
                     constraints: BoxConstraints(
@@ -112,29 +118,34 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
                     ),
                     padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(5.0),
+                      borderRadius: BorderRadius.circular(16),
                       color: AyurezeTheme.forestDeep,
                       border: Border.all(
-                        color: tealAccent.withOpacity(.2),
+                        color: AyurezeTheme.border,
                       ),
                     )),
                 focusedPinTheme: PinTheme().copyWith(
+                  width: 58,
+                  height: 62,
                   padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(5.0),
+                    borderRadius: BorderRadius.circular(16),
                     color: AyurezeTheme.surface,
                     border: Border.all(
-                      color: tealAccent.withOpacity(.2),
+                      color: AyurezeTheme.clayGreen,
+                      width: 1.5,
                     ),
                   ),
                 ),
                 followingPinTheme: PinTheme().copyWith(
+                    width: 58,
+                    height: 62,
                     padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(5.0),
+                      borderRadius: BorderRadius.circular(16),
                       color: AyurezeTheme.surface,
                       border: Border.all(
-                        color: tealAccent.withOpacity(.2),
+                        color: AyurezeTheme.border,
                       ),
                     )),
               ),
@@ -147,7 +158,9 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
                   Text(
                     getTranslated(context, AppString.phone_otp_not_received)
                         .toString(),
-                    style: TextStyle(fontSize: width * 0.04, color: AyurezeTheme.textSecondary),
+                    style: TextStyle(
+                        fontSize: width * 0.04,
+                        color: AyurezeTheme.textSecondary),
                   ),
                   Container(
                     margin: EdgeInsets.symmetric(vertical: width * 0.02),
@@ -173,9 +186,9 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
                   Container(
                     margin: EdgeInsets.only(top: height * 0.02),
                     child: OslerButton(
-                        text: getTranslated(context, AppString.phone_verify_otp).toString(),
-                        onPressed: () => otpVerify()
-                    ),
+                        text: getTranslated(context, AppString.phone_verify_otp)
+                            .toString(),
+                        onPressed: () => otpVerify()),
                   ),
                 ],
               ),
@@ -197,7 +210,7 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
           .otpVerifyRequest(body);
       if (response.success == true) {
         _saveUserData(response);
-        
+
         if (response.data?.isFilled == 0) {
           // New doctor or incomplete profile: Go to Professional Registration
           Navigator.pushReplacement(
@@ -247,21 +260,25 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
 
   void _saveUserData(OtpVerify response) {
     if (response.data == null) return;
-    
+
     final data = response.data!;
     SharedPreferenceHelper.setBoolean(Preferences.is_logged_in, true);
     SharedPreferenceHelper.setString(Preferences.name, data.name ?? "");
     SharedPreferenceHelper.setString(Preferences.phone_no, data.phone ?? "");
     SharedPreferenceHelper.setString(Preferences.email, data.email ?? "");
     SharedPreferenceHelper.setString(Preferences.image, data.image ?? "");
-    SharedPreferenceHelper.setString(Preferences.doctorId, data.id?.toString() ?? "");
+    // data.id is the user id, not the doctor id (see doctor_identity.dart).
+    saveAccountUserId(data.id);
     SharedPreferenceHelper.setInt(Preferences.is_filled, data.isFilled ?? 0);
-    SharedPreferenceHelper.setInt(Preferences.subscription_status, data.subscriptionStatus ?? -1);
-    
+    SharedPreferenceHelper.setInt(
+        Preferences.subscription_status, data.subscriptionStatus ?? -1);
+
     if (data.token != null && data.token!.isNotEmpty) {
       SharedPreferenceHelper.setString(Preferences.auth_token, data.token!);
     }
-    
+    refreshDoctorIdFromProfile(() async =>
+        RestClient(await RetroApi().dioData(context)).doctorProfile());
+
     // Notify auth provider for chat
     try {
       final authProvider = Provider.of<AuthProvider>(context, listen: false);

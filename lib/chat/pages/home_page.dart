@@ -9,9 +9,9 @@ import 'package:doctro/chat/utils/debouncer.dart';
 import 'package:doctro/chat/utils/utilities.dart';
 import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/app_string.dart';
-import 'package:doctro/constant/color_constant.dart';
 import 'package:doctro/localization/localization_constant.dart';
 import 'package:doctro/screens/home%20page/login_home.dart';
+import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:provider/provider.dart';
@@ -86,33 +86,26 @@ class HomePageState extends State<HomePage> {
   }
 
   Future<void> handleSignOut() async {
-    authProvider.handleSignOut();
+    await authProvider.handleSignOut();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        leadingWidth: 40,
-        elevation: 1,
-        leading: InkWell(
-            onTap: () {
+        leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+            onPressed: () {
               Navigator.pushReplacement(
                   context,
                   MaterialPageRoute(
                       builder: (context) => LoginHomeScreen(chat: "")));
-            },
-            child: Icon(Icons.arrow_back)),
-        backgroundColor: colorWhite,
+            }),
         title: Text(
           getTranslated(context, AppString.chats).toString(),
-          style: TextStyle(color: ColorConstants.primaryColor),
         ),
-        centerTitle: true,
-        foregroundColor: colorBlack,
       ),
       body: Container(
-        color: back,
         child: PopScope(
           canPop: false,
           onPopInvokedWithResult: onBackPress,
@@ -170,113 +163,58 @@ class HomePageState extends State<HomePage> {
       if (currentUserId == null && userChat.id == currentUserId) {
         return const SizedBox.shrink();
       } else {
-        return Container(
-          child: TextButton(
-            child: Row(
-              children: <Widget>[
-                Material(
-                  child: userChat.photoUrl.isNotEmpty
-                      ? Image.network(
-                          userChat.photoUrl,
-                          fit: BoxFit.cover,
-                          width: 50,
-                          height: 50,
-                          loadingBuilder: (BuildContext context, Widget child,
-                              ImageChunkEvent? loadingProgress) {
-                            if (loadingProgress == null) return child;
-                            return SizedBox(
-                              width: 50,
-                              height: 50,
-                              child: Center(
-                                child: CircularProgressIndicator(
-                                  color: ColorConstants.themeColor,
-                                  value: loadingProgress.expectedTotalBytes !=
-                                              null &&
-                                          loadingProgress.expectedTotalBytes !=
-                                              null
-                                      ? loadingProgress.cumulativeBytesLoaded /
-                                          loadingProgress.expectedTotalBytes!
-                                      : null,
-                                ),
-                              ),
-                            );
-                          },
-                          errorBuilder: (context, object, stackTrace) {
-                            return const Icon(
-                              Icons.account_circle,
-                              size: 50,
-                              color: ColorConstants.greyColor,
-                            );
-                          },
-                        )
-                      : const Icon(
-                          Icons.account_circle,
-                          size: 50,
-                          color: ColorConstants.greyColor,
-                        ),
-                  borderRadius: const BorderRadius.all(Radius.circular(25)),
-                  clipBehavior: Clip.hardEdge,
-                ),
-                Flexible(
-                  child: Container(
-                    child: Column(
-                      children: <Widget>[
-                        Container(
-                          child: Text(
-                            userChat.nickname,
-                            maxLines: 1,
-                            style: const TextStyle(
-                                color: ColorConstants.primaryColor),
-                          ),
-                          alignment: Alignment.centerLeft,
-                          margin: const EdgeInsets.fromLTRB(10, 0, 0, 5),
-                        ),
-                        Container(
-                          child: Text(
-                            userChat.content,
-                            maxLines: 1,
-                            style: const TextStyle(
-                                color: ColorConstants.primaryColor),
-                          ),
-                          alignment: Alignment.centerLeft,
-                          margin: const EdgeInsets.fromLTRB(10, 0, 0, 0),
-                        )
-                      ],
-                    ),
-                    margin: const EdgeInsets.only(left: 20),
-                  ),
-                ),
-              ],
-            ),
-            onPressed: () {
-              if (Utilities.isKeyboardShowing()) {
-                Utilities.closeKeyboard(context);
-              }
+        return GlassCard(
+          margin: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+          radius: 22,
+          padding: const EdgeInsets.all(14),
+          onTap: () {
+            if (Utilities.isKeyboardShowing()) {
+              Utilities.closeKeyboard(context);
+            }
 
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => ChatPage(
-                    peerId: userChat.id,
-                    peerAvatar: userChat.photoUrl,
-                    peerNickname: userChat.nickname,
-                    token: userChat.token,
-                    isNavigate: 'chatHome',
-                  ),
-                ),
-              );
-            },
-            style: ButtonStyle(
-              backgroundColor:
-                  MaterialStateProperty.all<Color>(ColorConstants.greyColor2),
-              shape: MaterialStateProperty.all<OutlinedBorder>(
-                const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.all(Radius.circular(10)),
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => ChatPage(
+                  peerId: userChat.id,
+                  peerAvatar: userChat.photoUrl,
+                  peerNickname: userChat.nickname,
+                  token: userChat.token,
+                  isNavigate: 'chatHome',
                 ),
               ),
-            ),
+            );
+          },
+          child: Row(
+            children: <Widget>[
+              PersonAvatar(
+                  name: userChat.nickname,
+                  imageUrl: userChat.photoUrl,
+                  size: 50),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      userChat.nickname,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Clay.text(15.5, weight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      userChat.content,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Clay.text(13.5, color: Clay.muted),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: Clay.muted),
+            ],
           ),
-          margin: const EdgeInsets.only(bottom: 10, left: 5, right: 5),
         );
       }
     } else {

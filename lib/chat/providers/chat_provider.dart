@@ -1,13 +1,10 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:doctro/chat/constants/firestore_constants.dart';
 import 'package:doctro/chat/models/message_chat.dart';
-import 'package:doctro/constant/prefConstatnt.dart';
-import 'package:doctro/constant/preferences.dart';
+import 'package:doctro/chat/providers/chat_push.dart';
 import 'package:firebase_storage/firebase_storage.dart';
-import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ChatProvider {
@@ -15,10 +12,14 @@ class ChatProvider {
   final FirebaseFirestore firebaseFirestore;
   final FirebaseStorage firebaseStorage;
 
+  final ChatPush chatPush;
+
   ChatProvider(
       {required this.firebaseFirestore,
       required this.prefs,
-      required this.firebaseStorage});
+      required this.firebaseStorage,
+      ChatPush? chatPush})
+      : chatPush = chatPush ?? ChatPush();
 
   String? getPref(String key) {
     return prefs.getString(key);
@@ -48,7 +49,8 @@ class ChatProvider {
         .snapshots();
   }
 
-  void sendMessage(String content, int type, String groupChatId,
+  /// Completes once the message is in Firestore.
+  Future<void> sendMessage(String content, int type, String groupChatId,
       String currentUserId, String peerId) {
     DocumentReference documentReference = firebaseFirestore
         .collection(FirestoreConstants.pathMessageCollection)
@@ -64,7 +66,7 @@ class ChatProvider {
       type: type,
     );
 
-    FirebaseFirestore.instance.runTransaction((transaction) async {
+    return FirebaseFirestore.instance.runTransaction((transaction) async {
       transaction.set(
         documentReference,
         messageChat.toJson(),
@@ -72,45 +74,13 @@ class ChatProvider {
     });
   }
 
-  void sendNotification(String content, String token, String userId, int type,
-      String userImage, String userName) async {
-    try {
-      final response = await http.post(
-        Uri.parse('https://fcm.googleapis.com/fcm/send'),
-        headers: <String, String>{
-          'Content-Type': 'application/json',
-          'Authorization': "key=enter_your_firebase_server_key",
-        },
-        body: jsonEncode(
-          <String, dynamic>{
-            'notification': <String, dynamic>{
-              'body': type == 1 ? "Image" : content,
-              'title': SharedPreferenceHelper.getString(Preferences.name),
-              'click_action': 'FLUTTER_NOTIFICATION_CLICK',
-            },
-            'priority': 'high',
-            'data': <String, dynamic>{
-              'screen': 'screen',
-              'doctorId': userId,
-              'doctorImage':
-                  SharedPreferenceHelper.getString(Preferences.image),
-              'doctorName': SharedPreferenceHelper.getString(Preferences.name),
-              'doctorToken':
-                  SharedPreferenceHelper.getString(Preferences.messageToken)
-            },
-            "to": token,
-          },
-        ),
-      );
-      if (response.statusCode == 200) {
-        // print("sucess");
-      } else {
-        // print("not send");
-      }
-    } catch (e) {
-      // print("error push notification");
-    }
-  }
+  /// Pushes [peerId] about the message just sent, through astra-notify
+  /// ([ChatPush]): the server checks the sign-in and the message, and sends
+  /// "New message" / "Photo" with the sender's name, never the text. This
+  /// used to POST to Google's legacy FCM API (shut down) with a server key
+  /// in the app. Fire-and-forget: never throws.
+  Future<bool> sendNotification(String peerId, int type) =>
+      chatPush.send(peerId, type);
 }
 
 class TypeMessage {

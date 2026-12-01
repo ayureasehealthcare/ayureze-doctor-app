@@ -15,8 +15,10 @@ import 'package:doctro/retrofit/server_error.dart';
 import 'package:doctro/screens/auth/SignIn.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/modern_drawer.dart';
+import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:provider/provider.dart';
+import 'package:doctro/chat/providers/auth_provider.dart' as chat;
 
 class PaymentScreen extends StatefulWidget {
   @override
@@ -78,15 +80,11 @@ class _PaymentScreen extends State<PaymentScreen> {
         color: AyurezeTheme.forestDeep,
         child: Scaffold(
           key: _scaffoldKey,
-          backgroundColor: AyurezeTheme.canvas,
           drawer: const ModernDrawer(),
           appBar: AppBar(
-            backgroundColor: AyurezeTheme.canvas,
             title: Text(
               getTranslated(context, AppString.payment_title).toString(),
               style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
                 color: AyurezeTheme.textPrimary,
               ),
             ),
@@ -170,10 +168,11 @@ class _PaymentScreen extends State<PaymentScreen> {
           const Text(
             "Track patient payments in one calm ledger.",
             style: TextStyle(
+              fontFamily: AyurezeTheme.fontSerif,
               color: Colors.white,
-              fontSize: 24,
-              height: 1.05,
-              fontWeight: FontWeight.w800,
+              fontSize: 26,
+              height: 1.1,
+              fontWeight: FontWeight.w500,
             ),
           ),
           const SizedBox(height: 8),
@@ -201,6 +200,8 @@ class _PaymentScreen extends State<PaymentScreen> {
               controller: _search,
               decoration: InputDecoration(
                 border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
                 filled: false,
                 hintText:
                     getTranslated(context, AppString.payment_search).toString(),
@@ -209,11 +210,7 @@ class _PaymentScreen extends State<PaymentScreen> {
               onChanged: onSearchTextChanged,
             ),
           ),
-          SvgPicture.asset(
-            'assets/icons/dSearch.svg',
-            height: 20,
-            color: AyurezeTheme.forestDeep,
-          ),
+          const Icon(Icons.search_rounded, size: 21, color: Clay.muted),
         ],
       ),
     );
@@ -253,7 +250,9 @@ class _PaymentScreen extends State<PaymentScreen> {
   List<Widget> _buildPaymentItems() {
     final List<Payments> source = _searching()
         ? _searchResult
-        : paymentsRequest.take(_paymentRequest ? paymentsRequest.length : 5).toList();
+        : paymentsRequest
+            .take(_paymentRequest ? paymentsRequest.length : 5)
+            .toList();
 
     if (_searching() && source.isEmpty) {
       return [
@@ -286,7 +285,7 @@ class _PaymentScreen extends State<PaymentScreen> {
               borderRadius: BorderRadius.circular(14),
             ),
             child: Icon(
-              Icons.payments_outlined,
+              Icons.payments_rounded,
               color: AyurezeTheme.forestDeep,
             ),
           ),
@@ -349,11 +348,7 @@ class _PaymentScreen extends State<PaymentScreen> {
                 ),
               ),
             ),
-            SvgPicture.asset(
-              'assets/icons/longArrow.svg',
-              height: 12,
-              color: AyurezeTheme.forestDeep,
-            ),
+            const Icon(Icons.arrow_forward_rounded, size: 20, color: Clay.deep),
             const SizedBox(width: 10),
             Text(
               "${paymentsRequest.length}",
@@ -402,27 +397,20 @@ class _PaymentScreen extends State<PaymentScreen> {
   }
 
   Widget _buildEmptyState() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 36),
-      decoration: AyurezeTheme.panelDecoration(),
-      child: Column(
-        children: [
-          Image.asset("assets/images/no-data.png", height: 88),
-          const SizedBox(height: 10),
-          Text(
-            getTranslated(context, AppString.no_user).toString(),
-            style: TextStyle(color: AyurezeTheme.textSecondary),
-          ),
-        ],
-      ),
-    );
+    return ClayEmptyState(
+        icon: 'wallet',
+        message: getTranslated(context, AppString.no_user).toString());
   }
 
   bool _searching() => _search.text.isNotEmpty;
 
   Future<void> logoutUser() async {
-    SharedPreferenceHelper.clearPref();
+    // Sign out of Firebase/Google too, or the next Google sign-in silently
+    // reuses this account.
+    await Provider.of<chat.AuthProvider>(context, listen: false)
+        .handleSignOut();
+    await SharedPreferenceHelper.clearPref();
+    if (!mounted) return;
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (BuildContext context) => SignIn()),
@@ -520,11 +508,12 @@ class _PaymentScreen extends State<PaymentScreen> {
     }
 
     _userPayment.forEach((payment) {
-      if ((payment.user?.name ?? "").toLowerCase().contains(text.toLowerCase())) {
+      if ((payment.user?.name ?? "")
+          .toLowerCase()
+          .contains(text.toLowerCase())) {
         _searchResult.add(payment);
       }
     });
     setState(() {});
   }
 }
-

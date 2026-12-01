@@ -56,9 +56,29 @@ android {
     buildTypes {
         release {
             signingConfig signingConfigs.debug
-            minifyEnabled false
-            shrinkResources false
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // R8: shrinks the app and renames its classes so it's harder to
+            // take apart. Keep rules for plugins live in proguard-rules.pro.
+            minifyEnabled true
+            shrinkResources false  // needs non-final resource ids, which this project turns off
+            // Android's standard rules, kept here: with AGP 9 and Flutter's build
+            // folder, getDefaultProguardFile() points at a file that isn't made.
+            proguardFiles 'proguard-android-optimize.txt', 'proguard-rules.pro'
+        }
+    }
+}
+
+// AGP 9 with Flutter's build folder: R8 (and Flutter's plugin) look for
+// Android's default rules under android/app/build, where nothing writes them.
+// Put the copy kept next to this file there first.
+tasks.matching { it.name.startsWith('minify') && it.name.endsWith('WithR8') }.configureEach {
+    doFirst {
+        def dir = file("${projectDir}/build/intermediates/default_proguard_files/global")
+        dir.mkdirs()
+        def agp = com.android.Version.ANDROID_GRADLE_PLUGIN_VERSION
+        copy {
+            from file('proguard-android-optimize.txt')
+            into dir
+            rename { "proguard-android-optimize.txt-${agp}" }
         }
     }
 }

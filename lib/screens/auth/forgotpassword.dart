@@ -33,12 +33,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     height = MediaQuery.of(context).size.height;
 
     return Scaffold(
-      backgroundColor: AyurezeTheme.canvas,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, color: AyurezeTheme.textPrimary, size: 20),
+          icon: Icon(Icons.arrow_back_ios_new_rounded,
+              color: AyurezeTheme.textPrimary, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -59,13 +59,24 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        getTranslated(context, AppString.forgot_password_title).toString(),
-                        style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800, color: Colors.white, letterSpacing: -0.5),
+                        getTranslated(context, AppString.forgot_password_title)
+                            .toString(),
+                        style: const TextStyle(
+                            fontFamily: AyurezeTheme.fontSerif,
+                            fontSize: 34,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.white,
+                            letterSpacing: -0.5),
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        getTranslated(context, AppString.forgot_password_description).toString(),
-                        style: TextStyle(fontSize: 14, color: Colors.white.withOpacity(0.8), height: 1.4),
+                        getTranslated(
+                                context, AppString.forgot_password_description)
+                            .toString(),
+                        style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.white.withOpacity(0.8),
+                            height: 1.4),
                       ),
                     ],
                   ),
@@ -79,20 +90,31 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       TextFormField(
                         controller: _email,
                         keyboardType: TextInputType.emailAddress,
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AyurezeTheme.textPrimary),
+                        style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: AyurezeTheme.textPrimary),
                         decoration: AyurezeTheme.textFieldDecoration(
-                          labelText: getTranslated(context, AppString.forgot_email_hint).toString(),
-                        ).copyWith(prefixIcon: Icon(Icons.alternate_email_rounded, size: 20, color: AyurezeTheme.forestDeep)),
+                          labelText: getTranslated(
+                                  context, AppString.forgot_email_hint)
+                              .toString(),
+                        ).copyWith(
+                            prefixIcon: Icon(Icons.alternate_email_rounded,
+                                size: 20, color: AyurezeTheme.forestDeep)),
                         validator: (String? value) {
                           if (value!.isEmpty) {
-                            return getTranslated(context, AppString.please_enter_email).toString();
+                            return getTranslated(
+                                    context, AppString.please_enter_email)
+                                .toString();
                           }
                           return null;
                         },
                       ),
                       const SizedBox(height: 24),
                       OslerButton(
-                        text: getTranslated(context, AppString.forgot_reset_button).toString(),
+                        text: getTranslated(
+                                context, AppString.forgot_reset_button)
+                            .toString(),
                         onPressed: () {
                           if (_formKey.currentState!.validate()) {
                             forgotPasswordScreenRequest();

@@ -11,8 +11,8 @@ import 'package:doctro/retrofit/network_api.dart';
 import 'package:doctro/retrofit/server_error.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/modern_drawer.dart';
+import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 class NotificationsScreen extends StatefulWidget {
   @override
@@ -33,7 +33,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   void initState() {
     super.initState();
     Future.delayed(Duration.zero, () {
-      loadData = bookNotifications();
+      // setState: the FutureBuilder must see the future, or a failed load
+      // leaves the spinner up for good.
+      if (mounted)
+        setState(() {
+          loadData = bookNotifications();
+        });
       SharedPreferenceHelper.getString(Preferences.name);
     });
   }
@@ -46,9 +51,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     return Scaffold(
       key: _scaffoldKey,
       drawer: const ModernDrawer(),
-      backgroundColor: AyurezeTheme.canvas,
       appBar: AppBar(
-        backgroundColor: AyurezeTheme.canvas,
         leading: IconButton(
           onPressed: () {
             Navigator.pop(context);
@@ -62,23 +65,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         title: Text(
           getTranslated(context, AppString.notification_heading).toString(),
           style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
             color: AyurezeTheme.textPrimary,
           ),
         ),
-        actions: [
-          IconButton(
-            onPressed: () {
-              _scaffoldKey.currentState!.openDrawer();
-            },
-            icon: SvgPicture.asset(
-              "assets/icons/dMenuBar.svg",
-              height: 16,
-              color: AyurezeTheme.forestDeep,
-            ),
-          ),
-        ],
       ),
       body: PopScope(
         canPop: false,
@@ -98,10 +87,29 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             builder: (context, snapshot) {
               if (snapshot.connectionState != ConnectionState.done) {
                 return Center(
-                  child: CircularProgressIndicator(color: AyurezeTheme.forestDeep),
+                  child:
+                      CircularProgressIndicator(color: AyurezeTheme.forestDeep),
                 );
               }
 
+              final result = snapshot.data;
+              if (result is BaseModel && result.data == null) {
+                return ListView(
+                  padding: AyurezeTheme.screenPadding,
+                  children: [
+                    ClayEmptyState(
+                      key: const ValueKey('notifications-load-failed'),
+                      icon: 'bell',
+                      message: tr(context, 'load_failed',
+                          "Couldn't load. Check your internet and try again."),
+                      actionLabel: tr(context, 'load_retry', 'Try again'),
+                      onAction: () => setState(() {
+                        loadData = bookNotifications();
+                      }),
+                    ),
+                  ],
+                );
+              }
               return SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: AyurezeTheme.screenPadding,
@@ -114,7 +122,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       _buildEmptyState()
                     else ...[
                       ...patientNotification
-                          .take(patientNotification.length > 6 ? 6 : patientNotification.length)
+                          .take(patientNotification.length > 6
+                              ? 6
+                              : patientNotification.length)
                           .map((item) => _buildNotificationCard(item)),
                       if (patientNotification.length >= 6) _buildViewAllCard(),
                     ],
@@ -155,10 +165,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           const Text(
             "Keep patient alerts visible and calm.",
             style: TextStyle(
+              fontFamily: AyurezeTheme.fontSerif,
               color: Colors.white,
-              fontSize: 24,
-              height: 1.05,
-              fontWeight: FontWeight.w800,
+              fontSize: 26,
+              height: 1.1,
+              fontWeight: FontWeight.w500,
             ),
           ),
           const SizedBox(height: 8),
@@ -206,26 +217,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         decoration: AyurezeTheme.panelDecoration(),
         child: Row(
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: Image.network(
-                item.user?.fullImage ?? "",
-                width: 58,
-                height: 58,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    width: 58,
-                    height: 58,
-                    color: AyurezeTheme.surfaceMuted,
-                    child: Icon(
-                      AppIcons.profile,
-                      color: AyurezeTheme.textSecondary,
-                    ),
-                  );
-                },
-              ),
-            ),
+            PersonAvatar(
+                name: item.user?.name,
+                imageUrl: item.user?.fullImage,
+                size: 52),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -252,7 +247,18 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 6),
+                  if ((item.title ?? '').trim().isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      item.title!.trim(),
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: AyurezeTheme.forestDeep,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 4),
                   Text(
                     item.message ?? "",
                     maxLines: 2,
@@ -290,11 +296,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 ),
               ),
             ),
-            SvgPicture.asset(
-              'assets/icons/longArrow.svg',
-              height: 12,
-              color: AyurezeTheme.forestDeep,
-            ),
+            const Icon(Icons.arrow_forward_rounded, size: 20, color: Clay.deep),
             const SizedBox(width: 10),
             Text(
               "${patientNotification.length}",
@@ -311,21 +313,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   Widget _buildEmptyState() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 36),
-      decoration: AyurezeTheme.panelDecoration(),
-      child: Column(
-        children: [
-          Image.asset("assets/images/no-data.png", height: 88),
-          const SizedBox(height: 10),
-          Text(
-            "No notifications yet.",
-            style: TextStyle(color: AyurezeTheme.textSecondary),
-          ),
-        ],
-      ),
-    );
+    return const ClayEmptyState(icon: 'bell', message: "No notifications yet.");
   }
 
   Future<BaseModel<Notifications>> bookNotifications() async {
@@ -343,4 +331,3 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     return BaseModel()..data = response;
   }
 }
-

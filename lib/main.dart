@@ -4,9 +4,10 @@ import 'dart:io';
 import 'package:flutter/foundation.dart' show kDebugMode;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:doctro/chat/pages/chat_page.dart' show ChatPage;
 import 'package:doctro/constant/preferences.dart';
 import 'package:doctro/helpers/logger.dart';
+import 'package:doctro/helpers/navigator_key.dart';
+import 'package:doctro/helpers/push_notifications.dart';
 import 'package:doctro/helpers/notification.dart' show NotificationHandler;
 import 'package:doctro/localization/language_localization.dart';
 import 'package:doctro/model/setting.dart';
@@ -58,10 +59,7 @@ import 'screens/notification/notifications.dart';
 import 'screens/paymentScreen/payment.dart';
 import 'screens/profile/profile.dart' hide Container;
 import 'screens/review/rate&review.dart';
-import 'screens/videoCall/video_Call.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-
-final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -81,10 +79,10 @@ Future<void> main() async {
     }
   }
 
-  final String supabaseUrl =
-      getEnvSafe('SUPABASE_URL') ?? const String.fromEnvironment('SUPABASE_URL');
-  final String supabaseAnonKey =
-      getEnvSafe('SUPABASE_ANON_KEY') ?? const String.fromEnvironment('SUPABASE_ANON_KEY');
+  final String supabaseUrl = getEnvSafe('SUPABASE_URL') ??
+      const String.fromEnvironment('SUPABASE_URL');
+  final String supabaseAnonKey = getEnvSafe('SUPABASE_ANON_KEY') ??
+      const String.fromEnvironment('SUPABASE_ANON_KEY');
 
   if (supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty) {
     try {
@@ -96,9 +94,10 @@ Future<void> main() async {
       debugPrint("Supabase initialization failed: $e");
     }
   } else {
-    debugPrint("Supabase not initialized: missing SUPABASE_URL or SUPABASE_ANON_KEY.");
+    debugPrint(
+        "Supabase not initialized: missing SUPABASE_URL or SUPABASE_ANON_KEY.");
   }
-  
+
   // Use a safer initialization sequence
   SharedPreferences? _prefs;
   try {
@@ -110,9 +109,13 @@ Future<void> main() async {
 
   // Initialize Firebase but don't let it hang the whole app
   try {
-    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform);
     firebaseInitialized = true;
-    
+
+    // Show data-only messages (e.g. calls) while in the background/killed.
+    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+
     // Subscribe to topic in background, don't await it
     FirebaseMessaging.instance.subscribeToTopic("all").catchError((e) {
       debugPrint("Failed to subscribe to topic: $e");
@@ -124,19 +127,21 @@ Future<void> main() async {
   if (kDebugMode) {
     HttpOverrides.global = new MyHttpOverrides();
   }
-  
+
   if (Platform.isAndroid && _prefs != null) {
     try {
-      await SharedPreferenceHelper.setString(Preferences.device_platform, "Android");
+      await SharedPreferenceHelper.setString(
+          Preferences.device_platform, "Android");
     } catch (e) {
       debugPrint("Failed to store device platform: $e");
     }
   }
 
   if (_prefs == null) {
-    debugPrint("CRITICAL: SharedPreferences failed to initialize. Starting with empty prefs.");
+    debugPrint(
+        "CRITICAL: SharedPreferences failed to initialize. Starting with empty prefs.");
     // Ideally we should show an error screen, but for now we'll try to continue
-    _prefs = await SharedPreferences.getInstance(); 
+    _prefs = await SharedPreferences.getInstance();
   }
 
   runApp(MyApp(prefs: _prefs!, firebaseInitialized: firebaseInitialized));
@@ -144,13 +149,7 @@ Future<void> main() async {
 
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
     FlutterLocalNotificationsPlugin();
-const AndroidNotificationChannel channel = AndroidNotificationChannel(
-    'high_importance_channel', // id
-    'High Importance Notifications', // title
-    importance: Importance.max,
-    showBadge: true,
-    playSound: true,
-    enableVibration: true);
+const AndroidNotificationChannel channel = highImportanceChannel;
 
 class MyHttpOverrides extends HttpOverrides {
   @override
@@ -164,7 +163,9 @@ class MyHttpOverrides extends HttpOverrides {
 class MyApp extends StatefulWidget {
   final SharedPreferences prefs;
   final bool firebaseInitialized;
-  const MyApp({Key? key, required this.prefs, required this.firebaseInitialized}) : super(key: key);
+  const MyApp(
+      {Key? key, required this.prefs, required this.firebaseInitialized})
+      : super(key: key);
 
   _MyAppState createState() => _MyAppState();
 
@@ -195,42 +196,33 @@ class _MyAppState extends State<MyApp> {
   String doctorToken = "";
 
   Future<void> initApp() async {
-    Future.delayed(const Duration(seconds: 2), () {
-      FirebaseMessaging.instance
-          .getInitialMessage()
-          .then((RemoteMessage? message) {
-        if (message != null) {
-          final Map<String, dynamic> dataValue = message.data;
-          msgImage = dataValue['doctorImage'].toString();
-          msgName = dataValue['doctorName'].toString();
-          msgId = dataValue['doctorId'].toString();
-          doctorToken = dataValue['doctorToken'].toString();
-          if (SharedPreferenceHelper.getBoolean(Preferences.is_logged_in) ==
-              true) {
-            Navigator.of(context).pushReplacement(MaterialPageRoute(
-              builder: (context) => ChatPage(
-                peerId: dataValue['doctorId'].toString(),
-                peerAvatar: dataValue['doctorImage'].toString(),
-                peerNickname: dataValue['doctorName'].toString(),
-                token: dataValue['doctorToken'].toString(),
-                isNavigate: "",
-              ),
-            ));
-          } else {
-            Navigator.of(context).pushReplacement(MaterialPageRoute(
-              builder: (context) => SignIn(),
-            ));
-          }
-        }
-      });
+    void handleTap() {
+      final response = NotificationHandler.notificationResponse.value;
+      if (response != null) {
+        NotificationHandler.notificationResponse.value = null; // reset
+        _processNotificationResponse(response);
+      }
+    }
 
-      NotificationHandler.notificationResponse.addListener(() {
-        final response = NotificationHandler.notificationResponse.value;
-        if (response != null) {
-          _processNotificationResponse(response);
-          NotificationHandler.notificationResponse.value = null; // reset
+    // Listen right away so an early tap isn't lost.
+    NotificationHandler.notificationResponse.addListener(handleTap);
+    WidgetsBinding.instance.addPostFrameCallback((_) => handleTap());
+
+    Future.delayed(const Duration(seconds: 2), () async {
+      // App launched from a terminated state by tapping a notification:
+      // an FCM one, or a local one shown by the background handler.
+      final RemoteMessage? message =
+          await FirebaseMessaging.instance.getInitialMessage();
+      if (message != null) {
+        openNotification(message.data);
+      } else {
+        final launch = await flutterLocalNotificationsPlugin
+            .getNotificationAppLaunchDetails();
+        final response = launch?.notificationResponse;
+        if ((launch?.didNotificationLaunchApp ?? false) && response != null) {
+          openLocalNotification(response);
         }
-      });
+      }
     });
 
     const initializationSettingsAndroid =
@@ -255,101 +247,18 @@ class _MyAppState extends State<MyApp> {
       final data = message.data;
 
       logger.i(data);
-      flutterLocalNotificationsPlugin.show(
-        DateTime.now().millisecondsSinceEpoch ~/ 1000,
-        data['title'],
-        data['body'],
-        NotificationDetails(
-          android: AndroidNotificationDetails(
-            channel.id,
-            channel.name,
-            icon: "@mipmap/ic_launcher",
-            importance: Importance.max,
-            priority: Priority.high,
-            actions: data['action_type'] == 'call_notification'
-                ? <AndroidNotificationAction>[
-                    AndroidNotificationAction(
-                      'accept_action',
-                      'Accept',
-                      showsUserInterface: true,
-                      cancelNotification: true,
-                    ),
-                    AndroidNotificationAction(
-                      'decline_action',
-                      'Decline',
-                      showsUserInterface: true,
-                      cancelNotification: true,
-                    ),
-                  ]
-                : null,
-          ),
-        ),
-        payload: jsonEncode(data),
+      showDataNotification(
+        flutterLocalNotificationsPlugin,
+        data,
+        fallbackTitle: message.notification?.title,
+        fallbackBody: message.notification?.body,
       );
     });
 
+    // App in the background, FCM notification tapped.
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
       logger.i("Notification tapped: ${message.data}");
-      // Map<String, dynamic> data = message.data;
-      // logger.e(data);
-      // ScaffoldMessenger.of(context).showSnackBar(
-      //   SnackBar(
-      //     content: Text('$data'),
-      //     duration: Duration(seconds: 10),
-      //   ),
-      // );
-      // String? actionId = data['actionId'];
-      // String? doctorId = data['id'];
-      //
-      // if (actionId == "decline_action") {
-      //   if (doctorId != null)
-      //     Navigator.push(
-      //       context,
-      //       MaterialPageRoute(
-      //         builder: (context) => VideoCall(
-      //           id: int.tryParse('$doctorId'),
-      //           flag: "Cut",
-      //           callEnd: true,
-      //         ),
-      //       ),
-      //     );
-      // }
-      // else if (actionId == "accept_action") {
-      //   logger.i('accept id = $doctorId');
-      //   if (doctorId != null)
-      //     Navigator.pushReplacement(
-      //       context,
-      //       MaterialPageRoute(
-      //         builder: (context) => VideoCall(
-      //           id: int.parse('${doctorId}'),
-      //           flag: "InComming",
-      //           callEnd: false,
-      //         ),
-      //       ),
-      //     );
-      // }
-      // else {
-      //   Navigator.pushReplacement(
-      //     context,
-      //     MaterialPageRoute(
-      //       builder: (context) => PhoneScreen(data),
-      //     ),
-      //   );
-      // }
-
-      // final RemoteNotification? notification = message.notification;
-      // final AndroidNotification? android = message.notification?.android;
-      // if (notification != null && android != null) {
-      //   Navigator.of(context).pushReplacement(MaterialPageRoute(
-      //     builder: (context) => ChatPage(
-      //       peerId: msgId,
-      //       peerAvatar: msgImage,
-      //       peerNickname: msgName,
-      //       doctorToken: doctorToken,
-      //       where: "",
-      //     ),
-      //   ));
-      // }
+      openNotification(message.data);
     });
     if (Platform.isAndroid) {
       final permission = await Permission.notification.request();
@@ -359,56 +268,10 @@ class _MyAppState extends State<MyApp> {
     }
   }
 
-  void _processNotificationResponse(NotificationResponse payload) async {
-    final actionId = payload.actionId;
-    final doctorId = jsonDecode(payload.payload ?? '{}')['id'];
-    if (doctorId == null) return;
-
-    if (actionId == 'accept_action') {
-      // Handle accept
-      // print('Call Accepted');
-      if (doctorId != null)
-        navigatorKey.currentState?.pushReplacement(
-          MaterialPageRoute(
-            builder: (context) => VideoCall(
-              id: int.parse('${doctorId}'),
-              flag: "InComming",
-              callEnd: false,
-            ),
-          ),
-        );
-      // Navigate or call accept logic
-      return;
-    } else if (actionId == 'decline_action') {
-      // Handle decline
-      // print('Call Declined');
-      if (doctorId != null)
-        navigatorKey.currentState?.pushReplacement(
-          MaterialPageRoute(
-            builder: (context) => VideoCall(
-              id: int.tryParse('$doctorId'),
-              flag: "Cut",
-              callEnd: true,
-            ),
-          ),
-        );
-      return;
-    } /*else if (jsonDecode('${payload.payload}')['screen'] != null) {
-      if (messageId.isNotEmpty &&
-          msgName.isNotEmpty &&
-          msgImage.isNotEmpty &&
-          SharedPreferenceHelper.getBoolean(Preferences.is_logged_in) == true) {
-        Navigator.of(context).pushReplacement(MaterialPageRoute(
-          builder: (context) => ChatPage(
-            peerId: messageId,
-            peerAvatar: msgImage,
-            peerNickname: msgName,
-            token: doctorToken,
-            isNavigate: "",
-          ),
-        ));
-      }
-    }*/
+  /// A local notification (or one of its Accept / Decline buttons) was
+  /// tapped: route by payload type via the root navigator.
+  void _processNotificationResponse(NotificationResponse payload) {
+    openLocalNotification(payload);
   }
 
   Future<void> onSelectNotification(NotificationResponse payload) async {
@@ -615,6 +478,7 @@ class _MyAppState extends State<MyApp> {
       if (!widget.firebaseInitialized) {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
+          theme: AyurezeTheme.theme(),
           home: const FirebaseUnavailableScreen(),
         );
       }
@@ -657,69 +521,59 @@ class _MyAppState extends State<MyApp> {
               ),
             ],
             child: Consumer<ThemeProvider>(
-                builder: (context, themeProvider, child) {
-                  return MaterialApp(
-                    themeMode: ThemeMode.light,
-                    navigatorKey: navigatorKey,
-                    title: "Ayureze",
-                    debugShowCheckedModeBanner: false,
-                    theme: themeProvider.theme,
-                    home: SharedPreferenceHelper.getBoolean(Preferences.is_logged_in)
-                        ? LoginHomeScreen(chat: "")
-                        : SignIn(),
-                    locale: _locale,
-              supportedLocales: [
-                Locale(ENGLISH, 'US'),
-                // Locale(ARABIC, 'AE'),
-              ],
-              localizationsDelegates: [
-                LanguageLocalization.delegate,
-                GlobalMaterialLocalizations.delegate,
-                GlobalWidgetsLocalizations.delegate,
-                GlobalCupertinoLocalizations.delegate,
-              ],
-              localeResolutionCallback: (deviceLocal, supportedLocales) {
-                if (deviceLocal == null) {
-                  return supportedLocales.first;
-                }
-                for (var local in supportedLocales) {
-                  if (local.languageCode == deviceLocal.languageCode &&
-                      local.countryCode == deviceLocal.countryCode) {
-                    return deviceLocal;
-                  }
-                }
-                return supportedLocales.first;
+              builder: (context, themeProvider, child) {
+                return MaterialApp(
+                  themeMode: ThemeMode.light,
+                  navigatorKey: navigatorKey,
+                  title: "Ayureze",
+                  debugShowCheckedModeBanner: false,
+                  theme: themeProvider.theme,
+                  home: SharedPreferenceHelper.hasDoctroSession()
+                      ? LoginHomeScreen(chat: "")
+                      : SignIn(),
+                  locale: _locale,
+                  // Every language the app has text for: listing only English
+                  // made every chosen language resolve to English.
+                  supportedLocales: appLocales,
+                  localizationsDelegates: [
+                    LanguageLocalization.delegate,
+                    GlobalMaterialLocalizations.delegate,
+                    GlobalWidgetsLocalizations.delegate,
+                    GlobalCupertinoLocalizations.delegate,
+                  ],
+                  localeResolutionCallback: (wanted, supported) =>
+                      resolveAppLocale(wanted, supported),
+                  routes: {
+                    // '/': (context) => SignIn(),
+                    'SignIn': (context) => SignIn(),
+                    'signup': (context) => CreateAccount(),
+                    'ForgotPasswordScreen': (context) => ForgotPasswordScreen(),
+                    'phoneverification': (context) => PhoneVerificationScreen(),
+                    'loginHome': (context) => LoginHomeScreen(chat: ""),
+                    'patientInformation': (context) => patientDetailsScreen(),
+                    'cancelAppoitmentRoutes': (context) =>
+                        CancelAppointmentScreen(),
+                    'AppointmentHistoryScreen': (context) =>
+                        AppointmentHistoryScreen(),
+                    'rateAndReviewRoutes': (context) =>
+                        RateAndReviewRoutesScreen(),
+                    'notifications': (context) => NotificationsScreen(),
+                    'profile': (context) => ProfileScreen(),
+                    'payment': (context) => PaymentScreen(),
+                    'subscription': (context) => SubSubscription(),
+                    'paymentGatewayRoutes': (context) => PaymentGatewayScreen(),
+                    'Subscription History': (context) => SubscriptionHistory(),
+                    'Schedule Timings': (context) => ScheduleTimings(),
+                    'Change Password': (context) => ChangePassword(),
+                    'Change Language': (context) => ChangeLanguage(),
+                    'ViewAllNotification': (context) => ViewAllNotification(),
+                    // 'Stripe': (context) => Stripe(),
+                    'VideoCallHistory': (context) => VideoCallHistory(),
+                    'Settings': (context) => SettingScreen(),
+                    'ChatHome': (context) => HomePage(),
+                  },
+                );
               },
-              routes: {
-                // '/': (context) => SignIn(),
-                'SignIn': (context) => SignIn(),
-                'signup': (context) => CreateAccount(),
-                'ForgotPasswordScreen': (context) => ForgotPasswordScreen(),
-                'phoneverification': (context) => PhoneVerificationScreen(),
-                'loginHome': (context) => LoginHomeScreen(chat: ""),
-                'patientInformation': (context) => patientDetailsScreen(),
-                'cancelAppoitmentRoutes': (context) =>
-                    CancelAppointmentScreen(),
-                'AppointmentHistoryScreen': (context) =>
-                    AppointmentHistoryScreen(),
-                'rateAndReviewRoutes': (context) => RateAndReviewRoutesScreen(),
-                'notifications': (context) => NotificationsScreen(),
-                'profile': (context) => ProfileScreen(),
-                'payment': (context) => PaymentScreen(),
-                'subscription': (context) => SubSubscription(),
-                'paymentGatewayRoutes': (context) => PaymentGatewayScreen(),
-                'Subscription History': (context) => SubscriptionHistory(),
-                'Schedule Timings': (context) => ScheduleTimings(),
-                'Change Password': (context) => ChangePassword(),
-                'Change Language': (context) => ChangeLanguage(),
-                'ViewAllNotification': (context) => ViewAllNotification(),
-                // 'Stripe': (context) => Stripe(),
-                'VideoCallHistory': (context) => VideoCallHistory(),
-                'Settings': (context) => SettingScreen(),
-                'ChatHome': (context) => HomePage(),
-              },
-              );
-            },
             ),
           ),
         ),
@@ -741,11 +595,15 @@ class FirebaseUnavailableScreen extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: const [
-                Icon(Icons.cloud_off, size: 52, color: Colors.redAccent),
+                Icon(Icons.cloud_off_rounded,
+                    size: 52, color: AyurezeTheme.remoteRed50),
                 SizedBox(height: 12),
                 Text(
                   'Service setup error',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                      fontFamily: AyurezeTheme.fontSerif,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w500),
                 ),
                 SizedBox(height: 8),
                 Text(

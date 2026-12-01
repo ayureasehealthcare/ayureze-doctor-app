@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
@@ -16,6 +15,7 @@ import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/modern_drawer.dart';
 import 'package:doctro/widgets/osler_button.dart';
 import 'package:doctro/widgets/osler_card.dart';
+import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:intl/intl.dart';
@@ -71,17 +71,13 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
 
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: AyurezeTheme.canvas,
       drawer: const ModernDrawer(),
       appBar: AppBar(
-        backgroundColor: AyurezeTheme.canvas,
         elevation: 0,
         iconTheme: IconThemeData(color: AyurezeTheme.iconPrimary),
         title: Text(
           getTranslated(context, AppString.review_heading).toString(),
           style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
             color: AyurezeTheme.textPrimary,
           ),
         ),
@@ -171,10 +167,11 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
               Text(
                 average.toStringAsFixed(1),
                 style: const TextStyle(
+                  fontFamily: AyurezeTheme.fontSerif,
                   color: Colors.white,
-                  fontSize: 40,
+                  fontSize: 42,
                   height: 1.0,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
               const SizedBox(width: 8),
@@ -217,9 +214,11 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
               onChanged: onSearchTextChanged,
               decoration: InputDecoration(
                 border: InputBorder.none,
-                hintText: getTranslated(
-                        context, AppString.review_search)
-                    .toString(),
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                filled: false,
+                hintText:
+                    getTranslated(context, AppString.review_search).toString(),
                 hintStyle: TextStyle(
                   color: AyurezeTheme.textSecondary.withOpacity(0.6),
                   fontSize: 14,
@@ -236,21 +235,7 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
     return SizedBox(
       height: height * 0.45,
       child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Image.asset("assets/images/no-data.png", height: 100),
-            const SizedBox(height: 10),
-            Text(
-              "No reviews yet",
-              style: TextStyle(
-                color: AyurezeTheme.textSecondary,
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
+        child: const ClayEmptyState(icon: 'star', message: "No reviews yet"),
       ),
     );
   }
@@ -284,9 +269,10 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
     final String? image = review.user?.fullImage;
     final double rate = (review.rate ?? 0).toDouble();
     final String text = review.review ?? "";
-    final String dateText = review.createdAt != null && review.createdAt!.isNotEmpty
-        ? DateUtil().formattedDate(DateTime.parse(review.createdAt!))
-        : "";
+    final String dateText =
+        review.createdAt != null && review.createdAt!.isNotEmpty
+            ? DateUtil().formattedDate(DateTime.parse(review.createdAt!))
+            : "";
 
     return OslerCard(
       onTap: () {},
@@ -295,31 +281,7 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
         children: [
           Row(
             children: [
-              ClipOval(
-                child: SizedBox(
-                  width: 48,
-                  height: 48,
-                  child: (image != null && image.isNotEmpty)
-                      ? CachedNetworkImage(
-                          imageUrl: image,
-                          fit: BoxFit.cover,
-                          errorWidget: (c, u, e) => Container(
-                            color: AyurezeTheme.surfaceMuted,
-                            child: Icon(
-                              Icons.person,
-                              color: AyurezeTheme.textSecondary,
-                            ),
-                          ),
-                        )
-                      : Container(
-                          color: AyurezeTheme.surfaceMuted,
-                          child: Icon(
-                            Icons.person,
-                            color: AyurezeTheme.textSecondary,
-                          ),
-                        ),
-                ),
-              ),
+              PersonAvatar(name: name, imageUrl: image, size: 48),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -339,8 +301,8 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
                     RatingBarIndicator(
                       rating: rate,
                       itemBuilder: (context, index) => Icon(
-                        Icons.star,
-                        color: AyurezeTheme.forestDeep,
+                        Icons.star_rounded,
+                        color: Clay.orange,
                       ),
                       itemCount: 5,
                       itemSize: 16,

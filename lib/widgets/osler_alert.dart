@@ -68,7 +68,8 @@ class OslerAlert extends StatelessWidget {
             if (onDismiss != null) ...[
               GestureDetector(
                 onTap: onDismiss,
-                child: Icon(Icons.close, color: _getForegroundColor(), size: 18),
+                child: Icon(Icons.close_rounded,
+                    color: _getForegroundColor(), size: 18),
               ),
             ],
           ],
@@ -132,13 +133,13 @@ class OslerAlert extends StatelessWidget {
   IconData _getIcon() {
     switch (type) {
       case OslerAlertType.success:
-        return Icons.check_circle_outline;
+        return Icons.check_circle_rounded;
       case OslerAlertType.error:
-        return Icons.error_outline;
+        return Icons.error_rounded;
       case OslerAlertType.warning:
-        return Icons.warning_amber_outlined;
+        return Icons.warning_amber_rounded;
       case OslerAlertType.info:
-        return Icons.info_outline;
+        return Icons.info_rounded;
     }
   }
 }

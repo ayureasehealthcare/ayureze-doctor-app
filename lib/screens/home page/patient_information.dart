@@ -1,16 +1,11 @@
-import 'dart:collection';
-import 'dart:convert';
-
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:doctro/chat/providers/home_provider.dart';
-import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/app_string.dart';
-import 'package:doctro/constant/color_constant.dart';
+import 'package:doctro/constant/care_plan_strings.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/constant/preferences.dart';
+import 'package:doctro/constant/screen_strings.dart';
 import 'package:doctro/localization/localization_constant.dart';
-import 'package:doctro/model/today_appointment.dart';
 import 'package:doctro/model/DoctorStatusChange.dart';
 import 'package:doctro/model/AllMedicines.dart';
 import 'package:doctro/model/appointment_details.dart';
@@ -19,12 +14,11 @@ import 'package:doctro/retrofit/base_model.dart';
 import 'package:doctro/retrofit/network_api.dart';
 import 'package:doctro/retrofit/server_error.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
-import 'package:doctro/widgets/osler_button.dart';
 import 'package:doctro/widgets/osler_loader.dart';
 import 'package:doctro/widgets/osler_toast.dart';
+import 'package:doctro/widgets/osler_status_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:full_screen_image_null_safe/full_screen_image_null_safe.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -34,9 +28,20 @@ import '../../chat/constants/firestore_constants.dart';
 import '../../chat/models/user_chat.dart';
 import '../../chat/pages/chat_page.dart';
 import '../videoCall/video_Call.dart';
+import 'package:doctro/screens/copilot/care_plan_screen.dart';
 import 'package:doctro/screens/astra/prescription_screen.dart';
 import 'package:doctro/widgets/astra_fill_display.dart';
+import 'package:doctro/widgets/patient_readings.dart';
+import 'package:doctro/widgets/pre_visit_summary.dart';
 import 'package:doctro/services/astra_service.dart';
+import 'package:doctro/services/patient_intake_resolver.dart';
+import 'package:doctro/services/copilot_service.dart';
+import 'package:doctro/widgets/copilot_brief.dart';
+import 'package:doctro/widgets/programme_card.dart';
+import 'package:doctro/screens/copilot/dictate_notes_screen.dart';
+import 'package:doctro/widgets/clay_ui.dart';
+import 'package:doctro/widgets/ayurveda_card.dart';
+import 'package:doctro/helpers/appointment_filters.dart';
 
 class patientDetailsScreen extends StatefulWidget {
   final int? id;
@@ -58,11 +63,14 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
     with TickerProviderStateMixin {
   //Set Loader
   Future? appointmentDetail;
-  
+
   // Astra Fill Data (Health intake from patient's app)
   final AstraService _astraService = AstraService();
   Map<String, dynamic>? _astraFillData;
   bool _isLoadingAstraFill = false;
+  // True when Astra couldn't be reached; shows an error card, not "no data".
+  bool _astraFillFailed = false;
+  int _astraFillRequest = 0;
 
   //Pdf Pass Data
   String? valueDays;
@@ -112,6 +120,16 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
   String? pdf = "";
   late HomeProvider homeProvider;
   int isInsured = 0;
+
+  /// The patient's Firebase uid: from the appointment when the server sends
+  /// it, else from the Astra patient matched by phone.
+  String? _userFirebaseUid;
+  String? _astraUid;
+
+  /// The id Astra files this patient's records under (see
+  /// [astraPatientIdFor]): the Firebase uid, else the AyurEze user id.
+  String get _astraPatientId => astraPatientIdFor(
+      firebaseUid: _userFirebaseUid ?? _astraUid, userId: userId);
   String policyInsurerName = "";
   String policyNumber = "";
 
@@ -120,8 +138,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
     homeProvider = Provider.of(context, listen: false);
     id = widget.id;
     Future.delayed(Duration.zero, () {
+      // Loads the Astra intake too, once the patient's phone is known.
       appointmentDetail = appointmentDetails();
-      _loadAstraFillData(); // Load patient's health intake from Astra
 
       tabList.add(new Tab(
         text: getTranslated(context, AppString.patient_information).toString(),
@@ -140,56 +158,67 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
     });
   }
 
-  /// Load Astra Fill data (health intake submitted by patient)
-  Future<void> _loadAstraFillData({String? patientId, String? searchPhone}) async {
-    final targetId = patientId ?? userId?.toString();
-    final targetPhone = searchPhone ?? phoneNo;
-    
-    if (targetId == null && targetPhone == null) return;
-    
-    setState(() => _isLoadingAstraFill = true);
-    try {
-      Map<String, dynamic> data = {};
-      
-      // 1. Try loading by ID if available
-      if (targetId != null) {
-        data = await _astraService.getLatestAstraFill(targetId);
-      }
-      
-      // 2. Fallback: If no data or loading by ID failed, try searching by phone in Astra
-      if ((data == null || data.isEmpty) && targetPhone != null && targetPhone.isNotEmpty) {
-        // Clean phone number (remove +, spaces, etc. for search)
-        String cleanPhone = targetPhone.replaceAll(RegExp(r'\D'), '');
-        final searchResults = await _astraService.searchPatients(cleanPhone);
-        
-        if (searchResults.isNotEmpty) {
-          // Found matching patient in Astra! Use their Astra ID
-          final astraPatient = searchResults[0];
-          final astraId = astraPatient['id']?.toString() ?? astraPatient['uid']?.toString();
-          if (astraId != null) {
-            data = await _astraService.getLatestAstraFill(astraId);
-          }
-        }
-      }
+  /// Load Astra Fill data (health intake submitted by patient).
+  ///
+  /// The appointment's user id is a Laravel id, not an Astra id, so it is
+  /// never used to look up the intake: that could show another patient's
+  /// record. The Astra patient is found by phone and used only if the phone
+  /// matches; otherwise nothing is shown.
+  Future<void> _loadAstraFillData() async {
+    final int request = ++_astraFillRequest;
+    if (!mounted) return;
+    setState(() {
+      _isLoadingAstraFill = true;
+      _astraFillFailed = false;
+    });
+    final result = await resolvePatientIntake(
+      phone: phoneNo,
+      searchByPhone: _astraService.searchPatientsOrThrow,
+      latestIntake: _astraService.getLatestAstraFillOrThrow,
+    );
+    // A newer load started (or the screen closed) while this one ran.
+    if (!mounted || request != _astraFillRequest) return;
+    setState(() {
+      _astraFillData = result.intake;
+      _astraFillFailed = result.failed;
+      _astraUid = result.uid ?? _astraUid;
+      _isLoadingAstraFill = false;
+    });
+  }
 
-      if (mounted) {
-        setState(() {
-          _astraFillData = data;
-          _isLoadingAstraFill = false;
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() => _isLoadingAstraFill = false);
-      }
-    }
+  Widget _astraFillErrorCard() {
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            Icon(Icons.error_rounded, color: AyurezeTheme.remoteRed100),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                ScreenStrings.of(context)(ScreenStrings.intakeFailed),
+                style: TextStyle(color: AyurezeTheme.textSecondary),
+              ),
+            ),
+            TextButton(
+              onPressed: _isLoadingAstraFill ? null : _loadAstraFillData,
+              child: Text(ScreenStrings.of(context)('copilot_retry')),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Map<String, String> body = {};
 
   @override
   void dispose() {
-    _tabController!.dispose();
+    // Null when the screen closes before the first frame's setup ran.
+    _tabController?.dispose();
+    _days.dispose();
     super.dispose();
   }
 
@@ -199,27 +228,21 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
     width = MediaQuery.of(context).size.width;
     height = MediaQuery.of(context).size.height;
 
-    return Scaffold( backgroundColor: AyurezeTheme.canvas,
-      appBar: PreferredSize(
-        preferredSize: Size(width! * 0.3, height * 0.2),
-        child: SafeArea(
-          top: true,
-          child: Container(
-              margin: EdgeInsets.only(top: height * 0.02),
-              color: AyurezeTheme.canvas,
-              child: Padding(
-                padding: const EdgeInsets.all(1.0),
-                child: Container(
-                    margin: EdgeInsets.only(
-                        left: width! * 0.9, right: width! * 0.02),
-                    child: InkWell(
-                      child: Icon(Icons.arrow_back_ios, color: AyurezeTheme.forestDeep),
-                      onTap: () {
-                        Navigator.pop(context);
-                      },
-                    )),
-              )),
+    return Scaffold(
+      appBar: AppBar(
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new_rounded,
+              color: Clay.deep, size: 20),
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+          onPressed: () => Navigator.pop(context),
         ),
+        title: Text(
+            getTranslated(context, AppString.patient_information) ?? 'Patient',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Clay.heading(22)),
       ),
       body: FutureBuilder(
           future: appointmentDetail,
@@ -233,279 +256,100 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                   },
                   child: Column(
                     children: [
-                      Row(
-                        children: [
-                          Container(
-                            margin: EdgeInsets.only(
-                                left: width! * 0.16, right: width! * 0.03),
-                          ),
-                          GestureDetector(
-                            onTap: () {
-                              showModalBottomSheet(
-                                context: context,
-                                builder: (BuildContext bc) {
-                                  return SafeArea(
-                                    child: Container(
-                                      child: new Wrap(
-                                        children: <Widget>[
-                                          new ListTile(
-                                            leading:
-                                                new Icon(AppIcons.call),
-                                            title: new Text(
-                                              getTranslated(
-                                                      context, "call_text")
-                                                  .toString(),
-                                            ),
-                                            onTap: () {
-                                              if (SharedPreferenceHelper
-                                                      .getBoolean(Preferences
-                                                          .is_logged_in) ==
-                                                  true) {
-                                                Navigator.of(context).pop();
-                                                launchUrl(
-                                                    Uri.parse("tel:$phoneNo"));
-                                              } else {
-                                                Navigator.of(context).pop();
-                                              }
-                                            },
-                                          ),
-                                          if (appointmentType == 'video')
-                                            new ListTile(
-                                              leading: new Icon(Icons.videocam),
-                                              title: new Text(
-                                                getTranslated(
-                                                        context, "video_call")
-                                                    .toString(),
-                                              ),
-                                              onTap: () {
-                                                setState(
-                                                  () {
-                                                    if (SharedPreferenceHelper
-                                                            .getBoolean(Preferences
-                                                                .is_logged_in) ==
-                                                        true) {
-                                                      Navigator.of(context)
-                                                          .pop();
-                                                      _addVideoOverlay(context);
-                                                    } else {
-                                                      Navigator.of(context)
-                                                          .pop();
-                                                    }
-                                                  },
-                                                );
-                                              },
-                                            ),
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                },
-                              );
-                            },
-                            child: Container(
-                              child: SvgPicture.asset(
-                                'assets/icons/call_dialler.svg',
-                                colorFilter: ColorFilter.mode(AyurezeTheme.iconPrimary, BlendMode.srcIn),
+                      _header(context),
+                      // Swastu's "since last visit" brief and the visit
+                      // notes dictation, at the top of the patient page.
+                      PreVisitBriefCard(
+                        key: ValueKey('brief-${_copilotPatient ?? ''}'),
+                        patient: _copilotPatient,
+                      ),
+                      // The patient's 90-day programme (hidden without one).
+                      ProgrammeCard(
+                        key: ValueKey('programme-${_copilotPatient ?? ''}'),
+                        patient: _copilotPatient,
+                      ),
+                      // The visit's Ayurveda assessment (spec §26): last
+                      // confirmed findings and the way into the record.
+                      AyurvedaCard(
+                        key: ValueKey('ayurveda-${_copilotPatient ?? ''}-$id'),
+                        patient: _copilotPatient,
+                        patientName: name ?? "Patient",
+                        appointmentId: id?.toString(),
+                        appointmentType: appointmentType,
+                      ),
+                      if (_copilotPatient != null)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: Wrap(spacing: 10, runSpacing: 10, children: [
+                              // Swastu drafts the note from the dictation.
+                              ClayButton(
+                                label: tr(context, AppString.info_dictate_notes,
+                                    'Dictate notes'),
+                                tone: ClayTone.white,
+                                leading: const SwastuAvatar(
+                                    mood: 'talking', size: 26),
+                                onPressed: _openDictation,
                               ),
-                            ),
+                              // The doctor-approved care plan (versions,
+                              // approve, withdraw).
+                              ClayButton(
+                                key: const ValueKey('patient-care-plan'),
+                                label: tr(context, CarePlanStrings.button,
+                                    'Care plan'),
+                                tone: ClayTone.white,
+                                icon: Icons.assignment_turned_in_rounded,
+                                onPressed: _openCarePlan,
+                              ),
+                            ]),
                           ),
-                          Container(
-                            margin: EdgeInsets.only(
-                              left: width! * 0.04,
-                              right: width! * 0.03,
-                            ),
-                            child: Column(
-                              children: [
-                                Container(
-                                  width: 120,
-                                  height: 120,
-                                  child: CachedNetworkImage(
-                                    alignment: Alignment.center,
-                                    imageUrl: '$fullImage',
-                                    imageBuilder: (context, imageProvider) =>
-                                        CircleAvatar(
-                                      radius: 50,
-                                      backgroundColor: AyurezeTheme.textPrimary,
-                                      child: CircleAvatar(
-                                        radius: 52,
-                                        backgroundImage: imageProvider,
-                                      ),
-                                    ),
-                                    placeholder: (context, url) =>
-                                        CircularProgressIndicator(color: AyurezeTheme.healingGreen50),
-                                    errorWidget: (context, url, error) =>
-                                        Image.asset(
-                                            "assets/images/no_image.jpg"),
-                                  ),
-                                ),
-                                Container(
-                                    margin:
-                                        EdgeInsets.only(top: height * 0.015),
-                                    child: Text(
-                                      '${name ?? ''}',
-                                      style: TextStyle(
-                                          fontSize: 20, color: AyurezeTheme.textPrimary),
-                                    )),
-                                Text(
-                                  getTranslated(context,
-                                              AppString.information_booking_id)
-                                          .toString() +
-                                      '$appointmentId',
-                                  style: TextStyle(
-                                      fontSize: 14, color: AyurezeTheme.textPrimary),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Container(
-                            margin: EdgeInsets.only(
-                                right: width! * 0.01, top: height * 0.2),
-                          ),
-                          GestureDetector(
-                            onTap: () {
-                              Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (context) => ChatPage(
-                                            peerId: body['peerId'].toString(),
-                                            peerAvatar:
-                                                body['peerAvatar'].toString(),
-                                            peerNickname:
-                                                body['nickName'].toString(),
-                                            token: body['token'].toString(),
-                                            isNavigate: 'chatHome',
-                                          )));
-                              // launchUrl(Uri.parse("sms:$phoneNo"));
-                            },
-                            child: SvgPicture.asset(
-                              'assets/icons/message_dialler.svg',
-                              colorFilter: ColorFilter.mode(AyurezeTheme.iconPrimary, BlendMode.srcIn),
-                            ),
-                          ),
-                          StreamBuilder<QuerySnapshot>(
-                            stream: homeProvider.getStreamFireStoreSpecificUser(
-                                FirestoreConstants.pathUserCollection,
-                                1,
-                                userId.toString()),
-                            builder: (BuildContext context,
-                                AsyncSnapshot<QuerySnapshot> snapshot) {
-                              if (snapshot.hasData) {
-                                if ((snapshot.data?.docs.length ?? 0) > 0) {
-                                  UserChat userChat = UserChat.fromDocument(
-                                      snapshot.data!.docs[0]);
-                                  body = {
-                                    "peerId": userChat.id,
-                                    "nickName": userChat.nickname,
-                                    "peerAvatar": userChat.photoUrl,
-                                    "token": userChat.token
-                                  };
-                                  return SizedBox();
-                                } else {
-                                  return SizedBox();
-                                }
-                              } else {
-                                return SizedBox();
-                              }
-                            },
-                          ),
-                        ],
-                      ),
+                        ),
                       Container(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Expanded(
-                              child: Column(
-                              children: [
-                                Text(
-                                  getTranslated(
-                                          context, AppString.information_amount)
-                                      .toString(),
-                                  style: TextStyle(
-                                      fontSize: 16,
-                                      color: AyurezeTheme.textPrimary,
-                                      fontWeight: FontWeight.bold),
-                                ),
-                                Text(
-                                  SharedPreferenceHelper.getString(
-                                          Preferences.currency_symbol) +
-                                      '$amount',
-                                  style:
-                                      TextStyle(fontSize: 16, color: AyurezeTheme.textPrimary),
-                                ),
+                        margin: const EdgeInsets.fromLTRB(16, 18, 16, 4),
+                        padding: const EdgeInsets.all(5),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.72),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: Colors.white),
+                        ),
+                        // Three tabs in a row: keep their labels inside on big text.
+                        child: MediaQuery.withClampedTextScaling(
+                          maxScaleFactor: 1.1,
+                          child: TabBar(
+                            controller: _tabController,
+                            indicatorSize: TabBarIndicatorSize.tab,
+                            dividerColor: Colors.transparent,
+                            indicator: BoxDecoration(
+                              gradient: Clay.greenFace,
+                              borderRadius: BorderRadius.circular(15),
+                              boxShadow: const [
+                                BoxShadow(
+                                    color: Clay.edge, offset: Offset(0, 3))
                               ],
                             ),
-                            ),
-                            Expanded(
-                              child: Column(
-                              children: [
-                                Text(
-                                  getTranslated(
-                                          context, AppString.information_date)
-                                      .toString(),
-                                  style: TextStyle(
-                                      fontSize: 16,
-                                      color: AyurezeTheme.textPrimary,
-                                      fontWeight: FontWeight.bold),
-                                ),
-                                Text(
-                                  '$date',
-                                  style:
-                                      TextStyle(fontSize: 16, color: AyurezeTheme.textPrimary),
-                                ),
-                              ],
-                            ),
-                            ),
-                            Expanded(
-                              child: Column(
-                              children: [
-                                Text(
-                                  getTranslated(context,
-                                          AppString.information_appointment)
-                                      .toString(),
-                                  style: TextStyle(
-                                      fontSize: 16,
-                                      color: AyurezeTheme.textPrimary,
-                                      fontWeight: FontWeight.bold),
-                                ),
-                                Text(
-                                  "${appointmentType ?? '-'}${appointmentType != null ? ' appointment' : ''}\n${appointment ?? ''}",
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    color: AyurezeTheme.textPrimary,
-                                  ),
-                                  textAlign: TextAlign.center,
-                                  maxLines: 3,
-                                  overflow: TextOverflow.ellipsis,
-                                )
-                              ],
-                            ),
-                            )
-                          ],
+                            labelColor: Colors.white,
+                            unselectedLabelColor: Clay.muted,
+                            labelStyle: Clay.text(13, weight: FontWeight.w700),
+                            unselectedLabelStyle:
+                                Clay.text(13, weight: FontWeight.w600),
+                            labelPadding:
+                                const EdgeInsets.symmetric(horizontal: 4),
+                            tabs: tabList,
+                          ),
                         ),
                       ),
-                      new Container(
-                        margin: EdgeInsets.only(top: 20),
-                        color: divider,
-                        padding: EdgeInsets.all(15),
-                        child: new TabBar(
-                          labelColor: AyurezeTheme.textPrimary,
-                          controller: _tabController,
-                          indicatorSize: TabBarIndicatorSize.tab,
-                          tabs: tabList,
-                          unselectedLabelColor: AyurezeTheme.textSecondary,
-                        ),
-                      ),
-                      new Container(
-                        height: height * 0.54,
-                        child: new TabBarView(
-                          controller: _tabController,
-                          children: [
+                      // The chosen tab's content sits in the page (one
+                      // scroll), not in a box fixed at 54% of the screen.
+                      AnimatedBuilder(
+                        animation: _tabController ??
+                            const AlwaysStoppedAnimation<double>(0),
+                        builder: (context, _) => [
                             ///tab 1
                             SingleChildScrollView(
                               scrollDirection: Axis.vertical,
-                              physics: AlwaysScrollableScrollPhysics(),
+                              // The page scrolls as one: no inner scroll.
+                              physics: const NeverScrollableScrollPhysics(),
                               child: Column(
                                 children: [
                                   hideButton == false
@@ -516,43 +360,54 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                   MainAxisAlignment
                                                       .spaceBetween,
                                               children: [
-                                                Container(
-                                                  margin: EdgeInsets.only(
-                                                      left: width! * 0.06,
-                                                      top: height * 0.01,
-                                                      right: width! * 0.06),
-                                                  alignment:
-                                                      AlignmentDirectional
-                                                          .topStart,
-                                                  child: Text(
-                                                    getTranslated(
-                                                            context,
-                                                            AppString
-                                                                .information_appointment_status)
-                                                        .toString(),
-                                                    style: TextStyle(
-                                                        fontSize: 18,
-                                                        color: AyurezeTheme.textPrimary),
+                                                Flexible(
+                                                  child: Container(
+                                                    margin: EdgeInsets.only(
+                                                        left: width! * 0.06,
+                                                        top: height * 0.01,
+                                                        right: 8),
+                                                    alignment:
+                                                        AlignmentDirectional
+                                                            .topStart,
+                                                    child: Text(
+                                                      getTranslated(
+                                                              context,
+                                                              AppString
+                                                                  .information_appointment_status)
+                                                          .toString(),
+                                                      style: TextStyle(
+                                                          fontSize: 18,
+                                                          color: AyurezeTheme
+                                                              .textPrimary),
+                                                    ),
                                                   ),
                                                 ),
                                                 appointmentStatus == 'approve'
-                                                    ? Container(
-                                                        margin: EdgeInsets.only(
-                                                            right:
-                                                                width! * 0.06,
-                                                            top: 5,
-                                                            left:
-                                                                width! * 0.06),
-                                                        child: OslerButton(
-                                                          text: getTranslated(context, AppString.information_complete_status).toString(),
-                                                          onPressed: () {
-                                                            setState(() {
-                                                              statusChangeRequest("complete");
-                                                            });
-                                                          },
+                                                    ? Flexible(
+                                                        child: Padding(
+                                                          padding:
+                                                              EdgeInsets.only(
+                                                                  right:
+                                                                      width! *
+                                                                          0.06,
+                                                                  top: 5,
+                                                                  left: 8),
+                                                          child: ClayButton(
+                                                            label: getTranslated(
+                                                                    context,
+                                                                    AppString
+                                                                        .information_complete_status)
+                                                                .toString(),
+                                                            icon: Icons
+                                                                .check_rounded,
+                                                            small: true,
+                                                            onPressed: () =>
+                                                                statusChangeRequest(
+                                                                    "complete"),
+                                                          ),
                                                         ),
                                                       )
-                                                    : Container(),
+                                                    : const SizedBox.shrink(),
                                               ],
                                             ),
                                             Container(
@@ -562,11 +417,13 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                   right: width! * 0.06),
                                               alignment:
                                                   AlignmentDirectional.topStart,
-                                              child: Text(
-                                                '$appointmentStatus',
-                                                style: TextStyle(
-                                                    fontSize: 15,
-                                                    color: AyurezeTheme.textSecondary),
+                                              // The status as a badge, not
+                                              // the server's raw word.
+                                              child: OslerStatusBadge(
+                                                status: OslerStatusBadge
+                                                    .fromString(
+                                                        appointmentStatus ??
+                                                            ''),
                                               ),
                                             ),
                                           ],
@@ -575,32 +432,48 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                           builder: (context, myState) {
                                           return Visibility(
                                             visible: hideButton,
-                                            child: Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.spaceAround,
-                                              children: [
-                                                Container(
-                                                  child: OslerButton(
-                                                    text: getTranslated(context, AppString.information_approve_status).toString(),
-                                                    onPressed: () {
-                                                      myState(() {
-                                                        statusChangeRequest("approve");
-                                                      });
-                                                    },
+                                            child: Padding(
+                                              padding: EdgeInsets.fromLTRB(
+                                                  width! * 0.06,
+                                                  12,
+                                                  width! * 0.06,
+                                                  4),
+                                              child: Row(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Expanded(
+                                                    child: ClayButton(
+                                                      label: getTranslated(
+                                                              context,
+                                                              AppString
+                                                                  .information_approve_status)
+                                                          .toString(),
+                                                      icon: Icons.check_rounded,
+                                                      expand: true,
+                                                      onPressed: () =>
+                                                          statusChangeRequest(
+                                                              "approve"),
+                                                    ),
                                                   ),
-                                                ),
-                                                Container(
-                                                  child: OslerButton(
-                                                    text: getTranslated(context, AppString.information_cancel_status).toString(),
-                                                    customColor: AyurezeTheme.remoteRed50,
-                                                    onPressed: () {
-                                                      setState(() {
-                                                        statusChangeRequest("cancel");
-                                                      });
-                                                    },
+                                                  const SizedBox(width: 12),
+                                                  Expanded(
+                                                    child: ClayButton(
+                                                      label: getTranslated(
+                                                              context,
+                                                              AppString
+                                                                  .information_cancel_status)
+                                                          .toString(),
+                                                      icon: Icons.close_rounded,
+                                                      tone: ClayTone.danger,
+                                                      expand: true,
+                                                      onPressed: () =>
+                                                          statusChangeRequest(
+                                                              "cancel"),
+                                                    ),
                                                   ),
-                                                ),
-                                              ],
+                                                ],
+                                              ),
                                             ),
                                           );
                                         }),
@@ -617,7 +490,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                   .information_patient_name)
                                           .toString(),
                                       style: TextStyle(
-                                          fontSize: 18, color: AyurezeTheme.textPrimary),
+                                          fontSize: 18,
+                                          color: AyurezeTheme.textPrimary),
                                     ),
                                   ),
                                   Container(
@@ -644,7 +518,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                               AppString.information_patient_age)
                                           .toString(),
                                       style: TextStyle(
-                                          fontSize: 18, color: AyurezeTheme.textPrimary),
+                                          fontSize: 18,
+                                          color: AyurezeTheme.textPrimary),
                                     ),
                                   ),
                                   Container(
@@ -673,7 +548,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                   .information_patient_phone_number)
                                           .toString(),
                                       style: TextStyle(
-                                          fontSize: 18, color: AyurezeTheme.textPrimary),
+                                          fontSize: 18,
+                                          color: AyurezeTheme.textPrimary),
                                     ),
                                   ),
                                   Container(
@@ -702,7 +578,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                   .information_patient_time)
                                           .toString(),
                                       style: TextStyle(
-                                          fontSize: 18, color: AyurezeTheme.textPrimary),
+                                          fontSize: 18,
+                                          color: AyurezeTheme.textPrimary),
                                     ),
                                   ),
                                   Container(
@@ -731,7 +608,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                   .information_patient_address)
                                           .toString(),
                                       style: TextStyle(
-                                          fontSize: 18, color: AyurezeTheme.textPrimary),
+                                          fontSize: 18,
+                                          color: AyurezeTheme.textPrimary),
                                     ),
                                   ),
                                   Container(
@@ -764,7 +642,9 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                     AppString.patientInsured)
                                                 .toString(),
                                             style: TextStyle(
-                                                fontSize: 18, color: AyurezeTheme.textPrimary),
+                                                fontSize: 18,
+                                                color:
+                                                    AyurezeTheme.textPrimary),
                                           ),
                                         )
                                       : SizedBox(),
@@ -780,7 +660,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                             "${isInsured == 1 ? isInsured : getTranslated(context, AppString.patientIsNotInsured).toString()}",
                                             style: TextStyle(
                                                 fontSize: 15,
-                                                color: AyurezeTheme.textSecondary),
+                                                color:
+                                                    AyurezeTheme.textSecondary),
                                             overflow: TextOverflow.ellipsis,
                                             maxLines: 2,
                                           ),
@@ -801,7 +682,9 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                     AppString.policy_provider)
                                                 .toString(),
                                             style: TextStyle(
-                                                fontSize: 18, color: AyurezeTheme.textPrimary),
+                                                fontSize: 18,
+                                                color:
+                                                    AyurezeTheme.textPrimary),
                                           ),
                                         )
                                       : SizedBox(),
@@ -817,7 +700,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                             '$policyInsurerName',
                                             style: TextStyle(
                                                 fontSize: 15,
-                                                color: AyurezeTheme.textSecondary),
+                                                color:
+                                                    AyurezeTheme.textSecondary),
                                             overflow: TextOverflow.ellipsis,
                                             maxLines: 2,
                                           ),
@@ -838,7 +722,9 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                     AppString.policy_number)
                                                 .toString(),
                                             style: TextStyle(
-                                                fontSize: 18, color: AyurezeTheme.textPrimary),
+                                                fontSize: 18,
+                                                color:
+                                                    AyurezeTheme.textPrimary),
                                           ),
                                         )
                                       : SizedBox(),
@@ -855,7 +741,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                             '$policyNumber',
                                             style: TextStyle(
                                                 fontSize: 15,
-                                                color: AyurezeTheme.textSecondary),
+                                                color:
+                                                    AyurezeTheme.textSecondary),
                                             overflow: TextOverflow.ellipsis,
                                             maxLines: 2,
                                           ),
@@ -868,18 +755,43 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                             ///tab 2
                             SingleChildScrollView(
                               scrollDirection: Axis.vertical,
-                              physics: AlwaysScrollableScrollPhysics(),
+                              // The page scrolls as one: no inner scroll.
+                              physics: const NeverScrollableScrollPhysics(),
                               child: Column(
                                 children: [
                                   // NEW: Astra Fill Widget - Shows health intake from patient's app
-                                  if (userId != null)
+                                  // Only data resolved by phone (see
+                                  // _loadAstraFillData); never loaded by
+                                  // the Laravel user id.
+                                  if (_astraFillFailed)
+                                    _astraFillErrorCard()
+                                  else if (userId != null &&
+                                      _astraFillData != null &&
+                                      _astraFillData!.isNotEmpty)
                                     AstraFillDisplayWidget(
+                                      key: ValueKey(_astraFillData.hashCode),
                                       patientId: userId.toString(),
                                       preloadedData: _astraFillData,
                                     ),
-                                  
+                                  PreVisitSummaryCard(
+                                    key: ValueKey(_astraFillData.hashCode ^
+                                        (illness ?? '').hashCode),
+                                    notes: previsitNotes(
+                                      age: age,
+                                      visitFor: appointment,
+                                      illness: illness,
+                                      drugEffect: drugEffect,
+                                      note: note,
+                                      intake: _astraFillData,
+                                    ),
+                                  ),
+
+                                  PatientReadingsCard(
+                                    key: ValueKey('readings-$phoneNo'),
+                                    phone: phoneNo,
+                                  ),
                                   SizedBox(height: 8),
-                                  
+
                                   // Original illness information section
                                   Center(
                                     child: Container(
@@ -895,7 +807,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                     .information_patient_illness_information)
                                             .toString(),
                                         style: TextStyle(
-                                            fontSize: 18, color: AyurezeTheme.textPrimary),
+                                            fontSize: 18,
+                                            color: AyurezeTheme.textPrimary),
                                       ),
                                     ),
                                   ),
@@ -926,7 +839,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                     .information_side_effect_drug)
                                             .toString(),
                                         style: TextStyle(
-                                            fontSize: 18, color: AyurezeTheme.textPrimary),
+                                            fontSize: 18,
+                                            color: AyurezeTheme.textPrimary),
                                       ),
                                     ),
                                   ),
@@ -957,7 +871,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                 AppString.information_note)
                                             .toString(),
                                         style: TextStyle(
-                                            fontSize: 18, color: AyurezeTheme.textPrimary),
+                                            fontSize: 18,
+                                            color: AyurezeTheme.textPrimary),
                                       ),
                                     ),
                                   ),
@@ -994,7 +909,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                   .toString(),
                                               style: TextStyle(
                                                   fontSize: 18,
-                                                  color: AyurezeTheme.textPrimary),
+                                                  color:
+                                                      AyurezeTheme.textPrimary),
                                             ),
                                           ),
                                         ),
@@ -1043,7 +959,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                             ///tab 3
                             SingleChildScrollView(
                               scrollDirection: Axis.vertical,
-                              physics: AlwaysScrollableScrollPhysics(),
+                              // The page scrolls as one: no inner scroll.
+                              physics: const NeverScrollableScrollPhysics(),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -1053,41 +970,48 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                       horizontal: width! * 0.06,
                                       vertical: 12,
                                     ),
-                                    child: ElevatedButton.icon(
-                                      icon: Icon(Icons.auto_awesome, color: colorWhite),
-                                      label: Text(
-                                        "Smart Prescribe (Astra AI)",
-                                        style: TextStyle(
-                                          color: colorWhite,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: AyurezeTheme.forestDeep,
-                                        padding: EdgeInsets.symmetric(vertical: 14),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(12),
-                                        ),
-                                      ),
-                                      onPressed: () {
-                                        Navigator.push(
+                                    child: ClayButton(
+                                      label: tr(
+                                          context,
+                                          AppString.info_smart_prescribe,
+                                          'Smart Prescribe'),
+                                      leading:
+                                          const ClayIcon('capsule', size: 24),
+                                      expand: true,
+                                      onPressed: () async {
+                                        final sent = await Navigator.push(
                                           context,
                                           MaterialPageRoute(
-                                            builder: (context) => PrescriptionScreen(
-                                              patientId: userId.toString(),
+                                            builder: (context) =>
+                                                PrescriptionScreen(
+                                              // The Firebase uid when known (the
+                                              // patient app reads by it), else
+                                              // the AyurEze user id.
+                                              patientId: _astraPatientId,
                                               patientName: name ?? "Patient",
                                               patientPhone: phoneNo,
-                                              doctorId: SharedPreferenceHelper.getString(Preferences.doctorId),
-                                              prescriptionId: id?.toString(),
+                                              doctorId: SharedPreferenceHelper
+                                                  .doctorIdOrNull(),
+                                              appointmentId: id?.toString(),
                                               astraFillData: _astraFillData,
                                             ),
                                           ),
                                         );
+                                        // Offer a care plan from what was sent.
+                                        if (context.mounted) {
+                                          await offerCarePlanAfterPrescription(
+                                              context,
+                                              result: sent,
+                                              patient: _copilotPatient,
+                                              patientName: name ?? 'Patient',
+                                              appointmentId: id?.toString());
+                                        }
                                       },
                                     ),
                                   ),
                                   Padding(
-                                    padding: EdgeInsets.symmetric(horizontal: width! * 0.06),
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal: width! * 0.06),
                                     child: Text(
                                       "Manual PDF generation removed. Use Smart Prescribe for AI-assisted prescription workflow.",
                                       style: TextStyle(
@@ -1100,8 +1024,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                 ],
                               ),
                             ),
-                          ],
-                        ),
+                        ][_tabController?.index ?? 0],
                       ),
                     ],
                   ),
@@ -1114,6 +1037,208 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
     );
   }
 
+  void _showCallSheet() {
+    showModalBottomSheet(
+      context: context,
+      builder: (BuildContext bc) {
+        return SafeArea(
+          child: Wrap(
+            children: <Widget>[
+              ListTile(
+                leading: const ClayIcon('call', size: 28),
+                title: Text(getTranslated(context, "call_text").toString()),
+                onTap: () {
+                  Navigator.of(bc).pop();
+                  if (SharedPreferenceHelper.getBoolean(
+                          Preferences.is_logged_in) ==
+                      true) {
+                    launchUrl(Uri.parse("tel:$phoneNo"));
+                  }
+                },
+              ),
+              if (appointmentType == 'video')
+                ListTile(
+                  leading: const Icon(Icons.videocam_rounded, color: Clay.deep),
+                  title: Text(getTranslated(context, "video_call").toString()),
+                  onTap: () {
+                    Navigator.of(bc).pop();
+                    if (SharedPreferenceHelper.getBoolean(
+                            Preferences.is_logged_in) ==
+                        true) {
+                      _addVideoOverlay(context);
+                    }
+                  },
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _openChat() {
+    Navigator.push(
+        context,
+        MaterialPageRoute(
+            builder: (context) => ChatPage(
+                  peerId: body['peerId'].toString(),
+                  peerAvatar: body['peerAvatar'].toString(),
+                  peerNickname: body['nickName'].toString(),
+                  token: body['token'].toString(),
+                  isNavigate: 'chatHome',
+                )));
+  }
+
+  Widget _infoTile(String label, String value) {
+    return GlassCard(
+      radius: 20,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(label.toUpperCase(),
+                maxLines: 1, style: Clay.label(color: Clay.muted, size: 11))),
+        const SizedBox(height: 4),
+        if (!value.trim().contains(' '))
+          FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(value,
+                  maxLines: 1, style: Clay.text(14.5, weight: FontWeight.w700)))
+        else
+          Text(value,
+              textAlign: TextAlign.center,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: Clay.text(14.5, weight: FontWeight.w700)),
+      ]),
+    );
+  }
+
+  String _cap(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+
+  /// "₹500": the saved currency symbol (₹ when none was saved, rather than
+  /// the "N_A" placeholder), without a trailing ".0".
+  String _amountText() {
+    final saved = SharedPreferenceHelper.getString(Preferences.currency_symbol);
+    final symbol = (saved.isEmpty || saved == 'N_A') ? '₹' : saved;
+    final a = amount;
+    if (a == null) return '-';
+    return symbol +
+        (a == a.roundToDouble() ? a.toInt().toString() : a.toStringAsFixed(2));
+  }
+
+  /// Photo (or initials), name, booking id, Call / Message, and the
+  /// amount, date and visit type.
+  Widget _header(BuildContext context) {
+    final status = (appointmentStatus ?? '').trim();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      child: Column(children: [
+        GlassCard(
+          padding: const EdgeInsets.all(16),
+          child: Column(children: [
+            Row(children: [
+              PersonAvatar(name: name, imageUrl: fullImage, size: 76),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (status.isNotEmpty)
+                        Text(status.toUpperCase(),
+                            style: Clay.label(
+                                color: isCancelledStatus(status)
+                                    ? Clay.red
+                                    : Clay.accent)),
+                      Text('${name ?? ''}',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: Clay.heading(26)),
+                      const SizedBox(height: 2),
+                      Text(
+                        getTranslated(context, AppString.information_booking_id)
+                                .toString() +
+                            '$appointmentId',
+                        style: Clay.text(13.5, color: Clay.muted),
+                      ),
+                    ]),
+              ),
+            ]),
+            const SizedBox(height: 14),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(
+                child: ClayButton(
+                  label: tr(context, AppString.info_call, 'Call'),
+                  tone: ClayTone.white,
+                  leading: const ClayIcon('call', size: 20),
+                  expand: true,
+                  onPressed: _showCallSheet,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ClayButton(
+                  label: tr(context, AppString.info_message, 'Message'),
+                  tone: ClayTone.white,
+                  icon: Icons.chat_bubble_outline_rounded,
+                  expand: true,
+                  onPressed: _openChat,
+                ),
+              ),
+            ]),
+            // Finds the patient's chat record for Message.
+            StreamBuilder<QuerySnapshot>(
+              stream: homeProvider.getStreamFireStoreSpecificUser(
+                  FirestoreConstants.pathUserCollection, 1, userId.toString()),
+              builder: (BuildContext context,
+                  AsyncSnapshot<QuerySnapshot> snapshot) {
+                if (snapshot.hasData && (snapshot.data?.docs.length ?? 0) > 0) {
+                  UserChat userChat =
+                      UserChat.fromDocument(snapshot.data!.docs[0]);
+                  body = {
+                    "peerId": userChat.id,
+                    "nickName": userChat.nickname,
+                    "peerAvatar": userChat.photoUrl,
+                    "token": userChat.token
+                  };
+                }
+                return const SizedBox.shrink();
+              },
+            ),
+          ]),
+        ),
+        const SizedBox(height: 12),
+        IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Expanded(
+              child: _infoTile(
+                  getTranslated(context, AppString.information_amount)
+                      .toString(),
+                  _amountText()),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+                child: _infoTile(
+                    getTranslated(context, AppString.information_date)
+                        .toString(),
+                    date)),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _infoTile(
+                getTranslated(context, AppString.information_appointment)
+                    .toString(),
+                [
+                  _cap(appointmentType ?? '-'),
+                  if ((appointment ?? '').isNotEmpty) _cap(appointment!)
+                ].join(' · '),
+              ),
+            ),
+          ]),
+        ),
+      ]),
+    );
+  }
+
   Future<BaseModel<DoctorStatusChange>> statusChangeRequest(
       String status) async {
     Map<String, dynamic> body = {"id": id, "status": status};
@@ -1123,6 +1248,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
     try {
       response = await RestClient(await RetroApi().dioData(context))
           .doctorStatusChangeRequest(body);
+      if (!mounted) return BaseModel()..data = response;
       setState(() {
         if (status == 'approve') {
           appointmentStatus = 'approve';
@@ -1133,12 +1259,12 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
         }
 
         hideButton = false;
-        setState(() {});
-
-        OslerToast.success(context, response.msg!);
       });
-    } catch (error, stacktrace) {
-      // print("Exception occur: $error stackTrace: $stacktrace");
+      final msg = response.msg;
+      if (msg != null && msg.isNotEmpty) {
+        OslerToast.success(context, msg);
+      }
+    } catch (error) {
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;
@@ -1157,8 +1283,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
           medicineReq.add(response.data![i].name.toString());
         }
       });
-    } catch (error, stacktrace) {
-      // print("Exception occur: $error stackTrace: $stacktrace");
+    } catch (error) {
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;
@@ -1170,43 +1295,90 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
     try {
       response = await RestClient(await RetroApi().dioData(context))
           .appointmentDetails(id);
+      if (!mounted) return BaseModel()..data = response;
+      final data = response.data;
+      if (data == null) {
+        return BaseModel()..data = response;
+      }
+      // Parse outside setState so a bad value can't throw mid-update.
+      final double? parsedAmount = double.tryParse('${data.amount ?? ''}');
+      final DateTime? parsedDate = DateTime.tryParse(data.date ?? '');
+      final String formattedDate =
+          parsedDate != null ? DateUtil().formattedDate(parsedDate) : '';
       setState(() {
-        name = response.data!.patientName;
-        age = response.data!.age;
-        amount = double.parse(response.data!.amount!);
-        date = DateUtil().formattedDate(DateTime.parse(response.data!.date!));
-        phoneNo = response.data!.phoneNo;
-        patientAddress = response.data!.patientAddress;
-        illness = response.data!.illnessInformation;
-        note = response.data!.note;
-        appointmentId = response.data!.appointmentId;
-        drugEffect = response.data!.drugEffect;
-        time = response.data!.time;
-        fullImage = response.data!.user!.fullImage;
-        appointment = response.data!.appointmentFor;
-        appointmentType = response.data!.appointmentType;
-        appointmentStatus = response.data!.appointmentStatus;
-        userId = response.data!.userId;
-        pdf = response.data!.pdf;
-        reportImages.addAll(response.data!.reportImage!);
-        isInsured = response.data!.isInsured!;
-        policyInsurerName = response.data!.policyInsurerName ?? "";
-        policyNumber = response.data!.policyNumber ?? "";
+        name = data.patientName;
+        age = data.age;
+        amount = parsedAmount;
+        date = formattedDate;
+        phoneNo = data.phoneNo;
+        patientAddress = data.patientAddress;
+        illness = data.illnessInformation;
+        note = data.note;
+        appointmentId = data.appointmentId;
+        drugEffect = data.drugEffect;
+        time = data.time;
+        fullImage = data.user?.fullImage;
+        appointment = data.appointmentFor;
+        appointmentType = data.appointmentType;
+        appointmentStatus = data.appointmentStatus;
+        userId = data.userId;
+        _userFirebaseUid = data.user?.firebaseUid;
+        pdf = data.pdf;
+        reportImages
+          ..clear()
+          ..addAll(data.reportImage ?? const []);
+        isInsured = data.isInsured ?? 0;
+        policyInsurerName = data.policyInsurerName ?? "";
+        policyNumber = data.policyNumber ?? "";
         appointmentStatus == 'Approve' ? hideButton = false : hideButton = true;
         appointmentStatus == 'pending' ? hideButton = true : hideButton = false;
-        
-        // After loading appointment details, refresh Astra Fill data with resolved IDs
-        _loadAstraFillData(patientId: userId.toString(), searchPhone: phoneNo);
       });
-    } catch (error, stacktrace) {
-      // print("Exception occur: $error stackTrace: $stacktrace");
+      // Now that the patient's phone is known, load their Astra intake.
+      _loadAstraFillData();
+    } catch (error) {
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;
   }
 
-  _addVideoOverlay(BuildContext context) {
+  /// The patient for the co-pilot: the visit's phone, else the user id.
+  String? get _copilotPatient =>
+      copilotPatientRef(phone: phoneNo, userId: userId);
+
+  void _openCarePlan() {
+    final patient = _copilotPatient;
+    if (patient == null) return;
     Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => CarePlanScreen(
+          patient: patient,
+          patientName: name ?? "Patient",
+          appointmentId: id?.toString(),
+        ),
+      ),
+    );
+  }
+
+  void _openDictation() {
+    final patient = _copilotPatient;
+    if (patient == null) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => DictateNotesScreen(
+          patient: patient,
+          patientId: _astraPatientId,
+          patientName: name ?? "Patient",
+          patientPhone: phoneNo,
+          appointmentId: id?.toString(),
+        ),
+      ),
+    );
+  }
+
+  _addVideoOverlay(BuildContext context) async {
+    await Navigator.push(
         context,
         MaterialPageRoute(
             builder: (context) => VideoCall(
@@ -1214,6 +1386,15 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                   callEnd: false,
                   flag: "OutGoing",
                 )));
+    // The call ended: offer to dictate the visit notes while they're fresh.
+    if (!mounted || _copilotPatient == null) return;
+    ScaffoldMessenger.of(this.context).showSnackBar(SnackBar(
+      content: Text(ScreenStrings.of(this.context)(ScreenStrings.callEnded)),
+      duration: const Duration(seconds: 12),
+      action: SnackBarAction(
+          label: ScreenStrings.of(this.context)(ScreenStrings.dictateNotes),
+          onPressed: _openDictation),
+    ));
     // OverlayService().addVideosOverlay(
     //   context,
     //   VideoCall(
@@ -1265,21 +1446,21 @@ class _DataTableWidgetState extends State<DataTableWidget> {
                         .toString())), //Extracting from Map element the value
                     DataCell(Text(element["day"])),
                     DataCell(element["morning"]
-                        ? Icon(Icons.check, size: 20)
-                        : Icon(Icons.clear, size: 20)),
+                        ? Icon(Icons.check_rounded, size: 20)
+                        : Icon(Icons.clear_rounded, size: 20)),
                     DataCell(element["afternoon"]
-                        ? Icon(Icons.check, size: 20)
-                        : Icon(Icons.clear, size: 20)),
+                        ? Icon(Icons.check_rounded, size: 20)
+                        : Icon(Icons.clear_rounded, size: 20)),
                     DataCell(element["night"]
-                        ? Icon(Icons.check, size: 20)
-                        : Icon(Icons.clear, size: 20)),
+                        ? Icon(Icons.check_rounded, size: 20)
+                        : Icon(Icons.clear_rounded, size: 20)),
                     DataCell(GestureDetector(
                         onTap: () {
                           setState(() {
                             listOfMedicine.remove(element);
                           });
                         },
-                        child: Icon(Icons.delete, size: 20))),
+                        child: Icon(Icons.delete_rounded, size: 20))),
                   ],
                 )),
           )

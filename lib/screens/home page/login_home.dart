@@ -1,16 +1,17 @@
 import 'dart:async';
 
-import 'package:cached_network_image/cached_network_image.dart';
 // import 'package:onesignal_flutter/onesignal_flutter.dart';
+import 'package:doctro/helpers/appointment_time.dart';
 import 'package:doctro/chat/constants/firestore_constants.dart';
 import 'package:doctro/chat/pages/chat_page.dart';
 import 'package:doctro/chat/providers/auth_provider.dart' as provider;
 import 'package:doctro/chat/providers/home_provider.dart';
 import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/app_string.dart';
-import 'package:doctro/constant/color_constant.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/constant/preferences.dart';
+import 'package:doctro/constant/copilot_strings.dart';
+import 'package:doctro/constant/screen_strings.dart';
 import 'package:doctro/localization/localization_constant.dart';
 import 'package:doctro/model/today_appointment.dart';
 import 'package:doctro/model/payment.dart';
@@ -22,23 +23,25 @@ import 'package:doctro/retrofit/network_api.dart';
 import 'package:doctro/retrofit/server_error.dart';
 import 'package:doctro/screens/auth/SignIn.dart';
 import 'package:doctro/screens/home%20page/patient_information.dart';
-import 'package:doctro/screens/subscription/Subscription.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:doctro/screens/astra/astra_ai_chat_screen.dart';
-import 'package:doctro/screens/auth/professional_registration_screen.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/modern_drawer.dart';
 import 'package:doctro/widgets/osler_button.dart';
-import 'package:doctro/widgets/osler_card.dart';
-import 'package:doctro/widgets/osler_status_badge.dart';
-import 'package:doctro/widgets/osler_alert.dart';
 import 'package:doctro/widgets/osler_toast.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:doctro/widgets/followup_queue.dart';
+import 'package:doctro/widgets/clay_ui.dart';
+import 'package:doctro/widgets/doctor_home.dart';
+import 'package:doctro/helpers/appointment_filters.dart';
+import 'package:doctro/helpers/doctor_identity.dart';
+import 'package:doctro/model/appointment_history.dart'
+    show AppointmentHistory, PastAppointment;
+import 'package:doctro/services/copilot_service.dart';
+import 'package:doctro/screens/videoCall/video_Call.dart';
 
 import '../../model/setting.dart';
 
@@ -53,7 +56,8 @@ class LoginHomeScreen extends StatefulWidget {
   _LoginHomeScreenState createState() => _LoginHomeScreenState();
 }
 
-class _LoginHomeScreenState extends State<LoginHomeScreen> with SingleTickerProviderStateMixin {
+class _LoginHomeScreenState extends State<LoginHomeScreen>
+    with SingleTickerProviderStateMixin {
   late AnimationController _pulseController;
   late Animation<double> _pulseAnimation;
   var appointment;
@@ -87,7 +91,6 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> with SingleTickerProv
   List<Tomorrow> _tomorrowSearchResult = [];
   List<Upcoming> _upcomingSearchResult = [];
 
-
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -96,12 +99,12 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> with SingleTickerProv
   @override
   void initState() {
     super.initState();
-    
+
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1500),
     )..repeat(reverse: true);
-    
+
     _pulseAnimation = Tween<double>(begin: 1.0, end: 1.15).animate(
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
@@ -112,34 +115,42 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> with SingleTickerProv
   void _initializeData() {
     _initializeAuthAndMessage();
   }
-  
+
   void _initializeAuthAndMessage() {
     Future.delayed(Duration.zero, () async {
-      final isLoggedIn = SharedPreferenceHelper.getBoolean(Preferences.is_logged_in);
-      
+      final isLoggedIn =
+          SharedPreferenceHelper.getBoolean(Preferences.is_logged_in);
+
       if (isLoggedIn) {
         settingRequest();
         todayAppointment = todayAppointmentsFunction();
+        // Repairs installs that saved the user id as the doctor id.
+        refreshDoctorIdFromProfile(() async =>
+            RestClient(await RetroApi().dioData(context)).doctorProfile());
       }
-      
+
       dName = SharedPreferenceHelper.getString(Preferences.name);
       dFullImage = SharedPreferenceHelper.getString(Preferences.image);
       isFilled = SharedPreferenceHelper.getInt(Preferences.is_filled);
-      subscription = SharedPreferenceHelper.getInt(Preferences.subscription_status);
+      subscription =
+          SharedPreferenceHelper.getInt(Preferences.subscription_status);
       phone = SharedPreferenceHelper.getString(Preferences.phone_no);
     });
-    
+
     Future.delayed(const Duration(seconds: 5), () {
       final currentUser = FirebaseAuth.instance.currentUser;
       if (currentUser != null && currentUser.uid.isNotEmpty) {
-        homeProvider.updateDataFirestore(FirestoreConstants.pathUserCollection,
-            currentUser.uid, {
-          'pushToken': SharedPreferenceHelper.getString(Preferences.messageToken)
+        homeProvider.updateDataFirestore(
+            FirestoreConstants.pathUserCollection, currentUser.uid, {
+          'pushToken':
+              SharedPreferenceHelper.getString(Preferences.messageToken)
         });
       }
     });
 
-    FirebaseMessaging.instance.getInitialMessage().then((RemoteMessage? message) {
+    FirebaseMessaging.instance
+        .getInitialMessage()
+        .then((RemoteMessage? message) {
       if (!mounted) return;
       if (message != null) {
         Map<String, dynamic> dataValue = message.data;
@@ -159,7 +170,8 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> with SingleTickerProv
                       isNavigate: '',
                     )));
           } else {
-            Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => SignIn()));
+            Navigator.pushReplacement(
+                context, MaterialPageRoute(builder: (context) => SignIn()));
           }
         }
       }
@@ -187,7 +199,8 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> with SingleTickerProv
     if (currentBackPressTime == null ||
         now.difference(currentBackPressTime!) > Duration(seconds: 2)) {
       currentBackPressTime = now;
-      OslerToast.info(context, getTranslated(context, AppString.tap_again_to_exit_app).toString());
+      OslerToast.info(context,
+          getTranslated(context, AppString.tap_again_to_exit_app).toString());
     } else {
       Navigator.of(context).pop();
     }
@@ -201,83 +214,174 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> with SingleTickerProv
   int reviewCount = 0;
   int patientCount = 0;
 
-  bool todayView = false;
-  bool tomorrowView = false;
-  bool upcomingView = false;
+  Future<void> _refreshHome() async {
+    setState(() => _noticedRefresh++);
+    await todayAppointmentsFunction();
+  }
+
+  // Today | Patients
+  int _tab = 0;
+  bool _loading = true;
+
+  // Visits the history marks cancelled (the today/upcoming list still has
+  // them) and past visits, for the Patients tab.
+  Set<int> _cancelledIds = {};
+  List<HomeVisit> _pastVisits = [];
+
+  // Bumped on pull-to-refresh so "Swastu noticed" loads again.
+  int _noticedRefresh = 0;
 
   // Set MediaQuery Size //
   late double width;
   late double height;
+
+  HomeVisit _visit(dynamic a) => HomeVisit(
+        id: a.id,
+        userId: a.userId,
+        name: (a.patientName ?? '').toString().trim().isEmpty
+            ? 'Patient'
+            : a.patientName,
+        photo: a.user?.fullImage,
+        date: a.date,
+        time: a.time,
+        status: a.appointmentStatus,
+        type: a.appointmentType,
+        age: a.age,
+      );
+
+  void _openVisit(int? id) {
+    if (id == null) return;
+    Navigator.push(context,
+        MaterialPageRoute(builder: (context) => patientDetailsScreen(id: id)));
+  }
+
+  void _contact(FollowupPatient p) {
+    showModalBottomSheet(
+      context: context,
+      builder: (sheet) => SafeArea(
+        child: Wrap(children: [
+          ListTile(
+            leading: const ClayIcon('call', size: 28),
+            title: Text(CopilotStrings.fill(
+                ScreenStrings.of(context)(ScreenStrings.callName),
+                {'name': p.name})),
+            onTap: () {
+              Navigator.pop(sheet);
+              launchUrl(Uri.parse("tel:${p.phone}"));
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.sms_rounded),
+            title: Text(CopilotStrings.fill(
+                ScreenStrings.of(context)(ScreenStrings.messageName),
+                {'name': p.name})),
+            onTap: () {
+              Navigator.pop(sheet);
+              launchUrl(Uri.parse("sms:${p.phone}"));
+            },
+          ),
+        ]),
+      ),
+    );
+  }
+
+  void _openFollowups() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => Scaffold(
+          backgroundColor: Clay.base,
+          appBar: AppBar(
+            backgroundColor: Clay.base,
+            title: Text(
+                tr(context, AppString.home_swastu_noticed, 'Swastu noticed')),
+          ),
+          body: ClayBackground(
+            child: ListView(padding: const EdgeInsets.all(16), children: [
+              FollowupQueueCard(
+                onOpen: (p) => _openVisit(p.appointmentId),
+                onContact: _contact,
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     width = MediaQuery.of(context).size.width;
     height = MediaQuery.of(context).size.height;
 
+    final now = DateTime.now();
+    final today = todayAppointments.map(_visit).toList();
+    final comingUp = [
+      ...tomorrowAppointments.map(_visit),
+      ...upcomingAppointments.map(_visit),
+    ];
+    final patients =
+        patientsFromVisits([...today, ...comingUp, ..._pastVisits], now);
+    final symbol =
+        SharedPreferenceHelper.getString(Preferences.currency_symbol);
+    final currency = (symbol.isEmpty || symbol == 'N_A') ? '₹' : symbol;
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: _handlePopInvoked,
       child: Scaffold(
         key: _scaffoldKey,
-        backgroundColor: AyurezeTheme.canvas,
+        backgroundColor: Clay.base,
         drawer: const ModernDrawer(),
-        appBar: AppBar(
-          backgroundColor: AyurezeTheme.canvas,
-          elevation: 0,
-          leading: IconButton(
-            icon: SvgPicture.asset("assets/icons/dMenuBar.svg", height: 18, color: AyurezeTheme.iconPrimary),
-            onPressed: () => _scaffoldKey.currentState!.openDrawer(),
+        body: DoctorHomeView(
+          tab: _tab,
+          onTab: (i) => setState(() => _tab = i),
+          doctorName: dName,
+          doctorPhoto: dFullImage,
+          now: now,
+          loading: _loading,
+          today: today,
+          comingUp: comingUp,
+          patients: patients,
+          earnings: "$currency${totalEarnings.toInt()}",
+          patientCount: patientCount,
+          reviewCount: reviewCount,
+          swastuNoticed: SwastuNoticedCard(
+            key: ValueKey('noticed-$_noticedRefresh'),
+            onOpen: (p) => _openVisit(p.appointmentId),
+            onSeeAll: (_) => _openFollowups(),
           ),
-          actions: [
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: GestureDetector(
-                onTap: () => Navigator.pushNamed(context, "profile"),
-                child: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    image: DecorationImage(
-                      image: (dFullImage != null && dFullImage!.isNotEmpty)
-                          ? NetworkImage(dFullImage!)
-                          : const AssetImage("assets/images/no_image.jpg")
-                              as ImageProvider,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                ),
-              ),
-            ),
+          onRefresh: _refreshHome,
+          onMenu: () => _scaffoldKey.currentState?.openDrawer(),
+          onProfile: () => Navigator.pushNamed(context, "profile"),
+          onOpenVisit: (v) => _openVisit(v.id),
+          onJoinCall: (v) => Navigator.push(
+            context,
+            MaterialPageRoute(
+                builder: (context) =>
+                    VideoCall(id: v.userId, callEnd: false, flag: "OutGoing")),
+          ),
+          onOpenPatient: (p) => _openVisit(p.appointmentId),
+          onSeeAllVisits: () =>
+              Navigator.pushNamed(context, 'AppointmentHistoryScreen'),
+          loadProgramme: (ref) => CopilotService().programme(ref),
+          quickActions: [
+            HomeQuickAction(
+                getTranslated(context, AppString.drawer_schedule_timing) ??
+                    'Schedule',
+                AppIcons.clock,
+                () => Navigator.pushNamed(context, 'Schedule Timings')),
+            HomeQuickAction(
+                getTranslated(
+                        context, AppString.profile_personal_information) ??
+                    'Profile',
+                AppIcons.profile,
+                () => Navigator.pushNamed(context, 'profile')),
+            HomeQuickAction(
+                getTranslated(context, AppString.drawer_setting) ?? 'Settings',
+                AppIcons.settings,
+                () => Navigator.pushNamed(context, 'Settings')),
           ],
-        ),
-        body: RefreshIndicator(
-          onRefresh: todayAppointmentsFunction,
-          color: AyurezeTheme.healingGreen100,
-          child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: AyurezeTheme.screenPadding,
-            child: FutureBuilder(
-              future: todayAppointment,
-              builder: (context, snapshot) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildWelcomeHeader(),
-                    const SizedBox(height: 25),
-                    _buildStatsGrid(),
-                    const SizedBox(height: 25),
-                    _buildQuickActions(),
-                    const SizedBox(height: 25),
-                    _buildSectionTitle(getTranslated(context, AppString.home_title).toString(), todayAppointments.length),
-                    const SizedBox(height: 15),
-                    _buildAppointmentList(snapshot.connectionState == ConnectionState.waiting),
-                    const SizedBox(height: 30),
-                  ],
-                );
-              },
-            ),
-          ),
         ),
         floatingActionButton: ScaleTransition(
           scale: _pulseAnimation,
@@ -285,403 +389,140 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> with SingleTickerProv
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => const AstraAIChatScreen()),
+                MaterialPageRoute(
+                    builder: (context) => const AstraAIChatScreen()),
               );
             },
-            label: const Text("Astra AI", style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            label: const Text("Astra AI",
+                style: TextStyle(
+                    fontWeight: FontWeight.bold, color: Colors.white)),
             icon: Icon(AppIcons.analytics, color: Colors.white),
-            backgroundColor: AyurezeTheme.healingGreen100,
+            backgroundColor: AyurezeTheme.clayGreen,
           ),
         ),
       ),
     );
   }
-
-  Widget _buildWelcomeHeader() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(22),
-      decoration: AyurezeTheme.heroDecoration(),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.14),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: const Text(
-                    "Daily overview",
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  "Hello, Dr. ${dName?.split(' ').first ?? 'Doctor'}",
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 24,
-                    height: 1.05,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  "You have ${todayAppointments.length} appointments scheduled for today.",
-                  style: TextStyle(color: Colors.white.withOpacity(0.78), fontSize: 14),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 16),
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: AyurezeTheme.healingGreen50,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Icon(AppIcons.medical, color: AyurezeTheme.healingGreen100, size: 30),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatsGrid() {
-    return GridView.count(
-      crossAxisCount: 2,
-      shrinkWrap: true,
-      physics: NeverScrollableScrollPhysics(),
-      crossAxisSpacing: 15,
-      mainAxisSpacing: 15,
-      childAspectRatio: 1.35,
-      children: [
-        _buildStatCard(getTranslated(context, AppString.dashboard_today_appointments).toString(), todayAppointments.length.toString(), AppIcons.calendar, AyurezeTheme.healingGreen100),
-        _buildStatCard(getTranslated(context, AppString.dashboard_total_revenue).toString(), "₹${totalEarnings.toInt()}", AppIcons.wallet, AyurezeTheme.healingGreen50),
-        _buildStatCard(getTranslated(context, AppString.dashboard_active_patients).toString(), patientCount.toString(), AppIcons.patient, AyurezeTheme.healingGreen50),
-        _buildStatCard(getTranslated(context, AppString.dashboard_feedbacks).toString(), reviewCount.toString(), AppIcons.star, AyurezeTheme.healingGreen100),
-      ],
-    );
-  }
-
-  Widget _buildStatCard(String title, String value, IconData icon, Color color) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-      decoration: AyurezeTheme.panelDecoration(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(color: color.withOpacity(0.18), borderRadius: BorderRadius.circular(12)),
-                child: Icon(icon, size: 18, color: color),
-              ),
-              Icon(Icons.arrow_forward_ios, size: 12, color: AyurezeTheme.textSecondary.withOpacity(0.5)),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Expanded(
-            child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(value, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AyurezeTheme. textPrimary)),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 11, color: AyurezeTheme.textSecondary),
-              ),
-            ],
-          ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildQuickActions() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(getTranslated(context, AppString.dashboard_quick_actions).toString(), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AyurezeTheme. textPrimary)),
-        SizedBox(height: 15),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            _buildActionButton(getTranslated(context, AppString.drawer_schedule_timing).toString(), AppIcons.clock, AyurezeTheme.actionButtonPrimary, () => Navigator.pushNamed(context, 'Schedule Timings')),
-            _buildActionButton(getTranslated(context, AppString.profile_personal_information).toString(), AppIcons.profile, AyurezeTheme.actionButtonSecondary, () => Navigator.pushNamed(context, 'profile')),
-            _buildActionButton(getTranslated(context, AppString.drawer_setting).toString(), AppIcons.settings, AyurezeTheme.actionButtonSecondary, () => Navigator.pushNamed(context, 'Settings')),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildActionButton(String label, IconData icon, Color color, VoidCallback onTap) {
-    return Expanded(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: GestureDetector(
-          onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
-            decoration: AyurezeTheme.panelDecoration(),
-            child: Column(
-              children: [
-                Container(
-                  width: 46,
-                  height: 46,
-                  decoration: BoxDecoration(
-                    color: color.withOpacity(0.16),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Icon(icon, color: color, size: 22),
-                ),
-                SizedBox(height: 10),
-                Text(
-                  label,
-                  style: TextStyle(fontSize: 11, color: AyurezeTheme. textPrimary, fontWeight: FontWeight.w700),
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSectionTitle(String title, int count) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(title, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AyurezeTheme.textPrimary)),
-        if (count > 0)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: AyurezeTheme.healingGreen10,
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: Text("$count Active", style: TextStyle(fontSize: 12, color: AyurezeTheme.healingGreen100, fontWeight: FontWeight.w700)),
-          ),
-      ],
-    );
-  }
-
-  Widget _buildAppointmentList(bool isLoading) {
-    if (isLoading) {
-      return Center(child: CircularProgressIndicator(color: AyurezeTheme.healingGreen50));
-    }
-    
-    List<Widget> sections = [];
-    
-    // Today Section
-    if (todayAppointments.isNotEmpty) {
-      sections.add(_buildSectionHeader(getTranslated(context, AppString.today_appointment_heading).toString(), todayAppointments.length));
-      sections.addAll(todayAppointments.take(5).map((app) => _buildAppointmentCard(app)));
-    }
-    
-    // Tomorrow Section
-    if (tomorrowAppointments.isNotEmpty) {
-      sections.add(SizedBox(height: 20));
-      sections.add(_buildSectionHeader(getTranslated(context, AppString.tomorrow_appointment).toString(), tomorrowAppointments.length));
-      sections.addAll(tomorrowAppointments.take(3).map((app) => _buildAppointmentCard(app)));
-    }
-    
-    // Upcoming Section
-    if (upcomingAppointments.isNotEmpty) {
-      sections.add(SizedBox(height: 20));
-      sections.add(_buildSectionHeader(getTranslated(context, AppString.up_coming_appointment).toString(), upcomingAppointments.length));
-      sections.addAll(upcomingAppointments.take(3).map((app) => _buildAppointmentCard(app)));
-    }
-
-    if (sections.isEmpty) {
-      return Container(
-        height: 150,
-        width: double.infinity,
-        decoration: AyurezeTheme.panelDecoration(),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Image.asset("assets/images/no-data.png", height: 80),
-            SizedBox(height: 10),
-            Text(getTranslated(context, AppString.no_user).toString(), style: TextStyle(color: AyurezeTheme.textSecondary)),
-          ],
-        ),
-      );
-    }
-    
-    return Column(children: sections);
-  }
-
-  Widget _buildSectionHeader(String title, int count) {
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AyurezeTheme. textPrimary)),
-          Text("${getTranslated(context, AppString.view_more).toString()} ($count)", style: TextStyle(fontSize: 12, color: AyurezeTheme.healingGreen100)),
-        ],
-      ),
-    );
-  }
-
-Widget _buildAppointmentCard(dynamic app) {
-    final statusMap = {
-      'pending': AppointmentStatus.pending,
-      'approve': AppointmentStatus.approved,
-      'approved': AppointmentStatus.approved,
-      'completed': AppointmentStatus.complete,
-      'complete': AppointmentStatus.complete,
-      'canceled': AppointmentStatus.cancel,
-      'cancelled': AppointmentStatus.cancel,
-      'waiting': AppointmentStatus.waiting,
-    };
-    final statusKey = (app?.appointmentStatus ?? '').toString().toLowerCase();
-    final status = statusMap[statusKey] ?? AppointmentStatus.pending;
-
-    return OslerCard(
-      margin: EdgeInsets.only(bottom: 12),
-      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => patientDetailsScreen(id: app.id))),
-      child: Row(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(15),
-            child: CachedNetworkImage(
-              imageUrl: app.user?.fullImage ?? "",
-              width: 50,
-              height: 50,
-              fit: BoxFit.cover,
-              errorWidget: (context, url, error) => Container(color: AyurezeTheme.surfaceMuted, child: Icon(Icons.person, color: AyurezeTheme.textSecondary)),
-            ),
-          ),
-          SizedBox(width: 15),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(child: Text(app.patientName ?? "Patient", style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AyurezeTheme.textPrimary))),
-                    OslerStatusBadge(status: status),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(app.time ?? "", style: TextStyle(color: AyurezeTheme.textSecondary, fontSize: 13)),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
 
   Future<BaseModel<TodayAppointment>> todayAppointmentsFunction() async {
     TodayAppointment response;
 
     try {
-      todayAppointments.clear();
-      tomorrowAppointments.clear();
-      upcomingAppointments.clear();
-      totalEarnings = 0;
-
       final client = RestClient(await RetroApi().dioData(context));
-      
-      final futures = await Future.wait([
+
+      final futures = await Future.wait<Object?>([
         client.todayAppointments(),
-        client.paymentRequest().catchError((_) => Payment(success: false, paymentData: [])),
-        client.reviewRequest().catchError((_) => Review(success: false, data: [])),
+        client
+            .paymentRequest()
+            .catchError((_) => Payment(success: false, paymentData: [])),
+        client
+            .reviewRequest()
+            .catchError((_) => Review(success: false, data: [])),
+        // Carries each visit's status (the list above doesn't), so cancelled
+        // visits can be dropped; and the past visits for the Patients tab.
+        client
+            .appointmentHistoryScreenRequest()
+            .then<AppointmentHistory?>((h) => h)
+            .catchError((_) => null),
       ]);
 
       response = futures[0] as TodayAppointment;
       final payments = futures[1] as Payment;
       final reviews = futures[2] as Review;
+      final history = futures[3] as AppointmentHistory?;
 
+      double earnings = 0;
       if (payments.paymentData != null) {
         for (var p in payments.paymentData!) {
-          totalEarnings += double.tryParse(p.amount.toString()) ?? 0;
+          earnings += double.tryParse(p.amount.toString()) ?? 0;
         }
       }
 
-      if (reviews.data != null) {
-        reviewCount = reviews.data!.length;
-      }
-
+      if (!mounted) return BaseModel()..data = response;
       setState(() {
-        final todayList = response.data?.today ?? <Today>[];
-        final tomorrowList = response.data?.tomorrow ?? <Tomorrow>[];
-        final upcomingList = response.data?.upcoming ?? <Upcoming>[];
-
-        DateTime parseTimeSafe(String? value) {
-          final today = DateTime.now().toString().split(" ")[0];
-          final time = (value ?? "00:00 AM").toUpperCase();
-          try {
-            return DateFormat("yyyy-MM-dd h:mm a").parse("$today $time");
-          } catch (_) {
-            return DateTime(1970, 1, 1);
-          }
+        totalEarnings = earnings;
+        if (reviews.data != null) {
+          reviewCount = reviews.data!.length;
         }
+        _cancelledIds = cancelledAppointmentIds(history);
+        _pastVisits = [
+          for (final a
+              in history?.data?.pastAppointment ?? const <PastAppointment>[])
+            if (!isCancelledStatus(a.appointmentStatus))
+              HomeVisit(
+                id: a.id,
+                userId: a.userId,
+                name: (a.patientName ?? '').trim().isEmpty
+                    ? 'Patient'
+                    : a.patientName!,
+                photo: a.user?.fullImage,
+                date: a.date,
+                time: a.time,
+                status: a.appointmentStatus,
+              ),
+        ];
 
-        if (todayList.isNotEmpty) {
-          todayList.sort((a, b) => parseTimeSafe(a.time).compareTo(parseTimeSafe(b.time)));
-          todayAppointments.addAll(todayList);
-        }
+        // The server still lists cancelled visits here: drop them.
+        final todayList = withoutCancelled(response.data?.today ?? <Today>[],
+            status: (a) => a.appointmentStatus,
+            id: (a) => a.id,
+            cancelledIds: _cancelledIds);
+        final tomorrowList = withoutCancelled(
+            response.data?.tomorrow ?? <Tomorrow>[],
+            status: (a) => a.appointmentStatus,
+            id: (a) => a.id,
+            cancelledIds: _cancelledIds);
+        final upcomingList = withoutCancelled(
+            response.data?.upcoming ?? <Upcoming>[],
+            status: (a) => a.appointmentStatus,
+            id: (a) => a.id,
+            cancelledIds: _cancelledIds);
 
-        if (tomorrowList.isNotEmpty) {
-          tomorrowList.sort((a, b) => parseTimeSafe(a.time).compareTo(parseTimeSafe(b.time)));
-          tomorrowAppointments.addAll(tomorrowList);
-        }
+        // Sort by full date + time: upcoming spans several days.
+        todayList.sort((a, b) => appointmentDateTime(a.date, a.time)
+            .compareTo(appointmentDateTime(b.date, b.time)));
+        tomorrowList.sort((a, b) => appointmentDateTime(a.date, a.time)
+            .compareTo(appointmentDateTime(b.date, b.time)));
+        upcomingList.sort((a, b) => appointmentDateTime(a.date, a.time)
+            .compareTo(appointmentDateTime(b.date, b.time)));
+        todayAppointments
+          ..clear()
+          ..addAll(todayList);
+        tomorrowAppointments
+          ..clear()
+          ..addAll(tomorrowList);
+        upcomingAppointments
+          ..clear()
+          ..addAll(upcomingList);
 
-        if (upcomingList.isNotEmpty) {
-          upcomingList.sort((a, b) => parseTimeSafe(a.time).compareTo(parseTimeSafe(b.time)));
-          upcomingAppointments.addAll(upcomingList);
-        }
-
-        // Simple way to estimate active patients: unique patient names across all categories
-        Set<String> uniquePatients = {};
-        todayAppointments.forEach((a) { if (a.patientName != null) uniquePatients.add(a.patientName!); });
-        tomorrowAppointments.forEach((a) { if (a.patientName != null) uniquePatients.add(a.patientName!); });
-        upcomingAppointments.forEach((a) { if (a.patientName != null) uniquePatients.add(a.patientName!); });
+        // Active patients: unique patients across all categories.
+        final uniquePatients = <String>{
+          for (final a in todayAppointments)
+            a.userId?.toString() ?? a.patientName ?? '',
+          for (final a in tomorrowAppointments)
+            a.userId?.toString() ?? a.patientName ?? '',
+          for (final a in upcomingAppointments)
+            a.userId?.toString() ?? a.patientName ?? '',
+        }..remove('');
         patientCount = uniquePatients.length;
+        _loading = false;
       });
-    } catch (error, stacktrace) {
-      // print("Exception occur: $error stackTrace: $stacktrace");
+    } catch (error) {
+      if (mounted) setState(() => _loading = false);
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;
   }
-
 
   Widget dialog() {
     return Container(
       margin: EdgeInsets.symmetric(horizontal: width * 0.1),
       decoration: BoxDecoration(
         color: AyurezeTheme.surface,
-        borderRadius: BorderRadius.circular(40),
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: Colors.white, width: 1.4),
       ),
       width: width * 0.8,
       child: Container(
@@ -690,72 +531,69 @@ Widget _buildAppointmentCard(dynamic app) {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Container(
-                height: width * 0.15,
-                child: SizedBox.expand(
-                  child: Image.asset(
-                    'assets/images/alert.png',
-                  ),
-                ),
-              ),
+              const ClayIcon('coins', size: 64),
               SizedBox(
                 height: 10,
-),
-               Container(
-                 padding: const EdgeInsets.symmetric(horizontal: 10),
-                 child: Text(
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: Text(
                   getTranslated(context, AppString.home_subscription_deActive)
                       .toString(),
                   style: TextStyle(
-                      fontSize: 20,
+                      fontFamily: AyurezeTheme.fontSerif,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w500,
                       color: AyurezeTheme.textPrimary,
                       decoration: TextDecoration.none),
                   textAlign: TextAlign.center,
                 ),
-               ),
-               GestureDetector(
-                  onTap: () {
-                    Navigator.pushReplacementNamed(context, "subscription");
-                  },
-                  child: Container(
-                      margin: EdgeInsets.only(top: height * 0.02),
-                      child: Text(
-                        getTranslated(context, AppString.home_please_active_plan)
-                            .toString(),
-                      style: TextStyle(
-                          fontSize: 14,
-                          color: AyurezeTheme.textSecondary,
-                          decoration: TextDecoration.none),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-),
+              ),
               GestureDetector(
-                  onTap: () {
-                    Navigator.pushReplacementNamed(context, "subscription");
-                  },
-                  child: Container(
-                      margin: EdgeInsets.only(top: height * 0.02),
-                      child: Text(
-                        getTranslated(context, AppString.home_please_active_plan)
-                            .toString(),
-                        style: TextStyle(
-                            fontSize: 14,
-                            color: darkGrey,
-                            decoration: TextDecoration.none),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-               ),
+                onTap: () {
+                  Navigator.pushReplacementNamed(context, "subscription");
+                },
+                child: Container(
+                  margin: EdgeInsets.only(top: height * 0.02),
+                  child: Text(
+                    getTranslated(context, AppString.home_please_active_plan)
+                        .toString(),
+                    style: TextStyle(
+                        fontSize: 14,
+                        color: AyurezeTheme.textSecondary,
+                        decoration: TextDecoration.none),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
+              GestureDetector(
+                onTap: () {
+                  Navigator.pushReplacementNamed(context, "subscription");
+                },
+                child: Container(
+                  margin: EdgeInsets.only(top: height * 0.02),
+                  child: Text(
+                    getTranslated(context, AppString.home_please_active_plan)
+                        .toString(),
+                    style: TextStyle(
+                        fontSize: 14,
+                        color: AyurezeTheme.textSecondary,
+                        decoration: TextDecoration.none),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
               SizedBox(
                 height: 10,
               ),
               Container(
-                  margin: EdgeInsets.only(left: 12, right: 12),
-                  child: OslerButton(
-                      text: getTranslated(context, AppString.home_activate_subscription).toString(),
-                      onPressed: () => Navigator.pushReplacementNamed(context, "subscription")
-                  ),
+                margin: EdgeInsets.only(left: 12, right: 12),
+                child: OslerButton(
+                    text: getTranslated(
+                            context, AppString.home_activate_subscription)
+                        .toString(),
+                    onPressed: () => Navigator.pushReplacementNamed(
+                        context, "subscription")),
               ),
             ],
           ),
@@ -806,7 +644,6 @@ Widget _buildAppointmentCard(dynamic app) {
   //   }
   // }
 
-
   onSearchTextChanged(String text) async {
     _searchResult.clear();
     _tomorrowSearchResult.clear();
@@ -847,6 +684,7 @@ Widget _buildAppointmentCard(dynamic app) {
     try {
       response =
           await RestClient(await RetroApi().dioData(context)).settingRequest();
+      if (!mounted) return BaseModel()..data = response;
       setState(() {
         if (response.data?.agoraAppId != null) {
           SharedPreferenceHelper.setString(
@@ -923,8 +761,7 @@ Widget _buildAppointmentCard(dynamic app) {
           }
         }
       });
-    } catch (error, stacktrace) {
-      // print("Exception occur: $error stackTrace: $stacktrace");
+    } catch (error) {
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;

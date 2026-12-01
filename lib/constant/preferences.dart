@@ -1,4 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:doctro/constant/prefConstatnt.dart';
 
 class SharedPreferenceHelper {
   static Future<SharedPreferences> get _instance async => _preferences ??= await SharedPreferences.getInstance();
@@ -32,6 +33,35 @@ class SharedPreferenceHelper {
 
   static String getString(String key) => _preferences?.getString(key) ?? 'N_A';
 
+  /// Signed in to Doctro: marked signed in *and* holding the session token
+  /// Doctro returned. A Google sign-in that Doctro refused has no token.
+  static bool hasDoctroSession() {
+    final token = _preferences?.getString(Preferences.auth_token) ?? '';
+    return getBoolean(Preferences.is_logged_in) &&
+        token.isNotEmpty &&
+        token != 'N_A';
+  }
+
+  /// Clears a half-finished sign-in (Google accepted, Doctro refused).
+  static Future<void> clearDoctroSession() async {
+    await _preferences?.setBool(Preferences.is_logged_in, false);
+    await _preferences?.remove(Preferences.auth_token);
+    await _preferences?.remove(Preferences.refresh_token);
+  }
+
+  /// A doctor id the server actually issued. Empty, "N_A" (unset), "0"
+  /// (the old chat placeholder) and "null" are treated as missing.
+  static bool isUsableDoctorId(String? id) {
+    final value = id?.trim() ?? '';
+    return value.isNotEmpty && value != 'N_A' && value != '0' && value != 'null';
+  }
+
+  /// The signed-in doctor's server id, or null when there isn't a real one.
+  static String? doctorIdOrNull() {
+    final id = getString(Preferences.doctorId);
+    return isUsableDoctorId(id) ? id.trim() : null;
+  }
+
   static List<String> getStringList(String key) => _preferences?.getStringList(key) ?? [];
 
   //deletes..
@@ -42,7 +72,7 @@ class SharedPreferenceHelper {
     return await _preferences!.remove(key);
   }
 
-  static void clearPref() {
-    _preferences?.clear();
+  static Future<void> clearPref() async {
+    await (_preferences ??= await _instance).clear();
   }
 }

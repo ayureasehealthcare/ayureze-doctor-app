@@ -218,10 +218,12 @@ class ChatPageState extends State<ChatPage> {
   void onSendMessage(String content, int type) {
     if (content.trim().isNotEmpty) {
       textEditingController.clear();
-      chatProvider.sendMessage(
-          content, type, groupChatId, currentUserId, peerId);
-      chatProvider.sendNotification(
-          content, widget.token, currentUserId, type, peerAvatar, peerNickname);
+      // The push goes once the message is in Firestore (the server checks
+      // it is there); a failed write or push never interrupts the chat.
+      unawaited(chatProvider
+          .sendMessage(content, type, groupChatId, currentUserId, peerId)
+          .then((_) => chatProvider.sendNotification(peerId, type))
+          .catchError((Object _) => false));
       listScrollController.animateTo(0,
           duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
     } else {
@@ -231,24 +233,39 @@ class ChatPageState extends State<ChatPage> {
     }
   }
 
+  double get _bubbleMaxWidth => MediaQuery.of(context).size.width * 0.72;
+
+  /// "30 Nov 18:02"; nothing for an unreadable timestamp.
+  String _messageTime(String timestamp) {
+    final ms = int.tryParse(timestamp);
+    if (ms == null) return '';
+    return DateFormat('dd MMM kk:mm')
+        .format(DateTime.fromMillisecondsSinceEpoch(ms));
+  }
+
   Widget buildItem(int index, DocumentSnapshot? document) {
     if (document != null) {
       MessageChat messageChat = MessageChat.fromDocument(document);
       if (messageChat.idFrom == currentUserId) {
-        return Row(
+        final row = Row(
           children: <Widget>[
             messageChat.type == TypeMessage.text
                 ? Container(
+                    key: ValueKey('chat-own-$index'),
                     child: Text(
                       messageChat.content,
-                      style:
-                          const TextStyle(color: ColorConstants.primaryColor),
+                      style: const TextStyle(
+                          color: ColorConstants.primaryColor, fontSize: 15),
                     ),
                     padding: const EdgeInsets.fromLTRB(15, 10, 15, 10),
-                    width: 200,
+                    // Fits the text, up to most of the screen width.
+                    constraints: BoxConstraints(maxWidth: _bubbleMaxWidth),
+                    // The doctor's own messages: a clear mint, not a beige
+                    // that disappears into the background.
                     decoration: BoxDecoration(
-                        color: ColorConstants.greyColor2,
-                        borderRadius: BorderRadius.circular(8)),
+                        color: const Color(0xFFDDF0E4),
+                        border: Border.all(color: const Color(0xFFB9DCC6)),
+                        borderRadius: BorderRadius.circular(18)),
                     margin: EdgeInsets.only(
                         bottom: isLastMessageRight(index) ? 20 : 10, right: 10),
                   )
@@ -266,7 +283,7 @@ class ChatPageState extends State<ChatPage> {
                                   decoration: const BoxDecoration(
                                     color: ColorConstants.greyColor2,
                                     borderRadius: BorderRadius.all(
-                                      Radius.circular(8),
+                                      Radius.circular(16),
                                     ),
                                   ),
                                   width: 200,
@@ -298,7 +315,7 @@ class ChatPageState extends State<ChatPage> {
                                     fit: BoxFit.cover,
                                   ),
                                   borderRadius: const BorderRadius.all(
-                                    Radius.circular(8),
+                                    Radius.circular(16),
                                   ),
                                   clipBehavior: Clip.hardEdge,
                                 );
@@ -308,7 +325,7 @@ class ChatPageState extends State<ChatPage> {
                               fit: BoxFit.cover,
                             ),
                             borderRadius:
-                                const BorderRadius.all(Radius.circular(8)),
+                                const BorderRadius.all(Radius.circular(16)),
                             clipBehavior: Clip.hardEdge,
                           ),
                           onPressed: () {
@@ -344,6 +361,25 @@ class ChatPageState extends State<ChatPage> {
           ],
           mainAxisAlignment: MainAxisAlignment.end,
         );
+        if (!isLastMessageRight(index)) return row;
+        // The time under the doctor's last message of a run, as for the
+        // patient's.
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            row,
+            Padding(
+              padding: const EdgeInsets.only(right: 14, bottom: 8),
+              child: Text(
+                _messageTime(messageChat.timestamp),
+                style: const TextStyle(
+                    color: ColorConstants.greyColor,
+                    fontSize: 12,
+                    fontStyle: FontStyle.italic),
+              ),
+            ),
+          ],
+        );
       } else {
         return Container(
           child: Column(
@@ -372,7 +408,7 @@ class ChatPageState extends State<ChatPage> {
                             },
                             errorBuilder: (context, object, stackTrace) {
                               return const Icon(
-                                Icons.account_circle,
+                                Icons.account_circle_rounded,
                                 size: 35,
                                 color: ColorConstants.greyColor,
                               );
@@ -394,10 +430,11 @@ class ChatPageState extends State<ChatPage> {
                             style: const TextStyle(color: colorWhite),
                           ),
                           padding: const EdgeInsets.fromLTRB(15, 10, 15, 10),
-                          width: 200,
+                          constraints:
+                              BoxConstraints(maxWidth: _bubbleMaxWidth),
                           decoration: BoxDecoration(
                               color: ColorConstants.primaryColor,
-                              borderRadius: BorderRadius.circular(8)),
+                              borderRadius: BorderRadius.circular(18)),
                           margin: const EdgeInsets.only(left: 10),
                         )
                       : messageChat.type == TypeMessage.image
@@ -414,7 +451,7 @@ class ChatPageState extends State<ChatPage> {
                                         decoration: const BoxDecoration(
                                           color: ColorConstants.greyColor2,
                                           borderRadius: BorderRadius.all(
-                                            Radius.circular(8),
+                                            Radius.circular(16),
                                           ),
                                         ),
                                         width: 200,
@@ -447,7 +484,7 @@ class ChatPageState extends State<ChatPage> {
                                         fit: BoxFit.cover,
                                       ),
                                       borderRadius: const BorderRadius.all(
-                                        Radius.circular(8),
+                                        Radius.circular(16),
                                       ),
                                       clipBehavior: Clip.hardEdge,
                                     ),
@@ -456,7 +493,7 @@ class ChatPageState extends State<ChatPage> {
                                     fit: BoxFit.cover,
                                   ),
                                   borderRadius: const BorderRadius.all(
-                                      Radius.circular(8)),
+                                      Radius.circular(16)),
                                   clipBehavior: Clip.hardEdge,
                                 ),
                                 onPressed: () {
@@ -491,9 +528,7 @@ class ChatPageState extends State<ChatPage> {
               isLastMessageLeft(index)
                   ? Container(
                       child: Text(
-                        DateFormat('dd MMM kk:mm').format(
-                            DateTime.fromMillisecondsSinceEpoch(
-                                int.parse(messageChat.timestamp))),
+                        _messageTime(messageChat.timestamp),
                         style: const TextStyle(
                             color: ColorConstants.greyColor,
                             fontSize: 12,
@@ -555,7 +590,6 @@ class ChatPageState extends State<ChatPage> {
     return Scaffold(
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: ColorConstants.greyColor2,
         title: Text(
           this.peerNickname ?? '',
           style: const TextStyle(color: ColorConstants.primaryColor),
@@ -573,7 +607,7 @@ class ChatPageState extends State<ChatPage> {
               }
             },
             child: Icon(
-              Icons.arrow_back_ios,
+              Icons.arrow_back_ios_new_rounded,
               color: ColorConstants.black,
             )),
       ),
@@ -609,7 +643,7 @@ class ChatPageState extends State<ChatPage> {
             child: Container(
               margin: const EdgeInsets.symmetric(horizontal: 1),
               child: IconButton(
-                icon: const Icon(Icons.image),
+                icon: const Icon(Icons.image_rounded),
                 onPressed: _modalBottomSheetMenu,
                 color: ColorConstants.primaryColor,
               ),
@@ -636,7 +670,7 @@ class ChatPageState extends State<ChatPage> {
             child: Container(
               margin: const EdgeInsets.symmetric(horizontal: 8),
               child: IconButton(
-                icon: const Icon(Icons.send),
+                icon: const Icon(Icons.send_rounded),
                 onPressed: () =>
                     onSendMessage(textEditingController.text, TypeMessage.text),
                 color: ColorConstants.primaryColor,

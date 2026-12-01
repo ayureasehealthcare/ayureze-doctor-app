@@ -92,7 +92,10 @@ class Data {
     appointmentType = json['appointment_type'];
     patientName = json['patient_name'];
     age = json['age'];
-    reportImage = json['report_image'].cast<String>();
+    // Null or missing when there are no reports; was a crash that blanked the page.
+    reportImage = json['report_image'] is List
+        ? (json['report_image'] as List).map((e) => '$e').toList()
+        : <String>[];
     drugEffect = json['drug_effect'];
     patientAddress = json['patient_address'];
     phoneNo = json['phone_no'];
@@ -151,12 +154,17 @@ class User {
   String? image;
   String? fullImage;
 
-  User({this.id, this.image, this.fullImage});
+  /// The patient's Firebase uid, when the server includes it.
+  String? firebaseUid;
+
+  User({this.id, this.image, this.fullImage, this.firebaseUid});
 
   User.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     image = json['image'];
     fullImage = json['fullImage'];
+    final uid = json['firebase_uid'];
+    firebaseUid = uid is String && uid.trim().isNotEmpty ? uid.trim() : null;
   }
 
   Map<String, dynamic> toJson() {
@@ -164,6 +172,7 @@ class User {
     data['id'] = this.id;
     data['image'] = this.image;
     data['fullImage'] = this.fullImage;
+    if (this.firebaseUid != null) data['firebase_uid'] = this.firebaseUid;
     return data;
   }
 }

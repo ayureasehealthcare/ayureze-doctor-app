@@ -1,3 +1,5 @@
+import 'package:doctro/constant/screen_strings.dart';
+import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -32,8 +34,9 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
   void _filterDoctors(String query) {
     setState(() {
       _filteredDoctors = _doctors
-          .where((doc) => doc.name!.toLowerCase().contains(query.toLowerCase()) || 
-                          doc.uniqueId!.toLowerCase().contains(query.toLowerCase()))
+          .where((doc) =>
+              doc.name!.toLowerCase().contains(query.toLowerCase()) ||
+              doc.uniqueId!.toLowerCase().contains(query.toLowerCase()))
           .toList();
     });
   }
@@ -49,38 +52,30 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final t = ScreenStrings.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFF0F0F0F),
       appBar: AppBar(
-        title: const Text("Medical Registry", style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        centerTitle: true,
+        title: Text(t(ScreenStrings.drTitle)),
       ),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
             child: TextField(
               controller: _searchController,
               onChanged: _filterDoctors,
-              style: const TextStyle(color: Colors.white),
               decoration: InputDecoration(
-                hintText: "Search Doctors...",
-                hintStyle: TextStyle(color: Colors.white.withOpacity(0.5)),
-                prefixIcon: const Icon(Icons.search, color: Colors.cyanAccent),
-                filled: true,
-                fillColor: Colors.white.withOpacity(0.05),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: BorderSide.none),
+                hintText: t(ScreenStrings.drSearch),
+                prefixIcon: const Icon(Icons.search_rounded, size: 21),
               ),
             ),
           ),
           Expanded(
             child: _isLoading
-                ? const Center(child: CircularProgressIndicator(color: Colors.cyanAccent))
+                ? const Center(child: CircularProgressIndicator())
                 : ListView.builder(
                     itemCount: _filteredDoctors.length,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
                     itemBuilder: (context, index) {
                       final doc = _filteredDoctors[index];
                       return _buildDoctorCard(doc);
@@ -93,37 +88,36 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
   }
 
   Widget _buildDoctorCard(dynamic doc) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.03),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withOpacity(0.1)),
-      ),
-      child: ListTile(
-        contentPadding: const EdgeInsets.all(12),
-        leading: CircleAvatar(
-          radius: 30,
-          backgroundImage: (doc.image != null && doc.image!.isNotEmpty)
-              ? NetworkImage(doc.image!)
-              : const AssetImage("assets/images/no_image.jpg") as ImageProvider,
-        ),
-        title: Text(
-          doc.name ?? "Unknown",
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
-        ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(doc.uniqueId ?? "ID: ---", style: const TextStyle(color: Colors.cyanAccent, fontSize: 12)),
-            const SizedBox(height: 4),
-            Text(doc.treatmentName ?? "General", style: TextStyle(color: Colors.white.withOpacity(0.6))),
-          ],
-        ),
-        trailing: IconButton(
-          icon: const Icon(Icons.picture_as_pdf, color: Colors.redAccent),
-          onPressed: () => _downloadPDF(doc.id.toString()),
-        ),
+    final t = ScreenStrings.of(context);
+    return GlassCard(
+      margin: const EdgeInsets.only(bottom: 12),
+      radius: 22,
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        children: [
+          PersonAvatar(name: doc.name, imageUrl: doc.image, size: 54),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(doc.name ?? t(ScreenStrings.drUnknown),
+                    style: Clay.text(16, weight: FontWeight.w700)),
+                const SizedBox(height: 3),
+                Text(doc.uniqueId ?? "ID: ---", style: Clay.label(size: 11.5)),
+                const SizedBox(height: 3),
+                Text(doc.treatmentName ?? t(ScreenStrings.drGeneral),
+                    style: Clay.text(13.5, color: Clay.muted)),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: 'PDF',
+            icon: const Icon(Icons.picture_as_pdf_rounded,
+                size: 22, color: Clay.deep),
+            onPressed: () => _downloadPDF(doc.id.toString()),
+          ),
+        ],
       ),
     );
   }

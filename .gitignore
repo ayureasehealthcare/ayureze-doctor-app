@@ -38,3 +38,5 @@ test_supabase.py
 
 # Environment variables (secrets)
 .env
+# Android native build output
+**/android/app/.cxx/

@@ -1,7 +1,15 @@
+import 'package:doctro/localization/localization_constant.dart';
 import 'package:flutter/material.dart';
 import 'package:doctro/widgets/osler_tag.dart';
 
-enum AppointmentStatus { pending, approved, complete, cancel, waiting }
+enum AppointmentStatus {
+  pending,
+  approved,
+  complete,
+  cancel,
+  waiting,
+  rejected
+}
 
 class OslerStatusBadge extends StatelessWidget {
   final AppointmentStatus status;
@@ -16,7 +24,7 @@ class OslerStatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return OslerTag(
-      label: customLabel ?? _getLabel(),
+      label: customLabel ?? tr(context, 'badge_${status.name}', _getLabel()),
       style: _getStyle(),
       icon: _getIcon(),
     );
@@ -34,6 +42,8 @@ class OslerStatusBadge extends StatelessWidget {
         return "Cancelled";
       case AppointmentStatus.waiting:
         return "Waiting";
+      case AppointmentStatus.rejected:
+        return "Rejected";
     }
   }
 
@@ -49,21 +59,25 @@ class OslerStatusBadge extends StatelessWidget {
         return OslerTagStyle.danger;
       case AppointmentStatus.waiting:
         return OslerTagStyle.info;
+      case AppointmentStatus.rejected:
+        return OslerTagStyle.danger;
     }
   }
 
   IconData _getIcon() {
     switch (status) {
       case AppointmentStatus.pending:
-        return Icons.schedule;
+        return Icons.schedule_rounded;
       case AppointmentStatus.approved:
-        return Icons.check_circle_outline;
+        return Icons.check_circle_rounded;
       case AppointmentStatus.complete:
-        return Icons.check_circle;
+        return Icons.check_circle_rounded;
       case AppointmentStatus.cancel:
-        return Icons.cancel_outlined;
+        return Icons.cancel_rounded;
       case AppointmentStatus.waiting:
-        return Icons.hourglass_top;
+        return Icons.hourglass_top_rounded;
+      case AppointmentStatus.rejected:
+        return Icons.block_rounded;
     }
   }
 
@@ -82,6 +96,10 @@ class OslerStatusBadge extends StatelessWidget {
         return AppointmentStatus.cancel;
       case 'waiting':
         return AppointmentStatus.waiting;
+      case 'reject':
+      case 'rejected':
+      case 'declined':
+        return AppointmentStatus.rejected;
       default:
         return AppointmentStatus.pending;
     }

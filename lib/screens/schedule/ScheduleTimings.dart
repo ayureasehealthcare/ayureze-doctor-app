@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/color_constant.dart';
+import 'package:doctro/constant/screen_strings.dart';
 import 'package:doctro/localization/localization_constant.dart';
+import 'package:doctro/widgets/clay_ui.dart';
 import 'package:doctro/model/working_hours.dart';
 import 'package:doctro/model/UpdateTiming.dart';
 import 'package:doctro/retrofit/api_header.dart';
@@ -67,18 +69,15 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
     height = MediaQuery.of(context).size.height;
 
     return Scaffold(
-      backgroundColor: AyurezeTheme.canvas,
       appBar: AppBar(
-        backgroundColor: AyurezeTheme.canvas,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios, color: AyurezeTheme.forestDeep, size: 20),
+          icon: Icon(Icons.arrow_back_ios_new_rounded,
+              color: AyurezeTheme.forestDeep, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           getTranslated(context, AppString.schedule_heading).toString(),
           style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
             color: AyurezeTheme.textPrimary,
           ),
         ),
@@ -101,47 +100,73 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 6),
                             decoration: BoxDecoration(
                               color: Colors.white.withOpacity(0.14),
                               borderRadius: BorderRadius.circular(999),
                             ),
                             child: const Text(
                               "Weekly availability",
-                              style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+                              style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700),
                             ),
                           ),
                           const SizedBox(height: 14),
                           const Text(
                             "Set your desk hours.",
-                            style: TextStyle(color: Colors.white, fontSize: 24, height: 1.05, fontWeight: FontWeight.w800),
+                            style: TextStyle(
+                                fontFamily: AyurezeTheme.fontSerif,
+                                color: Colors.white,
+                                fontSize: 26,
+                                height: 1.1,
+                                fontWeight: FontWeight.w500),
                           ),
                           const SizedBox(height: 8),
                           Text(
                             "Define the time slots for each day of the week to let patients know when you're available.",
-                            style: TextStyle(color: Colors.white.withOpacity(0.78), fontSize: 14, height: 1.4),
+                            style: TextStyle(
+                                color: Colors.white.withOpacity(0.78),
+                                fontSize: 14,
+                                height: 1.4),
                           ),
                         ],
                       ),
                     ),
                     const SizedBox(height: 22),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
                       decoration: AyurezeTheme.mutedPanelDecoration(),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            getTranslated(context, AppString.schedule_schedule_title).toString(),
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AyurezeTheme.textSecondary),
+                            getTranslated(
+                                    context, AppString.schedule_schedule_title)
+                                .toString(),
+                            style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w800,
+                                color: AyurezeTheme.textSecondary),
                           ),
                           Text(
-                            getTranslated(context, AppString.schedule_time_slot).toString(),
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AyurezeTheme.textSecondary),
+                            getTranslated(context, AppString.schedule_time_slot)
+                                .toString(),
+                            style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w800,
+                                color: AyurezeTheme.textSecondary),
                           ),
                           Text(
-                            getTranslated(context, AppString.schedule_status).toString(),
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AyurezeTheme.textSecondary),
+                            getTranslated(context, AppString.schedule_status)
+                                .toString(),
+                            style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w800,
+                                color: AyurezeTheme.textSecondary),
                           ),
                         ],
                       ),
@@ -154,69 +179,125 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                       itemBuilder: (context, index) {
                         endsTime.clear();
                         startsTime.clear();
-                        var parseData = json.decode(workingReq[index].periodList!);
+                        var parseData =
+                            json.decode(workingReq[index].periodList!);
                         for (int i = 0; i < parseData.length; i++) {
                           startsTime.add(parseData[i]['start_time']);
                           endsTime.add(parseData[i]['end_time']);
                         }
+                        // A day switched off (status 0) reads as off, not
+                        // as a working day with its old slots.
+                        final dayOff = workingReq[index].status == 0;
                         return Container(
+                          key: ValueKey('schedule-day-$index'),
                           margin: const EdgeInsets.only(bottom: 12),
                           decoration: AyurezeTheme.panelDecoration(),
+                          foregroundDecoration: dayOff
+                              ? BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.4),
+                                  borderRadius: BorderRadius.circular(24))
+                              : null,
                           child: ListTile(
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                            contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 8),
                             title: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Expanded(
-                                  flex: 3,
-                                  child: Text(
-                                    workingReq[index].dayIndex!,
-                                    style: TextStyle(fontWeight: FontWeight.w800, color: AyurezeTheme.textPrimary),
+                                  flex: 4,
+                                  // A day name never breaks mid-word.
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: AlignmentDirectional.centerStart,
+                                    child: Text(
+                                      workingReq[index].dayIndex!,
+                                      maxLines: 1,
+                                      style: TextStyle(
+                                          fontWeight: FontWeight.w700,
+                                          color: AyurezeTheme.textPrimary),
+                                    ),
                                   ),
                                 ),
-                                const Spacer(),
+                                const SizedBox(width: 8),
                                 Expanded(
                                   flex: 8,
-                                  child: ListView.builder(
-                                    itemCount: startsTime.length,
-                                    shrinkWrap: true,
-                                    physics: const NeverScrollableScrollPhysics(),
-                                    itemBuilder: (context, index) {
-                                      return Padding(
-                                        padding: const EdgeInsets.only(bottom: 4),
-                                        child: Row(
-                                          children: [
-                                            Text(startsTime[index], style: TextStyle(color: AyurezeTheme.textSecondary, fontSize: 13)),
-                                            const SizedBox(width: 4),
-                                            Text(getTranslated(context, AppString.to).toString(), style: TextStyle(color: AyurezeTheme.textSecondary, fontSize: 11)),
-                                            const SizedBox(width: 4),
-                                            Text(endsTime[index], style: TextStyle(color: AyurezeTheme.textSecondary, fontSize: 13)),
-                                          ],
+                                  child: dayOff
+                                      ? Align(
+                                          alignment:
+                                              AlignmentDirectional.centerStart,
+                                          child: ClayChip(
+                                              tr(context, 'schedule_day_off',
+                                                  'Day off'),
+                                              key: ValueKey(
+                                                  'schedule-day-off-$index')))
+                                      : ListView.builder(
+                                          itemCount: startsTime.length,
+                                          shrinkWrap: true,
+                                          physics:
+                                              const NeverScrollableScrollPhysics(),
+                                          itemBuilder: (context, index) {
+                                            return Padding(
+                                              padding: const EdgeInsets.only(
+                                                  bottom: 4),
+                                              child: Wrap(
+                                                crossAxisAlignment:
+                                                    WrapCrossAlignment.center,
+                                                children: [
+                                                  Text(startsTime[index],
+                                                      style: TextStyle(
+                                                          color: AyurezeTheme
+                                                              .textSecondary,
+                                                          fontSize: 13)),
+                                                  const SizedBox(width: 4),
+                                                  Text(
+                                                      getTranslated(context,
+                                                              AppString.to)
+                                                          .toString(),
+                                                      style: TextStyle(
+                                                          color: AyurezeTheme
+                                                              .textSecondary,
+                                                          fontSize: 11)),
+                                                  const SizedBox(width: 4),
+                                                  Text(endsTime[index],
+                                                      style: TextStyle(
+                                                          color: AyurezeTheme
+                                                              .textSecondary,
+                                                          fontSize: 13)),
+                                                ],
+                                              ),
+                                            );
+                                          },
                                         ),
-                                      );
-                                    },
-                                  ),
                                 ),
                                 Expanded(
                                   flex: 2,
                                   child: IconButton(
-                                    icon: Icon(Icons.edit_calendar_rounded, color: AyurezeTheme.forestDeep, size: 22),
+                                    icon: Icon(Icons.edit_calendar_rounded,
+                                        color: AyurezeTheme.forestDeep,
+                                        size: 22),
                                     onPressed: () async {
                                       passIndex = index;
                                       id = workingReq[index].id;
                                       checkStatus = workingReq[index].status;
                                       var convertData;
                                       listDynamic.clear();
-                                      convertData = json.decode(workingReq[index].periodList!);
+                                      convertData = json.decode(
+                                          workingReq[index].periodList!);
                                       startTime = convertData[0]['start_time'];
                                       endTime = convertData[0]['end_time'];
 
-                                      TextEditingController startController = TextEditingController();
-                                      TextEditingController endController = TextEditingController();
+                                      TextEditingController startController =
+                                          TextEditingController();
+                                      TextEditingController endController =
+                                          TextEditingController();
 
-                                      for (int k = 0; k < convertData.length; k++) {
-                                        startController.text = convertData[k]['start_time'];
-                                        endController.text = convertData[k]['end_time'];
+                                      for (int k = 0;
+                                          k < convertData.length;
+                                          k++) {
+                                        startController.text =
+                                            convertData[k]['start_time'];
+                                        endController.text =
+                                            convertData[k]['end_time'];
 
                                         listDynamic.add({
                                           "start_time": startController.text,
@@ -231,14 +312,25 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                           return StatefulBuilder(
                                             builder: (context, myState) {
                                               return AlertDialog(
-                                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-                                                backgroundColor: AyurezeTheme.surface,
+                                                shape: RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            28)),
+                                                backgroundColor:
+                                                    AyurezeTheme.surface,
                                                 title: Column(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
                                                   children: [
                                                     Text(
-                                                      getTranslated(context, AppString.schedule_heading).toString(),
-                                                      style: const TextStyle(fontWeight: FontWeight.w800),
+                                                      getTranslated(
+                                                              context,
+                                                              AppString
+                                                                  .schedule_heading)
+                                                          .toString(),
+                                                      style: const TextStyle(
+                                                          fontWeight:
+                                                              FontWeight.w800),
                                                     ),
                                                     const SizedBox(height: 8),
                                                     SwitchScreen(checkStatus)
@@ -251,48 +343,87 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                                     children: [
                                                       Flexible(
                                                         child: ListView.builder(
-                                                          itemCount: listDynamic.length,
-                                                          itemBuilder: (context, index) {
+                                                          itemCount: listDynamic
+                                                              .length,
+                                                          itemBuilder:
+                                                              (context, index) {
                                                             return Container(
-                                                              margin: const EdgeInsets.only(bottom: 12),
-                                                              padding: const EdgeInsets.all(12),
-                                                              decoration: BoxDecoration(
-                                                                color: AyurezeTheme.surfaceMuted,
-                                                                borderRadius: BorderRadius.circular(16),
-                                                                border: Border.all(color: AyurezeTheme.border),
+                                                              margin:
+                                                                  const EdgeInsets
+                                                                      .only(
+                                                                      bottom:
+                                                                          12),
+                                                              padding:
+                                                                  const EdgeInsets
+                                                                      .all(12),
+                                                              decoration:
+                                                                  BoxDecoration(
+                                                                color: AyurezeTheme
+                                                                    .surfaceMuted,
+                                                                borderRadius:
+                                                                    BorderRadius
+                                                                        .circular(
+                                                                            16),
+                                                                border: Border.all(
+                                                                    color: AyurezeTheme
+                                                                        .border),
                                                               ),
                                                               child: Column(
                                                                 children: [
                                                                   Row(
-                                                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                                    mainAxisAlignment:
+                                                                        MainAxisAlignment
+                                                                            .spaceBetween,
                                                                     children: [
                                                                       Text(
-                                                                        getTranslated(context, AppString.schedule_start_time).toString(),
-                                                                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AyurezeTheme.textSecondary),
+                                                                        getTranslated(context,
+                                                                                AppString.schedule_start_time)
+                                                                            .toString(),
+                                                                        style: TextStyle(
+                                                                            fontSize:
+                                                                                12,
+                                                                            fontWeight:
+                                                                                FontWeight.w700,
+                                                                            color: AyurezeTheme.textSecondary),
                                                                       ),
                                                                       Text(
-                                                                        getTranslated(context, AppString.schedule_end_time).toString(),
-                                                                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AyurezeTheme.textSecondary),
+                                                                        getTranslated(context,
+                                                                                AppString.schedule_end_time)
+                                                                            .toString(),
+                                                                        style: TextStyle(
+                                                                            fontSize:
+                                                                                12,
+                                                                            fontWeight:
+                                                                                FontWeight.w700,
+                                                                            color: AyurezeTheme.textSecondary),
                                                                       ),
-                                                                      const SizedBox(width: 24),
+                                                                      const SizedBox(
+                                                                          width:
+                                                                              24),
                                                                     ],
                                                                   ),
-                                                                  const SizedBox(height: 8),
+                                                                  const SizedBox(
+                                                                      height:
+                                                                          8),
                                                                   Row(
-                                                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                                    mainAxisAlignment:
+                                                                        MainAxisAlignment
+                                                                            .spaceBetween,
                                                                     children: [
                                                                       InkWell(
-                                                                        onTap: () async {
-                                                                          List tempChange = [];
+                                                                        onTap:
+                                                                            () async {
+                                                                          List
+                                                                              tempChange =
+                                                                              [];
                                                                           final TimeOfDay? result = await showTimePicker(
                                                                               context: context,
                                                                               initialTime: TimeOfDay.now(),
                                                                               builder: (context, child) {
-                                                                                return MediaQuery(
-                                                                                    data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: false),
-                                                                                    child: child!);
+                                                                                return MediaQuery(data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: false), child: child!);
                                                                               });
-                                                                          if (result != null) {
+                                                                          if (result !=
+                                                                              null) {
                                                                             myState(() {
                                                                               DateTime tempDate = DateFormat("hh:mm").parse(result.hour.toString() + ":" + result.minute.toString());
                                                                               var dateFormat = DateFormat("hh:mm a");
@@ -303,33 +434,58 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                                                               for (int i = 0; i < listDynamic.length; i++) {
                                                                                 tempChange.add(decodeData[i]);
                                                                               }
-                                                                              tempChange[index] = {"start_time": _startTime, "end_time": listDynamic[index]["end_time"]};
-                                                                              listDynamic[index] = {"start_time": _startTime, "end_time": listDynamic[index]["end_time"]};
+                                                                              tempChange[index] = {
+                                                                                "start_time": _startTime,
+                                                                                "end_time": listDynamic[index]["end_time"]
+                                                                              };
+                                                                              listDynamic[index] = {
+                                                                                "start_time": _startTime,
+                                                                                "end_time": listDynamic[index]["end_time"]
+                                                                              };
                                                                             });
                                                                           }
-                                                                          setState(() {
-                                                                            workingReq[passIndex].periodList = JsonEncoder().convert(tempChange);
+                                                                          setState(
+                                                                              () {
+                                                                            workingReq[passIndex].periodList =
+                                                                                JsonEncoder().convert(tempChange);
                                                                           });
                                                                         },
-                                                                        child: Container(
-                                                                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                                                          decoration: BoxDecoration(color: AyurezeTheme.surface, borderRadius: BorderRadius.circular(10), border: Border.all(color: AyurezeTheme.border)),
-                                                                          child: Text(listDynamic[index]['start_time'].toString(), style: const TextStyle(fontWeight: FontWeight.w700)),
+                                                                        child:
+                                                                            Container(
+                                                                          padding: const EdgeInsets
+                                                                              .symmetric(
+                                                                              horizontal: 12,
+                                                                              vertical: 8),
+                                                                          decoration: BoxDecoration(
+                                                                              color: AyurezeTheme.surface,
+                                                                              borderRadius: BorderRadius.circular(10),
+                                                                              border: Border.all(color: AyurezeTheme.border)),
+                                                                          child: Text(
+                                                                              listDynamic[index]['start_time'].toString(),
+                                                                              style: const TextStyle(fontWeight: FontWeight.w700)),
                                                                         ),
                                                                       ),
-                                                                      Icon(Icons.arrow_forward_rounded, size: 16, color: AyurezeTheme.border),
+                                                                      Icon(
+                                                                          Icons
+                                                                              .arrow_forward_rounded,
+                                                                          size:
+                                                                              16,
+                                                                          color:
+                                                                              AyurezeTheme.border),
                                                                       InkWell(
-                                                                        onTap: () async {
-                                                                          List tempChange = [];
+                                                                        onTap:
+                                                                            () async {
+                                                                          List
+                                                                              tempChange =
+                                                                              [];
                                                                           final TimeOfDay? result = await showTimePicker(
                                                                               context: context,
                                                                               initialTime: TimeOfDay.now(),
                                                                               builder: (context, child) {
-                                                                                return MediaQuery(
-                                                                                    data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: false),
-                                                                                    child: child!);
+                                                                                return MediaQuery(data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: false), child: child!);
                                                                               });
-                                                                          if (result != null) {
+                                                                          if (result !=
+                                                                              null) {
                                                                             myState(() {
                                                                               DateTime tempDate = DateFormat("hh:mm").parse(result.hour.toString() + ":" + result.minute.toString());
                                                                               var dateFormat = DateFormat("hh:mm a");
@@ -340,31 +496,55 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                                                               for (int i = 0; i < listDynamic.length; i++) {
                                                                                 tempChange.add(decodeData[i]);
                                                                               }
-                                                                              tempChange[index] = {"start_time": listDynamic[index]["start_time"], "end_time": _endTime};
-                                                                              listDynamic[index] = {"start_time": listDynamic[index]["start_time"], "end_time": _endTime};
+                                                                              tempChange[index] = {
+                                                                                "start_time": listDynamic[index]["start_time"],
+                                                                                "end_time": _endTime
+                                                                              };
+                                                                              listDynamic[index] = {
+                                                                                "start_time": listDynamic[index]["start_time"],
+                                                                                "end_time": _endTime
+                                                                              };
                                                                             });
                                                                           }
-                                                                          setState(() {
-                                                                            workingReq[passIndex].periodList = JsonEncoder().convert(tempChange);
+                                                                          setState(
+                                                                              () {
+                                                                            workingReq[passIndex].periodList =
+                                                                                JsonEncoder().convert(tempChange);
                                                                           });
                                                                         },
-                                                                        child: Container(
-                                                                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                                                          decoration: BoxDecoration(color: AyurezeTheme.surface, borderRadius: BorderRadius.circular(10), border: Border.all(color: AyurezeTheme.border)),
-                                                                          child: Text(listDynamic[index]['end_time'].toString(), style: const TextStyle(fontWeight: FontWeight.w700)),
+                                                                        child:
+                                                                            Container(
+                                                                          padding: const EdgeInsets
+                                                                              .symmetric(
+                                                                              horizontal: 12,
+                                                                              vertical: 8),
+                                                                          decoration: BoxDecoration(
+                                                                              color: AyurezeTheme.surface,
+                                                                              borderRadius: BorderRadius.circular(10),
+                                                                              border: Border.all(color: AyurezeTheme.border)),
+                                                                          child: Text(
+                                                                              listDynamic[index]['end_time'].toString(),
+                                                                              style: const TextStyle(fontWeight: FontWeight.w700)),
                                                                         ),
                                                                       ),
-                                                                      if (index != 0)
+                                                                      if (index !=
+                                                                          0)
                                                                         IconButton(
-                                                                          icon: Icon(Icons.remove_circle_outline, color: AyurezeTheme.danger, size: 20),
-                                                                          onPressed: () {
+                                                                          icon: Icon(
+                                                                              Icons.remove_circle_rounded,
+                                                                              color: AyurezeTheme.danger,
+                                                                              size: 20),
+                                                                          onPressed:
+                                                                              () {
                                                                             myState(() {
                                                                               listDynamic.removeAt(index);
                                                                             });
                                                                           },
                                                                         )
                                                                       else
-                                                                        const SizedBox(width: 48),
+                                                                        const SizedBox(
+                                                                            width:
+                                                                                48),
                                                                     ],
                                                                   ),
                                                                 ],
@@ -373,46 +553,111 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                                           },
                                                         ),
                                                       ),
-                                                      const SizedBox(height: 16),
+                                                      const SizedBox(
+                                                          height: 16),
                                                       OutlinedButton.icon(
                                                         onPressed: () {
                                                           myState(() {
                                                             listDynamic.add({
-                                                              "start_time": getTranslated(context, AppString.schedule_start_time).toString(),
-                                                              "end_time": getTranslated(context, AppString.schedule_end_time).toString(),
+                                                              "start_time": getTranslated(
+                                                                      context,
+                                                                      AppString
+                                                                          .schedule_start_time)
+                                                                  .toString(),
+                                                              "end_time": getTranslated(
+                                                                      context,
+                                                                      AppString
+                                                                          .schedule_end_time)
+                                                                  .toString(),
                                                             });
 
-                                                            var decodeData = json.decode(workingReq[passIndex].periodList!);
+                                                            var decodeData = json
+                                                                .decode(workingReq[
+                                                                        passIndex]
+                                                                    .periodList!);
                                                             decodeData.add({
-                                                              "start_time": getTranslated(context, AppString.schedule_start_time).toString(),
-                                                              "end_time": getTranslated(context, AppString.schedule_end_time).toString(),
+                                                              "start_time": getTranslated(
+                                                                      context,
+                                                                      AppString
+                                                                          .schedule_start_time)
+                                                                  .toString(),
+                                                              "end_time": getTranslated(
+                                                                      context,
+                                                                      AppString
+                                                                          .schedule_end_time)
+                                                                  .toString(),
                                                             });
-                                                            workingReq[passIndex].periodList = JsonEncoder().convert(decodeData);
+                                                            workingReq[passIndex]
+                                                                    .periodList =
+                                                                JsonEncoder()
+                                                                    .convert(
+                                                                        decodeData);
                                                           });
                                                         },
-                                                        icon: const Icon(Icons.add_rounded, size: 18),
-                                                        label: Text(getTranslated(context, AppString.schedule_add_more).toString()),
-                                                        style: OutlinedButton.styleFrom(
-                                                          minimumSize: const Size.fromHeight(48),
-                                                          foregroundColor: AyurezeTheme.forestDeep,
-                                                          side: BorderSide(color: AyurezeTheme.border),
+                                                        icon: const Icon(
+                                                            Icons.add_rounded,
+                                                            size: 18),
+                                                        label: Text(getTranslated(
+                                                                context,
+                                                                AppString
+                                                                    .schedule_add_more)
+                                                            .toString()),
+                                                        style: OutlinedButton
+                                                            .styleFrom(
+                                                          minimumSize:
+                                                              const Size
+                                                                  .fromHeight(
+                                                                  48),
+                                                          foregroundColor:
+                                                              AyurezeTheme
+                                                                  .forestDeep,
+                                                          side: BorderSide(
+                                                              color:
+                                                                  AyurezeTheme
+                                                                      .border),
                                                         ),
                                                       ),
                                                     ],
                                                   ),
                                                 ),
-actions: <Widget>[
+                                                actions: <Widget>[
                                                   TextButton(
-                                                    child: Text("Cancel", style: TextStyle(color: AyurezeTheme.textSecondary)),
-                                                    onPressed: () => Navigator.pop(context),
+                                                    child: Text(
+                                                        ScreenStrings.of(context)(
+                                                            'cancel_button'),
+                                                        style: TextStyle(
+                                                            color: AyurezeTheme
+                                                                .textSecondary)),
+                                                    onPressed: () =>
+                                                        Navigator.pop(context),
                                                   ),
                                                   OslerButton(
-                                                    text: getTranslated(context, AppString.schedule_ok_button).toString(),
+                                                    text: getTranslated(
+                                                            context,
+                                                            AppString
+                                                                .schedule_ok_button)
+                                                        .toString(),
                                                     onPressed: () {
                                                       bool isOk = true;
-                                                      for (int i = 0; i < listDynamic.length; i++) {
-                                                        if (listDynamic[i]['start_time'] == getTranslated(context, AppString.schedule_start_time).toString() ||
-                                                            listDynamic[i]['end_time'] == getTranslated(context, AppString.schedule_end_time).toString()) {
+                                                      for (int i = 0;
+                                                          i <
+                                                              listDynamic
+                                                                  .length;
+                                                          i++) {
+                                                        if (listDynamic[i][
+                                                                    'start_time'] ==
+                                                                getTranslated(
+                                                                        context,
+                                                                        AppString
+                                                                            .schedule_start_time)
+                                                                    .toString() ||
+                                                            listDynamic[i][
+                                                                    'end_time'] ==
+                                                                getTranslated(
+                                                                        context,
+                                                                        AppString
+                                                                            .schedule_end_time)
+                                                                    .toString()) {
                                                           isOk = false;
                                                         }
                                                       }
@@ -420,10 +665,17 @@ actions: <Widget>[
                                                       if (isOk == true) {
                                                         myState(() {
                                                           updateHours();
-                                                          Navigator.pop(context);
+                                                          Navigator.pop(
+                                                              context);
                                                         });
                                                       } else {
-                                                        OslerToast.warning(context, getTranslated(context, AppString.please_enter_start_end_time).toString());
+                                                        OslerToast.warning(
+                                                            context,
+                                                            getTranslated(
+                                                                    context,
+                                                                    AppString
+                                                                        .please_enter_start_end_time)
+                                                                .toString());
                                                       }
                                                     },
                                                   ),
@@ -555,4 +807,3 @@ class SwitchClass extends State {
     ]);
   }
 }
-

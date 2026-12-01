@@ -44,9 +44,7 @@ class _SubSubscriptionState extends State<SubSubscription> {
     height = MediaQuery.of(context).size.height;
 
     return Scaffold(
-      backgroundColor: AyurezeTheme.canvas,
       appBar: AppBar(
-        backgroundColor: AyurezeTheme.canvas,
         leading: IconButton(
           icon: Icon(
             AppIcons.back,
@@ -60,8 +58,6 @@ class _SubSubscriptionState extends State<SubSubscription> {
         title: Text(
           getTranslated(context, AppString.choose_your_best_plan).toString(),
           style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
             color: AyurezeTheme.textPrimary,
           ),
         ),
@@ -71,7 +67,8 @@ class _SubSubscriptionState extends State<SubSubscription> {
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
             return Center(
-              child: CircularProgressIndicator(color: AyurezeTheme.healingGreen100),
+              child: CircularProgressIndicator(
+                  color: AyurezeTheme.healingGreen100),
             );
           }
 
@@ -83,11 +80,11 @@ class _SubSubscriptionState extends State<SubSubscription> {
                 _buildHero(),
                 const SizedBox(height: 18),
                 ...subscribeReq.asMap().entries.map(
-                  (entry) => Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: _buildPlanCard(entry.key, entry.value),
-                  ),
-                ),
+                      (entry) => Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: _buildPlanCard(entry.key, entry.value),
+                      ),
+                    ),
               ],
             ),
           );
@@ -123,10 +120,11 @@ class _SubSubscriptionState extends State<SubSubscription> {
           const Text(
             "Choose the plan that fits your clinic rhythm.",
             style: TextStyle(
+              fontFamily: AyurezeTheme.fontSerif,
               color: Colors.white,
-              fontSize: 24,
-              height: 1.05,
-              fontWeight: FontWeight.w800,
+              fontSize: 26,
+              height: 1.1,
+              fontWeight: FontWeight.w500,
             ),
           ),
           const SizedBox(height: 8),
@@ -160,7 +158,8 @@ class _SubSubscriptionState extends State<SubSubscription> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
                   color: AyurezeTheme.healingGreen100,
                   borderRadius: BorderRadius.circular(16),
@@ -188,7 +187,9 @@ class _SubSubscriptionState extends State<SubSubscription> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    hasMultipleOptions ? "Flexible billing options" : "Single plan option",
+                    hasMultipleOptions
+                        ? "Flexible billing options"
+                        : "Single plan option",
                     style: TextStyle(
                       fontSize: 12,
                       color: AyurezeTheme.textSecondary,
@@ -201,16 +202,22 @@ class _SubSubscriptionState extends State<SubSubscription> {
           const SizedBox(height: 16),
           if (hasMultipleOptions)
             ...planOptions.asMap().entries.map(
-              (entry) => _buildOptionTile(entry.key, entry.value),
-            )
+                  (entry) => _buildOptionTile(entry.key, entry.value),
+                )
           else
             _buildSingleOption(planOptions[0]),
           const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
             child: OslerButton(
-              text: getTranslated(context, AppString.subscription_buy).toString(),
-              customColor: data.name == 'free' ? AyurezeTheme.oslerGray50 : AyurezeTheme.healingGreen100,
+              text:
+                  getTranslated(context, AppString.subscription_buy).toString(),
+              // Money: orange; the free plan has nothing to pay.
+              style: data.name == 'free'
+                  ? OslerButtonStyle.secondary
+                  : OslerButtonStyle.primary,
+              customColor:
+                  data.name == 'free' ? null : AyurezeTheme.sunshineYellow50,
               onPressed: () {
                 if (data.name == 'free') {
                   return;
@@ -296,7 +303,9 @@ class _SubSubscriptionState extends State<SubSubscription> {
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: selected ? AyurezeTheme.healingGreen10 : AyurezeTheme.surfaceMuted,
+          color: selected
+              ? AyurezeTheme.healingGreen10
+              : AyurezeTheme.surfaceMuted,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
             color: selected ? AyurezeTheme.healingGreen50 : AyurezeTheme.border,
@@ -308,7 +317,9 @@ class _SubSubscriptionState extends State<SubSubscription> {
               selected
                   ? Icons.radio_button_checked_rounded
                   : Icons.radio_button_off_rounded,
-              color: selected ? AyurezeTheme.healingGreen100 : AyurezeTheme.textSecondary,
+              color: selected
+                  ? AyurezeTheme.healingGreen100
+                  : AyurezeTheme.textSecondary,
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -384,4 +395,3 @@ class PaymentData {
     return data;
   }
 }
-

@@ -2,15 +2,12 @@ import 'dart:convert';
 import 'dart:core';
 import 'dart:io';
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/color_constant.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/constant/preferences.dart';
 import 'package:doctro/localization/localization_constant.dart';
-import 'package:doctro/model/EducationCertificate.dart';
-import 'package:doctro/model/EducationModel.dart';
 import 'package:doctro/model/Treatment.dart';
 import 'package:doctro/model/UpdateProfile.dart';
 import 'package:doctro/model/categories.dart';
@@ -30,11 +27,15 @@ import 'package:doctro/widgets/osler_dropdown.dart';
 import 'package:doctro/widgets/osler_checkbox.dart';
 import 'package:doctro/widgets/osler_modal.dart';
 import 'package:doctro/widgets/osler_toast.dart';
+import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import 'package:doctro/helpers/doctor_education.dart';
+import 'package:doctro/helpers/doctor_certificate.dart';
+import 'package:doctro/helpers/profile_rows.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({Key? key}) : super(key: key);
@@ -54,8 +55,12 @@ class _ProfileScreen extends State<ProfileScreen> {
   Future? doctorLoader;
 
   //Add List Data
-  List<EducationModel> educationList = [];
-  List<EducationCertificate> certificateList = [];
+  // Server values as loaded and the editor columns built from them, so an
+  // unchanged field is saved back exactly as it came.
+  String? _loadedEducationRaw;
+  List<String>? _loadedEducationColumns;
+  String? _loadedCertificateRaw;
+  List<String>? _loadedCertificateColumns;
 
   bool oldPassword = false;
 
@@ -175,7 +180,6 @@ class _ProfileScreen extends State<ProfileScreen> {
     height = MediaQuery.of(context).size.height;
 
     return Scaffold(
-      backgroundColor: AyurezeTheme.canvas,
       appBar: PreferredSize(
         preferredSize: Size(width! * 0.3, 220),
         child: SafeArea(
@@ -238,7 +242,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
                                       border: Border.all(
-                                        color: AyurezeTheme.healingGreen50,
+                                        color: Colors.white,
                                         width: 2,
                                       ),
                                     ),
@@ -250,35 +254,11 @@ class _ProfileScreen extends State<ProfileScreen> {
                                       ),
                                     ),
                                   )
-                                : Container(
-                                    width: 82,
-                                    height: 82,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: AyurezeTheme.healingGreen50,
-                                        width: 2,
-                                      ),
-                                    ),
-                                    child: CachedNetworkImage(
-                                      imageUrl: SharedPreferenceHelper
-                                          .getString(Preferences.image),
-                                      imageBuilder: (context, imageProvider) =>
-                                          CircleAvatar(
-                                        backgroundColor: colorWhite,
-                                        child: CircleAvatar(
-                                          radius: 36,
-                                          backgroundImage: imageProvider,
-                                        ),
-                                      ),
-                                      placeholder: (context, url) =>
-                                          const CircularProgressIndicator(
-                                        color: AyurezeTheme.healingGreen50,
-                                      ),
-                                      errorWidget: (context, url, error) =>
-                                          Image.asset("images/no_image.png"),
-                                    ),
-                                  ),
+                                : PersonAvatar(
+                                    name: name,
+                                    imageUrl: SharedPreferenceHelper.getString(
+                                        Preferences.image),
+                                    size: 82),
                             Positioned(
                               top: 56,
                               left: 58,
@@ -286,12 +266,19 @@ class _ProfileScreen extends State<ProfileScreen> {
                                 onTap: () {
                                   chooseProfileImage();
                                 },
-                                child: CircleAvatar(
-                                  backgroundColor: AyurezeTheme.healingGreen50,
-                                  radius: 14,
+                                child: Container(
+                                  width: 28,
+                                  height: 28,
+                                  decoration: BoxDecoration(
+                                    color: Clay.orange,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                        color: Colors.white, width: 2),
+                                  ),
                                   child: const Icon(
-                                    Icons.add,
-                                    color: AyurezeTheme.forestDeep,
+                                    Icons.add_rounded,
+                                    size: 16,
+                                    color: Colors.white,
                                   ),
                                 ),
                               ),
@@ -307,10 +294,11 @@ class _ProfileScreen extends State<ProfileScreen> {
                             const Text(
                               "Doctor profile",
                               style: TextStyle(
+                                fontFamily: AyurezeTheme.fontSerif,
                                 color: Colors.white,
-                                fontSize: 24,
-                                fontWeight: FontWeight.w800,
-                                height: 1.05,
+                                fontSize: 26,
+                                fontWeight: FontWeight.w500,
+                                height: 1.1,
                               ),
                             ),
                             const SizedBox(height: 6),
@@ -339,43 +327,376 @@ class _ProfileScreen extends State<ProfileScreen> {
             if (snapshot.connectionState == ConnectionState.done) {
               return Theme(
                 data: Theme.of(context).copyWith(
+                  // The step header sits on the page mesh, not a white band.
+                  canvasColor: Colors.transparent,
                   colorScheme: Theme.of(context).colorScheme.copyWith(
                         primary: AyurezeTheme.forestDeep,
                         secondary: AyurezeTheme.healingGreen50,
                       ),
                 ),
                 child: Container(
-                width: width,
-                margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                child: Column(
-                  children: [
-                    Expanded(
-                      child: Stepper(
-                        type: stepperType,
-                        physics: ScrollPhysics(),
-                        onStepCancel: null,
-                        currentStep: _currentStep,
-                        onStepTapped: (step) => tapped(step),
-                        onStepContinue: continued,
-                        steps: <Step>[
-                          // Step 1 //
-                          Step(
-                            title: new Text(
-                              getTranslated(context,
-                                      AppString.profile_personal_information)
-                                  .toString(),
-                              style: TextStyle(fontSize: 12),
+                  width: width,
+                  margin:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: Stepper(
+                          elevation: 0,
+                          type: stepperType,
+                          physics: ScrollPhysics(),
+                          onStepCancel: null,
+                          currentStep: _currentStep,
+                          onStepTapped: (step) => tapped(step),
+                          onStepContinue: continued,
+                          steps: <Step>[
+                            // Step 1 //
+                            Step(
+                              title: new Text(
+                                getTranslated(context,
+                                        AppString.profile_personal_information)
+                                    .toString(),
+                                style: TextStyle(fontSize: 12),
+                              ),
+                              content: GestureDetector(
+                                onTap: () {
+                                  FocusScope.of(context)
+                                      .requestFocus(new FocusNode());
+                                },
+                                child: Form(
+                                  key: _step1,
+                                  child: SingleChildScrollView(
+                                    child: Container(
+                                      child: Column(
+                                        children: [
+                                          Container(
+                                            alignment: Alignment.topLeft,
+                                            margin: EdgeInsets.only(
+                                                top: width! * 0.01),
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  getTranslated(
+                                                          context,
+                                                          AppString
+                                                              .profile_doctor_name)
+                                                      .toString(),
+                                                  style: TextStyle(
+                                                      fontSize: width! * 0.04,
+                                                      color: hintColor),
+                                                ),
+                                                TextFormField(
+                                                  controller: _pName,
+                                                  enableInteractiveSelection:
+                                                      false,
+                                                  keyboardType:
+                                                      TextInputType.name,
+                                                  inputFormatters: [
+                                                    FilteringTextInputFormatter
+                                                        .allow(RegExp(
+                                                            "[a-zA-Z ]")),
+                                                  ],
+                                                  style: TextStyle(
+                                                      fontSize: 14,
+                                                      color:
+                                                          passwordVisibility),
+                                                  decoration: InputDecoration(
+                                                    hintText: getTranslated(
+                                                            context,
+                                                            AppString
+                                                                .profile_enter_name_hint)
+                                                        .toString(),
+                                                    hintStyle: TextStyle(
+                                                        fontSize:
+                                                            width! * 0.035,
+                                                        color:
+                                                            passwordVisibility),
+                                                  ),
+                                                  validator: (String? value) {
+                                                    if (value!.isEmpty) {
+                                                      return getTranslated(
+                                                              context,
+                                                              AppString
+                                                                  .please_enter_profile_valid_name)
+                                                          .toString();
+                                                    } else if (value
+                                                            .trim()
+                                                            .length <
+                                                        1) {
+                                                      return getTranslated(
+                                                              context,
+                                                              AppString
+                                                                  .please_enter_valid_name)
+                                                          .toString();
+                                                    }
+                                                    return null;
+                                                  },
+                                                  onSaved: (String? name) {},
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          Container(
+                                            alignment: Alignment.topLeft,
+                                            margin: EdgeInsets.only(
+                                                top: width! * 0.01),
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  getTranslated(
+                                                          context,
+                                                          AppString
+                                                              .profile_date_of_birth)
+                                                      .toString(),
+                                                  style: TextStyle(
+                                                      fontSize: width! * 0.04,
+                                                      color: hintColor),
+                                                ),
+                                                TextFormField(
+                                                  textCapitalization:
+                                                      TextCapitalization.words,
+                                                  enableInteractiveSelection:
+                                                      false,
+                                                  style: TextStyle(
+                                                    fontSize: 16,
+                                                    color: hintColor,
+                                                  ),
+                                                  controller: _pDob,
+                                                  readOnly: true,
+                                                  decoration: InputDecoration(
+                                                    hintText: getTranslated(
+                                                            context,
+                                                            AppString
+                                                                .profile_date_of_birth_hint)
+                                                        .toString(),
+                                                    hintStyle: TextStyle(
+                                                      fontSize: width! * 0.04,
+                                                      color: hintColor,
+                                                    ),
+                                                  ),
+                                                  validator: (String? value) {
+                                                    if (value!.isEmpty) {
+                                                      return getTranslated(
+                                                              context,
+                                                              AppString
+                                                                  .please_enter_birth_date)
+                                                          .toString();
+                                                    }
+                                                    return null;
+                                                  },
+                                                  onTap: () {
+                                                    _selectDate(context);
+                                                  },
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          SizedBox(height: 10),
+                                          Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                getTranslated(
+                                                        context,
+                                                        AppString
+                                                            .select_hospital)
+                                                    .toString(),
+                                                style: TextStyle(
+                                                    fontSize: width! * 0.04,
+                                                    color: AyurezeTheme
+                                                        .textSecondary),
+                                              ),
+                                              ListView.builder(
+                                                shrinkWrap: true,
+                                                physics:
+                                                    NeverScrollableScrollPhysics(),
+                                                itemCount: hospitalReq.length,
+                                                itemBuilder: (context, index) {
+                                                  return OslerCheckbox(
+                                                    label: hospitalReq[index]
+                                                        .name!,
+                                                    value: hospitalReq[index]
+                                                        .isSelected,
+                                                    onChanged: (val) {
+                                                      setState(
+                                                        () {
+                                                          hospitalReq[index]
+                                                              .isSelected = val;
+                                                        },
+                                                      );
+                                                    },
+                                                  );
+                                                },
+                                              ),
+                                            ],
+                                          ),
+                                          Divider(
+                                            height: 4,
+                                          ),
+                                          Container(
+                                            alignment: Alignment.topLeft,
+                                            margin: EdgeInsets.only(
+                                                top: width! * 0.02),
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  getTranslated(
+                                                          context,
+                                                          AppString
+                                                              .profile_gender)
+                                                      .toString(),
+                                                  style: TextStyle(
+                                                      fontSize: width! * 0.038,
+                                                      color: AyurezeTheme
+                                                          .textSecondary),
+                                                ),
+                                                StatefulBuilder(
+                                                  builder: (context, myState) {
+                                                    return OslerDropdown(
+                                                      label: '',
+                                                      hint: getTranslated(
+                                                              context,
+                                                              AppString
+                                                                  .profile_gender_hint)
+                                                          .toString(),
+                                                      value: _genderSelect,
+                                                      items: gender,
+                                                      itemLabel: (v) =>
+                                                          genderLabel(
+                                                              context, v),
+                                                      onChanged: (value) {
+                                                        myState(() {
+                                                          _genderSelect = value;
+                                                        });
+                                                      },
+                                                      validator: (value) {
+                                                        if (_genderSelect ==
+                                                            null) {
+                                                          return getTranslated(
+                                                                  context,
+                                                                  AppString
+                                                                      .please_enter_profile_valid_name)
+                                                              .toString();
+                                                        }
+                                                        return null;
+                                                      },
+                                                    );
+                                                  },
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          Container(
+                                            alignment: Alignment.topLeft,
+                                            margin: EdgeInsets.only(
+                                                top: width! * 0.02),
+                                            child: Column(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.start,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  getTranslated(
+                                                          context,
+                                                          AppString
+                                                              .profile_description)
+                                                      .toString(),
+                                                  style: TextStyle(
+                                                      fontSize: width! * 0.04,
+                                                      color: hintColor),
+                                                ),
+                                                // A few lines, any language, digits and
+                                                // punctuation ("15 years' experience");
+                                                // only markup characters are kept out.
+                                                TextFormField(
+                                                  key: const ValueKey(
+                                                      'profile-description'),
+                                                  controller: _pDesc,
+                                                  minLines: 3,
+                                                  maxLines: 6,
+                                                  maxLength: 1000,
+                                                  keyboardType:
+                                                      TextInputType.multiline,
+                                                  inputFormatters: [
+                                                    FilteringTextInputFormatter
+                                                        .deny(RegExp(
+                                                            r'[<>{}\\]')),
+                                                  ],
+                                                  style: TextStyle(
+                                                      fontSize: 14,
+                                                      color:
+                                                          passwordVisibility),
+                                                  decoration: InputDecoration(
+                                                    hintText: getTranslated(
+                                                            context,
+                                                            AppString
+                                                                .profile_description_hint)
+                                                        .toString(),
+                                                    hintStyle: TextStyle(
+                                                        fontSize:
+                                                            width! * 0.035,
+                                                        color:
+                                                            passwordVisibility),
+                                                  ),
+                                                  validator: (String? value) {
+                                                    if (value!.isEmpty) {
+                                                      return getTranslated(
+                                                              context,
+                                                              AppString
+                                                                  .please_enter_description)
+                                                          .toString();
+                                                    } else if (value
+                                                            .trim()
+                                                            .length <
+                                                        1) {
+                                                      return getTranslated(
+                                                              context,
+                                                              AppString
+                                                                  .please_enter_valid_description)
+                                                          .toString();
+                                                    }
+                                                    return null;
+                                                  },
+                                                  onSaved: (String? name) {},
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              isActive: _currentStep >= 0,
+                              state: _currentStep >= 0
+                                  ? StepState.complete
+                                  : StepState.disabled,
                             ),
-                            content: GestureDetector(
-                              onTap: () {
-                                FocusScope.of(context)
-                                    .requestFocus(new FocusNode());
-                              },
-                              child: Form(
-                                key: _step1,
+                            // Step 2 //
+                            Step(
+                              title: new Text(
+                                getTranslated(context,
+                                        AppString.profile_education_information)
+                                    .toString(),
+                                style: TextStyle(fontSize: 12),
+                                textAlign: TextAlign.start,
+                              ),
+                              content: Form(
+                                key: _step2,
                                 child: SingleChildScrollView(
                                   child: Container(
                                     child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Container(
                                           alignment: Alignment.topLeft,
@@ -389,23 +710,16 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                 getTranslated(
                                                         context,
                                                         AppString
-                                                            .profile_doctor_name)
+                                                            .profile_degree)
                                                     .toString(),
                                                 style: TextStyle(
-                                                    fontSize: width! * 0.04,
+                                                    fontSize: width! * 0.038,
                                                     color: hintColor),
                                               ),
                                               TextFormField(
-                                                controller: _pName,
-                                                enableInteractiveSelection:
-                                                    false,
+                                                controller: _pDegree,
                                                 keyboardType:
-                                                    TextInputType.name,
-                                                inputFormatters: [
-                                                  FilteringTextInputFormatter
-                                                      .allow(
-                                                          RegExp("[a-zA-Z ]")),
-                                                ],
+                                                    TextInputType.text,
                                                 style: TextStyle(
                                                     fontSize: 14,
                                                     color: passwordVisibility),
@@ -413,7 +727,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                   hintText: getTranslated(
                                                           context,
                                                           AppString
-                                                              .profile_enter_name_hint)
+                                                              .profile_degree_hint)
                                                       .toString(),
                                                   hintStyle: TextStyle(
                                                       fontSize: width! * 0.035,
@@ -425,7 +739,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                     return getTranslated(
                                                             context,
                                                             AppString
-                                                                .please_enter_profile_valid_name)
+                                                                .please_enter_degree)
                                                         .toString();
                                                   } else if (value
                                                           .trim()
@@ -434,7 +748,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                     return getTranslated(
                                                             context,
                                                             AppString
-                                                                .please_enter_valid_name)
+                                                                .please_enter_valid_degree)
                                                         .toString();
                                                   }
                                                   return null;
@@ -456,162 +770,16 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                 getTranslated(
                                                         context,
                                                         AppString
-                                                            .profile_date_of_birth)
-                                                    .toString(),
-                                                style: TextStyle(
-                                                    fontSize: width! * 0.04,
-                                                    color: hintColor),
-                                              ),
-                                              TextFormField(
-                                                textCapitalization:
-                                                    TextCapitalization.words,
-                                                enableInteractiveSelection:
-                                                    false,
-                                                style: TextStyle(
-                                                  fontSize: 16,
-                                                  color: hintColor,
-                                                ),
-                                                controller: _pDob,
-                                                readOnly: true,
-                                                decoration: InputDecoration(
-                                                  hintText: getTranslated(
-                                                          context,
-                                                          AppString
-                                                              .profile_date_of_birth_hint)
-                                                      .toString(),
-                                                  hintStyle: TextStyle(
-                                                    fontSize: width! * 0.04,
-                                                    color: hintColor,
-                                                  ),
-                                                ),
-                                                validator: (String? value) {
-                                                  if (value!.isEmpty) {
-                                                    return getTranslated(
-                                                            context,
-                                                            AppString
-                                                                .please_enter_birth_date)
-                                                        .toString();
-                                                  }
-                                                  return null;
-                                                },
-                                                onTap: () {
-                                                  _selectDate(context);
-                                                },
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        SizedBox(height: 10),
-                                        Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              getTranslated(context,
-                                                      AppString.select_hospital)
-                                                  .toString(),
-                                              style: TextStyle(
-                                                  fontSize: width! * 0.04,
-                                                  color: AyurezeTheme.textSecondary),
-                                            ),
-                                            ListView.builder(
-                                              shrinkWrap: true,
-                                              physics:
-                                                  NeverScrollableScrollPhysics(),
-                                              itemCount: hospitalReq.length,
-                                              itemBuilder: (context, index) {
-                                                return OslerCheckbox(
-                                                  label: hospitalReq[index].name!,
-                                                  value: hospitalReq[index].isSelected,
-                                                  onChanged: (val) {
-                                                    setState(
-                                                      () {
-                                                        hospitalReq[index]
-                                                            .isSelected = val;
-                                                      },
-                                                    );
-                                                  },
-                                                );
-                                              },
-                                            ),
-                                          ],
-                                        ),
-                                        Divider(
-                                          height: 4,
-                                        ),
-                                        Container(
-                                          alignment: Alignment.topLeft,
-                                          margin: EdgeInsets.only(
-                                              top: width! * 0.02),
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                getTranslated(
-                                                        context,
-                                                        AppString
-                                                            .profile_gender)
+                                                            .profile_college)
                                                     .toString(),
                                                 style: TextStyle(
                                                     fontSize: width! * 0.038,
-                                                    color: AyurezeTheme.textSecondary),
-                                              ),
-                                              StatefulBuilder(
-                                                builder: (context, myState) {
-                                                  return OslerDropdown(
-                                                    label: '',
-                                                    hint: getTranslated(context, AppString.profile_gender_hint).toString(),
-                                                    value: _genderSelect,
-                                                    items: gender,
-                                                    onChanged: (value) {
-                                                      myState(() {
-                                                        _genderSelect = value;
-                                                      });
-                                                    },
-                                                    validator: (value) {
-                                                      if (_genderSelect == null) {
-                                                        return getTranslated(context, AppString.please_enter_profile_valid_name).toString();
-                                                      }
-                                                      return null;
-                                                    },
-                                                  );
-                                                },
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        Container(
-                                          alignment: Alignment.topLeft,
-                                          margin: EdgeInsets.only(
-                                              top: width! * 0.02),
-                                          child: Column(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.start,
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                getTranslated(
-                                                        context,
-                                                        AppString
-                                                            .profile_description)
-                                                    .toString(),
-                                                style: TextStyle(
-                                                    fontSize: width! * 0.04,
                                                     color: hintColor),
                                               ),
                                               TextFormField(
-                                                controller: _pDesc,
-                                                enableInteractiveSelection:
-                                                    false,
+                                                controller: _pCollege,
                                                 keyboardType:
-                                                    TextInputType.name,
-                                                inputFormatters: [
-                                                  FilteringTextInputFormatter
-                                                      .allow(RegExp(
-                                                          "[a-zA-Z &.,]")),
-                                                ],
+                                                    TextInputType.text,
                                                 style: TextStyle(
                                                     fontSize: 14,
                                                     color: passwordVisibility),
@@ -619,7 +787,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                   hintText: getTranslated(
                                                           context,
                                                           AppString
-                                                              .profile_description_hint)
+                                                              .profile_college_hint)
                                                       .toString(),
                                                   hintStyle: TextStyle(
                                                       fontSize: width! * 0.035,
@@ -631,7 +799,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                     return getTranslated(
                                                             context,
                                                             AppString
-                                                                .please_enter_description)
+                                                                .please_enter_college)
                                                         .toString();
                                                   } else if (value
                                                           .trim()
@@ -640,7 +808,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                     return getTranslated(
                                                             context,
                                                             AppString
-                                                                .please_enter_valid_description)
+                                                                .please_enter_valid_college)
                                                         .toString();
                                                   }
                                                   return null;
@@ -650,487 +818,63 @@ class _ProfileScreen extends State<ProfileScreen> {
                                             ],
                                           ),
                                         ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            isActive: _currentStep >= 0,
-                            state: _currentStep >= 0
-                                ? StepState.complete
-                                : StepState.disabled,
-                          ),
-                          // Step 2 //
-                          Step(
-                            title: new Text(
-                              getTranslated(context,
-                                      AppString.profile_education_information)
-                                  .toString(),
-                              style: TextStyle(fontSize: 12),
-                              textAlign: TextAlign.start,
-                            ),
-                            content: Form(
-                              key: _step2,
-                              child: SingleChildScrollView(
-                                child: Container(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Container(
-                                        alignment: Alignment.topLeft,
-                                        margin:
-                                            EdgeInsets.only(top: width! * 0.01),
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              getTranslated(context,
-                                                      AppString.profile_degree)
-                                                  .toString(),
-                                              style: TextStyle(
-                                                  fontSize: width! * 0.038,
-                                                  color: hintColor),
-                                            ),
-                                            TextFormField(
-                                              controller: _pDegree,
-                                              keyboardType: TextInputType.text,
-                                              style: TextStyle(
-                                                  fontSize: 14,
-                                                  color: passwordVisibility),
-                                              decoration: InputDecoration(
-                                                hintText: getTranslated(
-                                                        context,
-                                                        AppString
-                                                            .profile_degree_hint)
-                                                    .toString(),
-                                                hintStyle: TextStyle(
-                                                    fontSize: width! * 0.035,
-                                                    color: passwordVisibility),
-                                              ),
-                                              validator: (String? value) {
-                                                if (value!.isEmpty) {
-                                                  return getTranslated(
-                                                          context,
-                                                          AppString
-                                                              .please_enter_degree)
-                                                      .toString();
-                                                } else if (value.trim().length <
-                                                    1) {
-                                                  return getTranslated(
-                                                          context,
-                                                          AppString
-                                                              .please_enter_valid_degree)
-                                                      .toString();
-                                                }
-                                                return null;
-                                              },
-                                              onSaved: (String? name) {},
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      Container(
-                                        alignment: Alignment.topLeft,
-                                        margin:
-                                            EdgeInsets.only(top: width! * 0.01),
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              getTranslated(context,
-                                                      AppString.profile_college)
-                                                  .toString(),
-                                              style: TextStyle(
-                                                  fontSize: width! * 0.038,
-                                                  color: hintColor),
-                                            ),
-                                            TextFormField(
-                                              controller: _pCollege,
-                                              keyboardType: TextInputType.text,
-                                              style: TextStyle(
-                                                  fontSize: 14,
-                                                  color: passwordVisibility),
-                                              decoration: InputDecoration(
-                                                hintText: getTranslated(
-                                                        context,
-                                                        AppString
-                                                            .profile_college_hint)
-                                                    .toString(),
-                                                hintStyle: TextStyle(
-                                                    fontSize: width! * 0.035,
-                                                    color: passwordVisibility),
-                                              ),
-                                              validator: (String? value) {
-                                                if (value!.isEmpty) {
-                                                  return getTranslated(
-                                                          context,
-                                                          AppString
-                                                              .please_enter_college)
-                                                      .toString();
-                                                } else if (value.trim().length <
-                                                    1) {
-                                                  return getTranslated(
-                                                          context,
-                                                          AppString
-                                                              .please_enter_valid_college)
-                                                      .toString();
-                                                }
-                                                return null;
-                                              },
-                                              onSaved: (String? name) {},
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      Container(
-                                        alignment: Alignment.topLeft,
-                                        margin:
-                                            EdgeInsets.only(top: width! * 0.01),
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              getTranslated(
-                                                      context,
-                                                      AppString
-                                                          .profile_year_of_completion)
-                                                  .toString(),
-                                              style: TextStyle(
-                                                  fontSize: width! * 0.038,
-                                                  color: hintColor),
-                                            ),
-                                            TextFormField(
-                                              controller: _pCollegeYear,
-                                              keyboardType: TextInputType
-                                                  .numberWithOptions(
-                                                      decimal: true),
-                                              inputFormatters: [
-                                                new FilteringTextInputFormatter
-                                                    .allow(RegExp("[0-9]"))
-                                              ],
-                                              style: TextStyle(
-                                                  fontSize: 14,
-                                                  color: passwordVisibility),
-                                              decoration: InputDecoration(
-                                                hintText: getTranslated(
-                                                        context,
-                                                        AppString
-                                                            .profile_year_hint)
-                                                    .toString(),
-                                                hintStyle: TextStyle(
-                                                    fontSize: width! * 0.035,
-                                                    color: passwordVisibility),
-                                              ),
-                                              validator: (String? value) {
-                                                if (value!.isEmpty) {
-                                                  return getTranslated(
-                                                          context,
-                                                          AppString
-                                                              .please_enter_year_of_completion)
-                                                      .toString();
-                                                }
-                                                return null;
-                                              },
-                                              onSaved: (String? name) {},
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      GestureDetector(
-                                        onTap: () {
-                                          showDialog(
-                                              context: context,
-                                              builder: (context) {
-                                                return AlertDialog(
-                                                  insetPadding:
-                                                      EdgeInsets.all(10),
-                                                  title: Text(getTranslated(
-                                                          context,
-                                                          AppString
-                                                              .profile_education_certificate)
-                                                      .toString()),
-                                                  content: Container(
-                                                    height: height * 0.3,
-                                                    width: width! * 1.0,
-                                                    child: Column(
-                                                      children: [
-                                                        TextField(
-                                                          onChanged: (value) {
-                                                            setState(() {
-                                                              valueDegree =
-                                                                  value;
-                                                            });
-                                                          },
-                                                          controller: _degree,
-                                                          decoration: InputDecoration(
-                                                              hintText: getTranslated(
-                                                                      context,
-                                                                      AppString
-                                                                          .profile_dialog_degree_hint)
-                                                                  .toString()),
-                                                        ),
-                                                        TextField(
-                                                          onChanged: (value) {
-                                                            setState(() {
-                                                              valueCollege =
-                                                                  value;
-                                                            });
-                                                          },
-                                                          controller: _college,
-                                                          decoration: InputDecoration(
-                                                              hintText: getTranslated(
-                                                                      context,
-                                                                      AppString
-                                                                          .profile_dialog_education)
-                                                                  .toString()),
-                                                        ),
-                                                        TextField(
-                                                          onChanged: (value) {
-                                                            setState(() {
-                                                              valueYear = value;
-                                                            });
-                                                          },
-                                                          controller:
-                                                              _completeYear,
-                                                          keyboardType:
-                                                              TextInputType
-                                                                  .numberWithOptions(
-                                                                      decimal:
-                                                                          true),
-                                                          inputFormatters: [
-                                                            new FilteringTextInputFormatter
-                                                                .allow(
-                                                                RegExp("[0-9]"))
-                                                          ],
-                                                          decoration: InputDecoration(
-                                                              hintText: getTranslated(
-                                                                      context,
-                                                                      AppString
-                                                                          .profile_dialog_year_of_completion)
-                                                                  .toString()),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                  actions: <Widget>[
-                                                    OutlinedButton(
-                                                      child: Text(getTranslated(
-                                                              context,
-                                                              AppString
-                                                                  .profile_dialog_ok_button)
-                                                          .toString()),
-                                                      onPressed: () {
-                                                        setState(() {
-                                                          if (_degree.text
-                                                                  .isNotEmpty &&
-                                                              _college.text
-                                                                  .isNotEmpty &&
-                                                              _completeYear.text
-                                                                  .isNotEmpty) {
-                                                            String addDegree =
-                                                                "";
-                                                            String addCollege =
-                                                                "";
-                                                            String addYear = "";
-                                                            callDegree =
-                                                                valueDegree;
-                                                            callCollege =
-                                                                valueCollege;
-                                                            callYear =
-                                                                valueYear;
-                                                            addDegree = _pDegree
-                                                                    .text +
-                                                                "," +
-                                                                _degree.text;
-                                                            addCollege =
-                                                                _pCollege.text +
-                                                                    "," +
-                                                                    _college
-                                                                        .text;
-                                                            addYear =
-                                                                _pCollegeYear
-                                                                        .text +
-                                                                    "," +
-                                                                    _completeYear
-                                                                        .text;
-
-                                                            _pDegree.text =
-                                                                addDegree;
-                                                            _pCollege.text =
-                                                                addCollege;
-                                                            _pCollegeYear.text =
-                                                                addYear;
-                                                            _degree.clear();
-                                                            _college.clear();
-                                                            _completeYear
-                                                                .clear();
-                                                            Navigator.pop(
-                                                                context);
-                                                          } else {
-                                                            Fluttertoast
-                                                                .showToast(
-                                                              msg: getTranslated(
-                                                                      context,
-                                                                      AppString
-                                                                          .please_fill_data)
-                                                                  .toString(),
-                                                              toastLength: Toast
-                                                                  .LENGTH_SHORT,
-                                                              gravity:
-                                                                  ToastGravity
-                                                                      .BOTTOM,
-                                                            );
-                                                          }
-                                                        });
-                                                      },
-                                                    ),
-                                                  ],
-                                                );
-                                              });
-                                        },
-                                        child: Container(
+                                        Container(
+                                          alignment: Alignment.topLeft,
                                           margin: EdgeInsets.only(
-                                              top: height * 0.01),
-                                          height: width! * 0.10,
-                                          width: width! * 0.35,
-                                          child: Row(
+                                              top: width! * 0.01),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
                                             children: [
-                                              Card(
-                                                color: divider,
-                                                shape: RoundedRectangleBorder(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            45)),
-                                                child: Icon(AppIcons.add,
-                                                    size: width! * 0.06,
-                                                    color: loginButton),
+                                              Text(
+                                                getTranslated(
+                                                        context,
+                                                        AppString
+                                                            .profile_year_of_completion)
+                                                    .toString(),
+                                                style: TextStyle(
+                                                    fontSize: width! * 0.038,
+                                                    color: hintColor),
                                               ),
-                                              Text(getTranslated(
-                                                      context,
-                                                      AppString
-                                                          .profile_add_more_button)
-                                                  .toString())
+                                              TextFormField(
+                                                controller: _pCollegeYear,
+                                                keyboardType: TextInputType
+                                                    .numberWithOptions(
+                                                        decimal: true),
+                                                inputFormatters: [
+                                                  new FilteringTextInputFormatter
+                                                      .allow(RegExp("[0-9]"))
+                                                ],
+                                                style: TextStyle(
+                                                    fontSize: 14,
+                                                    color: passwordVisibility),
+                                                decoration: InputDecoration(
+                                                  hintText: getTranslated(
+                                                          context,
+                                                          AppString
+                                                              .profile_year_hint)
+                                                      .toString(),
+                                                  hintStyle: TextStyle(
+                                                      fontSize: width! * 0.035,
+                                                      color:
+                                                          passwordVisibility),
+                                                ),
+                                                validator: (String? value) {
+                                                  if (value!.isEmpty) {
+                                                    return getTranslated(
+                                                            context,
+                                                            AppString
+                                                                .please_enter_year_of_completion)
+                                                        .toString();
+                                                  }
+                                                  return null;
+                                                },
+                                                onSaved: (String? name) {},
+                                              ),
                                             ],
                                           ),
                                         ),
-                                      ),
-                                      Container(
-                                        alignment: Alignment.topLeft,
-                                        margin:
-                                            EdgeInsets.only(top: width! * 0.03),
-                                        child: Column(
-                                          children: [
-                                            Text(
-                                              getTranslated(
-                                                      context,
-                                                      AppString
-                                                          .profile_dialog_certificate)
-                                                  .toString(),
-                                              style: TextStyle(
-                                                  fontSize: width! * 0.038,
-                                                  color: hintColor),
-                                            )
-                                          ],
-                                        ),
-                                      ),
-                                      TextFormField(
-                                        controller: _pCertificate,
-                                        keyboardType: TextInputType.text,
-                                        style: TextStyle(
-                                            fontSize: 14,
-                                            color: passwordVisibility),
-                                        decoration: InputDecoration(
-                                          hintText: getTranslated(
-                                                  context,
-                                                  AppString
-                                                      .profile_dialog_certificate_hint)
-                                              .toString(),
-                                          hintStyle: TextStyle(
-                                              fontSize: width! * 0.035,
-                                              color: passwordVisibility),
-                                        ),
-                                        validator: (String? value) {
-                                          if (value!.isEmpty) {
-                                            return getTranslated(
-                                                    context,
-                                                    AppString
-                                                        .dialog_please_enter_certificate)
-                                                .toString();
-                                          } else if (value.trim().length < 1) {
-                                            return getTranslated(
-                                                    context,
-                                                    AppString
-                                                        .dialog_please_enter_valid_certificate)
-                                                .toString();
-                                          }
-                                          return null;
-                                        },
-                                        onSaved: (String? name) {},
-                                      ),
-                                      Container(
-                                        alignment: Alignment.topLeft,
-                                        margin:
-                                            EdgeInsets.only(top: width! * 0.02),
-                                        child: Column(
-                                          children: [
-                                            Text(
-                                              getTranslated(
-                                                      context,
-                                                      AppString
-                                                          .profile_dialog_certificate_year)
-                                                  .toString(),
-                                              style: TextStyle(
-                                                  fontSize: width! * 0.038,
-                                                  color: hintColor),
-                                            )
-                                          ],
-                                        ),
-                                      ),
-                                      TextFormField(
-                                        controller: _pCertificateYear,
-                                        keyboardType:
-                                            TextInputType.numberWithOptions(
-                                                decimal: true),
-                                        inputFormatters: [
-                                          new FilteringTextInputFormatter.allow(
-                                              RegExp("[0-9]"))
-                                        ],
-                                        style: TextStyle(
-                                            fontSize: 14,
-                                            color: passwordVisibility),
-                                        decoration: InputDecoration(
-                                          hintText: getTranslated(
-                                                  context,
-                                                  AppString
-                                                      .profile_dialog_certificate_year_hint)
-                                              .toString(),
-                                          hintStyle: TextStyle(
-                                              fontSize: width! * 0.035,
-                                              color: passwordVisibility),
-                                        ),
-                                        validator: (String? value) {
-                                          if (value!.isEmpty) {
-                                            return getTranslated(
-                                                    context,
-                                                    AppString
-                                                        .dialog_please_enter_certificate_year)
-                                                .toString();
-                                          }
-                                          return null;
-                                        },
-                                        onSaved: (String? name) {},
-                                      ),
-                                      Container(
-                                        margin:
-                                            EdgeInsets.only(top: height * 0.02),
-                                        height: width! * 0.10,
-                                        width: width! * 0.35,
-                                        child: GestureDetector(
+                                        GestureDetector(
                                           onTap: () {
                                             showDialog(
                                                 context: context,
@@ -1141,37 +885,53 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                     title: Text(getTranslated(
                                                             context,
                                                             AppString
-                                                                .profile_dialog_certificate)
+                                                                .profile_education_certificate)
                                                         .toString()),
                                                     content: Container(
-                                                      height: height * 0.2,
+                                                      height: height * 0.3,
                                                       width: width! * 1.0,
                                                       child: Column(
                                                         children: [
                                                           TextField(
                                                             onChanged: (value) {
                                                               setState(() {
-                                                                certificate =
+                                                                valueDegree =
                                                                     value;
                                                               });
                                                             },
-                                                            controller:
-                                                                _certificate,
+                                                            controller: _degree,
                                                             decoration: InputDecoration(
                                                                 hintText: getTranslated(
                                                                         context,
                                                                         AppString
-                                                                            .profile_dialog_certificate)
+                                                                            .profile_dialog_degree_hint)
                                                                     .toString()),
                                                           ),
                                                           TextField(
                                                             onChanged: (value) {
                                                               setState(() {
-                                                                certificateYear =
+                                                                valueCollege =
                                                                     value;
                                                               });
                                                             },
-                                                            controller: _year,
+                                                            controller:
+                                                                _college,
+                                                            decoration: InputDecoration(
+                                                                hintText: getTranslated(
+                                                                        context,
+                                                                        AppString
+                                                                            .profile_dialog_education)
+                                                                    .toString()),
+                                                          ),
+                                                          TextField(
+                                                            onChanged: (value) {
+                                                              setState(() {
+                                                                valueYear =
+                                                                    value;
+                                                              });
+                                                            },
+                                                            controller:
+                                                                _completeYear,
                                                             keyboardType:
                                                                 TextInputType
                                                                     .numberWithOptions(
@@ -1186,7 +946,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                                 hintText: getTranslated(
                                                                         context,
                                                                         AppString
-                                                                            .profile_dialog_year)
+                                                                            .profile_dialog_year_of_completion)
                                                                     .toString()),
                                                           ),
                                                         ],
@@ -1201,44 +961,55 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                             .toString()),
                                                         onPressed: () {
                                                           setState(() {
-                                                            if (_certificate
-                                                                    .text
+                                                            if (_degree.text
                                                                     .isNotEmpty &&
-                                                                _year.text
+                                                                _college.text
+                                                                    .isNotEmpty &&
+                                                                _completeYear
+                                                                    .text
                                                                     .isNotEmpty) {
-                                                              String
-                                                                  addCertificate =
+                                                              String addDegree =
                                                                   "";
                                                               String
-                                                                  addCertificateYear =
+                                                                  addCollege =
                                                                   "";
-                                                              callCertificate =
-                                                                  certificate;
-                                                              callCertificateYear =
-                                                                  certificateYear;
-
-                                                              addCertificate =
-                                                                  _pCertificate
+                                                              String addYear =
+                                                                  "";
+                                                              callDegree =
+                                                                  valueDegree;
+                                                              callCollege =
+                                                                  valueCollege;
+                                                              callYear =
+                                                                  valueYear;
+                                                              addDegree =
+                                                                  _pDegree.text +
+                                                                      "," +
+                                                                      _degree
+                                                                          .text;
+                                                              addCollege =
+                                                                  _pCollege
                                                                           .text +
                                                                       "," +
-                                                                      _certificate
+                                                                      _college
                                                                           .text;
-                                                              addCertificateYear =
-                                                                  _pCertificateYear
+                                                              addYear =
+                                                                  _pCollegeYear
                                                                           .text +
                                                                       "," +
-                                                                      _year
+                                                                      _completeYear
                                                                           .text;
-                                                              _pCertificate
-                                                                      .text =
-                                                                  addCertificate;
-                                                              _pCertificateYear
-                                                                      .text =
-                                                                  addCertificateYear;
 
-                                                              _certificate
+                                                              _pDegree.text =
+                                                                  addDegree;
+                                                              _pCollege.text =
+                                                                  addCollege;
+                                                              _pCollegeYear
+                                                                      .text =
+                                                                  addYear;
+                                                              _degree.clear();
+                                                              _college.clear();
+                                                              _completeYear
                                                                   .clear();
-                                                              _year.clear();
                                                               Navigator.pop(
                                                                   context);
                                                             } else {
@@ -1263,579 +1034,889 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                   );
                                                 });
                                           },
-                                          child: Row(
+                                          child: Container(
+                                            margin: EdgeInsets.only(
+                                                top: height * 0.01),
+                                            height: width! * 0.10,
+                                            width: width! * 0.35,
+                                            child: Row(
+                                              children: [
+                                                Card(
+                                                  color: divider,
+                                                  shape: RoundedRectangleBorder(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              45)),
+                                                  child: Icon(AppIcons.add,
+                                                      size: width! * 0.06,
+                                                      color: loginButton),
+                                                ),
+                                                Text(getTranslated(
+                                                        context,
+                                                        AppString
+                                                            .profile_add_more_button)
+                                                    .toString())
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                        Container(
+                                          alignment: Alignment.topLeft,
+                                          margin: EdgeInsets.only(
+                                              top: width! * 0.03),
+                                          child: Column(
                                             children: [
-                                              Card(
-                                                color: divider,
-                                                shape: RoundedRectangleBorder(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            45)),
-                                                child: Icon(AppIcons.add,
-                                                    size: width! * 0.06,
-                                                    color: loginButton),
-                                              ),
-                                              Text(getTranslated(
-                                                      context,
-                                                      AppString
-                                                          .profile_add_more_button)
-                                                  .toString())
+                                              Text(
+                                                getTranslated(
+                                                        context,
+                                                        AppString
+                                                            .profile_dialog_certificate)
+                                                    .toString(),
+                                                style: TextStyle(
+                                                    fontSize: width! * 0.038,
+                                                    color: hintColor),
+                                              )
                                             ],
                                           ),
                                         ),
-                                      ),
-                                    ],
+                                        TextFormField(
+                                          controller: _pCertificate,
+                                          keyboardType: TextInputType.text,
+                                          style: TextStyle(
+                                              fontSize: 14,
+                                              color: passwordVisibility),
+                                          decoration: InputDecoration(
+                                            hintText: getTranslated(
+                                                    context,
+                                                    AppString
+                                                        .profile_dialog_certificate_hint)
+                                                .toString(),
+                                            hintStyle: TextStyle(
+                                                fontSize: width! * 0.035,
+                                                color: passwordVisibility),
+                                          ),
+                                          validator: (String? value) {
+                                            if (value!.isEmpty) {
+                                              return getTranslated(
+                                                      context,
+                                                      AppString
+                                                          .dialog_please_enter_certificate)
+                                                  .toString();
+                                            } else if (value.trim().length <
+                                                1) {
+                                              return getTranslated(
+                                                      context,
+                                                      AppString
+                                                          .dialog_please_enter_valid_certificate)
+                                                  .toString();
+                                            }
+                                            return null;
+                                          },
+                                          onSaved: (String? name) {},
+                                        ),
+                                        Container(
+                                          alignment: Alignment.topLeft,
+                                          margin: EdgeInsets.only(
+                                              top: width! * 0.02),
+                                          child: Column(
+                                            children: [
+                                              Text(
+                                                getTranslated(
+                                                        context,
+                                                        AppString
+                                                            .profile_dialog_certificate_year)
+                                                    .toString(),
+                                                style: TextStyle(
+                                                    fontSize: width! * 0.038,
+                                                    color: hintColor),
+                                              )
+                                            ],
+                                          ),
+                                        ),
+                                        TextFormField(
+                                          controller: _pCertificateYear,
+                                          keyboardType:
+                                              TextInputType.numberWithOptions(
+                                                  decimal: true),
+                                          inputFormatters: [
+                                            new FilteringTextInputFormatter
+                                                .allow(RegExp("[0-9]"))
+                                          ],
+                                          style: TextStyle(
+                                              fontSize: 14,
+                                              color: passwordVisibility),
+                                          decoration: InputDecoration(
+                                            hintText: getTranslated(
+                                                    context,
+                                                    AppString
+                                                        .profile_dialog_certificate_year_hint)
+                                                .toString(),
+                                            hintStyle: TextStyle(
+                                                fontSize: width! * 0.035,
+                                                color: passwordVisibility),
+                                          ),
+                                          validator: (String? value) {
+                                            if (value!.isEmpty) {
+                                              return getTranslated(
+                                                      context,
+                                                      AppString
+                                                          .dialog_please_enter_certificate_year)
+                                                  .toString();
+                                            }
+                                            return null;
+                                          },
+                                          onSaved: (String? name) {},
+                                        ),
+                                        Container(
+                                          margin: EdgeInsets.only(
+                                              top: height * 0.02),
+                                          height: width! * 0.10,
+                                          width: width! * 0.35,
+                                          child: GestureDetector(
+                                            onTap: () {
+                                              showDialog(
+                                                  context: context,
+                                                  builder: (context) {
+                                                    return AlertDialog(
+                                                      insetPadding:
+                                                          EdgeInsets.all(10),
+                                                      title: Text(getTranslated(
+                                                              context,
+                                                              AppString
+                                                                  .profile_dialog_certificate)
+                                                          .toString()),
+                                                      content: Container(
+                                                        height: height * 0.2,
+                                                        width: width! * 1.0,
+                                                        child: Column(
+                                                          children: [
+                                                            TextField(
+                                                              onChanged:
+                                                                  (value) {
+                                                                setState(() {
+                                                                  certificate =
+                                                                      value;
+                                                                });
+                                                              },
+                                                              controller:
+                                                                  _certificate,
+                                                              decoration: InputDecoration(
+                                                                  hintText: getTranslated(
+                                                                          context,
+                                                                          AppString
+                                                                              .profile_dialog_certificate)
+                                                                      .toString()),
+                                                            ),
+                                                            TextField(
+                                                              onChanged:
+                                                                  (value) {
+                                                                setState(() {
+                                                                  certificateYear =
+                                                                      value;
+                                                                });
+                                                              },
+                                                              controller: _year,
+                                                              keyboardType: TextInputType
+                                                                  .numberWithOptions(
+                                                                      decimal:
+                                                                          true),
+                                                              inputFormatters: [
+                                                                new FilteringTextInputFormatter
+                                                                    .allow(
+                                                                    RegExp(
+                                                                        "[0-9]"))
+                                                              ],
+                                                              decoration: InputDecoration(
+                                                                  hintText: getTranslated(
+                                                                          context,
+                                                                          AppString
+                                                                              .profile_dialog_year)
+                                                                      .toString()),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      ),
+                                                      actions: <Widget>[
+                                                        OutlinedButton(
+                                                          child: Text(getTranslated(
+                                                                  context,
+                                                                  AppString
+                                                                      .profile_dialog_ok_button)
+                                                              .toString()),
+                                                          onPressed: () {
+                                                            setState(() {
+                                                              if (_certificate
+                                                                      .text
+                                                                      .isNotEmpty &&
+                                                                  _year.text
+                                                                      .isNotEmpty) {
+                                                                String
+                                                                    addCertificate =
+                                                                    "";
+                                                                String
+                                                                    addCertificateYear =
+                                                                    "";
+                                                                callCertificate =
+                                                                    certificate;
+                                                                callCertificateYear =
+                                                                    certificateYear;
+
+                                                                addCertificate =
+                                                                    _pCertificate
+                                                                            .text +
+                                                                        "," +
+                                                                        _certificate
+                                                                            .text;
+                                                                addCertificateYear =
+                                                                    _pCertificateYear
+                                                                            .text +
+                                                                        "," +
+                                                                        _year
+                                                                            .text;
+                                                                _pCertificate
+                                                                        .text =
+                                                                    addCertificate;
+                                                                _pCertificateYear
+                                                                        .text =
+                                                                    addCertificateYear;
+
+                                                                _certificate
+                                                                    .clear();
+                                                                _year.clear();
+                                                                Navigator.pop(
+                                                                    context);
+                                                              } else {
+                                                                Fluttertoast
+                                                                    .showToast(
+                                                                  msg: getTranslated(
+                                                                          context,
+                                                                          AppString
+                                                                              .please_fill_data)
+                                                                      .toString(),
+                                                                  toastLength: Toast
+                                                                      .LENGTH_SHORT,
+                                                                  gravity:
+                                                                      ToastGravity
+                                                                          .BOTTOM,
+                                                                );
+                                                              }
+                                                            });
+                                                          },
+                                                        ),
+                                                      ],
+                                                    );
+                                                  });
+                                            },
+                                            child: Row(
+                                              children: [
+                                                Card(
+                                                  color: divider,
+                                                  shape: RoundedRectangleBorder(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              45)),
+                                                  child: Icon(AppIcons.add,
+                                                      size: width! * 0.06,
+                                                      color: loginButton),
+                                                ),
+                                                Text(getTranslated(
+                                                        context,
+                                                        AppString
+                                                            .profile_add_more_button)
+                                                    .toString())
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
+                              isActive: _currentStep >= 0,
+                              state: _currentStep >= 1
+                                  ? StepState.complete
+                                  : StepState.disabled,
                             ),
-                            isActive: _currentStep >= 0,
-                            state: _currentStep >= 1
-                                ? StepState.complete
-                                : StepState.disabled,
-                          ),
-                          // Step 3 //
-                          Step(
-                            title: new Text(
-                              getTranslated(context,
-                                      AppString.profile_other_information)
-                                  .toString(),
-                              style: TextStyle(fontSize: 12),
-                            ),
-                            content: Form(
-                              key: _formkey,
-                              child: SingleChildScrollView(
-                                child: Container(
-                                  child: Column(
-                                    children: [
-                                      Container(
-                                        alignment: Alignment.topLeft,
-                                        margin:
-                                            EdgeInsets.only(top: width! * 0.02),
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              getTranslated(
-                                                      context,
-                                                      AppString
-                                                          .profile_experience)
-                                                  .toString(),
-                                              style: TextStyle(
-                                                  fontSize: width! * 0.038,
-                                                  color: hintColor),
-                                            ),
-                                            TextFormField(
-                                              enableInteractiveSelection: false,
-                                              controller: _pExperience,
-                                              keyboardType: TextInputType
-                                                  .numberWithOptions(
-                                                      decimal: true),
-                                              inputFormatters: [
-                                                new FilteringTextInputFormatter
-                                                    .allow(RegExp("[0-9]")),
-                                              ],
-                                              style: TextStyle(
-                                                  fontSize: 14,
-                                                  color: passwordVisibility),
-                                              decoration: InputDecoration(
-                                                hintText: getTranslated(
+                            // Step 3 //
+                            Step(
+                              title: new Text(
+                                getTranslated(context,
+                                        AppString.profile_other_information)
+                                    .toString(),
+                                style: TextStyle(fontSize: 12),
+                              ),
+                              content: Form(
+                                key: _formkey,
+                                child: SingleChildScrollView(
+                                  child: Container(
+                                    child: Column(
+                                      children: [
+                                        Container(
+                                          alignment: Alignment.topLeft,
+                                          margin: EdgeInsets.only(
+                                              top: width! * 0.02),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                getTranslated(
                                                         context,
                                                         AppString
-                                                            .profile_experience_hint)
+                                                            .profile_experience)
                                                     .toString(),
-                                                hintStyle: TextStyle(
-                                                    fontSize: width! * 0.035,
-                                                    color: passwordVisibility),
+                                                style: TextStyle(
+                                                    fontSize: width! * 0.038,
+                                                    color: hintColor),
                                               ),
-                                              validator: (String? value) {
-                                                if (value!.isEmpty) {
-                                                  return getTranslated(
+                                              TextFormField(
+                                                enableInteractiveSelection:
+                                                    false,
+                                                controller: _pExperience,
+                                                keyboardType: TextInputType
+                                                    .numberWithOptions(
+                                                        decimal: true),
+                                                inputFormatters: [
+                                                  new FilteringTextInputFormatter
+                                                      .allow(RegExp("[0-9]")),
+                                                ],
+                                                style: TextStyle(
+                                                    fontSize: 14,
+                                                    color: passwordVisibility),
+                                                decoration: InputDecoration(
+                                                  hintText: getTranslated(
                                                           context,
                                                           AppString
-                                                              .please_enter_experience)
-                                                      .toString();
-                                                }
-                                                return null;
-                                              },
-                                              onSaved: (String? name) {},
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      Container(
-                                        alignment: Alignment.topLeft,
-                                        margin:
-                                            EdgeInsets.only(top: width! * 0.02),
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              "Video call fee",
-                                              style: TextStyle(
-                                                  fontSize: width! * 0.038,
-                                                  color: hintColor),
-                                            ),
-                                            TextFormField(
-                                              enableInteractiveSelection: false,
-                                              controller: _vAppointmentFees,
-                                              keyboardType: TextInputType
-                                                  .numberWithOptions(
-                                                      decimal: true),
-                                              inputFormatters: [
-                                                new FilteringTextInputFormatter
-                                                    .allow(RegExp("[0-9]")),
-                                              ],
-                                              style: TextStyle(
-                                                  fontSize: 14,
-                                                  color: passwordVisibility),
-                                              decoration: InputDecoration(
-                                                hintText: getTranslated(
-                                                        context,
-                                                        AppString
-                                                            .profile_appointment_fees_hint)
-                                                    .toString(),
-                                                hintStyle: TextStyle(
-                                                    fontSize: width! * 0.035,
-                                                    color: passwordVisibility),
-                                              ),
-                                              validator: (String? value) {
-                                                if (value!.isEmpty) {
-                                                  return getTranslated(
-                                                          context,
-                                                          AppString
-                                                              .please_enter_appointment_fees)
-                                                      .toString();
-                                                }
-                                                return null;
-                                              },
-                                              onSaved: (String? name) {},
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      Container(
-                                        alignment: Alignment.topLeft,
-                                        margin:
-                                            EdgeInsets.only(top: width! * 0.02),
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              "Audio call fee",
-                                              style: TextStyle(
-                                                  fontSize: width! * 0.038,
-                                                  color: hintColor),
-                                            ),
-                                            TextFormField(
-                                              enableInteractiveSelection: false,
-                                              controller: _aAppointmentFees,
-                                              keyboardType: TextInputType
-                                                  .numberWithOptions(
-                                                      decimal: true),
-                                              inputFormatters: [
-                                                new FilteringTextInputFormatter
-                                                    .allow(RegExp("[0-9]")),
-                                              ],
-                                              style: TextStyle(
-                                                  fontSize: 14,
-                                                  color: passwordVisibility),
-                                              decoration: InputDecoration(
-                                                hintText: getTranslated(
-                                                        context,
-                                                        AppString
-                                                            .profile_appointment_fees_hint)
-                                                    .toString(),
-                                                hintStyle: TextStyle(
-                                                    fontSize: width! * 0.035,
-                                                    color: passwordVisibility),
-                                              ),
-                                              validator: (String? value) {
-                                                if (value!.isEmpty) {
-                                                  return getTranslated(
-                                                          context,
-                                                          AppString
-                                                              .please_enter_appointment_fees)
-                                                      .toString();
-                                                }
-                                                return null;
-                                              },
-                                              onSaved: (String? name) {},
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      Container(
-                                        alignment: Alignment.topLeft,
-                                        margin:
-                                            EdgeInsets.only(top: width! * 0.02),
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              getTranslated(
-                                                      context,
-                                                      AppString
-                                                          .profile_time_slot)
-                                                  .toString(),
-                                              style: TextStyle(
-                                                  fontSize: width! * 0.038,
-                                                  color: hintColor),
-                                            ),
-                                            TextFormField(
-                                              enableInteractiveSelection: false,
-                                              controller: _pTimeSlot,
-                                              keyboardType: TextInputType
-                                                  .numberWithOptions(
-                                                      decimal: true),
-                                              inputFormatters: [
-                                                new FilteringTextInputFormatter
-                                                    .allow(RegExp("[0-9]")),
-                                              ],
-                                              style: TextStyle(
-                                                  fontSize: 14,
-                                                  color: passwordVisibility),
-                                              decoration: InputDecoration(
-                                                hintText: getTranslated(
-                                                        context,
-                                                        AppString
-                                                            .profile_time_slot_hint)
-                                                    .toString(),
-                                                hintStyle: TextStyle(
-                                                    fontSize: width! * 0.035,
-                                                    color: passwordVisibility),
-                                              ),
-                                              validator: (String? value) {
-                                                if (value!.isEmpty) {
-                                                  return getTranslated(
-                                                          context,
-                                                          AppString
-                                                              .please_enter_time_slot)
-                                                      .toString();
-                                                }
-                                                return null;
-                                              },
-                                              onSaved: (String? name) {},
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      Container(
-                                        alignment: Alignment.topLeft,
-                                        margin:
-                                            EdgeInsets.only(top: width! * 0.02),
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              getTranslated(context,
-                                                      AppString.revenue_model)
-                                                  .toString(),
-                                              style: TextStyle(
-                                                  fontSize: width! * 0.038,
-                                                  color: hintColor),
-                                            ),
-                                            DropdownButtonFormField<String>(
-                                              value: ["Commission", "Subscription"].contains(_pBasedOn.text) ? _pBasedOn.text : null,
-                                              hint: Text(getTranslated(context, AppString.revenue_model_hint).toString()),
-                                              items: ["Commission", "Subscription"].map((String value) {
-                                                return DropdownMenuItem<String>(
-                                                  value: value,
-                                                  child: Text(value),
-                                                );
-                                              }).toList(),
-                                              onChanged: (newValue) {
-                                                setState(() {
-                                                  _pBasedOn.text = newValue!;
-                                                });
-                                              },
-                                              validator: (value) {
-                                                if (_pBasedOn.text.isEmpty) {
-                                                  return getTranslated(
-                                                          context,
-                                                          AppString
-                                                              .please_enter_based_on)
-                                                      .toString();
-                                                }
-                                                return null;
-                                              },
-                                              decoration: InputDecoration(
-                                                hintStyle: TextStyle(
-                                                    fontSize: width! * 0.035,
-                                                    color: passwordVisibility),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      Container(
-                                        alignment: Alignment.topLeft,
-                                        margin:
-                                            EdgeInsets.only(top: width! * 0.02),
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              getTranslated(
-                                                      context,
-                                                      AppString
-                                                          .profile_start_time)
-                                                  .toString(),
-                                              style: TextStyle(
-                                                  fontSize: width! * 0.038,
-                                                  color: hintColor),
-                                            ),
-                                            TextFormField(
-                                              enableInteractiveSelection: false,
-                                              controller: _pStartTime,
-                                              readOnly: true,
-                                              style: TextStyle(
-                                                  fontSize: 14,
-                                                  color: passwordVisibility),
-                                              decoration: InputDecoration(
-                                                hintText: getTranslated(
-                                                        context,
-                                                        AppString
-                                                            .profile_start_time_hint)
-                                                    .toString(),
-                                                hintStyle: TextStyle(
-                                                    fontSize: width! * 0.035,
-                                                    color: passwordVisibility),
-                                              ),
-                                              onTap: () async {
-                                                final TimeOfDay? result =
-                                                    await showTimePicker(
-                                                        context: context,
-                                                        initialTime:
-                                                            TimeOfDay.now(),
-                                                        builder:
-                                                            (context, child) {
-                                                          return MediaQuery(
-                                                              data: MediaQuery.of(
-                                                                      context)
-                                                                  .copyWith(
-                                                                // Using 12-Hour format
-                                                                alwaysUse24HourFormat:
-                                                                    false,
-                                                              ),
-                                                              // If you want 24-Hour format, just change alwaysUse24HourFormat to true
-                                                              child: child!);
-                                                        });
-                                                if (result != null) {
-                                                  setState(() {
-                                                    String data = result
-                                                        .format(context)
-                                                        .toLowerCase();
-                                                    String str;
-                                                    var parts;
-                                                    String? startPart;
-
-                                                    int checkData;
-                                                    str = data;
-                                                    parts = str.split(":");
-                                                    startPart = parts[0].trim();
-                                                    checkData =
-                                                        int.parse(startPart!);
-                                                    if (checkData > 9) {
-                                                      _pStartTime.text = result
-                                                          .format(context)
-                                                          .toLowerCase();
-                                                    } else {
-                                                      _pStartTime.text = "0" +
-                                                          result
-                                                              .format(context)
-                                                              .toLowerCase();
-                                                    }
-                                                  });
-                                                }
-                                              },
-                                              validator: (String? value) {
-                                                if (value!.isEmpty) {
-                                                  return getTranslated(
-                                                          context,
-                                                          AppString
-                                                              .please_enter_start_time)
-                                                      .toString();
-                                                }
-                                                return null;
-                                              },
-                                              onSaved: (String? name) {},
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      Container(
-                                        alignment: Alignment.topLeft,
-                                        margin:
-                                            EdgeInsets.only(top: width! * 0.02),
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              getTranslated(
-                                                      context,
-                                                      AppString
-                                                          .profile_end_time)
-                                                  .toString(),
-                                              style: TextStyle(
-                                                  fontSize: width! * 0.038,
-                                                  color: hintColor),
-                                            ),
-                                            TextFormField(
-                                              enableInteractiveSelection: false,
-                                              controller: _pEndTime,
-                                              readOnly: true,
-                                              style: TextStyle(
-                                                  fontSize: 14,
-                                                  color: passwordVisibility),
-                                              decoration: InputDecoration(
-                                                hintText: getTranslated(
-                                                        context,
-                                                        AppString
-                                                            .profile_end_time_hint)
-                                                    .toString(),
-                                                hintStyle: TextStyle(
-                                                    fontSize: width! * 0.035,
-                                                    color: passwordVisibility),
-                                              ),
-                                              onTap: () async {
-                                                final TimeOfDay? result =
-                                                    await showTimePicker(
-                                                        context: context,
-                                                        initialTime:
-                                                            TimeOfDay.now(),
-                                                        builder:
-                                                            (context, child) {
-                                                          return MediaQuery(
-                                                              data: MediaQuery.of(
-                                                                      context)
-                                                                  .copyWith(
-                                                                      // Using 12-Hour format
-                                                                      alwaysUse24HourFormat:
-                                                                          false),
-                                                              // If you want 24-Hour format, just change alwaysUse24HourFormat to true
-                                                              child: child!);
-                                                        });
-                                                if (result != null) {
-                                                  setState(() {
-                                                    String data = result
-                                                        .format(context)
-                                                        .toLowerCase();
-                                                    String str;
-                                                    var parts;
-                                                    String? startPart;
-
-                                                    int checkData;
-                                                    str = data;
-                                                    parts = str.split(":");
-                                                    startPart = parts[0].trim();
-                                                    checkData =
-                                                        int.parse(startPart!);
-                                                    if (checkData > 9) {
-                                                      _pEndTime.text = result
-                                                          .format(context)
-                                                          .toLowerCase();
-                                                    } else {
-                                                      _pEndTime.text = "0" +
-                                                          result
-                                                              .format(context)
-                                                              .toLowerCase();
-                                                    }
-                                                  });
-                                                }
-                                              },
-                                              validator: (String? value) {
-                                                if (value!.isEmpty) {
-                                                  return getTranslated(
-                                                          context,
-                                                          AppString
-                                                              .please_enter_end_time)
-                                                      .toString();
-                                                }
-                                                return null;
-                                              },
-                                              onSaved: (String? name) {},
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      Container(
-                                        alignment: Alignment.topLeft,
-                                        margin:
-                                            EdgeInsets.only(top: width! * 0.02),
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              getTranslated(context,
-                                                      AppString.profile_popular)
-                                                  .toString(),
-                                              style: TextStyle(
-                                                  fontSize: width! * 0.038,
-                                                  color: hintColor),
-                                            ),
-                                            DropdownButton(
-                                              hint: Text(getTranslated(context,
-                                                      AppString.profile_popular)
-                                                  .toString()),
-                                              value: _selectedPopular == '0'
-                                                  ? getTranslated(context,
-                                                          AppString.popular_no)
-                                                      .toString()
-                                                  : getTranslated(context,
-                                                          AppString.popular_yes)
+                                                              .profile_experience_hint)
                                                       .toString(),
-                                              isExpanded: true,
-                                              iconSize: 35,
-                                              onChanged: (dynamic newValue) {
-                                                setState(() {
-                                                  _selectedPopular = newValue;
-                                                });
-                                              },
-                                              items: popular.map((popular) {
-                                                return DropdownMenuItem(
-                                                  child: new Text(popular),
-                                                  value: popular,
-                                                );
-                                              }).toList(),
-                                            ),
-                                          ],
+                                                  hintStyle: TextStyle(
+                                                      fontSize: width! * 0.035,
+                                                      color:
+                                                          passwordVisibility),
+                                                ),
+                                                validator: (String? value) {
+                                                  if (value!.isEmpty) {
+                                                    return getTranslated(
+                                                            context,
+                                                            AppString
+                                                                .please_enter_experience)
+                                                        .toString();
+                                                  }
+                                                  return null;
+                                                },
+                                                onSaved: (String? name) {},
+                                              ),
+                                            ],
+                                          ),
                                         ),
-                                      ),
-                                    ],
+                                        Container(
+                                          alignment: Alignment.topLeft,
+                                          margin: EdgeInsets.only(
+                                              top: width! * 0.02),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                "Video call fee",
+                                                style: TextStyle(
+                                                    fontSize: width! * 0.038,
+                                                    color: hintColor),
+                                              ),
+                                              TextFormField(
+                                                enableInteractiveSelection:
+                                                    false,
+                                                controller: _vAppointmentFees,
+                                                keyboardType: TextInputType
+                                                    .numberWithOptions(
+                                                        decimal: true),
+                                                inputFormatters: [
+                                                  new FilteringTextInputFormatter
+                                                      .allow(RegExp("[0-9]")),
+                                                ],
+                                                style: TextStyle(
+                                                    fontSize: 14,
+                                                    color: passwordVisibility),
+                                                decoration: InputDecoration(
+                                                  hintText: getTranslated(
+                                                          context,
+                                                          AppString
+                                                              .profile_appointment_fees_hint)
+                                                      .toString(),
+                                                  hintStyle: TextStyle(
+                                                      fontSize: width! * 0.035,
+                                                      color:
+                                                          passwordVisibility),
+                                                ),
+                                                validator: (String? value) {
+                                                  if (value!.isEmpty) {
+                                                    return getTranslated(
+                                                            context,
+                                                            AppString
+                                                                .please_enter_appointment_fees)
+                                                        .toString();
+                                                  }
+                                                  return null;
+                                                },
+                                                onSaved: (String? name) {},
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        Container(
+                                          alignment: Alignment.topLeft,
+                                          margin: EdgeInsets.only(
+                                              top: width! * 0.02),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                "Audio call fee",
+                                                style: TextStyle(
+                                                    fontSize: width! * 0.038,
+                                                    color: hintColor),
+                                              ),
+                                              TextFormField(
+                                                enableInteractiveSelection:
+                                                    false,
+                                                controller: _aAppointmentFees,
+                                                keyboardType: TextInputType
+                                                    .numberWithOptions(
+                                                        decimal: true),
+                                                inputFormatters: [
+                                                  new FilteringTextInputFormatter
+                                                      .allow(RegExp("[0-9]")),
+                                                ],
+                                                style: TextStyle(
+                                                    fontSize: 14,
+                                                    color: passwordVisibility),
+                                                decoration: InputDecoration(
+                                                  hintText: getTranslated(
+                                                          context,
+                                                          AppString
+                                                              .profile_appointment_fees_hint)
+                                                      .toString(),
+                                                  hintStyle: TextStyle(
+                                                      fontSize: width! * 0.035,
+                                                      color:
+                                                          passwordVisibility),
+                                                ),
+                                                validator: (String? value) {
+                                                  if (value!.isEmpty) {
+                                                    return getTranslated(
+                                                            context,
+                                                            AppString
+                                                                .please_enter_appointment_fees)
+                                                        .toString();
+                                                  }
+                                                  return null;
+                                                },
+                                                onSaved: (String? name) {},
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        Container(
+                                          alignment: Alignment.topLeft,
+                                          margin: EdgeInsets.only(
+                                              top: width! * 0.02),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                getTranslated(
+                                                        context,
+                                                        AppString
+                                                            .profile_time_slot)
+                                                    .toString(),
+                                                style: TextStyle(
+                                                    fontSize: width! * 0.038,
+                                                    color: hintColor),
+                                              ),
+                                              TextFormField(
+                                                enableInteractiveSelection:
+                                                    false,
+                                                controller: _pTimeSlot,
+                                                keyboardType: TextInputType
+                                                    .numberWithOptions(
+                                                        decimal: true),
+                                                inputFormatters: [
+                                                  new FilteringTextInputFormatter
+                                                      .allow(RegExp("[0-9]")),
+                                                ],
+                                                style: TextStyle(
+                                                    fontSize: 14,
+                                                    color: passwordVisibility),
+                                                decoration: InputDecoration(
+                                                  hintText: getTranslated(
+                                                          context,
+                                                          AppString
+                                                              .profile_time_slot_hint)
+                                                      .toString(),
+                                                  hintStyle: TextStyle(
+                                                      fontSize: width! * 0.035,
+                                                      color:
+                                                          passwordVisibility),
+                                                ),
+                                                validator: (String? value) {
+                                                  if (value!.isEmpty) {
+                                                    return getTranslated(
+                                                            context,
+                                                            AppString
+                                                                .please_enter_time_slot)
+                                                        .toString();
+                                                  }
+                                                  return null;
+                                                },
+                                                onSaved: (String? name) {},
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        Container(
+                                          alignment: Alignment.topLeft,
+                                          margin: EdgeInsets.only(
+                                              top: width! * 0.02),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                getTranslated(context,
+                                                        AppString.revenue_model)
+                                                    .toString(),
+                                                style: TextStyle(
+                                                    fontSize: width! * 0.038,
+                                                    color: hintColor),
+                                              ),
+                                              DropdownButtonFormField<String>(
+                                                value: [
+                                                  "Commission",
+                                                  "Subscription"
+                                                ].contains(_pBasedOn.text)
+                                                    ? _pBasedOn.text
+                                                    : null,
+                                                hint: Text(getTranslated(
+                                                        context,
+                                                        AppString
+                                                            .revenue_model_hint)
+                                                    .toString()),
+                                                items: [
+                                                  "Commission",
+                                                  "Subscription"
+                                                ].map((String value) {
+                                                  return DropdownMenuItem<
+                                                      String>(
+                                                    value: value,
+                                                    child: Text(value),
+                                                  );
+                                                }).toList(),
+                                                onChanged: (newValue) {
+                                                  setState(() {
+                                                    _pBasedOn.text = newValue!;
+                                                  });
+                                                },
+                                                validator: (value) {
+                                                  if (_pBasedOn.text.isEmpty) {
+                                                    return getTranslated(
+                                                            context,
+                                                            AppString
+                                                                .please_enter_based_on)
+                                                        .toString();
+                                                  }
+                                                  return null;
+                                                },
+                                                decoration: InputDecoration(
+                                                  hintStyle: TextStyle(
+                                                      fontSize: width! * 0.035,
+                                                      color:
+                                                          passwordVisibility),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        Container(
+                                          alignment: Alignment.topLeft,
+                                          margin: EdgeInsets.only(
+                                              top: width! * 0.02),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                getTranslated(
+                                                        context,
+                                                        AppString
+                                                            .profile_start_time)
+                                                    .toString(),
+                                                style: TextStyle(
+                                                    fontSize: width! * 0.038,
+                                                    color: hintColor),
+                                              ),
+                                              TextFormField(
+                                                enableInteractiveSelection:
+                                                    false,
+                                                controller: _pStartTime,
+                                                readOnly: true,
+                                                style: TextStyle(
+                                                    fontSize: 14,
+                                                    color: passwordVisibility),
+                                                decoration: InputDecoration(
+                                                  hintText: getTranslated(
+                                                          context,
+                                                          AppString
+                                                              .profile_start_time_hint)
+                                                      .toString(),
+                                                  hintStyle: TextStyle(
+                                                      fontSize: width! * 0.035,
+                                                      color:
+                                                          passwordVisibility),
+                                                ),
+                                                onTap: () async {
+                                                  final TimeOfDay? result =
+                                                      await showTimePicker(
+                                                          context: context,
+                                                          initialTime:
+                                                              TimeOfDay.now(),
+                                                          builder:
+                                                              (context, child) {
+                                                            return MediaQuery(
+                                                                data: MediaQuery.of(
+                                                                        context)
+                                                                    .copyWith(
+                                                                  // Using 12-Hour format
+                                                                  alwaysUse24HourFormat:
+                                                                      false,
+                                                                ),
+                                                                // If you want 24-Hour format, just change alwaysUse24HourFormat to true
+                                                                child: child!);
+                                                          });
+                                                  if (result != null) {
+                                                    setState(() {
+                                                      String data = result
+                                                          .format(context)
+                                                          .toLowerCase();
+                                                      String str;
+                                                      var parts;
+                                                      String? startPart;
+
+                                                      int checkData;
+                                                      str = data;
+                                                      parts = str.split(":");
+                                                      startPart =
+                                                          parts[0].trim();
+                                                      checkData =
+                                                          int.parse(startPart!);
+                                                      if (checkData > 9) {
+                                                        _pStartTime.text =
+                                                            result
+                                                                .format(context)
+                                                                .toLowerCase();
+                                                      } else {
+                                                        _pStartTime.text = "0" +
+                                                            result
+                                                                .format(context)
+                                                                .toLowerCase();
+                                                      }
+                                                    });
+                                                  }
+                                                },
+                                                validator: (String? value) {
+                                                  if (value!.isEmpty) {
+                                                    return getTranslated(
+                                                            context,
+                                                            AppString
+                                                                .please_enter_start_time)
+                                                        .toString();
+                                                  }
+                                                  return null;
+                                                },
+                                                onSaved: (String? name) {},
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        Container(
+                                          alignment: Alignment.topLeft,
+                                          margin: EdgeInsets.only(
+                                              top: width! * 0.02),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                getTranslated(
+                                                        context,
+                                                        AppString
+                                                            .profile_end_time)
+                                                    .toString(),
+                                                style: TextStyle(
+                                                    fontSize: width! * 0.038,
+                                                    color: hintColor),
+                                              ),
+                                              TextFormField(
+                                                enableInteractiveSelection:
+                                                    false,
+                                                controller: _pEndTime,
+                                                readOnly: true,
+                                                style: TextStyle(
+                                                    fontSize: 14,
+                                                    color: passwordVisibility),
+                                                decoration: InputDecoration(
+                                                  hintText: getTranslated(
+                                                          context,
+                                                          AppString
+                                                              .profile_end_time_hint)
+                                                      .toString(),
+                                                  hintStyle: TextStyle(
+                                                      fontSize: width! * 0.035,
+                                                      color:
+                                                          passwordVisibility),
+                                                ),
+                                                onTap: () async {
+                                                  final TimeOfDay? result =
+                                                      await showTimePicker(
+                                                          context: context,
+                                                          initialTime:
+                                                              TimeOfDay.now(),
+                                                          builder:
+                                                              (context, child) {
+                                                            return MediaQuery(
+                                                                data: MediaQuery.of(
+                                                                        context)
+                                                                    .copyWith(
+                                                                        // Using 12-Hour format
+                                                                        alwaysUse24HourFormat:
+                                                                            false),
+                                                                // If you want 24-Hour format, just change alwaysUse24HourFormat to true
+                                                                child: child!);
+                                                          });
+                                                  if (result != null) {
+                                                    setState(() {
+                                                      String data = result
+                                                          .format(context)
+                                                          .toLowerCase();
+                                                      String str;
+                                                      var parts;
+                                                      String? startPart;
+
+                                                      int checkData;
+                                                      str = data;
+                                                      parts = str.split(":");
+                                                      startPart =
+                                                          parts[0].trim();
+                                                      checkData =
+                                                          int.parse(startPart!);
+                                                      if (checkData > 9) {
+                                                        _pEndTime.text = result
+                                                            .format(context)
+                                                            .toLowerCase();
+                                                      } else {
+                                                        _pEndTime.text = "0" +
+                                                            result
+                                                                .format(context)
+                                                                .toLowerCase();
+                                                      }
+                                                    });
+                                                  }
+                                                },
+                                                validator: (String? value) {
+                                                  if (value!.isEmpty) {
+                                                    return getTranslated(
+                                                            context,
+                                                            AppString
+                                                                .please_enter_end_time)
+                                                        .toString();
+                                                  }
+                                                  return null;
+                                                },
+                                                onSaved: (String? name) {},
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        Container(
+                                          alignment: Alignment.topLeft,
+                                          margin: EdgeInsets.only(
+                                              top: width! * 0.02),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                getTranslated(
+                                                        context,
+                                                        AppString
+                                                            .profile_popular)
+                                                    .toString(),
+                                                style: TextStyle(
+                                                    fontSize: width! * 0.038,
+                                                    color: hintColor),
+                                              ),
+                                              DropdownButton(
+                                                hint: Text(getTranslated(
+                                                        context,
+                                                        AppString
+                                                            .profile_popular)
+                                                    .toString()),
+                                                value: _selectedPopular == '0'
+                                                    ? getTranslated(
+                                                            context,
+                                                            AppString
+                                                                .popular_no)
+                                                        .toString()
+                                                    : getTranslated(
+                                                            context,
+                                                            AppString
+                                                                .popular_yes)
+                                                        .toString(),
+                                                isExpanded: true,
+                                                iconSize: 35,
+                                                onChanged: (dynamic newValue) {
+                                                  setState(() {
+                                                    _selectedPopular = newValue;
+                                                  });
+                                                },
+                                                items: popular.map((popular) {
+                                                  return DropdownMenuItem(
+                                                    child: new Text(popular),
+                                                    value: popular,
+                                                  );
+                                                }).toList(),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
+                              isActive: _currentStep >= 0,
+                              state: _currentStep >= 2
+                                  ? StepState.complete
+                                  : StepState.disabled,
                             ),
-                            isActive: _currentStep >= 0,
-                            state: _currentStep >= 2
-                                ? StepState.complete
-                                : StepState.disabled,
-                          ),
-                        ],
-                        controlsBuilder:
-                            (BuildContext context, ControlsDetails controls) {
-                          return Row(
-                            mainAxisSize: MainAxisSize.max,
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: <Widget>[
-                              SizedBox(),
-                              SizedBox(),
-                            ],
-                          );
-                        },
+                          ],
+                          controlsBuilder:
+                              (BuildContext context, ControlsDetails controls) {
+                            return Row(
+                              mainAxisSize: MainAxisSize.max,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: <Widget>[
+                                SizedBox(),
+                                SizedBox(),
+                              ],
+                            );
+                          },
+                        ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
                 ),
               );
             } else {
@@ -1847,13 +1928,14 @@ class _ProfileScreen extends State<ProfileScreen> {
             }
           }),
       bottomNavigationBar: Container(
-        color: AyurezeTheme.canvas,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
         height: width! * 0.18,
         child: OslerButton(
           text: _currentStep < 2
-              ? getTranslated(context, AppString.profile_continue_button).toString()
-              : getTranslated(context, AppString.profile_submit_button).toString(),
+              ? getTranslated(context, AppString.profile_continue_button)
+                  .toString()
+              : getTranslated(context, AppString.profile_submit_button)
+                  .toString(),
           onPressed: () {
             if (_currentStep == 0 && _step1.currentState!.validate()) {
               for (int i = 0; i < hospitalReq.length; i++) {
@@ -1865,39 +1947,12 @@ class _ProfileScreen extends State<ProfileScreen> {
               if (selectedHospitals.isNotEmpty) {
                 continued();
               } else {
-                OslerToast.warning(context, getTranslated(context, AppString.please_select_hospital).toString());
+                OslerToast.warning(
+                    context,
+                    getTranslated(context, AppString.please_select_hospital)
+                        .toString());
               }
             } else if (_currentStep == 1 && _step2.currentState!.validate()) {
-              List<String> degree = [];
-              List<String> college = [];
-              List<String> year = [];
-              List<String> certificate = [];
-              List<String> certificateYear = [];
-
-              degree = _pDegree.text.toString().split(",");
-              college = _pCollege.text.toString().split(',');
-              year = _pCollegeYear.text.toString().split(',');
-              certificate = _pCertificate.text.toString().split(',');
-              certificateYear = _pCertificateYear.text.toString().split(',');
-
-              educationList.clear();
-              certificateList.clear();
-
-              for (int i = 0; i < degree.length; i++) {
-                EducationModel education = new EducationModel();
-                education.degree = degree[i];
-                education.college = college[i];
-                education.year = year[i];
-                educationList.add(education);
-              }
-
-              for (int i = 0; i < certificate.length; i++) {
-                EducationCertificate certificateData = new EducationCertificate();
-                certificateData.certificate = certificate[i];
-                certificateData.certificateYear = certificateYear[i];
-                certificateList.add(certificateData);
-              }
-
               continued();
             } else {
               if (_currentStep == 2 && _formkey.currentState!.validate()) {
@@ -1911,8 +1966,16 @@ class _ProfileScreen extends State<ProfileScreen> {
   }
 
   Future<BaseModel<UpdateProfile>> updateProfile() async {
-    var eEducationList = JsonEncoder().convert(educationList);
-    var cCertificateList = JsonEncoder().convert(certificateList);
+    final eEducationList = columnsForSave(
+        [_pDegree.text, _pCollege.text, _pCollegeYear.text],
+        _loadedEducationColumns,
+        _loadedEducationRaw,
+        educationKeys);
+    final cCertificateList = columnsForSave(
+        [_pCertificate.text, _pCertificateYear.text],
+        _loadedCertificateColumns,
+        _loadedCertificateRaw,
+        certificateKeys);
 
     //pass date formate
     if (_selectedDate != null) {
@@ -1942,7 +2005,8 @@ class _ProfileScreen extends State<ProfileScreen> {
       hospitalIds = result + " ";
     }
 
-    newDateApiPass = DateFormat('yyyy-MM-dd').format(DateFormat('dd-MM-yyyy').parse(_pDob.text));
+    newDateApiPass = DateFormat('yyyy-MM-dd')
+        .format(DateFormat('dd-MM-yyyy').parse(_pDob.text));
     Map<String, dynamic> body = {
       "name": _pName.text,
       "treatment_id": 1, // Default value as it is removed from UI
@@ -1987,61 +2051,27 @@ class _ProfileScreen extends State<ProfileScreen> {
       response =
           await RestClient(await RetroApi().dioData(context)).doctorProfile();
 
-      var convertDegree;
-      var eduCertificate;
-      if (response.data!.education != null) {
-        convertDegree = json.decode(response.data!.education!);
-      }
-
-      if (response.data!.certificate != null) {
-        eduCertificate = json.decode(response.data!.certificate!);
-      }
       _pName.text = response.data!.name!;
       showFormat = response.data!.dob;
 
-      _genderSelect = response.data!.gender!;
+      _genderSelect = response.data!.gender?.toLowerCase();
 
-      if (convertDegree != null) {
-        for (int i = 0; i < convertDegree.length; i++) {
-          if (_pDegree.text.length == 0) {
-            _pDegree.text = _pDegree.text + convertDegree[i]['degree'];
-          } else {
-            _pDegree.text = _pDegree.text + ',' + convertDegree[i]['degree'];
-          }
-          if (_pCollege.text.length == 0) {
-            _pCollege.text = _pCollege.text + convertDegree[i]['college'];
-          } else {
-            _pCollege.text = _pCollege.text + ',' + convertDegree[i]['college'];
-          }
-          if (_pCollegeYear.text.length == 0) {
-            _pCollegeYear.text = _pCollegeYear.text + convertDegree[i]['year'];
-          } else {
-            _pCollegeYear.text =
-                _pCollegeYear.text + ',' + convertDegree[i]['year'];
-          }
-        }
-      }
+      // Either shape (JSON list, plain text or URL, empty, malformed)
+      // loads without throwing.
+      _loadedEducationRaw = response.data!.education;
+      final educationColumns =
+          rowsToColumns(parseEducation(_loadedEducationRaw), educationKeys);
+      _loadedEducationColumns = educationColumns;
+      _pDegree.text = educationColumns[0];
+      _pCollege.text = educationColumns[1];
+      _pCollegeYear.text = educationColumns[2];
 
-      if (eduCertificate != null) {
-        for (int i = 0; i < eduCertificate.length; i++) {
-          if (_pCertificate.text.length == 0) {
-            _pCertificate.text =
-                _pCertificate.text + eduCertificate[i]['certificate'];
-          } else {
-            _pCertificate.text =
-                _pCertificate.text + ',' + eduCertificate[i]['certificate'];
-          }
-
-          if (_pCertificateYear.text.length == 0) {
-            _pCertificateYear.text =
-                _pCertificateYear.text + eduCertificate[i]['certificate_year'];
-          } else {
-            _pCertificateYear.text = _pCertificateYear.text +
-                ',' +
-                eduCertificate[i]['certificate_year'];
-          }
-        }
-      }
+      _loadedCertificateRaw = response.data!.certificate;
+      final certificateColumns = rowsToColumns(
+          parseCertificates(_loadedCertificateRaw), certificateKeys);
+      _loadedCertificateColumns = certificateColumns;
+      _pCertificate.text = certificateColumns[0];
+      _pCertificateYear.text = certificateColumns[1];
 
       if (response.data!.experience != null) {
         _pExperience.text = response.data!.experience!;
@@ -2063,14 +2093,14 @@ class _ProfileScreen extends State<ProfileScreen> {
         try {
           // If yyyy-MM-dd
           if (rawDob.contains("-") && rawDob.indexOf("-") == 4) {
-             DateTime parsedDate = DateFormat('yyyy-MM-dd').parse(rawDob);
-             _pDob.text = DateFormat('dd-MM-yyyy').format(parsedDate);
-             _selectedDate = parsedDate;
+            DateTime parsedDate = DateFormat('yyyy-MM-dd').parse(rawDob);
+            _pDob.text = DateFormat('dd-MM-yyyy').format(parsedDate);
+            _selectedDate = parsedDate;
           } else {
-             _pDob.text = rawDob;
-             try {
-                _selectedDate = DateFormat('dd-MM-yyyy').parse(rawDob);
-             } catch (e) {}
+            _pDob.text = rawDob;
+            try {
+              _selectedDate = DateFormat('dd-MM-yyyy').parse(rawDob);
+            } catch (e) {}
           }
         } catch (e) {
           _pDob.text = rawDob;
@@ -2080,7 +2110,11 @@ class _ProfileScreen extends State<ProfileScreen> {
       _pTimeSlot.text = response.data!.timeslot!;
       _pStartTime.text = response.data!.startTime!;
       _pEndTime.text = response.data!.endTime!;
-      _pBasedOn.text = response.data!.basedOn!;
+      // Shown as the matching choice whatever its capitals ("commission").
+      final basedOn = response.data!.basedOn ?? '';
+      _pBasedOn.text = const ['Commission', 'Subscription'].firstWhere(
+          (o) => o.toLowerCase() == basedOn.trim().toLowerCase(),
+          orElse: () => basedOn);
 
       _selectedPopular = response.data!.isPopular.toString();
 
@@ -2088,7 +2122,9 @@ class _ProfileScreen extends State<ProfileScreen> {
         List<String> list = response.data!.hospitalId!.split(",");
         for (int i = 0; i < hospitalReq.length; i++) {
           for (int j = 0; j < list.length; j++) {
-            if (int.parse(list[j]) == hospitalReq[i].id) {
+            // Older sign-ups put the licence number here, not a clinic id:
+            // skip it instead of failing the whole profile load.
+            if (int.tryParse(list[j].trim()) == hospitalReq[i].id) {
               setState(() {
                 hospitalReq[i].isSelected = true;
               });
@@ -2283,27 +2319,11 @@ class _ProfileScreen extends State<ProfileScreen> {
   _selectDate(BuildContext context) async {
     DateTime? newSelectedDate = await showDatePicker(
       context: context,
-      initialDate: _selectedDate != null ? _selectedDate! : DateTime.now().subtract(const Duration(days: 365 * 25)),
+      initialDate: _selectedDate != null
+          ? _selectedDate!
+          : DateTime.now().subtract(const Duration(days: 365 * 25)),
       firstDate: DateTime(1950, 1),
       lastDate: DateTime.now(),
-      builder: (context, child) {
-        return Theme(
-          data: ThemeData.light().copyWith(
-            primaryColor: AyurezeTheme.healingGreen100,
-            colorScheme: ColorScheme.light(
-              primary: AyurezeTheme.healingGreen100,
-              onPrimary: Colors.white,
-              surface: AyurezeTheme.surface,
-              onSurface: AyurezeTheme.textPrimary,
-            ),
-            dialogBackgroundColor: AyurezeTheme.surface,
-            textButtonTheme: TextButtonThemeData(
-              style: TextButton.styleFrom(foregroundColor: AyurezeTheme.healingGreen100),
-            ),
-          ),
-          child: child!,
-        );
-      },
     );
     if (newSelectedDate != null) {
       _selectedDate = newSelectedDate;

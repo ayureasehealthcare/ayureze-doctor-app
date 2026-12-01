@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
@@ -11,11 +10,14 @@ import 'package:doctro/retrofit/api_header.dart';
 import 'package:doctro/retrofit/base_model.dart';
 import 'package:doctro/retrofit/network_api.dart';
 import 'package:doctro/retrofit/server_error.dart';
-import 'package:doctro/screens/auth/SignIn.dart';
+import 'package:doctro/helpers/appointment_filters.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/modern_drawer.dart';
 import 'package:doctro/widgets/osler_card.dart';
 import 'package:doctro/widgets/osler_status_badge.dart';
+import 'package:doctro/widgets/clay_ui.dart';
+import 'package:doctro/helpers/appointment_time.dart';
+import 'package:intl/intl.dart';
 import 'package:flutter/material.dart';
 
 class AppointmentHistoryScreen extends StatefulWidget {
@@ -75,7 +77,12 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
       }
     });
     Future.delayed(Duration.zero, () {
-      appointment = appointmentHistoryScreen();
+      // setState: the FutureBuilder must see the new future, or a failed
+      // load leaves the spinner up for good.
+      if (mounted)
+        setState(() {
+          appointment = appointmentHistoryScreen();
+        });
       dName = SharedPreferenceHelper.getString(Preferences.name);
       dFullImage = SharedPreferenceHelper.getString(Preferences.image);
       phone = SharedPreferenceHelper.getString(Preferences.phone_no);
@@ -98,18 +105,14 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
 
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: AyurezeTheme.canvas,
       drawer: const ModernDrawer(),
       appBar: AppBar(
-        backgroundColor: AyurezeTheme.canvas,
         elevation: 0,
         iconTheme: IconThemeData(color: AyurezeTheme.iconPrimary),
         title: Text(
           getTranslated(context, AppString.appointment_history_heading)
               .toString(),
           style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
             color: AyurezeTheme.textPrimary,
           ),
         ),
@@ -147,6 +150,19 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
                         ),
                       );
                     }
+                    final result = snapshot.data;
+                    if (result is BaseModel && result.data == null) {
+                      return ClayEmptyState(
+                        key: const ValueKey('appointments-load-failed'),
+                        icon: 'calendar',
+                        message: tr(context, 'load_failed',
+                            "Couldn't load. Check your internet and try again."),
+                        actionLabel: tr(context, 'load_retry', 'Try again'),
+                        onAction: () => setState(() {
+                          appointment = appointmentHistoryScreen();
+                        }),
+                      );
+                    }
                     if (_tabController.index == 0) {
                       return _buildUpcomingList();
                     } else {
@@ -161,6 +177,10 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
       ),
     );
   }
+
+  /// Counts are shown only once a load has worked: "0 total" while
+  /// loading or offline would read as "you have no appointments".
+  bool _loaded = false;
 
   Widget _buildHeroSummary() {
     final int upcomingCount = upcomingAppointmentReq.length;
@@ -191,22 +211,25 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
           ),
           const SizedBox(height: 14),
           Text(
-            "$total total appointments",
+            _loaded ? "$total total appointments" : "Your appointments",
             style: const TextStyle(
+              fontFamily: AyurezeTheme.fontSerif,
               color: Colors.white,
-              fontSize: 24,
-              height: 1.05,
-              fontWeight: FontWeight.w800,
+              fontSize: 26,
+              height: 1.1,
+              fontWeight: FontWeight.w500,
             ),
           ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              _buildPill("$upcomingCount upcoming", AyurezeTheme.healingGreen10),
-              const SizedBox(width: 8),
-              _buildPill("$pastCount past", Colors.white.withOpacity(0.18)),
-            ],
-          ),
+          if (_loaded) const SizedBox(height: 8),
+          if (_loaded)
+            Row(
+              children: [
+                _buildPill(
+                    "$upcomingCount upcoming", AyurezeTheme.healingGreen10),
+                const SizedBox(width: 8),
+                _buildPill("$pastCount past", Colors.white.withOpacity(0.18)),
+              ],
+            ),
         ],
       ),
     );
@@ -245,9 +268,12 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
               onChanged: onSearchTextChanged,
               decoration: InputDecoration(
                 border: InputBorder.none,
-                hintText: getTranslated(
-                        context, AppString.search_appointment_history)
-                    .toString(),
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                filled: false,
+                hintText:
+                    getTranslated(context, AppString.search_appointment_history)
+                        .toString(),
                 hintStyle: TextStyle(
                   color: AyurezeTheme.textSecondary.withOpacity(0.6),
                   fontSize: 14,
@@ -264,32 +290,24 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: AyurezeTheme.mutedPanelDecoration(),
+      // Colours, the raised green indicator and Inter labels: tabBarTheme.
       child: TabBar(
         controller: _tabController,
-        labelColor: Colors.white,
-        unselectedLabelColor: AyurezeTheme.textSecondary,
-        indicator: BoxDecoration(
-          color: AyurezeTheme.forestDeep,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        indicatorSize: TabBarIndicatorSize.tab,
-        dividerColor: Colors.transparent,
-        labelStyle: const TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w800,
-        ),
         tabs: [
-          Tab(text: getTranslated(context, AppString.upcoming_appointment).toString()),
-          Tab(text: getTranslated(context, AppString.past_appointment).toString()),
+          Tab(
+              text: getTranslated(context, AppString.upcoming_appointment)
+                  .toString()),
+          Tab(
+              text: getTranslated(context, AppString.past_appointment)
+                  .toString()),
         ],
       ),
     );
   }
 
   Widget _buildUpcomingList() {
-    final list = _search.text.isNotEmpty
-        ? _searchResult
-        : upcomingAppointmentReq;
+    final list =
+        _search.text.isNotEmpty ? _searchResult : upcomingAppointmentReq;
     if (list.isEmpty) {
       return _buildEmptyState("No upcoming appointments");
     }
@@ -322,21 +340,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
     return SizedBox(
       height: height * 0.35,
       child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Image.asset("assets/images/no-data.png", height: 90),
-            const SizedBox(height: 10),
-            Text(
-              text,
-              style: TextStyle(
-                color: AyurezeTheme.textSecondary,
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
+        child: ClayEmptyState(icon: 'calendar', message: text),
       ),
     );
   }
@@ -347,9 +351,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
     final String treatment = appt.treatment ?? "";
     final String date = appt.date ?? "";
     final String time = appt.time ?? "";
-    final String doctor = appt.doctorName ?? "";
-    final String status =
-        (appt.appointmentStatus ?? "pending").toLowerCase();
+    final String status = (appt.appointmentStatus ?? "pending").toLowerCase();
 
     return OslerCard(
       onTap: () {},
@@ -358,31 +360,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
         children: [
           Row(
             children: [
-              ClipOval(
-                child: SizedBox(
-                  width: 50,
-                  height: 50,
-                  child: (image != null && image.isNotEmpty)
-                      ? CachedNetworkImage(
-                          imageUrl: image,
-                          fit: BoxFit.cover,
-                          errorWidget: (c, u, e) => Container(
-                            color: AyurezeTheme.surfaceMuted,
-                            child: Icon(
-                              Icons.person,
-                              color: AyurezeTheme.textSecondary,
-                            ),
-                          ),
-                        )
-                      : Container(
-                          color: AyurezeTheme.surfaceMuted,
-                          child: Icon(
-                            Icons.person,
-                            color: AyurezeTheme.textSecondary,
-                          ),
-                        ),
-                ),
-              ),
+              PersonAvatar(name: name, imageUrl: image, size: 50),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -428,36 +406,26 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
             ),
             child: Row(
               children: [
-                Icon(AppIcons.clock,
-                    size: 14, color: AyurezeTheme.forestDeep),
+                Icon(AppIcons.clock, size: 14, color: AyurezeTheme.forestDeep),
                 const SizedBox(width: 6),
+                // The doctor's own name isn't repeated on every card of
+                // their own list; the date reads like the home screen's.
                 Expanded(
                   child: Text(
-                    "$date  •  $time",
+                    visitWhenLabel(date, time),
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 12.5,
                       fontWeight: FontWeight.w700,
                       color: AyurezeTheme.textPrimary,
                     ),
                   ),
                 ),
-                if (doctor.isNotEmpty)
-                  Flexible(
-                    child: Text(
-                      "Dr. $doctor",
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AyurezeTheme.textSecondary,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
               ],
             ),
           ),
           if (appt.hospital != null &&
-              (appt.hospital!.name != null || appt.hospital!.address != null)) ...[
+              (appt.hospital!.name != null ||
+                  appt.hospital!.address != null)) ...[
             const SizedBox(height: 10),
             Row(
               children: [
@@ -490,9 +458,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
     final String treatment = appt.treatment ?? "";
     final String date = appt.date ?? "";
     final String time = appt.time ?? "";
-    final String doctor = appt.doctorName ?? "";
-    final String status =
-        (appt.appointmentStatus ?? "complete").toLowerCase();
+    final String status = (appt.appointmentStatus ?? "complete").toLowerCase();
 
     return OslerCard(
       onTap: () {},
@@ -501,31 +467,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
         children: [
           Row(
             children: [
-              ClipOval(
-                child: SizedBox(
-                  width: 50,
-                  height: 50,
-                  child: (image != null && image.isNotEmpty)
-                      ? CachedNetworkImage(
-                          imageUrl: image,
-                          fit: BoxFit.cover,
-                          errorWidget: (c, u, e) => Container(
-                            color: AyurezeTheme.surfaceMuted,
-                            child: Icon(
-                              Icons.person,
-                              color: AyurezeTheme.textSecondary,
-                            ),
-                          ),
-                        )
-                      : Container(
-                          color: AyurezeTheme.surfaceMuted,
-                          child: Icon(
-                            Icons.person,
-                            color: AyurezeTheme.textSecondary,
-                          ),
-                        ),
-                ),
-              ),
+              PersonAvatar(name: name, imageUrl: image, size: 50),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -571,31 +513,20 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
             ),
             child: Row(
               children: [
-                Icon(AppIcons.clock,
-                    size: 14, color: AyurezeTheme.forestDeep),
+                Icon(AppIcons.clock, size: 14, color: AyurezeTheme.forestDeep),
                 const SizedBox(width: 6),
+                // The doctor's own name isn't repeated on every card of
+                // their own list; the date reads like the home screen's.
                 Expanded(
                   child: Text(
-                    "$date  •  $time",
+                    visitWhenLabel(date, time),
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 12.5,
                       fontWeight: FontWeight.w700,
                       color: AyurezeTheme.textPrimary,
                     ),
                   ),
                 ),
-                if (doctor.isNotEmpty)
-                  Flexible(
-                    child: Text(
-                      "Dr. $doctor",
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AyurezeTheme.textSecondary,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
               ],
             ),
           ),
@@ -613,15 +544,20 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
       _userDetails.clear();
       response = await RestClient(await RetroApi().dioData(context))
           .appointmentHistoryScreenRequest();
+      if (!mounted) return BaseModel()..data = response;
       setState(() {
+        _loaded = true;
         if (response.data != null) {
           if (response.data!.pastAppointment != null) {
             pastAppointmentReq.addAll(response.data!.pastAppointment!);
             _pastData.addAll(response.data!.pastAppointment!);
           }
           if (response.data!.upcomingAppointment != null) {
-            upcomingAppointmentReq.addAll(response.data!.upcomingAppointment!);
-            _userDetails.addAll(response.data!.upcomingAppointment!);
+            // The server keeps cancelled visits under "upcoming".
+            final upcoming = response.data!.upcomingAppointment!
+                .where((a) => !isCancelledStatus(a.appointmentStatus));
+            upcomingAppointmentReq.addAll(upcoming);
+            _userDetails.addAll(upcoming);
           }
         }
       });
@@ -657,4 +593,18 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
     }
     setState(() {});
   }
+}
+
+/// "Wed 2 Dec · 9:30 AM" for a visit's date ("yyyy-MM-dd") and time
+/// ("h:mm a" / "HH:mm"); the raw text when it can't be read.
+String visitWhenLabel(String date, String time) {
+  if (date.trim().isEmpty) return time;
+  final at = appointmentDateTime(date, time);
+  if (DateFormat('yyyy-MM-dd').format(at) != date.trim()) {
+    return [date, time].where((x) => x.trim().isNotEmpty).join('  •  ');
+  }
+  final day = DateFormat('EEE d MMM').format(at);
+  return time.trim().isEmpty
+      ? day
+      : '$day · ${DateFormat('h:mm a').format(at)}';
 }

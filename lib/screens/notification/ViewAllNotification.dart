@@ -9,6 +9,7 @@ import 'package:doctro/retrofit/base_model.dart';
 import 'package:doctro/retrofit/network_api.dart';
 import 'package:doctro/retrofit/server_error.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
+import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
 
 class ViewAllNotification extends StatefulWidget {
@@ -35,9 +36,7 @@ class _ViewAllAppointmentState extends State<ViewAllNotification> {
     height = MediaQuery.of(context).size.height;
 
     return Scaffold(
-      backgroundColor: AyurezeTheme.canvas,
       appBar: AppBar(
-        backgroundColor: AyurezeTheme.canvas,
         leading: IconButton(
           icon: Icon(
             AppIcons.back,
@@ -49,8 +48,6 @@ class _ViewAllAppointmentState extends State<ViewAllNotification> {
         title: Text(
           getTranslated(context, AppString.notification_heading).toString(),
           style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
             color: AyurezeTheme.textPrimary,
           ),
         ),
@@ -99,10 +96,11 @@ class _ViewAllAppointmentState extends State<ViewAllNotification> {
                       const Text(
                         "Every patient notification, in one scroll.",
                         style: TextStyle(
+                          fontFamily: AyurezeTheme.fontSerif,
                           color: Colors.white,
-                          fontSize: 24,
-                          height: 1.05,
-                          fontWeight: FontWeight.w800,
+                          fontSize: 26,
+                          height: 1.1,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ],
@@ -110,23 +108,11 @@ class _ViewAllAppointmentState extends State<ViewAllNotification> {
                 ),
                 const SizedBox(height: 18),
                 if (patientNotification.isEmpty)
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: 36),
-                    decoration: AyurezeTheme.panelDecoration(),
-                    child: Column(
-                      children: [
-                        Image.asset("assets/images/no-data.png", height: 88),
-                        const SizedBox(height: 10),
-                        Text(
-                          "No notifications yet.",
-                          style: TextStyle(color: AyurezeTheme.textSecondary),
-                        ),
-                      ],
-                    ),
-                  )
+                  const ClayEmptyState(
+                      icon: 'bell', message: "No notifications yet.")
                 else
-                  ...patientNotification.map((item) => _buildNotificationCard(item)),
+                  ...patientNotification
+                      .map((item) => _buildNotificationCard(item)),
               ],
             ),
           );
@@ -166,26 +152,10 @@ class _ViewAllAppointmentState extends State<ViewAllNotification> {
         decoration: AyurezeTheme.panelDecoration(),
         child: Row(
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: Image.network(
-                item.user?.fullImage ?? "",
-                width: 58,
-                height: 58,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    width: 58,
-                    height: 58,
-                    color: AyurezeTheme.surfaceMuted,
-                    child: Icon(
-                      AppIcons.profile,
-                      color: AyurezeTheme.textSecondary,
-                    ),
-                  );
-                },
-              ),
-            ),
+            PersonAvatar(
+                name: item.user?.name,
+                imageUrl: item.user?.fullImage,
+                size: 52),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -246,4 +216,3 @@ class _ViewAllAppointmentState extends State<ViewAllNotification> {
     return BaseModel()..data = response;
   }
 }
-
