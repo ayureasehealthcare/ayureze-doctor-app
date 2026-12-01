@@ -218,10 +218,12 @@ class ChatPageState extends State<ChatPage> {
   void onSendMessage(String content, int type) {
     if (content.trim().isNotEmpty) {
       textEditingController.clear();
-      chatProvider.sendMessage(
-          content, type, groupChatId, currentUserId, peerId);
-      chatProvider.sendNotification(
-          content, widget.token, currentUserId, type, peerAvatar, peerNickname);
+      // The push goes once the message is in Firestore (the server checks
+      // it is there); a failed write or push never interrupts the chat.
+      unawaited(chatProvider
+          .sendMessage(content, type, groupChatId, currentUserId, peerId)
+          .then((_) => chatProvider.sendNotification(peerId, type))
+          .catchError((Object _) => false));
       listScrollController.animateTo(0,
           duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
     } else {
