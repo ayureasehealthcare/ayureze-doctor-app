@@ -1,0 +1,88 @@
+name: Release APK
+
+# Builds a release (R8-minified) APK by hand from the Actions tab, and on any
+# PR that changes this file. build.gradle signs release builds with the debug
+# key, so no signing secrets live on GitHub. Re-sign it with the real release
+# key before shipping:
+#   apksigner sign --ks ayureze_doctor.jks --ks-key-alias ayureze_doctor app-release.apk
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['.github/workflows/release-apk.yml']
+
+concurrency:
+  group: release-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build release APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      # The build needs a lot of disk (Gradle caches, NDK, Flutter SDK) and
+      # the runner has ~7.8 GB of RAM: android/gradle.properties asks for a
+      # 5 GB Gradle heap, which plus a separate Kotlin daemon gets the runner
+      # OOM-killed. Free unused toolchains and cap memory (same as Patientapp).
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost \
+            /usr/share/swift /usr/local/share/powershell
+          sudo docker image prune --all --force > /dev/null 2>&1 || true
+          df -h /
+
+      - name: Limit Gradle memory for CI
+        # ~/.gradle/gradle.properties overrides android/gradle.properties.
+        run: |
+          mkdir -p ~/.gradle
+          cat >> ~/.gradle/gradle.properties <<'EOF'
+          org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=768m
+          kotlin.compiler.execution.strategy=in-process
+          org.gradle.workers.max=2
+          EOF
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          # Cached Gradle downloads also avoid Maven Central "429 Too Many
+          # Requests", which failed the build on 1 Dec 2026.
+          cache: gradle
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Flutter pub get
+        run: flutter pub get
+
+      - name: Build release APK
+        # One retry after a pause: Maven Central sometimes rate-limits runners.
+        run: |
+          flutter build apk --release --no-tree-shake-icons && exit 0
+          echo "Build failed; retrying in 90 s (often a download rate limit)"
+          sleep 90
+          flutter build apk --release --no-tree-shake-icons
+
+      - name: Report disk and memory
+        if: always()
+        run: |
+          df -h /
+          free -h
+
+      - name: Upload release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: doctor-release-apk
+          path: |
+            build/app/outputs/flutter-apk/app-release.apk
+            build/app/outputs/mapping/release/mapping.txt
+          retention-days: 14
