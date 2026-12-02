@@ -1,4 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
+// Flutter 3.50 moved CupertinoPageTransitionsBuilder out of material.dart.
+// ignore: unused_import, unnecessary_import
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
