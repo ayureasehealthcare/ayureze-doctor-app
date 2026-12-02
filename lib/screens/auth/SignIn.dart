@@ -31,7 +31,6 @@ import 'package:doctro/widgets/osler_alert.dart';
 import 'package:doctro/widgets/osler_tooltip.dart';
 import 'package:doctro/widgets/osler_toast.dart';
 import 'package:doctro/utils/email_check.dart';
-import 'package:doctro/utils/request_error.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:doctro/widgets/clay_ui.dart';
@@ -563,14 +562,7 @@ class _SignInState extends State<SignIn> {
       if (error is DioException) {
         print("Login Error Response: ${error.response?.data}");
       }
-      // A refused login comes back as an error status: say so, or the
-      // doctor sees nothing happen.
-      if (mounted) {
-        OslerToast.error(
-            context,
-            requestErrorMessage(error,
-                getTranslated(context, AppString.request_failed).toString()));
-      }
+      // ServerError.withError below shows the server's message as a toast.
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;

@@ -11,7 +11,6 @@ import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:doctro/widgets/osler_toast.dart';
 import 'package:doctro/utils/email_check.dart';
-import 'package:doctro/utils/request_error.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   @override
@@ -154,13 +153,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         }
       });
     } catch (error, stacktrace) {
-      // Say why nothing happened (unknown email, no connection, ...).
-      if (mounted) {
-        OslerToast.error(
-            context,
-            requestErrorMessage(error,
-                getTranslated(context, AppString.request_failed).toString()));
-      }
+      // ServerError.withError shows the server's message as a toast.
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;
