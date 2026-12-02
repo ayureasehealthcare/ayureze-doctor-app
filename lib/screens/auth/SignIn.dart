@@ -30,6 +30,8 @@ import 'package:doctro/widgets/osler_input.dart';
 import 'package:doctro/widgets/osler_alert.dart';
 import 'package:doctro/widgets/osler_tooltip.dart';
 import 'package:doctro/widgets/osler_toast.dart';
+import 'package:doctro/utils/email_check.dart';
+import 'package:doctro/utils/request_error.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:doctro/widgets/clay_ui.dart';
@@ -209,16 +211,14 @@ class _SignInState extends State<SignIn> {
                           prefixIcon: Icon(Icons.alternate_email_rounded,
                               size: 20, color: AyurezeTheme.healingGreen100),
                           validator: (String? value) {
-                            if (value!.isEmpty) {
+                            if (value!.trim().isEmpty) {
                               return getTranslated(
-                                      context, AppString.login_email_validator)
+                                      context, AppString.please_enter_email)
                                   .toString();
                             }
-                            if (!RegExp(
-                                    r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+")
-                                .hasMatch(value)) {
-                              return getTranslated(
-                                      context, AppString.login_email_validator2)
+                            if (!isValidEmail(value)) {
+                              return getTranslated(context,
+                                      AppString.please_enter_valid_email)
                                   .toString();
                             }
                             return null;
@@ -246,8 +246,8 @@ class _SignInState extends State<SignIn> {
                           ),
                           validator: (String? value) {
                             if (value!.isEmpty) {
-                              return getTranslated(context,
-                                      AppString.login_password_validator)
+                              return getTranslated(
+                                      context, AppString.please_enter_password)
                                   .toString();
                             }
                             return null;
@@ -309,7 +309,8 @@ class _SignInState extends State<SignIn> {
                         // The glass (white) raised button; Google's own
                         // mark stays in its brand colours.
                         ClayButton(
-                          label: ScreenStrings.of(context)(ScreenStrings.google),
+                          label:
+                              ScreenStrings.of(context)(ScreenStrings.google),
                           tone: ClayTone.white,
                           expand: true,
                           leading: SvgPicture.string(
@@ -513,12 +514,12 @@ class _SignInState extends State<SignIn> {
 
   Future<BaseModel<LoginResponse>> callApiForLogin() async {
     Map<String, dynamic> body = {
-      "email": email.text,
+      "email": email.text.trim(),
       "password": password.text,
       "device_token": SharedPreferenceHelper.getString(Preferences.messageToken)
     };
 
-    SharedPreferenceHelper.setString(Preferences.user_email, email.text);
+    SharedPreferenceHelper.setString(Preferences.user_email, email.text.trim());
 
     LoginResponse response;
 
@@ -561,6 +562,14 @@ class _SignInState extends State<SignIn> {
       CommonFunction.hideDialog(context);
       if (error is DioException) {
         print("Login Error Response: ${error.response?.data}");
+      }
+      // A refused login comes back as an error status: say so, or the
+      // doctor sees nothing happen.
+      if (mounted) {
+        OslerToast.error(
+            context,
+            requestErrorMessage(error,
+                getTranslated(context, AppString.request_failed).toString()));
       }
       return BaseModel()..setException(ServerError.withError(error: error));
     }
