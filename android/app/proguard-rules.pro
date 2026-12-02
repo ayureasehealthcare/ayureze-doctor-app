@@ -38,3 +38,10 @@
 }
 -keep class com.razorpay.AnalyticsEvent { *; }
 -dontwarn com.google.android.apps.nbu.paisa.inapp.client.api.**
+
+# Room (used by WorkManager, which starts before the first screen) creates
+# each database's generated *_Impl class by reflection through its no-argument
+# constructor. Without this rule R8 drops that constructor and the release app
+# crashes at launch: "Failed to create an instance of class
+# androidx.work.impl.WorkDatabase".
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
