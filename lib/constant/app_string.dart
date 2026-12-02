@@ -379,7 +379,6 @@ class AppString {
 //Common
   static const String please_enter_email = "please_enter_email";
   static const String please_enter_valid_email = "please_enter_valid_email";
-  static const String request_failed = "request_failed";
   static const String please_enter_password = "please_enter_password";
   static const String please_enter_valid_password =
       "please_enter_valid_password";

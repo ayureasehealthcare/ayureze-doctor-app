@@ -1,9 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dio/dio.dart';
 import 'package:doctro/utils/email_check.dart';
-import 'package:doctro/utils/request_error.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Keys the code looks up as `AppString.x` or `getTranslated(context, 'x')`.
@@ -67,22 +65,5 @@ void main() {
     ]) {
       expect(isValidEmail(bad), isFalse, reason: bad);
     }
-  });
-
-  test('request error uses the server message, else the fallback', () {
-    DioException withData(Object? data) => DioException(
-          requestOptions: RequestOptions(path: '/login'),
-          response: Response(
-              requestOptions: RequestOptions(path: '/login'),
-              statusCode: 401,
-              data: data),
-        );
-    expect(requestErrorMessage(withData({'msg': 'Wrong password'}), 'F'),
-        'Wrong password');
-    expect(requestErrorMessage(withData({'message': 'Unknown email'}), 'F'),
-        'Unknown email');
-    expect(requestErrorMessage(withData({'msg': '  '}), 'F'), 'F');
-    expect(requestErrorMessage(withData('<html>'), 'F'), 'F');
-    expect(requestErrorMessage(Exception('offline'), 'F'), 'F');
   });
 }
