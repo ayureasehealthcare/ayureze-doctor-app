@@ -8,9 +8,6 @@ class AppString {
   static const String login_forgot_password = "login_forgot_password";
   static const String login_dont_have_account = "login_dont_have_account";
   static const String login_sign_up = "login_sign_up";
-  static const String login_email_validator = "login_email_validator";
-  static const String login_email_validator2 = "login_email_validator2";
-  static const String login_password_validator = "login_password_validator";
   static const String doctor = "doctor";
 
   static const String chats = "chats";
@@ -382,6 +379,7 @@ class AppString {
 //Common
   static const String please_enter_email = "please_enter_email";
   static const String please_enter_valid_email = "please_enter_valid_email";
+  static const String request_failed = "request_failed";
   static const String please_enter_password = "please_enter_password";
   static const String please_enter_valid_password =
       "please_enter_valid_password";

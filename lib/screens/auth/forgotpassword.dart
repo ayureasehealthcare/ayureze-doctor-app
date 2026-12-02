@@ -10,6 +10,8 @@ import 'package:doctro/retrofit/server_error.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:doctro/widgets/osler_toast.dart';
+import 'package:doctro/utils/email_check.dart';
+import 'package:doctro/utils/request_error.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   @override
@@ -102,9 +104,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             prefixIcon: Icon(Icons.alternate_email_rounded,
                                 size: 20, color: AyurezeTheme.forestDeep)),
                         validator: (String? value) {
-                          if (value!.isEmpty) {
+                          if (value!.trim().isEmpty) {
                             return getTranslated(
                                     context, AppString.please_enter_email)
+                                .toString();
+                          }
+                          if (!isValidEmail(value)) {
+                            return getTranslated(
+                                    context, AppString.please_enter_valid_email)
                                 .toString();
                           }
                           return null;
@@ -135,7 +142,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   Future<BaseModel<ForgotPassword>> forgotPasswordScreenRequest() async {
     ForgotPassword response;
     try {
-      Map<String, dynamic> body = {"email": _email.text};
+      Map<String, dynamic> body = {"email": _email.text.trim()};
       response = (await RestClient(await RetroApi().dioData(context))
           .forgotPasswordScreen(body));
       setState(() {
@@ -147,7 +154,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         }
       });
     } catch (error, stacktrace) {
-      // print("Exception occur: $error stackTrace: $stacktrace");
+      // Say why nothing happened (unknown email, no connection, ...).
+      if (mounted) {
+        OslerToast.error(
+            context,
+            requestErrorMessage(error,
+                getTranslated(context, AppString.request_failed).toString()));
+      }
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;
