@@ -37,7 +37,7 @@ void main() {
   });
 
   // A missing key made the sign-in screen show "null" under each field.
-  for (final lang in ['en', 'hi', 'ta', 'te', 'kn', 'ml']) {
+  for (final lang in ['en', 'hi', 'ta', 'te', 'kn', 'ml', 'mr', 'bn', 'gu', 'pa', 'or']) {
     test('$lang has every text key the code uses', () {
       final raw = File('lib/localization/language/$lang.json')
           .readAsStringSync()

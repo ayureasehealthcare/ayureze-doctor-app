@@ -635,8 +635,8 @@ void main() {
       expect(find.text('Shared with the patient: nothing'), findsOneWidget);
     });
 
-    test('every new sharing word is in en, hi, ta, te, kn and ml', () {
-      for (final lang in ['en', 'hi', 'ta', 'te', 'kn', 'ml']) {
+    test('every new sharing word is in every app language', () {
+      for (final lang in ['en', 'hi', 'ta', 'te', 'kn', 'ml', 'mr', 'bn', 'gu', 'pa', 'or']) {
         final raw = File('lib/localization/language/$lang.json')
             .readAsStringSync()
             .replaceFirst('\uFEFF', '');

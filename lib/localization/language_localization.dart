@@ -34,7 +34,7 @@ class _LanguageLocalizationDelegate extends LocalizationsDelegate<LanguageLocali
 
   @override
   bool isSupported(Locale locale) {
-    return [ENGLISH, TAMIL, HINDI, MALAYALAM, TELUGU, KANNADA].contains(locale.languageCode);
+    return appLocales.any((l) => l.languageCode == locale.languageCode);
   }
 
   @override
