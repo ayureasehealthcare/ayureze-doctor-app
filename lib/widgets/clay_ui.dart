@@ -3,6 +3,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 // ignore: unused_import, unnecessary_import
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 /// The AyurEze look shared with the patient app: a warm mesh background,
@@ -252,8 +253,11 @@ class _ClayButtonState extends State<ClayButton> {
       );
     }
 
-    return LayoutBuilder(builder: (context, c) {
-      final fill = widget.expand && c.hasBoundedWidth;
+    // No LayoutBuilder here: a dialog sizes its buttons by asking their
+    // intrinsic width, which a LayoutBuilder can't answer (the dialog then
+    // never lays out and the screen is left dimmed). _ClayWidth gives the
+    // row a bounded width in every case instead.
+    {
       final style =
           Clay.text(small ? 13.5 : 15, color: look.fg, weight: FontWeight.w700);
       // One word never breaks mid-word: it shrinks to fit instead.
@@ -268,11 +272,13 @@ class _ClayButtonState extends State<ClayButton> {
               textAlign: TextAlign.center,
               style: style);
       final row = Row(
-        mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
+        // Fills the width _ClayWidth settled on (the label's own width
+        // when the button isn't stretched), so the label stays centred.
+        mainAxisSize: MainAxisSize.max,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           if (hasLead) ...[lead(), SizedBox(width: small ? 7 : 9)],
-          if (c.hasBoundedWidth) Flexible(child: text) else text,
+          Flexible(child: text),
         ],
       );
       final pad = hasLead
@@ -281,69 +287,126 @@ class _ClayButtonState extends State<ClayButton> {
           : EdgeInsets.symmetric(
               horizontal: small ? 14 : 18, vertical: small ? 9 : 13);
       final pressed = _down && _enabled;
-      return Semantics(
-        button: true,
-        enabled: _enabled,
-        label: widget.label,
-        excludeSemantics: true,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapDown: _enabled ? (_) => setState(() => _down = true) : null,
-          onTapCancel: () => setState(() => _down = false),
-          onTapUp: (_) => setState(() => _down = false),
-          onTap: _enabled ? widget.onPressed : null,
-          child: Opacity(
-            opacity: widget.onPressed == null ? 0.5 : 1,
-            child: Padding(
-              padding: EdgeInsets.only(bottom: edgeH),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 90),
-                transform: Matrix4.translationValues(0, pressed ? edgeH : 0, 0),
-                decoration: BoxDecoration(
-                  gradient: look.face,
-                  borderRadius: radius,
-                  boxShadow: [
-                    BoxShadow(
-                        color: look.edge,
-                        offset: Offset(0, pressed ? 0 : edgeH)),
-                    if (!pressed)
+      return _ClayWidth(
+        fill: widget.expand,
+        child: Semantics(
+          button: true,
+          enabled: _enabled,
+          label: widget.label,
+          excludeSemantics: true,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapDown: _enabled ? (_) => setState(() => _down = true) : null,
+            onTapCancel: () => setState(() => _down = false),
+            onTapUp: (_) => setState(() => _down = false),
+            onTap: _enabled ? widget.onPressed : null,
+            child: Opacity(
+              opacity: widget.onPressed == null ? 0.5 : 1,
+              child: Padding(
+                padding: EdgeInsets.only(bottom: edgeH),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 90),
+                  transform:
+                      Matrix4.translationValues(0, pressed ? edgeH : 0, 0),
+                  decoration: BoxDecoration(
+                    gradient: look.face,
+                    borderRadius: radius,
+                    boxShadow: [
                       BoxShadow(
-                          color: look.edge.withValues(alpha: 0.22),
-                          blurRadius: 16,
-                          offset: const Offset(0, 9)),
-                  ],
-                ),
-                child: Stack(children: [
-                  if (look.shine)
-                    Positioned(
-                      left: 10,
-                      right: 10,
-                      top: 3,
-                      height: small ? 12 : 16,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(14),
-                              bottom: Radius.circular(30)),
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.white.withValues(alpha: 0.30),
-                              Colors.white.withValues(alpha: 0)
-                            ],
+                          color: look.edge,
+                          offset: Offset(0, pressed ? 0 : edgeH)),
+                      if (!pressed)
+                        BoxShadow(
+                            color: look.edge.withValues(alpha: 0.22),
+                            blurRadius: 16,
+                            offset: const Offset(0, 9)),
+                    ],
+                  ),
+                  child: Stack(children: [
+                    if (look.shine)
+                      Positioned(
+                        left: 10,
+                        right: 10,
+                        top: 3,
+                        height: small ? 12 : 16,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            borderRadius: const BorderRadius.vertical(
+                                top: Radius.circular(14),
+                                bottom: Radius.circular(30)),
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                Colors.white.withValues(alpha: 0.30),
+                                Colors.white.withValues(alpha: 0)
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  Padding(padding: pad, child: row),
-                ]),
+                    Padding(padding: pad, child: row),
+                  ]),
+                ),
               ),
             ),
           ),
         ),
       );
-    });
+    }
+  }
+}
+
+/// Lays a clay button out at the full width it is given when [fill] is set
+/// and that width is bounded; otherwise at its own width (its label, capped
+/// by what is given). Unlike a LayoutBuilder it answers intrinsic sizes, so
+/// the button works inside an AlertDialog or IntrinsicWidth.
+class _ClayWidth extends SingleChildRenderObjectWidget {
+  final bool fill;
+  const _ClayWidth({required this.fill, required Widget super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderClayWidth(fill);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderClayWidth r) =>
+      r.fill = fill;
+}
+
+class _RenderClayWidth extends RenderProxyBox {
+  _RenderClayWidth(this._fill);
+
+  bool _fill;
+  set fill(bool v) {
+    if (v == _fill) return;
+    _fill = v;
+    markNeedsLayout();
+  }
+
+  BoxConstraints _childConstraints(BoxConstraints c) {
+    if (_fill && c.hasBoundedWidth) return c.tighten(width: c.maxWidth);
+    final own = child!.getMaxIntrinsicWidth(
+        c.hasBoundedHeight ? c.maxHeight : double.infinity);
+    final w = c.constrainWidth(own);
+    return c.copyWith(minWidth: w, maxWidth: w);
+  }
+
+  @override
+  void performLayout() {
+    if (child == null) {
+      size = constraints.smallest;
+      return;
+    }
+    child!.layout(_childConstraints(constraints), parentUsesSize: true);
+    size = constraints.constrain(child!.size);
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    if (child == null) return constraints.smallest;
+    return constraints
+        .constrain(child!.getDryLayout(_childConstraints(constraints)));
   }
 }
 

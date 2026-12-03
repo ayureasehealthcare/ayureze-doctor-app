@@ -359,6 +359,8 @@
     "rx_clear_signature":  "ಸಹಿ ಅಳಿಸಿ",
     "rx_submit":  "ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್ ಕಳುಹಿಸಿ (PDF + WhatsApp)",
     "video_calls_empty": "ಇನ್ನೂ ಯಾವುದೇ ವೀಡಿಯೊ ಕರೆಗಳಿಲ್ಲ.",
+    "payments_empty": "ಇನ್ನೂ ಯಾವುದೇ ಪಾವತಿಗಳಿಲ್ಲ.",
+    "cancel_appointment_empty": "ರದ್ದಾದ ನೇಮಕಾತಿಗಳಿಲ್ಲ.",
     "info_care_plan":  "ಆರೈಕೆ ಯೋಜನೆ",
     "care_plan_title":  "ಆರೈಕೆ ಯೋಜನೆ",
     "care_plan_after_rx":  "ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್ ಕಳುಹಿಸಲಾಗಿದೆ. ಇದರಿಂದ ಆರೈಕೆ ಯೋಜನೆ ಮಾಡುವುದೇ?",

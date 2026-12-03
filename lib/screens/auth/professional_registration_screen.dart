@@ -7,6 +7,7 @@ import 'package:dio/dio.dart';
 
 import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/widgets/osler_button.dart';
+import 'package:doctro/widgets/osler_dropdown.dart';
 import 'package:doctro/widgets/osler_toast.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/retrofit/api_header.dart';
@@ -704,7 +705,7 @@ class _ProfessionalRegistrationScreenState
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
-          value: value,
+          value: matchingDropdownItem(items, value),
           isExpanded: true,
           icon: Icon(Icons.keyboard_arrow_down_rounded,
               color: AyurezeTheme.textSecondary),

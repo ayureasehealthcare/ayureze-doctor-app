@@ -119,8 +119,8 @@ class _CancelAppointmentScreen extends State<CancelAppointmentScreen> {
                         ClayEmptyState(
                             icon: 'calendar',
                             message: getTranslated(context,
-                                    AppString.cancel_appointment_heading)
-                                .toString())
+                                    AppString.cancel_appointment_empty) ??
+                                'No canceled appointments.')
                       else ...[
                         ClaySectionTitle(
                           getTranslated(

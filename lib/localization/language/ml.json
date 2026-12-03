@@ -359,6 +359,8 @@
     "rx_clear_signature":  "ഒപ്പ് മായ്ക്കുക",
     "rx_submit":  "പ്രിസ്ക്രിപ്ഷൻ അയയ്ക്കുക (PDF + WhatsApp)",
     "video_calls_empty": "ഇതുവരെ വീഡിയോ കോളുകളില്ല.",
+    "payments_empty": "ഇതുവരെ പേയ്‌മെന്റുകളില്ല.",
+    "cancel_appointment_empty": "റദ്ദാക്കിയ നിയമനങ്ങളില്ല.",
     "info_care_plan":  "പരിചരണ പദ്ധതി",
     "care_plan_title":  "പരിചരണ പദ്ധതി",
     "care_plan_after_rx":  "കുറിപ്പടി അയച്ചു. ഇതിൽ നിന്ന് പരിചരണ പദ്ധതി ഉണ്ടാക്കണോ?",
