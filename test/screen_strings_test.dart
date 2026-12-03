@@ -9,7 +9,7 @@ void main() {
   List<String> names(String s) =>
       placeholder.allMatches(s).map((m) => m[0]!).toList()..sort();
 
-  for (final lang in ['en', 'hi', 'ta', 'te', 'kn', 'ml']) {
+  for (final lang in ['en', 'hi', 'ta', 'te', 'kn', 'ml', 'mr', 'bn', 'gu', 'pa', 'or']) {
     test('$lang has every ScreenStrings key with the same placeholders', () {
       final raw = File('lib/localization/language/$lang.json')
           .readAsStringSync()

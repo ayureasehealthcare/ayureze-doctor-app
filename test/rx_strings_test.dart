@@ -11,7 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const langs = ['en', 'hi', 'ta', 'te', 'kn', 'ml'];
+const langs = ['en', 'hi', 'ta', 'te', 'kn', 'ml', 'mr', 'bn', 'gu', 'pa', 'or'];
 
 Map<String, dynamic> words(String lang) =>
     jsonDecode(File('lib/localization/language/$lang.json')
