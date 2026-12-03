@@ -399,7 +399,8 @@ class _PaymentScreen extends State<PaymentScreen> {
   Widget _buildEmptyState() {
     return ClayEmptyState(
         icon: 'wallet',
-        message: getTranslated(context, AppString.no_user).toString());
+        message: getTranslated(context, AppString.payments_empty) ??
+            'No payments yet.');
   }
 
   bool _searching() => _search.text.isNotEmpty;

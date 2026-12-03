@@ -359,6 +359,8 @@
     "rx_clear_signature":  "సంతకం తుడిచివేయండి",
     "rx_submit":  "ప్రిస్క్రిప్షన్ పంపండి (PDF + WhatsApp)",
     "video_calls_empty": "ఇంకా వీడియో కాల్స్ లేవు.",
+    "payments_empty": "ఇంకా చెల్లింపులు లేవు.",
+    "cancel_appointment_empty": "రద్దు చేసిన అపాయింట్‌మెంట్‌లు లేవు.",
     "info_care_plan":  "సంరక్షణ ప్రణాళిక",
     "care_plan_title":  "సంరక్షణ ప్రణాళిక",
     "care_plan_after_rx":  "ప్రిస్క్రిప్షన్ పంపబడింది. దీని నుండి సంరక్షణ ప్రణాళిక చేయాలా?",

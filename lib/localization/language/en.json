@@ -359,6 +359,8 @@
   "rx_clear_signature": "Clear signature",
   "rx_submit": "Send prescription (PDF + WhatsApp)",
   "video_calls_empty": "No video calls yet.",
+  "payments_empty": "No payments yet.",
+  "cancel_appointment_empty": "No canceled appointments.",
   "info_care_plan": "Care plan",
   "care_plan_title": "Care plan",
   "care_plan_after_rx": "Prescription sent. Make a care plan from it?",

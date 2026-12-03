@@ -359,6 +359,8 @@
     "rx_clear_signature":  "हस्ताक्षर मिटाएँ",
     "rx_submit":  "प्रिस्क्रिप्शन भेजें (PDF + WhatsApp)",
     "video_calls_empty": "अभी तक कोई वीडियो कॉल नहीं।",
+    "payments_empty": "अभी तक कोई भुगतान नहीं।",
+    "cancel_appointment_empty": "कोई रद्द की गई नियुक्ति नहीं।",
     "info_care_plan":  "केयर प्लान",
     "care_plan_title":  "केयर प्लान",
     "care_plan_after_rx":  "प्रिस्क्रिप्शन भेजा गया। इससे केयर प्लान बनाएँ?",

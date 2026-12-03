@@ -195,6 +195,11 @@ class _LoginHomeScreenState extends State<LoginHomeScreen>
   //Set Double Tap exit //
   void _handlePopInvoked(bool didPop, dynamic result) {
     if (didPop) return;
+    // Back from the Patients tab goes to Today first, like a tab bar.
+    if (_tab != 0) {
+      setState(() => _tab = 0);
+      return;
+    }
     DateTime now = DateTime.now();
     if (currentBackPressTime == null ||
         now.difference(currentBackPressTime!) > Duration(seconds: 2)) {

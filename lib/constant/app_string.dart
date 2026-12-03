@@ -15,6 +15,8 @@ class AppString {
   static const String type_message = "type_message";
   static const String nothing_send = "nothing_send";
   static const String no_user = "no_user";
+  static const String payments_empty = "payments_empty";
+  static const String cancel_appointment_empty = "cancel_appointment_empty";
 
 //Register Screen
   static const String register_heading = "register_heading";
