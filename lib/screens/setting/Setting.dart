@@ -1,4 +1,6 @@
 import 'package:doctro/constant/screen_strings.dart';
+import 'package:doctro/chat/providers/auth_provider.dart' as chat;
+import 'package:doctro/helpers/account_deletion.dart';
 import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/color_constant.dart';
@@ -447,10 +449,33 @@ class _SettingScreenState extends State<SettingScreen> {
       primaryAction: () => Navigator.pop(context),
       secondaryAction: () {
         Navigator.pop(context);
-        OslerToast.success(context, t(ScreenStrings.stDeleteSent));
+        _deleteAccount();
       },
       isDanger: true,
     );
+  }
+
+  /// Deletes the account on the server, then signs out like Logout does.
+  /// On failure the doctor stays signed in and sees why.
+  Future<void> _deleteAccount() async {
+    final t = ScreenStrings.of(context);
+    final authProvider =
+        Provider.of<chat.AuthProvider>(context, listen: false);
+    final navigator = Navigator.of(context);
+    final result = await AccountDeletion.run(await RetroApi().dioData(context));
+    if (!mounted) return;
+    if (!result.deleted) {
+      OslerToast.error(context, result.message ?? t(ScreenStrings.stDeleteFailed));
+      return;
+    }
+    OslerToast.success(context, result.message ?? t(ScreenStrings.stDeleteDone));
+    try {
+      await authProvider.handleSignOut();
+    } catch (_) {
+      // Signed out of the server account already; carry on.
+    }
+    await SharedPreferenceHelper.clearPref();
+    navigator.pushNamedAndRemoveUntil('SignIn', (route) => false);
   }
 
   Future<BaseModel<DoctorProfile>> doctorProfile() async {

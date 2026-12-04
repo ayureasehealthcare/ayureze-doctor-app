@@ -148,34 +148,9 @@ class _LoginHomeScreenState extends State<LoginHomeScreen>
       }
     });
 
-    FirebaseMessaging.instance
-        .getInitialMessage()
-        .then((RemoteMessage? message) {
-      if (!mounted) return;
-      if (message != null) {
-        Map<String, dynamic> dataValue = message.data;
-        messageImage = dataValue['userImage'].toString();
-        messageName = dataValue['userName'].toString();
-        messageId = dataValue['userId'].toString();
-        userToken = dataValue['userToken'].toString();
-
-        if (widget.chat == "") {
-          if (SharedPreferenceHelper.getString(Preferences.email).isNotEmpty) {
-            Navigator.of(context).pushReplacement(MaterialPageRoute(
-                builder: (context) => ChatPage(
-                      peerNickname: messageName,
-                      peerAvatar: messageImage,
-                      peerId: messageId,
-                      token: userToken,
-                      isNavigate: '',
-                    )));
-          } else {
-            Navigator.pushReplacement(
-                context, MaterialPageRoute(builder: (context) => SignIn()));
-          }
-        }
-      }
-    });
+    // A push that launched the app is opened by MyApp.initApp
+    // (openNotification routes calls, appointments and chats). Opening it
+    // here too used to replace Home with a chat for every kind of push.
 
     authProvider = Provider.of<provider.AuthProvider>(context, listen: false);
     homeProvider = Provider.of<HomeProvider>(context, listen: false);
