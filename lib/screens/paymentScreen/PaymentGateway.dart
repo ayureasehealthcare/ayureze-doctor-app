@@ -18,6 +18,8 @@ import 'package:doctro/widgets/osler_toast.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 
 import '../../model/purchaseSubscription.dart';
+import '../../services/core_flags.dart';
+import '../../services/subscription_checkout.dart';
 import 'paypal/paypal_payment.dart';
 
 enum SingingCharacter { PayPal, RazorPay, Stripe, FlutterWave, PayStack, COD }
@@ -65,7 +67,6 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
   String? email;
   String? phone;
   String? stripePublicKey;
-  String? stripeSecretKey;
   String? paypalSandboxKey;
   String? paypalProductionKey;
   String? razorKey;
@@ -112,8 +113,60 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
     // plugin.initialize(publicKey: payStackPublicKey!);
   }
 
+  /// D4: with core_money_enabled the plan is paid through astra-payments
+  /// (server price, Razorpay order, server check); only Razorpay is offered.
+  bool get _serverCheckout => CoreFlags.isOn(CoreFlags.money);
+  String? _orderId;
+
+  Future<void> _openServerCheckout() async {
+    final passData = json.decode(plan!);
+    try {
+      final checkout = SubscriptionCheckout(await RetroApi().dioData(context));
+      final order = await checkout.order(id!, passData[value]['month']);
+      _orderId = order.orderId;
+      final contact = SharedPreferenceHelper.getString(Preferences.phone_no);
+      final mail = SharedPreferenceHelper.getString(Preferences.email);
+      _razorpay.open(SubscriptionCheckout.checkoutOptions(order,
+          contact: contact == 'N_A' ? null : contact,
+          email: mail == 'N_A' ? null : mail));
+    } catch (_) {
+      if (!mounted) return;
+      OslerToast.error(context,
+          getTranslated(context, AppString.payment_not_complete).toString());
+    }
+  }
+
+  Future<void> _completeServerCheckout(PaymentSuccessResponse response) async {
+    final orderId = _orderId;
+    if (orderId == null || response.paymentId == null) {
+      OslerToast.error(context,
+          getTranslated(context, AppString.payment_not_complete).toString());
+      return;
+    }
+    try {
+      final checkout = SubscriptionCheckout(await RetroApi().dioData(context));
+      await checkout.complete(
+          orderId: orderId,
+          paymentId: response.paymentId!,
+          razorpayOrderId: response.orderId,
+          signature: response.signature);
+      if (!mounted) return;
+      SharedPreferenceHelper.setInt(Preferences.subscription_status, 1);
+      Navigator.pushNamed(context, "loginHome");
+      OslerToast.success(
+          context, getTranslated(context, AppString.payment_success).toString());
+    } catch (_) {
+      // The payment may have gone through: checking again is harmless and
+      // never charges twice; the subscription shows once it is recorded.
+      if (!mounted) return;
+      OslerToast.warning(context,
+          getTranslated(context, AppString.payment_not_complete).toString());
+    }
+  }
+
   ///RazorPay Payment///
   void openCheckout() async {
+    if (_serverCheckout) return _openServerCheckout();
     String? mobileNo = SharedPreferenceHelper.getString(Preferences.phone_no);
     String? email = SharedPreferenceHelper.getString(Preferences.email);
 
@@ -151,6 +204,15 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
     stripe = SharedPreferenceHelper.getInt(Preferences.Stripe);
     payStack = SharedPreferenceHelper.getInt(Preferences.PayStack);
     flutterWave = SharedPreferenceHelper.getInt(Preferences.FlutterWave);
+    // PayPal needs a secret key on the phone, which the app no longer keeps.
+    payPal = 0;
+    if (_serverCheckout) {
+      cod = 0;
+      stripe = 0;
+      payStack = 0;
+      flutterWave = 0;
+      razor = 1;
+    }
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -710,7 +772,6 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
           payStackPublicKey = response.data!.paystackPublicKey;
           razorKey = response.data!.razorKey;
           stripePublicKey = response.data!.stripePublicKey;
-          stripeSecretKey = response.data!.stripeSecretKey;
           flutterWaveKey = response.data!.flutterwaveKey;
         });
       }
@@ -831,6 +892,10 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
   // RazorPay Success Method //
 
   void _handlePaymentSuccess(PaymentSuccessResponse response) {
+    if (_serverCheckout) {
+      _completeServerCheckout(response);
+      return;
+    }
     aPaymentToken = response.paymentId;
     // print(response.paymentId);
     aPaymentToken != ""

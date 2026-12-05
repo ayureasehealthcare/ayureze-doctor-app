@@ -7,7 +7,7 @@ import 'apis.dart';
 /// Groups of Laravel endpoints that move to ayureze-core together
 /// (docs/backend/LARAVEL_MIGRATION.md §6.2 in the patient repository).
 /// Each has its own remote flag.
-enum CoreGroup { catalog, profile, bookings, video }
+enum CoreGroup { catalog, profile, bookings, video, prescriptions, money }
 
 /// One Laravel endpoint that ayureze-core can answer.
 class CoreRoute {
@@ -76,6 +76,16 @@ class CoreApiRouter extends Interceptor {
     CoreRoute('POST', RegExp(r'^add_call_history$'), CoreGroup.video,
         readOnly: false),
     CoreRoute('GET', RegExp(r'^video_call_history$'), CoreGroup.video),
+    // D5: the medicine list (prescriptions are written in Astra's Smart
+    // Prescribe, not here).
+    CoreRoute('GET', RegExp(r'^allMedicines$'), CoreGroup.prescriptions),
+    // D4: the doctor's own earnings, plans and subscription history, read
+    // only. Buying a plan is not routed: with this flag on the payment screen
+    // pays through astra-payments (SubscriptionCheckout) instead of
+    // purchase_subscrption, which took "paid" and the amount from the app.
+    CoreRoute('GET', RegExp(r'^payment$'), CoreGroup.money),
+    CoreRoute('GET', RegExp(r'^subscription$'), CoreGroup.money),
+    CoreRoute('GET', RegExp(r'^finance_details$'), CoreGroup.money),
   ];
 
   static int _failures = 0;
@@ -96,6 +106,8 @@ class CoreApiRouter extends Interceptor {
         CoreGroup.profile => CoreFlags.isOn(CoreFlags.profile),
         CoreGroup.bookings => CoreFlags.isOn(CoreFlags.bookings),
         CoreGroup.video => CoreFlags.isOn(CoreFlags.video),
+        CoreGroup.prescriptions => CoreFlags.isOn(CoreFlags.prescriptions),
+        CoreGroup.money => CoreFlags.isOn(CoreFlags.money),
       };
 
   /// The Laravel path of [uri] (no query), or null when it isn't a Laravel

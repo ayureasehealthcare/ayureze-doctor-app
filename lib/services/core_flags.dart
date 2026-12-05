@@ -23,7 +23,17 @@ abstract class CoreFlags {
   static const profile = 'core_profile_enabled';
   static const bookings = 'core_bookings_enabled';
   static const video = 'core_video_enabled';
-  static const known = {master, catalog, profile, bookings, video};
+  static const prescriptions = 'core_prescriptions_enabled';
+  static const money = 'core_money_enabled';
+  static const known = {
+    master,
+    catalog,
+    profile,
+    bookings,
+    video,
+    prescriptions,
+    money
+  };
 
   static const _kCache = 'core_flags_cache';
   static const _kCachedAt = 'core_flags_cached_at';

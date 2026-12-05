@@ -100,8 +100,8 @@ void main() {
 
   test('other endpoints stay on Laravel', () async {
     adapter.laravel = (o) => json({'success': true, 'data': [], 'msg': 'l'});
-    await RestClient(dio).paymentRequest();
-    expect(adapter.calls.single, 'GET ${Apis.baseUrl}payment');
+    await RestClient(dio).purchaseSubscriptionRequest({'subscription_id': 1});
+    expect(adapter.calls.single, 'POST ${Apis.baseUrl}purchase_subscrption');
   });
 
   group('G2/D2 profile', () {
@@ -440,6 +440,83 @@ void main() {
       await CoreFlags.refresh(
           force: true, now: now, fetch: () async => throw Exception('x'));
       expect(CoreFlags.isOn(CoreFlags.catalog, now: now), isFalse);
+    });
+  });
+
+  group('D4 money and D5 medicines', () {
+    Uri u(String p) => Uri.parse('${Apis.baseUrl}$p');
+
+    test('route table: reads only; buying a plan is never routed', () {
+      for (final (m, p, g) in [
+        ('GET', 'payment', CoreGroup.money),
+        ('GET', 'subscription', CoreGroup.money),
+        ('GET', 'finance_details', CoreGroup.money),
+        ('GET', 'allMedicines', CoreGroup.prescriptions),
+      ]) {
+        final r = CoreApiRouter.routeFor(m, u(p));
+        expect(r?.group, g, reason: p);
+        expect(r!.readOnly, isTrue, reason: p);
+      }
+      expect(CoreApiRouter.routeFor('POST', u('purchase_subscrption')), isNull);
+      expect(CoreApiRouter.routeFor('POST', u('add_prescription')), isNull);
+    });
+
+    test('flag on: earnings go to core, a purchase stays where it was',
+        () async {
+      adapter.core = (o) => json({
+            'success': true,
+            'data': [
+              {
+                'id': 60,
+                'user_id': 1,
+                'amount': '500.00',
+                'user': {'id': 1, 'name': 'Asha', 'fullImage': null}
+              }
+            ]
+          });
+      final p = await RestClient(dio).paymentRequest();
+      expect(p.paymentData!.single.amount, '500.00');
+      expect(adapter.calls.single,
+          'GET https://astra.ayureze.in/api/v1/core/payment');
+      adapter.laravel = (o) => json({'success': true});
+      await RestClient(dio).purchaseSubscriptionRequest({'subscription_id': 2});
+      expect(adapter.calls.last, 'POST ${Apis.baseUrl}purchase_subscrption');
+    });
+
+    test('a read falls back on 5xx; a refusal is final', () async {
+      adapter.core = (o) => json({'success': false, 'msg': 'down'}, 502);
+      adapter.laravel = (o) => json({'success': true, 'data': []});
+      await RestClient(dio).purchaseDetailsRequest();
+      expect(adapter.calls.last, 'GET ${Apis.baseUrl}finance_details');
+      adapter.calls.clear();
+      CoreApiRouter.reset();
+      adapter.core =
+          (o) => json({'success': false, 'msg': 'Only doctors can do this.'}, 403);
+      await expectLater(RestClient(dio).subscriptionRequest(),
+          throwsA(isA<DioException>()));
+      expect(adapter.calls.length, 1);
+    });
+
+    test('the money and prescriptions flags need the master switch', () async {
+      final now = DateTime.now();
+      SharedPreferences.setMockInitialValues({});
+      CoreFlags.reset();
+      await CoreFlags.refresh(
+          force: true,
+          now: now,
+          fetch: () async => {
+                'flags': {'core_money_enabled': true}
+              });
+      expect(CoreApiRouter.groupEnabled(CoreGroup.money), isFalse);
+      await CoreFlags.refresh(
+          force: true,
+          now: now,
+          fetch: () async => {
+                'flags': {'core_api_enabled': true, 'core_money_enabled': true}
+              });
+      expect(CoreApiRouter.groupEnabled(CoreGroup.money), isTrue);
+      expect(CoreApiRouter.groupEnabled(CoreGroup.prescriptions), isFalse);
+      CoreFlags.reset();
     });
   });
 }
