@@ -767,8 +767,7 @@ class _ProfessionalRegistrationScreenState
                   OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
               errorBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
-                  borderSide:
-                      const BorderSide(color: AyurezeTheme.remoteRed50)),
+                  borderSide: BorderSide(color: AyurezeTheme.remoteRed50)),
             ),
             validator: (value) => value == null || value.isEmpty
                 ? _t(ScreenStrings.rgRequired)

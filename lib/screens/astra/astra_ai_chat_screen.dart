@@ -504,7 +504,7 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
               child: Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AyurezeTheme.forestDeep,
+                  color: AyurezeTheme.forestDeepFill,
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(Icons.send_rounded,

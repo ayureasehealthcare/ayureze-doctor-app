@@ -136,7 +136,7 @@ class HomePageState extends State<HomePage> {
                             );
                           }
                         } else {
-                          return const Center(
+                          return Center(
                             child: CircularProgressIndicator(
                               color: ColorConstants.themeColor,
                             ),
@@ -212,7 +212,7 @@ class HomePageState extends State<HomePage> {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: Clay.muted),
+              Icon(Icons.chevron_right_rounded, color: Clay.muted),
             ],
           ),
         );

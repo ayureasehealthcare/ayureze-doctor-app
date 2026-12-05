@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/app_look.dart';
 
 class AppIcons {
-  static const Color iconPrimary = Color(0xFF1D4A36);
-  static const Color iconSecondary = Color(0xFF5D6862);
-  static const Color iconAccent = Color(0xFF2F7A53);
+  static final Color iconPrimary = AppLook.adapt(const Color(0xFF1D4A36));
+  static final Color iconSecondary = AppLook.adapt(const Color(0xFF5D6862));
+  static final Color iconAccent = AppLook.adapt(const Color(0xFF2F7A53));
 
   static IconData get home => Icons.home_rounded;
   static IconData get homeFilled => Icons.home_rounded;

@@ -4,6 +4,7 @@ import 'package:doctro/services/ayurveda_service.dart';
 import 'package:doctro/services/copilot_service.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/app_look.dart';
 
 /// The visit's Ayurveda assessment (spec §26) for the doctor: collapsible
 /// groups (Prakriti/Vikriti, digestion, sleep/strength/mind, diet and
@@ -419,7 +420,7 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
             style: Clay.text(14, color: Clay.muted)),
         const SizedBox(height: 6),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Icon(Icons.lock_outline_rounded, size: 16, color: Clay.muted),
+          Icon(Icons.lock_outline_rounded, size: 16, color: Clay.muted),
           const SizedBox(width: 6),
           Expanded(
             child: Text(t(AyurvedaStrings.shareHint),
@@ -435,7 +436,7 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
     final (key, color) = switch (provenance) {
       Provenance.selfAssessed => (
           AyurvedaStrings.provSelf,
-          const Color(0xFF2F6FA3)
+          AppLook.adapt(const Color(0xFF2F6FA3))
         ),
       Provenance.aiDraft => (AyurvedaStrings.provAi, Clay.accent),
       Provenance.confirmed => (AyurvedaStrings.provConfirmed, Clay.deep),
@@ -539,7 +540,7 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
             ? Clay.orange.withValues(alpha: 0.12)
             : (x?.hasValue ?? false)
                 ? Clay.mint
-                : Colors.white.withValues(alpha: 0.55),
+                : AppLook.glass(0.55),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -562,7 +563,7 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Row(children: [
-              const Icon(Icons.block_rounded, size: 18, color: Clay.muted),
+              Icon(Icons.block_rounded, size: 18, color: Clay.muted),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
@@ -732,7 +733,7 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
   }
 
   Widget _actions() => Material(
-        color: Colors.white.withValues(alpha: 0.92),
+        color: AppLook.card.withValues(alpha: 0.92),
         elevation: 8,
         child: SafeArea(
           top: false,
@@ -879,7 +880,7 @@ class _AyurvedaConfirmDialogState extends State<AyurvedaConfirmDialog> {
                   padding: const EdgeInsets.only(bottom: 6),
                   child: Text(
                       '${t(AyurvedaStrings.notAssessed)}: ${notAssessed.join(', ')}',
-                      style: const TextStyle(color: Clay.muted)),
+                      style: TextStyle(color: Clay.muted)),
                 ),
               Text(
                   widget.shared.isEmpty

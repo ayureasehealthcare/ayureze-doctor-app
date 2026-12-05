@@ -17,12 +17,12 @@ This file records how the doctor app maps to it, and what differs.
 | warning text / icon | `sunshineYellow50`, `AyurezeTheme.warning` | `#B9531C` (was `#F08A4B`, 2.4:1) |
 | brass accent | `caringViolet50`, `Clay.accent` | `#A3531B` (was `#B4602B`, 4.4:1) |
 | danger | `remoteRed50`, `Clay.red` | `#C2413A` (white on it 5.1:1); destructive actions only |
-| canvas / surface | `lightCanvas` / `lightSurface` | `#F7F2E9` / `#FFFCF7` |
+| canvas / surface | `lightCanvas` / `lightSurface` | `#F7F2E9` / `#FFFCF7` (dark `#121915` / `#1C2721`) |
 
 `Clay.orange` (`#F08A4B`) stays bright for dots, stars and the "now" marker:
 graphics, never text.
 
-Fonts: Inter (UI) and Newsreader (titles, 18 px and up), bundled, as in the
+Fonts: Manrope (UI) and Lora (titles, 18 px and up), bundled, as in the
 patient app. Indian scripts fall back to the phone's Noto Sans families.
 
 ## Doctor-specific rules
@@ -33,12 +33,16 @@ patient app. Indian scripts fall back to the phone's Noto Sans families.
 - Astra output is always marked as a draft for the doctor to review.
 - Osler modals: the safe action is the default; red only for the
   destructive one.
-- Light theme only (`themeMode: ThemeMode.light`); the old dark getters in
-  `AyurezeTheme` are not a finished dark theme.
+- Light and dark: follows the phone, or the Settings Dark Mode switch.
+  `AppLook` (`lib/theme/app_look.dart`) holds the look; `AyurezeTheme`,
+  `Clay` and the colour constants are light/dark getters, and fills under
+  white text use `forestDeepFill`, `forestFill`, `dangerFill`,
+  `Clay.deepFill`. Rules and palette: patient DESIGN.md section 7. Check
+  with `GALLERY_VARIANT=dark`.
 
 ## Checking
 
-`GALLERY_VARIANT=large|huge|small flutter test --concurrency=1
+`GALLERY_VARIANT=large|huge|small|dark flutter test --concurrency=1
 --run-skipped --tags gallery test/gallery` renders the gallery at 1.5x and
 2.0x text and on a 360 dp wide phone into `build/gallery-<variant>/`. A
 layout overflow fails the test.

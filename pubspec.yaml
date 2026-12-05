@@ -165,24 +165,27 @@ flutter:
     - assets/clay/
     - lib/localization/language/
 
-  # Inter for text and Newsreader for headings (the AyurEze look shared with
+  # Manrope for text and Lora for headings (the AyurEze look shared with
   # the patient app). Bundled static instances, SIL OFL (licences alongside).
   fonts:
-    - family: Inter
+    - family: Manrope
       fonts:
-        - asset: assets/fonts/Inter-Regular.ttf
-        - asset: assets/fonts/Inter-Medium.ttf
+        - asset: assets/fonts/Manrope-Regular.ttf
+        - asset: assets/fonts/Manrope-Medium.ttf
           weight: 500
-        - asset: assets/fonts/Inter-SemiBold.ttf
+        - asset: assets/fonts/Manrope-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/Inter-Bold.ttf
+        - asset: assets/fonts/Manrope-Bold.ttf
           weight: 700
-    - family: Newsreader
+    - family: Lora
       fonts:
-        - asset: assets/fonts/Newsreader-Medium.ttf
+        - asset: assets/fonts/Lora-Regular.ttf
+        - asset: assets/fonts/Lora-Medium.ttf
           weight: 500
-        - asset: assets/fonts/Newsreader-SemiBold.ttf
+        - asset: assets/fonts/Lora-SemiBold.ttf
           weight: 600
+        - asset: assets/fonts/Lora-Bold.ttf
+          weight: 700
   # assets:
   #   - images/a_dot_burr.jpeg
   #   - images/a_dot_ham.jpeg

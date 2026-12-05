@@ -5,6 +5,7 @@ import 'package:doctro/constant/preferences.dart';
 import 'package:doctro/retrofit/apis.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/app_look.dart';
 import 'package:intl/intl.dart';
 
 /// One number a patient told Swastu (weight, sugar, BP...).
@@ -410,7 +411,7 @@ class _PatientReadingsCardState extends State<PatientReadingsCard> {
             ]),
             const SizedBox(height: 4),
             Text(t(CopilotStrings.rdNote),
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
             const SizedBox(height: 10),
             if (_failed)
@@ -462,7 +463,7 @@ class _WatchBlock extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F6F2),
+        color: AppLook.adapt(const Color(0xFFF1F6F2)),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
@@ -488,7 +489,7 @@ class _WatchBlock extends StatelessWidget {
             ),
           const SizedBox(height: 4),
           Text(t(CopilotStrings.rdWatchNote),
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
         ],
       ),
@@ -513,7 +514,7 @@ class _ManasBlock extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: const Color(0xFFF3F1F8),
+        color: AppLook.adapt(const Color(0xFFF3F1F8)),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
@@ -549,7 +550,7 @@ class _ManasBlock extends StatelessWidget {
             ),
           const SizedBox(height: 4),
           Text(t(CopilotStrings.rdManasNote),
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
         ],
       ),
@@ -574,7 +575,7 @@ class _PrakritiBlock extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F6F2),
+        color: AppLook.adapt(const Color(0xFFF1F6F2)),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
@@ -598,7 +599,7 @@ class _PrakritiBlock extends StatelessWidget {
           Text(
               CopilotStrings.fill(
                   t(CopilotStrings.rdQuestionnaire), {'date': day}),
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
         ],
       ),

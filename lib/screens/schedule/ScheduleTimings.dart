@@ -17,6 +17,7 @@ import 'package:doctro/widgets/osler_button.dart';
 import 'package:doctro/widgets/osler_loader.dart';
 import 'package:doctro/widgets/osler_toast.dart';
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/app_look.dart';
 import 'package:intl/intl.dart';
 
 class ScheduleTimings extends StatefulWidget {
@@ -103,7 +104,7 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 10, vertical: 6),
                             decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.14),
+                              color: AppLook.card.withOpacity(0.14),
                               borderRadius: BorderRadius.circular(999),
                             ),
                             child: const Text(
@@ -218,7 +219,7 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                           decoration: AyurezeTheme.panelDecoration(),
                           foregroundDecoration: dayOff
                               ? BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.4),
+                                  color: AppLook.card.withValues(alpha: 0.4),
                                   borderRadius: BorderRadius.circular(24))
                               : null,
                           child: ListTile(

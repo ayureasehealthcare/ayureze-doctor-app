@@ -29,6 +29,7 @@ import 'package:doctro/widgets/osler_modal.dart';
 import 'package:doctro/widgets/osler_toast.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/app_look.dart';
 import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:image_picker/image_picker.dart';
@@ -219,7 +220,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.14),
+                          color: AppLook.card.withOpacity(0.14),
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: const Text(
@@ -248,7 +249,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
                                       border: Border.all(
-                                        color: Colors.white,
+                                        color: AppLook.rim(1.0),
                                         width: 2,
                                       ),
                                     ),
@@ -279,7 +280,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                     color: Clay.orange,
                                     shape: BoxShape.circle,
                                     border: Border.all(
-                                        color: Colors.white, width: 2),
+                                        color: AppLook.rim(1.0), width: 2),
                                   ),
                                   child: const Icon(
                                     Icons.add_rounded,
@@ -1934,7 +1935,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                 ),
               );
             } else {
-              return const Center(
+              return Center(
                 child: CircularProgressIndicator(
                   color: AyurezeTheme.forestDeep,
                 ),

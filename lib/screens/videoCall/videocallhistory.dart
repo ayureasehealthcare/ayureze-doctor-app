@@ -91,7 +91,7 @@ class _VideoCallHistoryState extends State<VideoCallHistory> {
                                               weight: FontWeight.w700)),
                                       const SizedBox(height: 4),
                                       Row(children: [
-                                        const Icon(Icons.videocam_rounded,
+                                        Icon(Icons.videocam_rounded,
                                             size: 16, color: Clay.muted),
                                         const SizedBox(width: 5),
                                         Flexible(

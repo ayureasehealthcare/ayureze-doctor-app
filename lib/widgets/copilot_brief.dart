@@ -146,7 +146,7 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
         Padding(
           padding: const EdgeInsets.only(top: 6),
           child: Text(t(CopilotStrings.briefNotesNote),
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
         ),
         if (unseen > 0)
@@ -183,7 +183,7 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
               [a.doctorName, a.confirmedOn ?? '']
                   .where((s) => s.isNotEmpty)
                   .join(' · '),
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
           for (final l in a.lines)
             Padding(
@@ -255,7 +255,7 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text(t(CopilotStrings.briefFlagsNote),
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
           ),
         if (meds.pending > 0)
@@ -374,7 +374,7 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
                 brief.source == 'model'
                     ? t(CopilotStrings.briefSourceModel)
                     : t(CopilotStrings.briefSourceRecords),
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
           ],
         ],

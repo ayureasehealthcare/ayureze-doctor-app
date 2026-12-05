@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/app_look.dart';
 
 import '../constants/colors.dart';
 
@@ -6,12 +7,12 @@ class LoadingView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      child: const Center(
+      child: Center(
         child: CircularProgressIndicator(
           color: ColorConstants.themeColor,
         ),
       ),
-      color: Colors.white.withOpacity(0.8),
+      color: AppLook.card.withOpacity(0.8),
     );
   }
 }

@@ -1,67 +1,94 @@
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
+import 'app_look.dart';
 
 class AyurezeTheme {
   // Osler UI Kit Colors
   // The AyurEze palette (the same values as Clay in widgets/clay_ui.dart):
   // forest greens, brass/orange accents, a warm red, warm greys. The old
   // Osler names stay so every screen picks the palette up from here.
-  static const Color oslerGray100 = Color(0xFF1D2722); // ink
-  static const Color oslerGray50 = Color(0xFF5D6862); // muted, AA (was 6A756E)
-  static const Color oslerGray10 = Color(0xFFF1EEE4);
+  static Color get oslerGray100 =>
+      AppLook.pick(const Color(0xFF1D2722), const Color(0xFFE6EFE9));  // ink
+  static Color get oslerGray50 =>
+      AppLook.pick(const Color(0xFF5D6862), const Color(0xFFA5B4AB));  // muted, AA (was 6A756E)
+  static Color get oslerGray10 =>
+      AppLook.pick(const Color(0xFFF1EEE4), const Color(0xFF24332B));
 
-  static const Color healingGreen100 = Color(0xFF1D4A36); // forest deep
-  static const Color healingGreen50 = Color(0xFF2F7A53); // clay green
-  static const Color healingGreen10 = Color(0xFFEAF3EC); // mint
+  static Color get healingGreen100 =>
+      AppLook.pick(const Color(0xFF1D4A36), const Color(0xFF9AD3B6));  // forest deep
+  static Color get healingGreen50 =>
+      AppLook.pick(const Color(0xFF2F7A53), const Color(0xFF7CC4A0));  // clay green
+  static Color get healingGreen10 =>
+      AppLook.pick(const Color(0xFFEAF3EC), const Color(0xFF213A2E));  // mint
 
-  static const Color remoteRed100 = Color(0xFF8A2C26);
-  static const Color remoteRed50 = Color(0xFFC2413A);
-  static const Color remoteRed10 = Color(0xFFFBE7E5);
+  static Color get remoteRed100 =>
+      AppLook.pick(const Color(0xFF8A2C26), const Color(0xFFFFB4AB));
+  static Color get remoteRed50 =>
+      AppLook.pick(const Color(0xFFC2413A), const Color(0xFFFF8F84));
+  static Color get remoteRed10 =>
+      AppLook.pick(const Color(0xFFFBE7E5), const Color(0xFF3A1F1C));
 
   // Pending / warning: brass and orange.
-  static const Color sunshineYellow100 = Color(0xFF8A4A1F);
+  static Color get sunshineYellow100 =>
+      AppLook.pick(const Color(0xFF8A4A1F), const Color(0xFFFFDDB8));
   // Warning text and icons: 0xFFB9531C passes WCAG AA on the surfaces and
   // under white text (0xFFF08A4B was 2.4:1). Same as the patient app orange.
-  static const Color sunshineYellow50 = Color(0xFFB9531C);
-  static const Color sunshineYellow10 = Color(0xFFFDEBDD);
+  static Color get sunshineYellow50 =>
+      AppLook.pick(const Color(0xFFB9531C), const Color(0xFFE9A86A));
+  static Color get sunshineYellow10 =>
+      AppLook.pick(const Color(0xFFFDEBDD), const Color(0xFF3A2C1A));
 
   // No violet or blue in the AyurEze look: brass and forest instead.
-  static const Color caringViolet100 = Color(0xFF8A4A1F);
-  static const Color caringViolet50 = Color(0xFFA3531B); // AA brass (was B4602B)
-  static const Color caringViolet10 = Color(0xFFF8EADF);
+  static Color get caringViolet100 =>
+      AppLook.pick(const Color(0xFF8A4A1F), const Color(0xFFFFDDB8));
+  static Color get caringViolet50 =>
+      AppLook.pick(const Color(0xFFA3531B), const Color(0xFFE9A86A));  // AA brass (was B4602B)
+  static Color get caringViolet10 =>
+      AppLook.pick(const Color(0xFFF8EADF), const Color(0xFF3A2C1A));
 
-  static const Color connectivityBlue100 = Color(0xFF1D4A36);
-  static const Color connectivityBlue50 = Color(0xFF2F7A53);
-  static const Color connectivityBlue10 = Color(0xFFEAF3EC);
+  static Color get connectivityBlue100 =>
+      AppLook.pick(const Color(0xFF1D4A36), const Color(0xFF9AD3B6));
+  static Color get connectivityBlue50 =>
+      AppLook.pick(const Color(0xFF2F7A53), const Color(0xFF7CC4A0));
+  static Color get connectivityBlue10 =>
+      AppLook.pick(const Color(0xFFEAF3EC), const Color(0xFF213A2E));
 
   // Private state for dynamic theme support
-  static bool _isDark = false;
-  static void updateThemeMode(bool value) => _isDark = value;
+  // Light or dark lives in [AppLook] (lib/theme/app_look.dart); every token
+  // below with a dark value is a getter that reads it.
+  static bool get _isDark => AppLook.dark;
+  static void updateThemeMode(bool value) => AppLook.dark = value;
 
   // Semantic Colors - Light Definitions
   // The warm AyurEze base shared with the patient app (see widgets/clay_ui.dart).
-  static const Color lightCanvas = Color(0xFFF7F2E9);
-  static const Color lightSurface = Color(0xFFFFFCF7);
-  static const Color lightSurfaceMuted = Color(0xFFF1EEE4);
-  static const Color lightBorder = Color(0xFFE9E2D3);
-  static const Color lightTextPrimary = Color(0xFF1D2722);
-  static const Color lightTextSecondary = Color(0xFF5F6B63);
+  static Color get lightCanvas =>
+      AppLook.pick(const Color(0xFFF7F2E9), const Color(0xFF121915));
+  static Color get lightSurface =>
+      AppLook.pick(const Color(0xFFFFFCF7), const Color(0xFF1C2721));
+  static Color get lightSurfaceMuted =>
+      AppLook.pick(const Color(0xFFF1EEE4), const Color(0xFF24332B));
+  static Color get lightBorder =>
+      AppLook.pick(const Color(0xFFE9E2D3), const Color(0xFF2F3D35));
+  static Color get lightTextPrimary =>
+      AppLook.pick(const Color(0xFF1D2722), const Color(0xFFE6EFE9));
+  static Color get lightTextSecondary =>
+      AppLook.pick(const Color(0xFF5F6B63), const Color(0xFFA5B4AB));
 
-  /// Text in Inter, headings in Newsreader (bundled in assets/fonts).
-  static const String fontSans = 'Inter';
-  static const String fontSerif = 'Newsreader';
+  /// Text in Manrope, headings in Lora (bundled in assets/fonts).
+  static const String fontSans = 'Manrope';
+  static const String fontSerif = 'Lora';
 
   /// The raised green of the primary buttons and the edge under them.
   static const Color clayGreen = Color(0xFF2F7A53);
   static const Color clayEdge = Color(0xFF143B27);
 
   // Semantic Colors - Dark Definitions
-  static const Color darkCanvas = Color(0xFF1A1A1A);
-  static const Color darkSurface = Color(0xFF2D2D2D);
-  static const Color darkSurfaceMuted = Color(0xFF3D3D3D);
-  static const Color darkBorder = Color(0xFF4D4D4D);
-  static const Color darkTextPrimary = Color(0xFFE0E0E0);
-  static const Color darkTextSecondary = Color(0xFFA0A0A0);
+  static const Color darkCanvas = Color(0xFF121915);
+  static const Color darkSurface = Color(0xFF1C2721);
+  static const Color darkSurfaceMuted = Color(0xFF24332B);
+  static const Color darkBorder = Color(0xFF2F3D35);
+  static const Color darkTextPrimary = Color(0xFFE6EFE9);
+  static const Color darkTextSecondary = Color(0xFFA5B4AB);
 
   // Dynamic Getters
   static Color get canvas => _isDark ? darkCanvas : lightCanvas;
@@ -74,14 +101,14 @@ class AyurezeTheme {
       _isDark ? darkTextSecondary : lightTextSecondary;
 
   // Aliases for backwards compatibility
-  static const Color forestDeep = healingGreen100;
-  static const Color forest = healingGreen50;
-  static const Color moss = oslerGray50;
-  static const Color lightGreen = healingGreen50;
-  static const Color lightGreenSoft = healingGreen10;
-  static const Color danger = remoteRed50;
-  static const Color warning = sunshineYellow50;
-  static const Color purple = caringViolet50;
+  static Color get forestDeep => healingGreen100;
+  static Color get forest => healingGreen50;
+  static Color get moss => oslerGray50;
+  static Color get lightGreen => healingGreen50;
+  static Color get lightGreenSoft => healingGreen10;
+  static Color get danger => remoteRed50;
+  static Color get warning => sunshineYellow50;
+  static Color get purple => caringViolet50;
 
   // Additional semantic getters
   static Color get surfaceDark => darkSurface;
@@ -97,6 +124,14 @@ class AyurezeTheme {
   static Color get iconOnLight => _isDark ? Colors.white : Colors.white;
   static Color get logoColor => _isDark ? Colors.white : Colors.white;
 
+  /// Greens and red as fills under white text: deep in both looks.
+  static Color get forestDeepFill =>
+      AppLook.pick(const Color(0xFF1D4A36), const Color(0xFF22603F));
+  static Color get forestFill =>
+      AppLook.pick(const Color(0xFF2F7A53), const Color(0xFF2E8257));
+  static Color get dangerFill =>
+      AppLook.pick(const Color(0xFFC2413A), const Color(0xFFB3261E));
+
   // Action button colors for dark/light mode
   static Color get actionButtonPrimary =>
       _isDark ? healingGreen50 : healingGreen100;
@@ -108,17 +143,14 @@ class AyurezeTheme {
     vertical: 16,
   );
 
-  static ThemeData theme({bool isDarkMode = false}) {
-    if (isDarkMode) {
-      return darkTheme();
-    }
-    return lightTheme();
-  }
+  /// The app theme for the current look ([AppLook]): the AyurEze theme
+  /// with light or dark colours. [isDarkMode] is kept for old callers.
+  static ThemeData theme({bool isDarkMode = false}) => lightTheme();
 
   static ThemeData lightTheme() {
     final colorScheme = ColorScheme.fromSeed(
       seedColor: healingGreen100,
-      brightness: Brightness.light,
+      brightness: AppLook.brightness,
       primary: healingGreen50,
       secondary: oslerGray50,
       surface: lightSurface,
@@ -135,13 +167,13 @@ class AyurezeTheme {
       surface: lightSurface,
       onSurface: lightTextPrimary,
       onSurfaceVariant: lightTextSecondary,
-      surfaceContainerLowest: Colors.white,
+      surfaceContainerLowest: AppLook.card,
       surfaceContainerLow: lightSurface,
       surfaceContainer: lightSurface,
       surfaceContainerHigh: lightSurface,
       surfaceContainerHighest: lightSurfaceMuted,
       surfaceTint: Colors.transparent,
-      outline: const Color(0xFFDDE3D9),
+      outline: AppLook.adapt(const Color(0xFFDDE3D9)),
       outlineVariant: lightBorder,
       error: remoteRed50,
       onError: Colors.white,
@@ -163,11 +195,11 @@ class AyurezeTheme {
         TargetPlatform.windows: ClayPageTransitionsBuilder(),
         TargetPlatform.fuchsia: ClayPageTransitionsBuilder(),
       }),
-      iconTheme: const IconThemeData(color: healingGreen100, size: 22),
+      iconTheme: IconThemeData(color: healingGreen100, size: 22),
       primaryIconTheme: const IconThemeData(color: Colors.white, size: 22),
       dividerTheme:
-          const DividerThemeData(color: lightBorder, thickness: 1, space: 24),
-      listTileTheme: const ListTileThemeData(
+          DividerThemeData(color: lightBorder, thickness: 1, space: 24),
+      listTileTheme: ListTileThemeData(
         iconColor: healingGreen100,
         textColor: lightTextPrimary,
         contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 2),
@@ -188,20 +220,20 @@ class AyurezeTheme {
         shadowColor: const Color(0x331D4A36),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(28),
-          side: const BorderSide(color: Colors.white, width: 1.4),
+          side: BorderSide(color: AppLook.rim(1.0), width: 1.4),
         ),
-        titleTextStyle: const TextStyle(
+        titleTextStyle: TextStyle(
             fontFamily: fontSerif,
             fontSize: 22,
             fontWeight: FontWeight.w500,
             color: lightTextPrimary),
-        contentTextStyle: const TextStyle(
+        contentTextStyle: TextStyle(
             fontFamily: fontSans,
             fontSize: 14.5,
             height: 1.4,
             color: lightTextSecondary),
       ),
-      bottomSheetTheme: const BottomSheetThemeData(
+      bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: lightSurface,
         modalBackgroundColor: lightSurface,
         surfaceTintColor: Colors.transparent,
@@ -252,23 +284,23 @@ class AyurezeTheme {
       ),
       checkboxTheme: CheckboxThemeData(
         fillColor: WidgetStateProperty.resolveWith(
-            (s) => s.contains(WidgetState.selected) ? clayGreen : Colors.white),
+            (s) => s.contains(WidgetState.selected) ? clayGreen : AppLook.card),
         checkColor: WidgetStateProperty.all(Colors.white),
-        side: const BorderSide(color: Color(0xFFC9D2C6), width: 1.5),
+        side: BorderSide(color: AppLook.adapt(const Color(0xFFC9D2C6)), width: 1.5),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
       ),
       radioTheme: RadioThemeData(
         fillColor: WidgetStateProperty.resolveWith((s) =>
             s.contains(WidgetState.selected)
                 ? clayGreen
-                : const Color(0xFFB9C4B8)),
+                : AppLook.adapt(const Color(0xFFB9C4B8))),
       ),
-      progressIndicatorTheme: const ProgressIndicatorThemeData(
+      progressIndicatorTheme: ProgressIndicatorThemeData(
         color: clayGreen,
         linearTrackColor: healingGreen10,
         circularTrackColor: Colors.transparent,
       ),
-      textSelectionTheme: const TextSelectionThemeData(
+      textSelectionTheme: TextSelectionThemeData(
         cursorColor: healingGreen100,
         selectionColor: Color(0x552F7A53),
         selectionHandleColor: clayGreen,
@@ -278,10 +310,10 @@ class AyurezeTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 4,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        textStyle: const TextStyle(
+        textStyle: TextStyle(
             fontFamily: fontSans, fontSize: 14, color: lightTextPrimary),
       ),
-      drawerTheme: const DrawerThemeData(
+      drawerTheme: DrawerThemeData(
         backgroundColor: lightCanvas,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
@@ -332,18 +364,18 @@ class AyurezeTheme {
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
           backgroundColor: WidgetStateProperty.resolveWith((s) =>
-              s.contains(WidgetState.selected) ? clayGreen : Colors.white),
+              s.contains(WidgetState.selected) ? clayGreen : AppLook.card),
           foregroundColor: WidgetStateProperty.resolveWith((s) =>
               s.contains(WidgetState.selected)
                   ? Colors.white
                   : healingGreen100),
           side: WidgetStateProperty.all(
-              const BorderSide(color: Color(0xFFDDE3D9))),
+              BorderSide(color: AppLook.adapt(const Color(0xFFDDE3D9)))),
           textStyle: WidgetStateProperty.all(const TextStyle(
               fontFamily: fontSans, fontWeight: FontWeight.w700)),
         ),
       ),
-      expansionTileTheme: const ExpansionTileThemeData(
+      expansionTileTheme: ExpansionTileThemeData(
         iconColor: healingGreen100,
         collapsedIconColor: lightTextSecondary,
         textColor: lightTextPrimary,
@@ -357,44 +389,44 @@ class AyurezeTheme {
         textStyle: const TextStyle(
             fontFamily: fontSans, fontSize: 12.5, color: Colors.white),
       ),
-      badgeTheme: const BadgeThemeData(
+      badgeTheme: BadgeThemeData(
           backgroundColor: sunshineYellow50, textColor: Colors.white),
       cardColor: lightSurface,
       dividerColor: lightBorder,
-      shadowColor: const Color(0x16000000),
+      shadowColor: AppLook.adapt(const Color(0x16000000)),
       fontFamily: fontSans,
       textTheme:
           ThemeData.light().textTheme.apply(fontFamily: fontSans).copyWith(
-                headlineLarge: const TextStyle(
+                headlineLarge: TextStyle(
                   fontFamily: fontSerif,
                   fontSize: 32,
                   height: 1.1,
                   fontWeight: FontWeight.w500,
                   color: lightTextPrimary,
                 ),
-                headlineMedium: const TextStyle(
+                headlineMedium: TextStyle(
                   fontFamily: fontSerif,
                   fontSize: 26,
                   height: 1.15,
                   fontWeight: FontWeight.w500,
                   color: lightTextPrimary,
                 ),
-                titleLarge: const TextStyle(
+                titleLarge: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
                   color: lightTextPrimary,
                 ),
-                titleMedium: const TextStyle(
+                titleMedium: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                   color: lightTextPrimary,
                 ),
-                bodyLarge: const TextStyle(
+                bodyLarge: TextStyle(
                   fontSize: 15,
                   height: 1.4,
                   color: lightTextPrimary,
                 ),
-                bodyMedium: const TextStyle(
+                bodyMedium: TextStyle(
                   fontSize: 14,
                   height: 1.35,
                   color: lightTextSecondary,
@@ -405,7 +437,7 @@ class AyurezeTheme {
                   letterSpacing: 0.2,
                 ),
               ),
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         foregroundColor: lightTextPrimary,
@@ -423,14 +455,14 @@ class AyurezeTheme {
       ),
       // Glass cards: near-white, a bright rim, no tint.
       cardTheme: CardThemeData(
-        color: const Color(0xF2FFFFFF),
+        color: AppLook.adapt(const Color(0xF2FFFFFF)),
         elevation: 0,
         margin: EdgeInsets.zero,
         surfaceTintColor: Colors.transparent,
-        shadowColor: const Color(0x221D4A36),
+        shadowColor: AppLook.adapt(const Color(0x221D4A36)),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(24),
-          side: const BorderSide(color: Colors.white, width: 1.2),
+          side: BorderSide(color: AppLook.rim(1.0), width: 1.2),
         ),
       ),
       // Raised green primary: a darker edge below the face.
@@ -438,7 +470,7 @@ class AyurezeTheme {
         style: ElevatedButton.styleFrom(
           backgroundColor: clayGreen,
           foregroundColor: Colors.white,
-          disabledBackgroundColor: const Color(0xFFB9C9BE),
+          disabledBackgroundColor: AppLook.adapt(const Color(0xFFB9C9BE)),
           minimumSize: const Size(64, 52),
           elevation: 3,
           shadowColor: clayEdge,
@@ -456,10 +488,10 @@ class AyurezeTheme {
       // Glass secondary.
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          backgroundColor: Colors.white,
-          foregroundColor: const Color(0xFF1D4A36),
+          backgroundColor: AppLook.card,
+          foregroundColor: AppLook.adapt(const Color(0xFF1D4A36)),
           minimumSize: const Size(64, 52),
-          side: const BorderSide(color: Color(0xFFDDE3D9)),
+          side: BorderSide(color: AppLook.adapt(const Color(0xFFDDE3D9))),
           elevation: 1,
           shadowColor: const Color(0x331D4A36),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
@@ -475,7 +507,7 @@ class AyurezeTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: const Color(0xFF1D4A36),
+          foregroundColor: AppLook.adapt(const Color(0xFF1D4A36)),
           textStyle: const TextStyle(
               fontFamily: fontSans, fontWeight: FontWeight.w700),
         ),
@@ -488,21 +520,21 @@ class AyurezeTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: lightSurface,
-        hintStyle: const TextStyle(
-            fontFamily: fontSans, color: Color(0xFF8A948D), fontSize: 14.5),
-        labelStyle: const TextStyle(
+        hintStyle: TextStyle(
+            fontFamily: fontSans, color: AppLook.adapt(const Color(0xFF8A948D)), fontSize: 14.5),
+        labelStyle: TextStyle(
             fontFamily: fontSans, color: lightTextSecondary, fontSize: 14.5),
-        floatingLabelStyle: const TextStyle(
+        floatingLabelStyle: TextStyle(
             fontFamily: fontSans, color: healingGreen100, fontSize: 14.5),
         prefixIconColor: lightTextSecondary,
         suffixIconColor: lightTextSecondary,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(20),
-          borderSide: const BorderSide(color: lightBorder),
+          borderSide: BorderSide(color: lightBorder),
         ),
         disabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(20),
-          borderSide: const BorderSide(color: lightBorder),
+          borderSide: BorderSide(color: lightBorder),
         ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 18,
@@ -510,42 +542,42 @@ class AyurezeTheme {
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(20),
-          borderSide: const BorderSide(color: lightBorder),
+          borderSide: BorderSide(color: lightBorder),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(20),
-          borderSide: const BorderSide(color: healingGreen100, width: 1.4),
+          borderSide: BorderSide(color: healingGreen100, width: 1.4),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(20),
-          borderSide: const BorderSide(color: remoteRed50),
+          borderSide: BorderSide(color: remoteRed50),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(20),
-          borderSide: const BorderSide(color: remoteRed50, width: 1.4),
+          borderSide: BorderSide(color: remoteRed50, width: 1.4),
         ),
       ),
       // Chips like ClayChip: white glass, mint when selected.
       chipTheme: ChipThemeData(
-        backgroundColor: const Color(0xD9FFFFFF),
+        backgroundColor: AppLook.adapt(const Color(0xD9FFFFFF)),
         disabledColor: lightSurfaceMuted,
         selectedColor: healingGreen10,
         secondarySelectedColor: healingGreen10,
         checkmarkColor: healingGreen100,
-        iconTheme: const IconThemeData(color: healingGreen100, size: 16),
+        iconTheme: IconThemeData(color: healingGreen100, size: 16),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        labelStyle: const TextStyle(
+        labelStyle: TextStyle(
           fontFamily: fontSans,
           color: healingGreen100,
           fontWeight: FontWeight.w600,
         ),
-        secondaryLabelStyle: const TextStyle(
+        secondaryLabelStyle: TextStyle(
           fontFamily: fontSans,
           color: healingGreen100,
           fontWeight: FontWeight.w700,
         ),
-        brightness: Brightness.light,
-        side: const BorderSide(color: Colors.white),
+        brightness: AppLook.brightness,
+        side: BorderSide(color: AppLook.rim(1.0)),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(999),
         ),
@@ -561,9 +593,9 @@ class AyurezeTheme {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
       ),
-      boxShadow: const [
+      boxShadow: [
         BoxShadow(
-          color: Color(0x22000000),
+          color: AppLook.adapt(const Color(0x22000000)),
           blurRadius: 24,
           offset: Offset(0, 16),
         ),
@@ -573,12 +605,12 @@ class AyurezeTheme {
 
   static BoxDecoration panelDecoration() {
     return BoxDecoration(
-      color: _isDark ? surface : const Color(0xE6FFFFFF),
+      color: _isDark ? surface : AppLook.adapt(const Color(0xE6FFFFFF)),
       borderRadius: BorderRadius.circular(24),
       border: Border.all(color: _isDark ? border : Colors.white, width: 1.2),
-      boxShadow: const [
+      boxShadow: [
         BoxShadow(
-          color: Color(0x0F1D4A36),
+          color: AppLook.adapt(const Color(0x0F1D4A36)),
           blurRadius: 18,
           offset: Offset(0, 6),
         ),
@@ -596,9 +628,9 @@ class AyurezeTheme {
       );
     }
     return BoxDecoration(
-      color: const Color(0xB8FFFFFF),
+      color: AppLook.adapt(const Color(0xB8FFFFFF)),
       borderRadius: BorderRadius.circular(22),
-      border: Border.all(color: Colors.white, width: 1.2),
+      border: Border.all(color: AppLook.rim(1.0), width: 1.2),
     );
   }
 
@@ -690,7 +722,7 @@ class AyurezeTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: healingGreen50,
-          side: const BorderSide(color: healingGreen50, width: 1.5),
+          side: BorderSide(color: healingGreen50, width: 1.5),
           padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -711,11 +743,11 @@ class AyurezeTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: healingGreen50, width: 2),
+          borderSide: BorderSide(color: healingGreen50, width: 2),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: remoteRed50),
+          borderSide: BorderSide(color: remoteRed50),
         ),
         hintStyle: const TextStyle(color: darkTextSecondary),
       ),
@@ -727,7 +759,7 @@ class AyurezeTheme {
             side: const BorderSide(color: darkBorder)),
       ),
       iconTheme: const IconThemeData(color: darkTextPrimary),
-      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: darkSurface,
         selectedItemColor: healingGreen50,
         unselectedItemColor: darkTextSecondary,
@@ -737,7 +769,7 @@ class AyurezeTheme {
           backgroundColor: darkSurface,
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(24))),
-      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
           backgroundColor: healingGreen50, foregroundColor: Colors.white),
       chipTheme: ChipThemeData(
           backgroundColor: darkSurfaceMuted,

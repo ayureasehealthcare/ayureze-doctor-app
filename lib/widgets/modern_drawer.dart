@@ -1,5 +1,6 @@
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/app_look.dart';
 import 'package:provider/provider.dart';
 import 'package:doctro/chat/providers/auth_provider.dart' as chat;
 import 'package:doctro/constant/app_icons.dart';
@@ -41,9 +42,9 @@ class ModernDrawer extends StatelessWidget {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.14),
+                      color: AppLook.card.withOpacity(0.14),
                       borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: Colors.white.withOpacity(0.16)),
+                      border: Border.all(color: AppLook.rim(0.16)),
                     ),
                     child: const Text(
                       "Ayureze Doctor Desk",
@@ -243,7 +244,7 @@ class ModernDrawer extends StatelessWidget {
             },
             child: Text(
                 getTranslated(context, AppString.logout_button).toString(),
-                style: const TextStyle(color: AyurezeTheme.remoteRed50)),
+                style: TextStyle(color: AyurezeTheme.remoteRed50)),
           ),
         ],
       ),
@@ -266,13 +267,17 @@ class ProfileStatusBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: filled ? AyurezeTheme.healingGreen10 : const Color(0xFFFFF1D6),
+        color: filled
+            ? AyurezeTheme.healingGreen10
+            : AppLook.adapt(const Color(0xFFFFF1D6)),
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
         t(filled ? ScreenStrings.dwProfileDone : ScreenStrings.dwProfileTodo),
         style: TextStyle(
-          color: filled ? AyurezeTheme.forestDeep : const Color(0xFF8A5A00),
+          color: filled
+              ? AyurezeTheme.forestDeep
+              : AppLook.adapt(const Color(0xFF8A5A00)),
           fontSize: 12,
           fontWeight: FontWeight.w800,
         ),

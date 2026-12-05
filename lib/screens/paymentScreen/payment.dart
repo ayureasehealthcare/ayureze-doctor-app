@@ -17,6 +17,7 @@ import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/modern_drawer.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/app_look.dart';
 import 'package:provider/provider.dart';
 import 'package:doctro/chat/providers/auth_provider.dart' as chat;
 
@@ -152,7 +153,7 @@ class _PaymentScreen extends State<PaymentScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.14),
+              color: AppLook.card.withOpacity(0.14),
               borderRadius: BorderRadius.circular(999),
             ),
             child: const Text(
@@ -210,7 +211,7 @@ class _PaymentScreen extends State<PaymentScreen> {
               onChanged: onSearchTextChanged,
             ),
           ),
-          const Icon(Icons.search_rounded, size: 21, color: Clay.muted),
+          Icon(Icons.search_rounded, size: 21, color: Clay.muted),
         ],
       ),
     );
@@ -348,7 +349,7 @@ class _PaymentScreen extends State<PaymentScreen> {
                 ),
               ),
             ),
-            const Icon(Icons.arrow_forward_rounded, size: 20, color: Clay.deep),
+            Icon(Icons.arrow_forward_rounded, size: 20, color: Clay.deep),
             const SizedBox(width: 10),
             Text(
               "${paymentsRequest.length}",
@@ -369,7 +370,7 @@ class _PaymentScreen extends State<PaymentScreen> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
       decoration: BoxDecoration(
-        color: AyurezeTheme.forestDeep,
+        color: AyurezeTheme.forestDeepFill,
         borderRadius: BorderRadius.circular(22),
       ),
       child: Row(

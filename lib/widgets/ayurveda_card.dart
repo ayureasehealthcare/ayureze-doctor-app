@@ -96,7 +96,7 @@ class _AyurvedaCardState extends State<AyurvedaCard> {
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Row(children: [
-              const Icon(Icons.spa_rounded, color: Clay.deep),
+              Icon(Icons.spa_rounded, color: Clay.deep),
               const SizedBox(width: 8),
               Expanded(child: Text(title, style: Clay.heading(18))),
               Icon(_open ? Icons.expand_less_rounded : Icons.expand_more_rounded,

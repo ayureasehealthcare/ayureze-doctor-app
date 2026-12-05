@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/app_look.dart';
 import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/services/astra_api_service.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
@@ -701,7 +702,8 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                                   ? AyurezeTheme.sunshineYellow10
                                   : Clay.mint,
                               borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: Colors.white, width: 2),
+                              border:
+                                  Border.all(color: AppLook.rim(1.0), width: 2),
                               boxShadow: Clay.softShadow,
                             ),
                             child: Text("${idx + 1}",

@@ -128,7 +128,7 @@ class PaypalPaymentState extends State<PaypalPayment> {
           onTap: () => Navigator.pop(context),
         ),
       ),
-      body: const Center(
+      body: Center(
           child:
               CircularProgressIndicator(color: AyurezeTheme.sunshineYellow50)),
     );

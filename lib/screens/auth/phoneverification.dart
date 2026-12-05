@@ -119,7 +119,7 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
                     padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(16),
-                      color: AyurezeTheme.forestDeep,
+                      color: AyurezeTheme.forestDeepFill,
                       border: Border.all(
                         color: AyurezeTheme.border,
                       ),

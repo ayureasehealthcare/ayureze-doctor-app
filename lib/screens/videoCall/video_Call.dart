@@ -21,6 +21,7 @@ import 'package:doctro/screens/videoCall/model/doctorAgoraTokenGenerateModel.dar
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/osler_toast.dart';
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/app_look.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:intl/intl.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -397,8 +398,8 @@ class _VideoCallState extends State<VideoCall> {
   Widget build(BuildContext context) {
     if (_isDeclined) {
       // Only shown for the moment it takes to report the decline and leave.
-      return const Scaffold(
-        backgroundColor: Color(0xFF1A1A1A),
+      return Scaffold(
+        backgroundColor: AppLook.adapt(const Color(0xFF1A1A1A)),
         body: Center(child: CircularProgressIndicator()),
       );
     }
@@ -408,7 +409,7 @@ class _VideoCallState extends State<VideoCall> {
     return PIPView(
       builder: (context, isFloating) {
         return Scaffold(
-          backgroundColor: const Color(0xFF1A1A1A),
+          backgroundColor: AppLook.adapt(const Color(0xFF1A1A1A)),
           body: Consumer<OverlayHandlerProvider>(
             builder: (context, overlayProvider, _) {
               return Stack(
@@ -628,11 +629,14 @@ class _VideoCallState extends State<VideoCall> {
       );
     } else {
       return Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFF0F766E), Color(0xFF134E4A)],
+            colors: [
+              AppLook.adapt(const Color(0xFF0F766E)),
+              AppLook.adapt(const Color(0xFF134E4A))
+            ],
           ),
         ),
         child: Center(
