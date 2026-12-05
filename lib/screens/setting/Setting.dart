@@ -446,11 +446,8 @@ class _SettingScreenState extends State<SettingScreen> {
       message: t(ScreenStrings.stDeleteBody),
       primaryText: t(ScreenStrings.stCancel),
       secondaryText: t(ScreenStrings.stDelete),
-      primaryAction: () => Navigator.pop(context),
-      secondaryAction: () {
-        Navigator.pop(context);
-        _deleteAccount();
-      },
+      // The sheet closes itself after either button.
+      secondaryAction: _deleteAccount,
       isDanger: true,
     );
   }
@@ -459,16 +456,17 @@ class _SettingScreenState extends State<SettingScreen> {
   /// On failure the doctor stays signed in and sees why.
   Future<void> _deleteAccount() async {
     final t = ScreenStrings.of(context);
-    final authProvider =
-        Provider.of<chat.AuthProvider>(context, listen: false);
+    final authProvider = Provider.of<chat.AuthProvider>(context, listen: false);
     final navigator = Navigator.of(context);
     final result = await AccountDeletion.run(await RetroApi().dioData(context));
     if (!mounted) return;
     if (!result.deleted) {
-      OslerToast.error(context, result.message ?? t(ScreenStrings.stDeleteFailed));
+      OslerToast.error(
+          context, result.message ?? t(ScreenStrings.stDeleteFailed));
       return;
     }
-    OslerToast.success(context, result.message ?? t(ScreenStrings.stDeleteDone));
+    OslerToast.success(
+        context, result.message ?? t(ScreenStrings.stDeleteDone));
     try {
       await authProvider.handleSignOut();
     } catch (_) {

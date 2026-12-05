@@ -850,6 +850,8 @@
   "scr_pi_complete_title": "આ એપોઇન્ટમેન્ટ પૂર્ણ થઈ તરીકે ચિહ્નિત કરવી છે?",
   "scr_pi_complete_body": "પરામર્શ પૂરો થયા પછી જ આ કરો. આ પાછું લઈ શકાશે નહીં.",
   "scr_pi_back": "પાછા જાઓ",
+  "scr_dw_profile_done": "પ્રોફાઇલ પૂર્ણ",
+  "scr_dw_profile_todo": "પ્રોફાઇલ અધૂરી",
   "scr_ax_active": "હંમેશાં સક્રિય",
   "scr_ax_offline": "Astra ઑફલાઇન",
   "scr_ax_hello": "નમસ્તે ડૉક્ટર! હું Astra છું, આપનો AI ક્લિનિકલ સહાયક. આજે હું આપની શી મદદ કરી શકું?",

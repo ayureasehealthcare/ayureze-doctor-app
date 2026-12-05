@@ -30,15 +30,16 @@ Future<bool> confirmAppointmentStatus(
         'Cancel'
       ),
   };
-  final confirmed = await OslerModal.show<bool>(
+  // The sheet closes itself after either button; only remember the choice.
+  var confirmed = false;
+  await OslerModal.show<void>(
     context: context,
     title: t(title),
     message: t(body),
     primaryText: t(ScreenStrings.piBack),
-    primaryAction: () => Navigator.pop(context, false),
     secondaryText: tr(context, action, actionEn),
-    secondaryAction: () => Navigator.pop(context, true),
+    secondaryAction: () => confirmed = true,
     isDanger: status == 'cancel',
   );
-  return confirmed == true;
+  return confirmed;
 }
