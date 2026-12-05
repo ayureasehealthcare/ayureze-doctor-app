@@ -5,6 +5,7 @@ import 'package:doctro/constant/care_plan_strings.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/constant/preferences.dart';
 import 'package:doctro/constant/screen_strings.dart';
+import 'package:doctro/widgets/appointment_status_confirm.dart';
 import 'package:doctro/localization/localization_constant.dart';
 import 'package:doctro/model/DoctorStatusChange.dart';
 import 'package:doctro/model/AllMedicines.dart';
@@ -402,7 +403,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                                 .check_rounded,
                                                             small: true,
                                                             onPressed: () =>
-                                                                statusChangeRequest(
+                                                                confirmStatusChange(
                                                                     "complete"),
                                                           ),
                                                         ),
@@ -452,7 +453,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                       icon: Icons.check_rounded,
                                                       expand: true,
                                                       onPressed: () =>
-                                                          statusChangeRequest(
+                                                          confirmStatusChange(
                                                               "approve"),
                                                     ),
                                                   ),
@@ -468,7 +469,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                       tone: ClayTone.danger,
                                                       expand: true,
                                                       onPressed: () =>
-                                                          statusChangeRequest(
+                                                          confirmStatusChange(
                                                               "cancel"),
                                                     ),
                                                   ),
@@ -1237,6 +1238,12 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
         ),
       ]),
     );
+  }
+
+  Future<void> confirmStatusChange(String status) async {
+    if (await confirmAppointmentStatus(context, status) && mounted) {
+      await statusChangeRequest(status);
+    }
   }
 
   Future<BaseModel<DoctorStatusChange>> statusChangeRequest(

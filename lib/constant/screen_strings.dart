@@ -40,6 +40,17 @@ abstract class ScreenStrings {
   static const String stCancel = 'scr_st_cancel';
   static const String stDelete = 'scr_st_delete';
   static const String stDeleteSent = 'scr_st_delete_sent';
+  static const String stDeleteDone = 'scr_st_delete_done';
+  static const String stDeleteFailed = 'scr_st_delete_failed';
+
+  // Patient page: confirm before changing an appointment's status
+  static const String piApproveTitle = 'scr_pi_approve_title';
+  static const String piApproveBody = 'scr_pi_approve_body';
+  static const String piCancelTitle = 'scr_pi_cancel_title';
+  static const String piCancelBody = 'scr_pi_cancel_body';
+  static const String piCompleteTitle = 'scr_pi_complete_title';
+  static const String piCompleteBody = 'scr_pi_complete_body';
+  static const String piBack = 'scr_pi_back';
 
   // Astra AI chat
   static const String axActive = 'scr_ax_active';
@@ -137,6 +148,17 @@ abstract class ScreenStrings {
     'scr_st_cancel': 'Cancel',
     'scr_st_delete': 'Delete',
     'scr_st_delete_sent': 'Request submitted to admin',
+    'scr_st_delete_done': 'Your account has been deleted.',
+    'scr_st_delete_failed': "Couldn't delete your account. Please try again.",
+    'scr_pi_approve_title': 'Approve this appointment?',
+    'scr_pi_approve_body': 'The patient will see it as confirmed.',
+    'scr_pi_cancel_title': 'Cancel this appointment?',
+    'scr_pi_cancel_body':
+        "The patient will see it as cancelled. This can't be undone.",
+    'scr_pi_complete_title': 'Mark this appointment as completed?',
+    'scr_pi_complete_body':
+        "Do this once the consultation is over. This can't be undone.",
+    'scr_pi_back': 'Go back',
     'scr_ax_active': 'Always Active',
     'scr_ax_offline': 'Brain Offline',
     'scr_ax_hello':
