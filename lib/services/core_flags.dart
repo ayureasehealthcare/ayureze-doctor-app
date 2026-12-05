@@ -21,7 +21,9 @@ abstract class CoreFlags {
   static const master = 'core_api_enabled';
   static const catalog = 'core_catalog_enabled';
   static const profile = 'core_profile_enabled';
-  static const known = {master, catalog, profile};
+  static const bookings = 'core_bookings_enabled';
+  static const video = 'core_video_enabled';
+  static const known = {master, catalog, profile, bookings, video};
 
   static const _kCache = 'core_flags_cache';
   static const _kCachedAt = 'core_flags_cached_at';

@@ -7,7 +7,7 @@ import 'apis.dart';
 /// Groups of Laravel endpoints that move to ayureze-core together
 /// (docs/backend/LARAVEL_MIGRATION.md §6.2 in the patient repository).
 /// Each has its own remote flag.
-enum CoreGroup { catalog, profile }
+enum CoreGroup { catalog, profile, bookings, video }
 
 /// One Laravel endpoint that ayureze-core can answer.
 class CoreRoute {
@@ -59,6 +59,23 @@ class CoreApiRouter extends Interceptor {
     CoreRoute('POST', RegExp(r'^update_time$'), CoreGroup.profile,
         readOnly: false),
     CoreRoute('GET', RegExp(r'^notification$'), CoreGroup.profile),
+    // G3/D3: the doctor's own visits only (core answers 404 for any other
+    // doctor's). Status changes are validated there and never mark a visit
+    // paid.
+    CoreRoute('GET', RegExp(r'^doctor_appointment$'), CoreGroup.bookings),
+    CoreRoute('GET', RegExp(r'^appointment_details/\d+$'), CoreGroup.bookings),
+    CoreRoute('GET', RegExp(r'^appointment_history$'), CoreGroup.bookings),
+    CoreRoute('POST', RegExp(r'^status_change$'), CoreGroup.bookings,
+        readOnly: false),
+    CoreRoute('GET', RegExp(r'^cancel_appointment$'), CoreGroup.bookings),
+    CoreRoute('GET', RegExp(r'^doctor_review$'), CoreGroup.bookings),
+    // Video: a call token only for the patient of an open visit; the call
+    // history of the doctor's own patients.
+    CoreRoute('POST', RegExp(r'^generateDoctorAgoraToken$'), CoreGroup.video,
+        readOnly: false),
+    CoreRoute('POST', RegExp(r'^add_call_history$'), CoreGroup.video,
+        readOnly: false),
+    CoreRoute('GET', RegExp(r'^video_call_history$'), CoreGroup.video),
   ];
 
   static int _failures = 0;
@@ -77,6 +94,8 @@ class CoreApiRouter extends Interceptor {
   static bool groupEnabled(CoreGroup group) => switch (group) {
         CoreGroup.catalog => CoreFlags.isOn(CoreFlags.catalog),
         CoreGroup.profile => CoreFlags.isOn(CoreFlags.profile),
+        CoreGroup.bookings => CoreFlags.isOn(CoreFlags.bookings),
+        CoreGroup.video => CoreFlags.isOn(CoreFlags.video),
       };
 
   /// The Laravel path of [uri] (no query), or null when it isn't a Laravel

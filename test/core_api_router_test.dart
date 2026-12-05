@@ -244,6 +244,110 @@ void main() {
     });
   });
 
+  group('G3/D3 visits and video', () {
+    Uri u(String p) => Uri.parse('${Apis.baseUrl}$p');
+
+    test('route table', () {
+      for (final (m, p, g, ro) in [
+        ('GET', 'doctor_appointment', CoreGroup.bookings, true),
+        ('GET', 'appointment_details/52', CoreGroup.bookings, true),
+        ('GET', 'appointment_history', CoreGroup.bookings, true),
+        ('POST', 'status_change', CoreGroup.bookings, false),
+        ('GET', 'cancel_appointment', CoreGroup.bookings, true),
+        ('GET', 'doctor_review', CoreGroup.bookings, true),
+        ('POST', 'generateDoctorAgoraToken', CoreGroup.video, false),
+        ('POST', 'add_call_history', CoreGroup.video, false),
+        ('GET', 'video_call_history', CoreGroup.video, true),
+      ]) {
+        final r = CoreApiRouter.routeFor(m, u(p));
+        expect(r?.group, g, reason: p);
+        expect(r!.readOnly, ro, reason: p);
+      }
+      expect(CoreApiRouter.routeFor('GET', u('appointment_details/x')), isNull);
+    });
+
+    test('bookings on: visit lists parse from core, status change goes there',
+        () async {
+      adapter.core = (o) => json({
+            'success': true,
+            'data': {
+              'today': [],
+              'tomorrow': [
+                {
+                  'id': 61,
+                  'hospital_id': 5,
+                  'time': '09:00 AM',
+                  'date': '2026-12-06',
+                  'age': 36,
+                  'patient_name': 'Asha',
+                  'amount': '500.00',
+                  'patient_address': '19',
+                  'user_id': 1,
+                  'rate': 5,
+                  'review': 1,
+                  'appointment_status': 'approve',
+                  'appointment_type': 'video',
+                  'user': {
+                    'id': 1,
+                    'image': 'u.png',
+                    'fullImage': 'https://x/u.png'
+                  },
+                  'hospital': {'id': 5, 'name': 'Clinic', 'address': ''},
+                }
+              ],
+              'upcoming': [],
+            },
+            'msg': 'Doctor Today appointment'
+          });
+      final r = await RestClient(dio).todayAppointments();
+      expect(r.data!.tomorrow!.single.id, 61);
+      expect(adapter.calls.single,
+          'GET https://astra.ayureze.in/api/v1/core/doctor_appointment');
+      adapter.core =
+          (o) => json({'success': true, 'msg': 'appointment status change'});
+      final s = await RestClient(dio)
+          .doctorStatusChangeRequest({'id': 61, 'status': 'complete'});
+      expect(s.success, isTrue);
+      expect(adapter.calls.last,
+          'POST https://astra.ayureze.in/api/v1/core/status_change');
+    });
+
+    test('another doctor\'s visit: core\'s 404 is final, no Laravel retry',
+        () async {
+      adapter.core =
+          (o) => json({'success': false, 'msg': 'Appointment not found'}, 404);
+      await expectLater(
+          RestClient(dio).appointmentDetails(63), throwsA(isA<DioException>()));
+      expect(adapter.calls.length, 1);
+    });
+
+    test('a status change that reached core is never repeated on Laravel',
+        () async {
+      adapter.core = (o) => throw DioException.receiveTimeout(
+          timeout: const Duration(seconds: 30), requestOptions: o);
+      await expectLater(
+          RestClient(dio)
+              .doctorStatusChangeRequest({'id': 61, 'status': 'approve'}),
+          throwsA(isA<DioException>()));
+      expect(adapter.calls,
+          ['POST https://astra.ayureze.in/api/v1/core/status_change']);
+    });
+
+    test('groups off: visits and calls stay on Laravel', () async {
+      dio.interceptors
+        ..clear()
+        ..add(CoreApiRouter(dio,
+            enabled: {CoreGroup.catalog, CoreGroup.profile}.contains));
+      adapter.laravel = (o) => json({'success': true, 'data': [], 'msg': 'l'});
+      await RestClient(dio).cancelAppointmentRequest();
+      await RestClient(dio).videoCallHistoryShowRequest();
+      expect(adapter.calls, [
+        'GET ${Apis.baseUrl}cancel_appointment',
+        'GET ${Apis.baseUrl}video_call_history'
+      ]);
+    });
+  });
+
   test('core failing: Laravel answers instead; a 4xx is final', () async {
     adapter.core = (o) => json({'detail': 'down'}, 502);
     expect((await RestClient(dio).hospitalRequest()).msg, 'laravel');
@@ -297,6 +401,19 @@ void main() {
               });
       expect(CoreApiRouter.groupEnabled(CoreGroup.profile), isTrue);
       expect(CoreApiRouter.groupEnabled(CoreGroup.catalog), isFalse);
+      // bookings and video: their own switches, off unless the gate says on
+      expect(CoreApiRouter.groupEnabled(CoreGroup.bookings), isFalse);
+      await CoreFlags.refresh(
+          force: true,
+          now: now,
+          fetch: () async => {
+                'flags': {
+                  'core_api_enabled': true,
+                  'core_bookings_enabled': true
+                }
+              });
+      expect(CoreApiRouter.groupEnabled(CoreGroup.bookings), isTrue);
+      expect(CoreApiRouter.groupEnabled(CoreGroup.video), isFalse);
     });
 
     test('kept across starts for 3 days, then off again', () async {
