@@ -8,6 +8,7 @@ import 'package:doctro/constant/preferences.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/localization/localization_constant.dart';
 import 'package:doctro/constant/app_string.dart';
+import 'package:doctro/constant/screen_strings.dart';
 import 'package:doctro/screens/auth/professional_registration_screen.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 
@@ -76,21 +77,10 @@ class ModernDrawer extends StatelessWidget {
                         color: Colors.white.withOpacity(0.74), fontSize: 13),
                   ),
                   const SizedBox(height: 14),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: AyurezeTheme.healingGreen10,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      "Verified Professional",
-                      style: TextStyle(
-                        color: AyurezeTheme.forestDeep,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
+                  ProfileStatusBadge(
+                    filled:
+                        SharedPreferenceHelper.getInt(Preferences.is_filled) ==
+                            1,
                   ),
                 ],
               ),
@@ -256,6 +246,36 @@ class ModernDrawer extends StatelessWidget {
                 style: const TextStyle(color: AyurezeTheme.remoteRed50)),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The drawer header's badge. It used to call every doctor verified, whether
+/// they were or not; it now says whether the professional profile is filled
+/// in (`is_filled`), which the admin needs before the doctor is listed to
+/// patients.
+class ProfileStatusBadge extends StatelessWidget {
+  const ProfileStatusBadge({super.key, required this.filled});
+
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = ScreenStrings.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: filled ? AyurezeTheme.healingGreen10 : const Color(0xFFFFF1D6),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        t(filled ? ScreenStrings.dwProfileDone : ScreenStrings.dwProfileTodo),
+        style: TextStyle(
+          color: filled ? AyurezeTheme.forestDeep : const Color(0xFF8A5A00),
+          fontSize: 11,
+          fontWeight: FontWeight.w800,
+        ),
       ),
     );
   }

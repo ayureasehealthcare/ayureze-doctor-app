@@ -850,6 +850,8 @@
   "scr_pi_complete_title": "ही अपॉइंटमेंट पूर्ण झाली म्हणून नोंदवायची?",
   "scr_pi_complete_body": "सल्लामसलत संपल्यावरच हे करा. हे परत घेता येणार नाही.",
   "scr_pi_back": "मागे जा",
+  "scr_dw_profile_done": "प्रोफाइल पूर्ण",
+  "scr_dw_profile_todo": "प्रोफाइल अपूर्ण",
   "scr_ax_active": "नेहमी सक्रिय",
   "scr_ax_offline": "Astra ऑफलाइन आहे",
   "scr_ax_hello": "नमस्कार डॉक्टर! मी Astra, तुमची AI क्लिनिकल सहाय्यक. आज मी तुम्हाला कशी मदत करू?",

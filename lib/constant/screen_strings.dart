@@ -52,6 +52,10 @@ abstract class ScreenStrings {
   static const String piCompleteBody = 'scr_pi_complete_body';
   static const String piBack = 'scr_pi_back';
 
+  // Drawer
+  static const String dwProfileDone = 'scr_dw_profile_done';
+  static const String dwProfileTodo = 'scr_dw_profile_todo';
+
   // Astra AI chat
   static const String axActive = 'scr_ax_active';
   static const String axOffline = 'scr_ax_offline';
@@ -159,6 +163,8 @@ abstract class ScreenStrings {
     'scr_pi_complete_body':
         "Do this once the consultation is over. This can't be undone.",
     'scr_pi_back': 'Go back',
+    'scr_dw_profile_done': 'Profile complete',
+    'scr_dw_profile_todo': 'Profile incomplete',
     'scr_ax_active': 'Always Active',
     'scr_ax_offline': 'Brain Offline',
     'scr_ax_hello':
