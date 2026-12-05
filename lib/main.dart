@@ -303,10 +303,9 @@ class _MyAppState extends State<MyApp> {
           await RestClient(await RetroApi2().dioData2()).settingRequest();
       log("Data = ${response.data?.toJson()} ");
       if (SharedPreferenceHelper.getBoolean(Preferences.is_logged_in) == true) {
-        if (response.data!.stripeSecretKey != null) {
-          SharedPreferenceHelper.setString(
-              Preferences.stripeSecretKey, response.data!.stripeSecretKey!);
-        }
+        // Payment secret keys never stay on the phone (B1/M-8): any kept
+        // from an older build are removed.
+        SharedPreferenceHelper.forgetPaymentSecrets();
 
         if (response.data!.stripePublicKey != null) {
           SharedPreferenceHelper.setString(
@@ -349,11 +348,7 @@ class _MyAppState extends State<MyApp> {
               Preferences.paypal_client_key, response.data!.paypalClientId!);
         }
 
-        if (response.data!.paypalSecretKey != null) {
-          SharedPreferenceHelper.setString(
-              Preferences.paypal_secret_key, response.data!.paypalSecretKey!);
-        }
-
+        
         if (response.data!.currencySymbol != null) {
           SharedPreferenceHelper.setString(
               Preferences.currency_symbol, response.data!.currencySymbol!);

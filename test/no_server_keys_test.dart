@@ -26,4 +26,20 @@ void main() {
     }
     expect(found, isEmpty);
   });
+
+  test('no Stripe/PayPal secret key from setting is kept on the phone', () {
+    final found = <String>[];
+    final store = RegExp(
+        r'setString\(\s*Preferences\.(stripeSecretKey|paypal_secret_key)');
+    for (final f in Directory('lib').listSync(recursive: true)) {
+      if (f is! File || !f.path.endsWith('.dart')) continue;
+      final text = f.readAsStringSync();
+      if (store.hasMatch(text)) found.add('${f.path}: stores a secret key');
+      if (!f.path.endsWith('setting.dart') &&
+          RegExp(r'data!?\.(stripeSecretKey|paypalSecretKey)\b').hasMatch(text)) {
+        found.add('${f.path}: reads a secret key');
+      }
+    }
+    expect(found, isEmpty);
+  });
 }
