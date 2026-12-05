@@ -20,7 +20,8 @@ typedef CoreFlagsFetcher = Future<Object?> Function();
 abstract class CoreFlags {
   static const master = 'core_api_enabled';
   static const catalog = 'core_catalog_enabled';
-  static const known = {master, catalog};
+  static const profile = 'core_profile_enabled';
+  static const known = {master, catalog, profile};
 
   static const _kCache = 'core_flags_cache';
   static const _kCachedAt = 'core_flags_cached_at';

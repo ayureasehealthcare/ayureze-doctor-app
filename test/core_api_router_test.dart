@@ -100,8 +100,148 @@ void main() {
 
   test('other endpoints stay on Laravel', () async {
     adapter.laravel = (o) => json({'success': true, 'data': [], 'msg': 'l'});
-    await RestClient(dio).workinghours();
-    expect(adapter.calls.single, 'GET ${Apis.baseUrl}working_hours');
+    await RestClient(dio).paymentRequest();
+    expect(adapter.calls.single, 'GET ${Apis.baseUrl}payment');
+  });
+
+  group('G2/D2 profile', () {
+    void only(Set<CoreGroup> groups) {
+      dio.interceptors
+        ..clear()
+        ..add(CoreApiRouter(dio, enabled: groups.contains));
+    }
+
+    test(
+        'profile group on: the doctor profile, hours and notifications go to core',
+        () async {
+      only({CoreGroup.profile});
+      adapter.core = (o) => json({
+            'success': true,
+            'data': {
+              'id': 8,
+              'user_id': 25,
+              'name': 'Dr Near',
+              'hospital_id': '5',
+              'appointment_fees': '600',
+              'status': 1,
+              'patient_vcall': 0,
+              'email': 'dn@x',
+              'agora_token': '',
+              'channel_name': '',
+              'fullImage': 'https://x/d8.png'
+            },
+            'msg': 'login doctor details'
+          });
+      final p = await RestClient(dio).doctorProfile();
+      expect(p.data!.id, 8);
+      expect(p.data!.appointmentFees, '600');
+      adapter.core = (o) => json({
+            'success': true,
+            'data': [
+              {
+                'id': 155,
+                'doctor_id': 8,
+                'day_index': 'Sunday',
+                'period_list':
+                    '[{"start_time":"08:00 am","end_time":"08:00 pm"}]',
+                'status': 1
+              }
+            ],
+            'msg': 'Doctor Timming'
+          });
+      final w = await RestClient(dio).workinghours();
+      expect(w.data!.single.periodList, contains('08:00 am'));
+      adapter.core = (o) => json({
+            'success': true,
+            'data': [
+              {
+                'id': 3,
+                'user_id': 1,
+                'doctor_id': 8,
+                'title': 'New visit',
+                'message': 'x',
+                'user_type': 'doctor',
+                'user': {
+                  'id': 1,
+                  'name': 'Asha',
+                  'image': 'a.png',
+                  'fullImage': 'https://x/a.png'
+                }
+              }
+            ]
+          });
+      final n = await RestClient(dio).notifications();
+      expect(n.data!.single.user!.name, 'Asha');
+      expect(adapter.calls, [
+        'GET https://astra.ayureze.in/api/v1/core/doctor_profile',
+        'GET https://astra.ayureze.in/api/v1/core/working_hours',
+        'GET https://astra.ayureze.in/api/v1/core/notification',
+      ]);
+      // the catalog group is still off here
+      await RestClient(dio).treatmentRequest();
+      expect(adapter.calls.last, 'GET ${Apis.baseUrl}treatment');
+    });
+
+    test('profile group off: Laravel', () async {
+      only({CoreGroup.catalog});
+      adapter.laravel = (o) => json({'success': true, 'msg': 'l'});
+      await RestClient(dio)
+          .updateTimingRequest({'id': '1', 'period_list': [], 'status': 1});
+      expect(adapter.calls.single, 'POST ${Apis.baseUrl}update_time');
+    });
+
+    test(
+        'writes: no repeat on Laravel once core was reached; repeat if never sent',
+        () async {
+      adapter.core = (o) => json({'detail': 'down'}, 502);
+      await expectLater(RestClient(dio).updateProfile({'name': 'D'}),
+          throwsA(isA<DioException>()));
+      expect(adapter.calls,
+          ['POST https://astra.ayureze.in/api/v1/core/update_doctor']);
+      adapter.calls.clear();
+      adapter.core = (o) => throw DioException.connectionError(
+          requestOptions: o, reason: 'no route');
+      adapter.laravel = (o) => json({'success': true, 'msg': 'l'});
+      final r =
+          await RestClient(dio).updatePatientVcallRequest({'patient_vcall': 1});
+      expect(r.msg, 'l');
+      expect(adapter.calls.last, 'POST ${Apis.baseUrl}updatePatientVcall');
+    });
+
+    test('another doctor\'s hours: core\'s 404 is final', () async {
+      adapter.core = (o) =>
+          json({'success': false, 'msg': 'Working hours not found'}, 404);
+      await expectLater(
+          RestClient(dio).updateTimingRequest(
+              {'id': '200', 'period_list': [], 'status': 1}),
+          throwsA(isA<DioException>()));
+      expect(adapter.calls.length, 1);
+    });
+
+    test('reads fall back on 5xx', () async {
+      adapter.core = (o) => json({'detail': 'down'}, 504);
+      adapter.laravel = (o) => json({'success': true, 'data': [], 'msg': 'l'});
+      final w = await RestClient(dio).workinghours();
+      expect(w.msg, 'l');
+    });
+
+    test('route table', () {
+      Uri u(String p) => Uri.parse('${Apis.baseUrl}$p');
+      for (final p in ['doctor_profile', 'working_hours', 'notification']) {
+        expect(CoreApiRouter.routeFor('GET', u(p))?.readOnly, isTrue,
+            reason: p);
+      }
+      for (final p in [
+        'update_doctor',
+        'doctor_update_image',
+        'updatePatientVcall',
+        'update_time'
+      ]) {
+        expect(CoreApiRouter.routeFor('POST', u(p))?.readOnly, isFalse,
+            reason: p);
+        expect(CoreApiRouter.routeFor('POST', u(p))?.group, CoreGroup.profile);
+      }
+    });
   });
 
   test('core failing: Laravel answers instead; a 4xx is final', () async {
@@ -143,6 +283,20 @@ void main() {
               });
       expect(CoreFlags.isOn(CoreFlags.catalog, now: now), isTrue);
       expect(CoreApiRouter.groupEnabled(CoreGroup.catalog), isTrue);
+      // the profile group has its own switch, off unless the gate says on
+      expect(CoreFlags.isOn(CoreFlags.profile, now: now), isFalse);
+      expect(CoreApiRouter.groupEnabled(CoreGroup.profile), isFalse);
+      await CoreFlags.refresh(
+          force: true,
+          now: now,
+          fetch: () async => {
+                'flags': {
+                  'core_api_enabled': true,
+                  'core_profile_enabled': true
+                }
+              });
+      expect(CoreApiRouter.groupEnabled(CoreGroup.profile), isTrue);
+      expect(CoreApiRouter.groupEnabled(CoreGroup.catalog), isFalse);
     });
 
     test('kept across starts for 3 days, then off again', () async {

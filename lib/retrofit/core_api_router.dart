@@ -7,7 +7,7 @@ import 'apis.dart';
 /// Groups of Laravel endpoints that move to ayureze-core together
 /// (docs/backend/LARAVEL_MIGRATION.md §6.2 in the patient repository).
 /// Each has its own remote flag.
-enum CoreGroup { catalog }
+enum CoreGroup { catalog, profile }
 
 /// One Laravel endpoint that ayureze-core can answer.
 class CoreRoute {
@@ -46,6 +46,19 @@ class CoreApiRouter extends Interceptor {
     CoreRoute('GET', RegExp(r'^categories/\d+$'), CoreGroup.catalog),
     CoreRoute('GET', RegExp(r'^expertise/\d+$'), CoreGroup.catalog),
     CoreRoute('GET', RegExp(r'^hospitals$'), CoreGroup.catalog),
+    // G2/D2: the doctor's own profile, photo, video switch, hours and
+    // notifications. Writes fall back only when the request never reached core.
+    CoreRoute('GET', RegExp(r'^doctor_profile$'), CoreGroup.profile),
+    CoreRoute('POST', RegExp(r'^update_doctor$'), CoreGroup.profile,
+        readOnly: false),
+    CoreRoute('POST', RegExp(r'^doctor_update_image$'), CoreGroup.profile,
+        readOnly: false),
+    CoreRoute('POST', RegExp(r'^updatePatientVcall$'), CoreGroup.profile,
+        readOnly: false),
+    CoreRoute('GET', RegExp(r'^working_hours$'), CoreGroup.profile),
+    CoreRoute('POST', RegExp(r'^update_time$'), CoreGroup.profile,
+        readOnly: false),
+    CoreRoute('GET', RegExp(r'^notification$'), CoreGroup.profile),
   ];
 
   static int _failures = 0;
@@ -63,6 +76,7 @@ class CoreApiRouter extends Interceptor {
   /// The remote flags: the master switch and the group's own flag.
   static bool groupEnabled(CoreGroup group) => switch (group) {
         CoreGroup.catalog => CoreFlags.isOn(CoreFlags.catalog),
+        CoreGroup.profile => CoreFlags.isOn(CoreFlags.profile),
       };
 
   /// The Laravel path of [uri] (no query), or null when it isn't a Laravel
