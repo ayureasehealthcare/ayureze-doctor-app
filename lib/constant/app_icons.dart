@@ -2,9 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:doctro/theme/app_look.dart';
 
 class AppIcons {
-  static final Color iconPrimary = AppLook.adapt(const Color(0xFF1D4A36));
-  static final Color iconSecondary = AppLook.adapt(const Color(0xFF5D6862));
-  static final Color iconAccent = AppLook.adapt(const Color(0xFF2F7A53));
+  // Getters, so they follow light/dark when it changes. Deep green is a
+  // text/icon colour here, so it gets a pale green in dark (adapt() keeps
+  // deep greens, which suits fills, not icons).
+  static Color get iconPrimary =>
+      AppLook.pick(const Color(0xFF1D4A36), const Color(0xFF9AD3B6));
+  static Color get iconSecondary =>
+      AppLook.pick(const Color(0xFF5D6862), const Color(0xFFA5B4AB));
+  static Color get iconAccent =>
+      AppLook.pick(const Color(0xFF2F7A53), const Color(0xFF7CC4A0));
 
   static IconData get home => Icons.home_rounded;
   static IconData get homeFilled => Icons.home_rounded;

@@ -667,24 +667,24 @@ class PersonAvatar extends StatelessWidget {
   const PersonAvatar(
       {super.key, required this.name, this.imageUrl, this.size = 48});
 
-  static final _palette = [
-    (
-      AppLook.adapt(const Color(0xFFDCE8F8)),
-      AppLook.adapt(const Color(0xFF2F66A8))
-    ),
-    (
-      AppLook.adapt(const Color(0xFFF9E0D2)),
-      AppLook.adapt(const Color(0xFFB5602A))
-    ),
-    (
-      AppLook.adapt(const Color(0xFFDCEFE2)),
-      AppLook.adapt(const Color(0xFF2F7A53))
-    ),
-    (
-      AppLook.adapt(const Color(0xFFEDE4FA)),
-      AppLook.adapt(const Color(0xFF6A4BB8))
-    ),
-  ];
+  static List<(Color, Color)> get _palette => [
+        (
+          AppLook.adapt(const Color(0xFFDCE8F8)),
+          AppLook.adapt(const Color(0xFF2F66A8))
+        ),
+        (
+          AppLook.adapt(const Color(0xFFF9E0D2)),
+          AppLook.adapt(const Color(0xFFB5602A))
+        ),
+        (
+          AppLook.adapt(const Color(0xFFDCEFE2)),
+          AppLook.adapt(const Color(0xFF2F7A53))
+        ),
+        (
+          AppLook.adapt(const Color(0xFFEDE4FA)),
+          AppLook.adapt(const Color(0xFF6A4BB8))
+        ),
+      ];
 
   @override
   Widget build(BuildContext context) {

@@ -8,18 +8,18 @@ class AyurezeTheme {
   // forest greens, brass/orange accents, a warm red, warm greys. The old
   // Osler names stay so every screen picks the palette up from here.
   static Color get oslerGray100 =>
-      AppLook.pick(const Color(0xFF1D2722), const Color(0xFFE6EFE9));  // ink
-  static Color get oslerGray50 =>
-      AppLook.pick(const Color(0xFF5D6862), const Color(0xFFA5B4AB));  // muted, AA (was 6A756E)
+      AppLook.pick(const Color(0xFF1D2722), const Color(0xFFE6EFE9)); // ink
+  static Color get oslerGray50 => AppLook.pick(const Color(0xFF5D6862),
+      const Color(0xFFA5B4AB)); // muted, AA (was 6A756E)
   static Color get oslerGray10 =>
       AppLook.pick(const Color(0xFFF1EEE4), const Color(0xFF24332B));
 
-  static Color get healingGreen100 =>
-      AppLook.pick(const Color(0xFF1D4A36), const Color(0xFF9AD3B6));  // forest deep
-  static Color get healingGreen50 =>
-      AppLook.pick(const Color(0xFF2F7A53), const Color(0xFF7CC4A0));  // clay green
+  static Color get healingGreen100 => AppLook.pick(
+      const Color(0xFF1D4A36), const Color(0xFF9AD3B6)); // forest deep
+  static Color get healingGreen50 => AppLook.pick(
+      const Color(0xFF2F7A53), const Color(0xFF7CC4A0)); // clay green
   static Color get healingGreen10 =>
-      AppLook.pick(const Color(0xFFEAF3EC), const Color(0xFF213A2E));  // mint
+      AppLook.pick(const Color(0xFFEAF3EC), const Color(0xFF213A2E)); // mint
 
   static Color get remoteRed100 =>
       AppLook.pick(const Color(0xFF8A2C26), const Color(0xFFFFB4AB));
@@ -41,8 +41,8 @@ class AyurezeTheme {
   // No violet or blue in the AyurEze look: brass and forest instead.
   static Color get caringViolet100 =>
       AppLook.pick(const Color(0xFF8A4A1F), const Color(0xFFFFDDB8));
-  static Color get caringViolet50 =>
-      AppLook.pick(const Color(0xFFA3531B), const Color(0xFFE9A86A));  // AA brass (was B4602B)
+  static Color get caringViolet50 => AppLook.pick(const Color(0xFFA3531B),
+      const Color(0xFFE9A86A)); // AA brass (was B4602B)
   static Color get caringViolet10 =>
       AppLook.pick(const Color(0xFFF8EADF), const Color(0xFF3A2C1A));
 
@@ -286,7 +286,8 @@ class AyurezeTheme {
         fillColor: WidgetStateProperty.resolveWith(
             (s) => s.contains(WidgetState.selected) ? clayGreen : AppLook.card),
         checkColor: WidgetStateProperty.all(Colors.white),
-        side: BorderSide(color: AppLook.adapt(const Color(0xFFC9D2C6)), width: 1.5),
+        side: BorderSide(
+            color: AppLook.adapt(const Color(0xFFC9D2C6)), width: 1.5),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
       ),
       radioTheme: RadioThemeData(
@@ -489,7 +490,7 @@ class AyurezeTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           backgroundColor: AppLook.card,
-          foregroundColor: AppLook.adapt(const Color(0xFF1D4A36)),
+          foregroundColor: healingGreen100,
           minimumSize: const Size(64, 52),
           side: BorderSide(color: AppLook.adapt(const Color(0xFFDDE3D9))),
           elevation: 1,
@@ -507,7 +508,7 @@ class AyurezeTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppLook.adapt(const Color(0xFF1D4A36)),
+          foregroundColor: healingGreen100,
           textStyle: const TextStyle(
               fontFamily: fontSans, fontWeight: FontWeight.w700),
         ),
@@ -521,7 +522,9 @@ class AyurezeTheme {
         filled: true,
         fillColor: lightSurface,
         hintStyle: TextStyle(
-            fontFamily: fontSans, color: AppLook.adapt(const Color(0xFF8A948D)), fontSize: 14.5),
+            fontFamily: fontSans,
+            color: AppLook.adapt(const Color(0xFF8A948D)),
+            fontSize: 14.5),
         labelStyle: TextStyle(
             fontFamily: fontSans, color: lightTextSecondary, fontSize: 14.5),
         floatingLabelStyle: TextStyle(

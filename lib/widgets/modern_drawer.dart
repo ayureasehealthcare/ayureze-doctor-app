@@ -277,7 +277,7 @@ class ProfileStatusBadge extends StatelessWidget {
         style: TextStyle(
           color: filled
               ? AyurezeTheme.forestDeep
-              : AppLook.adapt(const Color(0xFF8A5A00)),
+              : AppLook.pick(const Color(0xFF8A5A00), const Color(0xFFE9B96A)),
           fontSize: 12,
           fontWeight: FontWeight.w800,
         ),
