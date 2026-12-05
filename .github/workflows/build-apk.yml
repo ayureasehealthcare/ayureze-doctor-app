@@ -12,7 +12,39 @@ concurrency:
   group: apk-${{ github.ref }}
   cancel-in-progress: true
 
+# Pinned like Patientapp's CI. Unpinned "stable" moved to 3.50, whose new
+# ListTile assertion fails 18 tests on screens that are fine on 3.35
+# (checked 5 Dec 2026: 270 pass on 3.35.0). Move it on purpose, with the tests.
+env:
+  FLUTTER_VERSION: '3.35.0'
+
 jobs:
+  test:
+    name: Analyze & test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Flutter pub get
+        run: flutter pub get
+
+      - name: Analyze (errors only)
+        # The code base has many old infos and warnings; errors fail CI.
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Run tests
+        # One at a time: some screen tests share fake HTTP and preferences.
+        run: flutter test --concurrency=1
+
   build:
     name: Build debug APK
     runs-on: ubuntu-latest
@@ -56,6 +88,7 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
 
