@@ -1,0 +1,158 @@
+import 'package:dio/dio.dart';
+
+import '../helpers/logger.dart';
+import '../services/core_flags.dart';
+import 'apis.dart';
+
+/// Groups of Laravel endpoints that move to ayureze-core together
+/// (docs/backend/LARAVEL_MIGRATION.md §6.2 in the patient repository).
+/// Each has its own remote flag.
+enum CoreGroup { catalog }
+
+/// One Laravel endpoint that ayureze-core can answer.
+class CoreRoute {
+  final String method;
+  final RegExp path;
+  final CoreGroup group;
+
+  /// Only read-only requests may be repeated against Laravel after a core
+  /// failure (a write might have happened before the failure).
+  final bool readOnly;
+
+  const CoreRoute(this.method, this.path, this.group, {this.readOnly = true});
+}
+
+/// Sends the endpoints whose group is switched on to ayureze-core
+/// (`https://astra.ayureze.in/api/v1/core/<laravel path>`, through the gate)
+/// instead of the Laravel server, with the same path, query and body, so the
+/// generated API code and the models stay as they are.
+///
+/// When core fails (a 5xx, a timeout or no connection) a read-only request is
+/// asked of Laravel once instead, and after [failuresBeforePause] failures in
+/// a row core is left alone for [pause]. A 4xx from core is its answer and is
+/// never retried elsewhere: a refusal must not be bypassed.
+class CoreApiRouter extends Interceptor {
+  static const String coreBase = '${Apis.astraBaseUrl}api/v1/core/';
+  static const failuresBeforePause = 3;
+  static const pause = Duration(minutes: 2);
+
+  static const _original = 'coreOriginalUrl';
+  static const _fellBack = 'coreFellBack';
+
+  /// The Laravel endpoints answered by core, by group.
+  static final List<CoreRoute> routes = [
+    CoreRoute('GET', RegExp(r'^setting$'), CoreGroup.catalog),
+    CoreRoute('GET', RegExp(r'^treatment$'), CoreGroup.catalog),
+    CoreRoute('GET', RegExp(r'^categories/\d+$'), CoreGroup.catalog),
+    CoreRoute('GET', RegExp(r'^expertise/\d+$'), CoreGroup.catalog),
+    CoreRoute('GET', RegExp(r'^hospitals$'), CoreGroup.catalog),
+  ];
+
+  static int _failures = 0;
+  static DateTime? _pausedUntil;
+
+  final Dio _dio;
+  final bool Function(CoreGroup group) _enabled;
+  final DateTime Function() _now;
+
+  CoreApiRouter(this._dio,
+      {bool Function(CoreGroup group)? enabled, DateTime Function()? now})
+      : _enabled = enabled ?? groupEnabled,
+        _now = now ?? DateTime.now;
+
+  /// The remote flags: the master switch and the group's own flag.
+  static bool groupEnabled(CoreGroup group) => switch (group) {
+        CoreGroup.catalog => CoreFlags.isOn(CoreFlags.catalog),
+      };
+
+  /// The Laravel path of [uri] (no query), or null when it isn't a Laravel
+  /// API address.
+  static String? laravelPath(Uri uri) {
+    final base = Uri.parse(Apis.baseUrl);
+    if (uri.host != base.host || !uri.path.startsWith(base.path)) return null;
+    return uri.path.substring(base.path.length).replaceFirst(RegExp('^/+'), '');
+  }
+
+  static CoreRoute? routeFor(String method, Uri uri) {
+    final path = laravelPath(uri);
+    if (path == null) return null;
+    for (final r in routes) {
+      if (r.method == method.toUpperCase() && r.path.hasMatch(path)) return r;
+    }
+    return null;
+  }
+
+  @override
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    if (options.extra[_fellBack] == true) return handler.next(options);
+    final route = routeFor(options.method, options.uri);
+    final paused = _pausedUntil;
+    if (route == null ||
+        (paused != null && _now().isBefore(paused)) ||
+        !_enabled(route.group)) {
+      return handler.next(options);
+    }
+    final original = options.uri;
+    final path = laravelPath(original)!;
+    options.extra[_original] =
+        '${original.scheme}://${original.authority}${original.path}';
+    options.extra['coreReadOnly'] = route.readOnly;
+    // An absolute path replaces the base URL; the query parameters stay.
+    options.path = '$coreBase$path';
+    handler.next(options);
+  }
+
+  @override
+  void onResponse(Response response, ResponseInterceptorHandler handler) {
+    final extra = response.requestOptions.extra;
+    if (extra[_original] != null && extra[_fellBack] != true) _failures = 0;
+    handler.next(response);
+  }
+
+  static bool _coreFailed(DioException e) {
+    final status = e.response?.statusCode;
+    if (status != null) return status >= 500;
+    return e.type == DioExceptionType.connectionError ||
+        e.type == DioExceptionType.connectionTimeout ||
+        e.type == DioExceptionType.receiveTimeout ||
+        e.type == DioExceptionType.sendTimeout ||
+        e.type == DioExceptionType.unknown;
+  }
+
+  @override
+  Future<void> onError(
+      DioException err, ErrorInterceptorHandler handler) async {
+    final e = err;
+    final options = e.requestOptions;
+    final original = options.extra[_original];
+    if (original is! String || options.extra[_fellBack] == true) {
+      return handler.next(e);
+    }
+    if (!_coreFailed(e)) return handler.next(e);
+    if (++_failures >= failuresBeforePause) {
+      _pausedUntil = _now().add(pause);
+      _failures = 0;
+    }
+    final readOnly = options.extra['coreReadOnly'] == true;
+    final neverSent = e.type == DioExceptionType.connectionError ||
+        e.type == DioExceptionType.connectionTimeout;
+    if (!readOnly && !neverSent) return handler.next(e);
+    logger.w('AyurEze core failed (${e.response?.statusCode ?? e.type.name}); '
+        'asking the Laravel server');
+    try {
+      final retried = await _dio.fetch(options.copyWith(
+        path: original,
+        extra: {...options.extra, _fellBack: true},
+      ));
+      return handler.resolve(retried);
+    } on DioException catch (err) {
+      return handler.next(err);
+    }
+  }
+
+  /// For tests: forget failures and pauses.
+  static void reset() {
+    _failures = 0;
+    _pausedUntil = null;
+  }
+}

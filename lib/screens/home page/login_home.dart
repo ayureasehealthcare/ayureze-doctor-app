@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:doctro/services/core_flags.dart';
+
 // import 'package:onesignal_flutter/onesignal_flutter.dart';
 import 'package:doctro/helpers/appointment_time.dart';
 import 'package:doctro/chat/constants/firestore_constants.dart';
@@ -122,6 +124,7 @@ class _LoginHomeScreenState extends State<LoginHomeScreen>
           SharedPreferenceHelper.getBoolean(Preferences.is_logged_in);
 
       if (isLoggedIn) {
+        unawaited(CoreFlags.refresh());
         settingRequest();
         todayAppointment = todayAppointmentsFunction();
         // Repairs installs that saved the user id as the doctor id.

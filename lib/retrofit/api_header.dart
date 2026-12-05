@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 import '../helpers/logger.dart';
+import 'core_api_router.dart';
 import 'session_expiry.dart';
 
 class RetroApi {
@@ -20,6 +21,9 @@ class RetroApi {
     dio.options.followRedirects = false;
     dio.options.connectTimeout = Duration(seconds: 30);
     dio.options.receiveTimeout = Duration(seconds: 30);
+    // First, so it sees requests as the API code built them: switched-on
+    // groups go to ayureze-core (falls back to Laravel on a core failure).
+    dio.interceptors.add(CoreApiRouter(dio));
 
     final token = SharedPreferenceHelper.getString(Preferences.auth_token);
     final refreshToken =
@@ -29,8 +33,9 @@ class RetroApi {
     logger.w('token set: ${token != 'N_A' && token.isNotEmpty}, '
         'refresh token set: ${refreshToken != 'N_A' && refreshToken.isNotEmpty}, '
         'expiresIn: $expiresIn, savedAt: $savedAt');
-    
-    final isLoggedIn = SharedPreferenceHelper.getBoolean(Preferences.is_logged_in);
+
+    final isLoggedIn =
+        SharedPreferenceHelper.getBoolean(Preferences.is_logged_in);
 
     if (token != 'N_A' && token.isNotEmpty) {
       dio.options.headers["Authorization"] = "Bearer $token";
@@ -149,6 +154,7 @@ class RetroApi2 {
     dio.options.followRedirects = false;
     dio.options.connectTimeout = Duration(seconds: 30);
     dio.options.receiveTimeout = Duration(seconds: 30);
+    dio.interceptors.add(CoreApiRouter(dio));
     return dio;
   }
 }

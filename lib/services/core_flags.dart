@@ -1,0 +1,115 @@
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../constant/prefConstatnt.dart';
+import '../constant/preferences.dart';
+import '../helpers/logger.dart';
+import '../retrofit/apis.dart';
+
+typedef CoreFlagsFetcher = Future<Object?> Function();
+
+/// The gate's switches for moving off the Laravel server
+/// (`GET {astra}/api/v1/swastu/flags`; docs/backend/LARAVEL_MIGRATION.md in
+/// the patient repository). Only the backend switches are read here. All are
+/// off unless the gate says on: no answer, an old answer (over 3 days) or an
+/// error means Laravel, as before.
+abstract class CoreFlags {
+  static const master = 'core_api_enabled';
+  static const catalog = 'core_catalog_enabled';
+  static const known = {master, catalog};
+
+  static const _kCache = 'core_flags_cache';
+  static const _kCachedAt = 'core_flags_cached_at';
+  static const cacheFor = Duration(days: 3);
+  static const fetchTimeout = Duration(seconds: 4);
+  static const minInterval = Duration(minutes: 5);
+
+  static Map<String, bool> _values = const {};
+  static DateTime? _at;
+  static DateTime? _askedAt;
+
+  /// Whether [name] is on now (and the master switch too).
+  static bool isOn(String name, {DateTime? now}) {
+    final at = _at;
+    if (at == null) return false;
+    final t = now ?? DateTime.now();
+    if (t.isBefore(at) || t.difference(at) > cacheFor) return false;
+    return _values[master] == true && _values[name] == true;
+  }
+
+  static Map<String, bool> parse(Object? json) {
+    final flags = json is Map ? json['flags'] : null;
+    if (flags is! Map) return const {};
+    return {
+      for (final e in flags.entries)
+        if (known.contains('${e.key}') && e.value is bool)
+          '${e.key}': e.value as bool,
+    };
+  }
+
+  /// The kept answer, for app start.
+  static Future<void> load() async {
+    final prefs = await SharedPreferences.getInstance();
+    try {
+      final raw = prefs.getString(_kCache);
+      _values = raw == null ? const {} : parse({'flags': jsonDecode(raw)});
+    } catch (_) {
+      _values = const {};
+    }
+    _at = DateTime.tryParse(prefs.getString(_kCachedAt) ?? '');
+  }
+
+  /// Asks the gate (at most every [minInterval] unless [force]); any failure
+  /// keeps what there was.
+  static Future<void> refresh(
+      {bool force = false, CoreFlagsFetcher? fetch, DateTime? now}) async {
+    final t = now ?? DateTime.now();
+    final asked = _askedAt;
+    if (!force &&
+        asked != null &&
+        !t.isBefore(asked) &&
+        t.difference(asked) < minInterval) {
+      return;
+    }
+    try {
+      final json = await (fetch ?? _fetch)().timeout(fetchTimeout);
+      // No answer (e.g. not signed in yet): ask again next time.
+      if (json is! Map || json['flags'] is! Map) return;
+      _askedAt = t;
+      _values = parse(json);
+      _at = t;
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_kCache, jsonEncode(_values));
+      await prefs.setString(_kCachedAt, t.toIso8601String());
+    } catch (e) {
+      logger.w('Core switches not refreshed: $e');
+    }
+  }
+
+  static Future<Object?> _fetch() async {
+    String? token;
+    try {
+      token = await FirebaseAuth.instance.currentUser?.getIdToken();
+    } catch (_) {}
+    if (token == null || token.isEmpty) {
+      final app = SharedPreferenceHelper.getString(Preferences.auth_token);
+      token = app == 'N_A' || app.isEmpty ? null : app;
+    }
+    if (token == null) return null;
+    final res = await Dio().get('${Apis.astraBaseUrl}api/v1/swastu/flags',
+        options: Options(headers: {'Authorization': 'Bearer $token'}));
+    final data = res.data;
+    return data is String ? jsonDecode(data) : data;
+  }
+
+  @visibleForTesting
+  static void reset() {
+    _values = const {};
+    _at = null;
+    _askedAt = null;
+  }
+}

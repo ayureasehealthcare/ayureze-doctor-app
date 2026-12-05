@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
@@ -5,6 +6,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:doctro/constant/preferences.dart';
+import 'package:doctro/services/core_flags.dart';
 import 'package:doctro/helpers/logger.dart';
 import 'package:doctro/helpers/navigator_key.dart';
 import 'package:doctro/helpers/push_notifications.dart';
@@ -143,6 +145,15 @@ Future<void> main() async {
     // Ideally we should show an error screen, but for now we'll try to continue
     _prefs = await SharedPreferences.getInstance();
   }
+
+  // The switches for moving off the Laravel server (all off unless the gate
+  // says on): the kept answer now, a fresh one in the background.
+  try {
+    await CoreFlags.load();
+  } catch (e) {
+    debugPrint("Core switches not loaded: $e");
+  }
+  unawaited(CoreFlags.refresh());
 
   runApp(MyApp(prefs: _prefs!, firebaseInitialized: firebaseInitialized));
 }
