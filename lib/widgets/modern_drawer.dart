@@ -49,7 +49,7 @@ class ModernDrawer extends StatelessWidget {
                       "Ayureze Doctor Desk",
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 11,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.3,
                       ),
@@ -273,7 +273,7 @@ class ProfileStatusBadge extends StatelessWidget {
         t(filled ? ScreenStrings.dwProfileDone : ScreenStrings.dwProfileTodo),
         style: TextStyle(
           color: filled ? AyurezeTheme.forestDeep : const Color(0xFF8A5A00),
-          fontSize: 11,
+          fontSize: 12,
           fontWeight: FontWeight.w800,
         ),
       ),

@@ -325,7 +325,7 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
                             ? ScreenStrings.axActive
                             : ScreenStrings.axOffline),
                         style: TextStyle(
-                            color: AyurezeTheme.textSecondary, fontSize: 10)),
+                            color: AyurezeTheme.textSecondary, fontSize: 12)),
                   ],
                 ),
               ],
@@ -432,7 +432,7 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
               style: TextStyle(
                 color:
                     message.isMe ? Colors.white70 : AyurezeTheme.textSecondary,
-                fontSize: 10,
+                fontSize: 12,
               ),
             ),
           ],

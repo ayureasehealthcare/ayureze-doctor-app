@@ -18,11 +18,13 @@ class Clay {
 
   static const Color ink = Color(0xFF1D2722);
   static const Color deep = Color(0xFF1D4A36);
-  static const Color green1 = Color(0xFF3D9468);
+  // Top of the raised green face: white text on it passes AA, 4.7:1 (the
+  // old 0xFF3D9468 was 3.7:1). Same as the patient app.
+  static const Color green1 = Color(0xFF2E8257);
   static const Color green2 = Color(0xFF22603F);
   static const Color edge = Color(0xFF143B27);
-  static const Color muted = Color(0xFF6A756E);
-  static const Color accent = Color(0xFFB4602B);
+  static const Color muted = Color(0xFF5D6862);
+  static const Color accent = Color(0xFFA3531B); // AA (was B4602B)
   static const Color orange = Color(0xFFF08A4B);
   static const Color red = Color(0xFFC2413A);
   static const Color mint = Color(0xFFEAF3EC);
@@ -197,8 +199,10 @@ class _ClayButtonState extends State<ClayButton> {
           face: const LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFFF39A5B), Color(0xFFD9692C)]),
-          edge: const Color(0xFFA64C1B),
+              // White text passes AA over the whole face (the old top,
+              // 0xFFF39A5B, was 2.2:1). Same as the patient app.
+              colors: [Color(0xFFC2581F), Color(0xFFA9501A)]),
+          edge: const Color(0xFF7E3A12),
           fg: Colors.white,
           disc: const Color(0x38FFFFFF),
           shine: true

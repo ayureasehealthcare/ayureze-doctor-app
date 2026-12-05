@@ -67,7 +67,7 @@ class OslerChatBubble extends StatelessWidget {
                         Text(
                           time!,
                           style: TextStyle(
-                            fontSize: 10,
+                            fontSize: 12,
                             color: isMe
                                 ? Colors.white70
                                 : AyurezeTheme.textSecondary,

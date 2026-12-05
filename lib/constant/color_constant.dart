@@ -13,7 +13,7 @@ const Color cardBorder = Color(0xFFE9E2D3);
 // Text
 const Color subheading = Color(0xFF5F6B63);
 const Color hintColor = Color(0xFF1D2722);
-const Color passwordVisibility = Color(0xFF6A756E);
+const Color passwordVisibility = Color(0xFF5D6862);
 const Color ForgotPasswordScreen = Color(0xFF1D4A36);
 
 // Brand colors
@@ -36,7 +36,7 @@ const Color deepPurple = Color(0xFF1D4A36);
 
 // Legacy/Other
 const Color darkGrey = Color(0xFF5F6B63);
-const Color grey = Color(0xFF6A756E);
+const Color grey = Color(0xFF5D6862);
 const Color tealAccent = Color(0xFFEAF3EC);
 const Color back = Color(0xFFF7F2E9);
 

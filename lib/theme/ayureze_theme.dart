@@ -7,7 +7,7 @@ class AyurezeTheme {
   // forest greens, brass/orange accents, a warm red, warm greys. The old
   // Osler names stay so every screen picks the palette up from here.
   static const Color oslerGray100 = Color(0xFF1D2722); // ink
-  static const Color oslerGray50 = Color(0xFF6A756E); // muted
+  static const Color oslerGray50 = Color(0xFF5D6862); // muted, AA (was 6A756E)
   static const Color oslerGray10 = Color(0xFFF1EEE4);
 
   static const Color healingGreen100 = Color(0xFF1D4A36); // forest deep
@@ -20,12 +20,14 @@ class AyurezeTheme {
 
   // Pending / warning: brass and orange.
   static const Color sunshineYellow100 = Color(0xFF8A4A1F);
-  static const Color sunshineYellow50 = Color(0xFFF08A4B);
+  // Warning text and icons: 0xFFB9531C passes WCAG AA on the surfaces and
+  // under white text (0xFFF08A4B was 2.4:1). Same as the patient app orange.
+  static const Color sunshineYellow50 = Color(0xFFB9531C);
   static const Color sunshineYellow10 = Color(0xFFFDEBDD);
 
   // No violet or blue in the AyurEze look: brass and forest instead.
   static const Color caringViolet100 = Color(0xFF8A4A1F);
-  static const Color caringViolet50 = Color(0xFFB4602B);
+  static const Color caringViolet50 = Color(0xFFA3531B); // AA brass (was B4602B)
   static const Color caringViolet10 = Color(0xFFF8EADF);
 
   static const Color connectivityBlue100 = Color(0xFF1D4A36);

@@ -99,7 +99,7 @@ class _ChangePasswordState extends State<ChangePassword> {
               "Security update",
               style: TextStyle(
                 color: Colors.white,
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),
             ),

@@ -198,7 +198,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                       "Checkout",
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 11,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
                       ),
                     ),

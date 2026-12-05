@@ -237,7 +237,7 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
                         ? t(CopilotStrings.briefHigh)
                         : t(CopilotStrings.briefModerate),
                     style: const TextStyle(
-                        fontSize: 11,
+                        fontSize: 12,
                         color: Colors.white,
                         fontWeight: FontWeight.w700)),
               ),

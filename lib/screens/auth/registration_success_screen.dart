@@ -131,7 +131,7 @@ class RegistrationSuccessScreen extends StatelessWidget {
         Text(
           label,
           style: TextStyle(
-            fontSize: 11,
+            fontSize: 12,
             fontWeight: FontWeight.w800,
             color: AyurezeTheme.textSecondary,
             letterSpacing: 0.5,

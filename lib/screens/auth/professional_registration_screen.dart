@@ -641,7 +641,7 @@ class _ProfessionalRegistrationScreenState
                       const SizedBox(height: 4),
                       Text(_t(ScreenStrings.rgTapToSelect),
                           style: TextStyle(
-                              color: AyurezeTheme.textSecondary, fontSize: 10)),
+                              color: AyurezeTheme.textSecondary, fontSize: 12)),
                     ],
                   ),
       ),

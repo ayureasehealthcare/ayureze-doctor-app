@@ -282,7 +282,7 @@ class _SettingScreenState extends State<SettingScreen> {
               t(ScreenStrings.stChip),
               style: const TextStyle(
                 color: Colors.white,
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),
             ),

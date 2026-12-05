@@ -111,7 +111,7 @@ class _SubSubscriptionState extends State<SubSubscription> {
               "Subscription plans",
               style: TextStyle(
                 color: Colors.white,
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),
             ),

@@ -159,7 +159,7 @@ class _PaymentScreen extends State<PaymentScreen> {
               "Billing overview",
               style: TextStyle(
                 color: Colors.white,
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),
             ),

@@ -204,7 +204,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
               "Appointment ledger",
               style: TextStyle(
                 color: Colors.white,
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -248,7 +248,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
           color: bg == AyurezeTheme.healingGreen10
               ? AyurezeTheme.forestDeep
               : Colors.white,
-          fontSize: 11,
+          fontSize: 12,
           fontWeight: FontWeight.w800,
         ),
       ),

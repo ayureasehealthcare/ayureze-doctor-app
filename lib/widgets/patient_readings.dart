@@ -401,10 +401,12 @@ class _PatientReadingsCardState extends State<PatientReadingsCard> {
               Icon(Icons.monitor_heart_rounded,
                   color: AyurezeTheme.forestDeep, size: 20),
               const SizedBox(width: 8),
-              Text(t(CopilotStrings.rdTitle),
-                  style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: AyurezeTheme.forestDeep)),
+              Expanded(
+                child: Text(t(CopilotStrings.rdTitle),
+                    style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: AyurezeTheme.forestDeep)),
+              ),
             ]),
             const SizedBox(height: 4),
             Text(t(CopilotStrings.rdNote),
@@ -469,10 +471,12 @@ class _WatchBlock extends StatelessWidget {
           Row(children: [
             Icon(Icons.watch_rounded, size: 18, color: AyurezeTheme.forestDeep),
             const SizedBox(width: 6),
-            Text(t(CopilotStrings.rdWatchTitle),
-                style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: AyurezeTheme.forestDeep)),
+            Expanded(
+              child: Text(t(CopilotStrings.rdWatchTitle),
+                  style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: AyurezeTheme.forestDeep)),
+            ),
           ]),
           const SizedBox(height: 4),
           for (final w in watch)

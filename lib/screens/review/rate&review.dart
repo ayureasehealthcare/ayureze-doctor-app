@@ -155,7 +155,7 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
               "Patient feedback",
               style: TextStyle(
                 color: Colors.white,
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -315,7 +315,7 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
                 Text(
                   dateText,
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 12,
                     color: AyurezeTheme.textSecondary,
                     fontWeight: FontWeight.w700,
                   ),

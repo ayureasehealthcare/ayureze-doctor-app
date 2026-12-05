@@ -87,7 +87,7 @@ class _ViewAllAppointmentState extends State<ViewAllNotification> {
                           "Full inbox",
                           style: TextStyle(
                             color: Colors.white,
-                            fontSize: 11,
+                            fontSize: 12,
                             fontWeight: FontWeight.w700,
                           ),
                         ),

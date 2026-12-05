@@ -487,7 +487,7 @@ class _AstraFillDisplayWidgetState extends State<AstraFillDisplayWidget> {
       children: [
         Icon(icon, color: AyurezeTheme.healingGreen100, size: 20),
         SizedBox(height: 4),
-        Text(label, style: TextStyle(fontSize: 10, color: hintColor)),
+        Text(label, style: TextStyle(fontSize: 12, color: hintColor)),
         Text(value,
             style: TextStyle(
                 fontSize: 13, fontWeight: FontWeight.bold, color: cardText)),
@@ -590,7 +590,7 @@ class AstraFillCompactWidget extends StatelessWidget {
                       "$severityScore/10",
                       style: TextStyle(
                           color: Colors.white,
-                          fontSize: 11,
+                          fontSize: 12,
                           fontWeight: FontWeight.bold),
                     ),
                   ),
