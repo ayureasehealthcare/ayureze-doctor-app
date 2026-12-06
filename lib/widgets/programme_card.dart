@@ -3,6 +3,7 @@ import 'package:doctro/constant/screen_strings.dart';
 import 'package:doctro/services/copilot_service.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/app_look.dart';
 
 /// The patient's 90-day lifestyle programme on the patient page: name, week,
 /// the weekly Swastu Score trend and the key measures at the start against
@@ -82,7 +83,7 @@ class _ProgrammeCardState extends State<ProgrammeCard> {
                           })
                         : CopilotStrings.fill(
                             t(ScreenStrings.pcScore), {'score': last}),
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 13, color: AyurezeTheme.lightTextSecondary)),
               ),
             if (p.scores.isNotEmpty) ...[
@@ -123,7 +124,7 @@ class _ProgrammeCardState extends State<ProgrammeCard> {
               ),
             const SizedBox(height: 8),
             Text(t(ScreenStrings.pcNote),
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
           ],
         ),
@@ -153,13 +154,18 @@ class _Trend extends StatelessWidget {
                 // Clay bars: a soft green gradient with rounded tops; weeks
                 // without a score stay as pale stubs.
                 decoration: BoxDecoration(
-                    color: by[w] == null ? const Color(0xFFE9EEE6) : null,
+                    color: by[w] == null
+                        ? AppLook.adapt(const Color(0xFFE9EEE6))
+                        : null,
                     gradient: by[w] == null
                         ? null
-                        : const LinearGradient(
+                        : LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
-                            colors: [Color(0xFF7CC08F), Color(0xFF2F7A57)],
+                            colors: [
+                              AppLook.adapt(const Color(0xFF7CC08F)),
+                              AppLook.adapt(const Color(0xFF2F7A57))
+                            ],
                           ),
                     borderRadius: const BorderRadius.vertical(
                         top: Radius.circular(6), bottom: Radius.circular(2))),

@@ -16,6 +16,7 @@ import 'package:doctro/widgets/osler_card.dart';
 import 'package:doctro/widgets/osler_tooltip.dart';
 import 'package:doctro/widgets/osler_toast.dart';
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/app_look.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
 import '../../model/UpdateProfile.dart';
@@ -47,7 +48,7 @@ class _SettingScreenState extends State<SettingScreen> {
 
   void _loadSettings() {
     setState(() {
-      isDarkMode = SharedPreferenceHelper.getBoolean(Preferences.is_dark_mode);
+      isDarkMode = AppLook.dark;
       isNotificationEnabled = SharedPreferenceHelper.getBoolean(
           Preferences.is_notification_enabled);
     });
@@ -93,7 +94,7 @@ class _SettingScreenState extends State<SettingScreen> {
                     AppString.settings_dark_mode,
                   ).toString(),
                   value: isDarkMode,
-                  color: const Color(0xFF7E8D9B),
+                  color: AppLook.adapt(const Color(0xFF7E8D9B)),
                   onChanged: (val) async {
                     setState(() => isDarkMode = val);
                     // Use ThemeProvider for instant theme change
@@ -112,7 +113,7 @@ class _SettingScreenState extends State<SettingScreen> {
                     context,
                     AppString.drawer_change_language,
                   ).toString(),
-                  color: const Color(0xFFE0B65A),
+                  color: AppLook.adapt(const Color(0xFFE0B65A)),
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(builder: (context) => ChangeLanguage()),
@@ -134,7 +135,7 @@ class _SettingScreenState extends State<SettingScreen> {
                     AppString.settings_push_notifications,
                   ).toString(),
                   value: isNotificationEnabled,
-                  color: const Color(0xFFE37C61),
+                  color: AppLook.adapt(const Color(0xFFE37C61)),
                   onChanged: (val) {
                     setState(() => isNotificationEnabled = val);
                     SharedPreferenceHelper.setBoolean(
@@ -152,7 +153,7 @@ class _SettingScreenState extends State<SettingScreen> {
                     AppString.settings_video_call_desc,
                   ).toString(),
                   value: isCallEnable,
-                  color: const Color(0xFF84A98C),
+                  color: AppLook.adapt(const Color(0xFF84A98C)),
                   onChanged: (val) {
                     setState(() => isCallEnable = val);
                     updateVCall(val ? 1 : 0);
@@ -173,7 +174,7 @@ class _SettingScreenState extends State<SettingScreen> {
                     context,
                     AppString.drawer_change_password,
                   ).toString(),
-                  color: const Color(0xFF5B7F6A),
+                  color: AppLook.adapt(const Color(0xFF5B7F6A)),
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(builder: (context) => ChangePassword()),
@@ -216,7 +217,7 @@ class _SettingScreenState extends State<SettingScreen> {
                 _buildNavigationItem(
                   icon: Icons.support_agent_rounded,
                   title: ScreenStrings.of(context)(ScreenStrings.stContact),
-                  color: const Color(0xFF7AA6D8),
+                  color: AppLook.adapt(const Color(0xFF7AA6D8)),
                   onTap: () {
                     OslerToast.info(context,
                         ScreenStrings.of(context)(ScreenStrings.stContactSoon));
@@ -228,7 +229,7 @@ class _SettingScreenState extends State<SettingScreen> {
                     context,
                     AppString.settings_privacy_policy,
                   ).toString(),
-                  color: const Color(0xFF84A98C),
+                  color: AppLook.adapt(const Color(0xFF84A98C)),
                   onTap: () {},
                 ),
                 _buildNavigationItem(
@@ -237,7 +238,7 @@ class _SettingScreenState extends State<SettingScreen> {
                     context,
                     AppString.settings_terms_conditions,
                   ).toString(),
-                  color: const Color(0xFF9A8F6A),
+                  color: AppLook.adapt(const Color(0xFF9A8F6A)),
                   onTap: () {},
                 ),
               ],
@@ -275,14 +276,14 @@ class _SettingScreenState extends State<SettingScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.14),
+              color: AppLook.card.withOpacity(0.14),
               borderRadius: BorderRadius.circular(999),
             ),
             child: Text(
               t(ScreenStrings.stChip),
               style: const TextStyle(
                 color: Colors.white,
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),
             ),

@@ -29,6 +29,7 @@ import 'package:doctro/widgets/osler_modal.dart';
 import 'package:doctro/widgets/osler_toast.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/app_look.dart';
 import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:image_picker/image_picker.dart';
@@ -178,10 +179,16 @@ class _ProfileScreen extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     width = MediaQuery.of(context).size.width;
     height = MediaQuery.of(context).size.height;
+    final textScale = MediaQuery.textScalerOf(context).scale(10) / 10;
+    // The step titles sit side by side only when they fit: on a narrow
+    // phone or with large text the steps stack (vertical stepper).
+    final stepType =
+        width! / textScale < 420 ? StepperType.vertical : stepperType;
 
     return Scaffold(
       appBar: PreferredSize(
-        preferredSize: Size(width! * 0.3, 220),
+        // The header's text grows with the phone's text size.
+        preferredSize: Size(width! * 0.3, 220 + (textScale - 1) * 110),
         child: SafeArea(
           top: true,
           child: Padding(
@@ -213,14 +220,14 @@ class _ProfileScreen extends State<ProfileScreen> {
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.14),
+                          color: AppLook.card.withOpacity(0.14),
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: const Text(
                           "Profile workspace",
                           style: TextStyle(
                             color: Colors.white,
-                            fontSize: 11,
+                            fontSize: 12,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -242,7 +249,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
                                       border: Border.all(
-                                        color: Colors.white,
+                                        color: AppLook.rim(1.0),
                                         width: 2,
                                       ),
                                     ),
@@ -273,7 +280,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                     color: Clay.orange,
                                     shape: BoxShape.circle,
                                     border: Border.all(
-                                        color: Colors.white, width: 2),
+                                        color: AppLook.rim(1.0), width: 2),
                                   ),
                                   child: const Icon(
                                     Icons.add_rounded,
@@ -343,7 +350,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                       Expanded(
                         child: Stepper(
                           elevation: 0,
-                          type: stepperType,
+                          type: stepType,
                           physics: ScrollPhysics(),
                           onStepCancel: null,
                           currentStep: _currentStep,
@@ -1037,9 +1044,12 @@ class _ProfileScreen extends State<ProfileScreen> {
                                           child: Container(
                                             margin: EdgeInsets.only(
                                                 top: height * 0.01),
-                                            height: width! * 0.10,
-                                            width: width! * 0.35,
+                                            // At least the old size; grows
+                                            // with large text.
+                                            constraints: BoxConstraints(
+                                                minHeight: width! * 0.10),
                                             child: Row(
+                                              mainAxisSize: MainAxisSize.min,
                                               children: [
                                                 Card(
                                                   color: divider,
@@ -1051,11 +1061,13 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                       size: width! * 0.06,
                                                       color: loginButton),
                                                 ),
-                                                Text(getTranslated(
-                                                        context,
-                                                        AppString
-                                                            .profile_add_more_button)
-                                                    .toString())
+                                                Flexible(
+                                                  child: Text(getTranslated(
+                                                          context,
+                                                          AppString
+                                                              .profile_add_more_button)
+                                                      .toString()),
+                                                )
                                               ],
                                             ),
                                           ),
@@ -1319,11 +1331,13 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                       size: width! * 0.06,
                                                       color: loginButton),
                                                 ),
-                                                Text(getTranslated(
-                                                        context,
-                                                        AppString
-                                                            .profile_add_more_button)
-                                                    .toString())
+                                                Flexible(
+                                                  child: Text(getTranslated(
+                                                          context,
+                                                          AppString
+                                                              .profile_add_more_button)
+                                                      .toString()),
+                                                )
                                               ],
                                             ),
                                           ),
@@ -1593,6 +1607,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                     color: hintColor),
                                               ),
                                               DropdownButtonFormField<String>(
+                                                isExpanded: true,
                                                 value: [
                                                   "Commission",
                                                   "Subscription"
@@ -1920,7 +1935,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                 ),
               );
             } else {
-              return const Center(
+              return Center(
                 child: CircularProgressIndicator(
                   color: AyurezeTheme.forestDeep,
                 ),

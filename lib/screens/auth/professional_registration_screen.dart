@@ -641,7 +641,7 @@ class _ProfessionalRegistrationScreenState
                       const SizedBox(height: 4),
                       Text(_t(ScreenStrings.rgTapToSelect),
                           style: TextStyle(
-                              color: AyurezeTheme.textSecondary, fontSize: 10)),
+                              color: AyurezeTheme.textSecondary, fontSize: 12)),
                     ],
                   ),
       ),
@@ -767,8 +767,7 @@ class _ProfessionalRegistrationScreenState
                   OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
               errorBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
-                  borderSide:
-                      const BorderSide(color: AyurezeTheme.remoteRed50)),
+                  borderSide: BorderSide(color: AyurezeTheme.remoteRed50)),
             ),
             validator: (value) => value == null || value.isEmpty
                 ? _t(ScreenStrings.rgRequired)

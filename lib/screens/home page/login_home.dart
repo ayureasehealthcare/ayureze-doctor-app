@@ -26,6 +26,7 @@ import 'package:doctro/screens/home%20page/patient_information.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/app_look.dart';
 import 'package:doctro/screens/astra/astra_ai_chat_screen.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/modern_drawer.dart';
@@ -502,7 +503,7 @@ class _LoginHomeScreenState extends State<LoginHomeScreen>
       decoration: BoxDecoration(
         color: AyurezeTheme.surface,
         borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: Colors.white, width: 1.4),
+        border: Border.all(color: AppLook.rim(1.0), width: 1.4),
       ),
       width: width * 0.8,
       child: Container(

@@ -19,6 +19,7 @@ import 'package:doctro/widgets/clay_ui.dart';
 import 'package:doctro/helpers/appointment_time.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/app_look.dart';
 
 class AppointmentHistoryScreen extends StatefulWidget {
   @override
@@ -197,14 +198,14 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.14),
+              color: AppLook.card.withOpacity(0.14),
               borderRadius: BorderRadius.circular(999),
             ),
             child: const Text(
               "Appointment ledger",
               style: TextStyle(
                 color: Colors.white,
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -227,7 +228,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
                 _buildPill(
                     "$upcomingCount upcoming", AyurezeTheme.healingGreen10),
                 const SizedBox(width: 8),
-                _buildPill("$pastCount past", Colors.white.withOpacity(0.18)),
+                _buildPill("$pastCount past", AppLook.glass(0.18)),
               ],
             ),
         ],
@@ -248,7 +249,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
           color: bg == AyurezeTheme.healingGreen10
               ? AyurezeTheme.forestDeep
               : Colors.white,
-          fontSize: 11,
+          fontSize: 12,
           fontWeight: FontWeight.w800,
         ),
       ),
@@ -290,7 +291,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: AyurezeTheme.mutedPanelDecoration(),
-      // Colours, the raised green indicator and Inter labels: tabBarTheme.
+      // Colours, the raised green indicator and Manrope labels: tabBarTheme.
       child: TabBar(
         controller: _tabController,
         tabs: [

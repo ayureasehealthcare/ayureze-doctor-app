@@ -35,6 +35,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/app_look.dart';
 import 'package:doctro/helpers/doctor_identity.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
@@ -127,14 +128,14 @@ class _SignInState extends State<SignIn> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 6),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.14),
+                            color: AppLook.card.withOpacity(0.14),
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: const Text(
                             "Doctor workspace",
                             style: TextStyle(
                                 color: Colors.white,
-                                fontSize: 11,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w700),
                           ),
                         ),
@@ -420,7 +421,7 @@ class _SignInState extends State<SignIn> {
         await SharedPreferenceHelper.clearDoctroSession();
         await authProvider.handleSignOut();
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text(
                 "Couldn't reach AyurEze. Check the internet and try again."),
             backgroundColor: AyurezeTheme.remoteRed100,

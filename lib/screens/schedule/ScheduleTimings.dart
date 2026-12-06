@@ -17,6 +17,7 @@ import 'package:doctro/widgets/osler_button.dart';
 import 'package:doctro/widgets/osler_loader.dart';
 import 'package:doctro/widgets/osler_toast.dart';
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/app_look.dart';
 import 'package:intl/intl.dart';
 
 class ScheduleTimings extends StatefulWidget {
@@ -103,14 +104,14 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 10, vertical: 6),
                             decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.14),
+                              color: AppLook.card.withOpacity(0.14),
                               borderRadius: BorderRadius.circular(999),
                             ),
                             child: const Text(
                               "Weekly availability",
                               style: TextStyle(
                                   color: Colors.white,
-                                  fontSize: 11,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w700),
                             ),
                           ),
@@ -140,34 +141,58 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 16, vertical: 12),
                       decoration: AyurezeTheme.mutedPanelDecoration(),
+                      // Same columns as the day rows below (4 / 8 / 2).
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            getTranslated(
-                                    context, AppString.schedule_schedule_title)
-                                .toString(),
-                            style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w800,
-                                color: AyurezeTheme.textSecondary),
-                          ),
-                          Text(
-                            getTranslated(context, AppString.schedule_time_slot)
-                                .toString(),
-                            style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w800,
-                                color: AyurezeTheme.textSecondary),
-                          ),
-                          Text(
-                            getTranslated(context, AppString.schedule_status)
-                                .toString(),
-                            style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w800,
-                                color: AyurezeTheme.textSecondary),
-                          ),
+                          Expanded(
+                              flex: 4,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: AlignmentDirectional.centerStart,
+                                child: Text(
+                                  getTranslated(context,
+                                          AppString.schedule_schedule_title)
+                                      .toString(),
+                                  maxLines: 1,
+                                  style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w800,
+                                      color: AyurezeTheme.textSecondary),
+                                ),
+                              )),
+                          const SizedBox(width: 8),
+                          Expanded(
+                              flex: 8,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: AlignmentDirectional.centerStart,
+                                child: Text(
+                                  getTranslated(
+                                          context, AppString.schedule_time_slot)
+                                      .toString(),
+                                  maxLines: 1,
+                                  style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w800,
+                                      color: AyurezeTheme.textSecondary),
+                                ),
+                              )),
+                          Expanded(
+                              flex: 2,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: AlignmentDirectional.centerStart,
+                                child: Text(
+                                  getTranslated(
+                                          context, AppString.schedule_status)
+                                      .toString(),
+                                  maxLines: 1,
+                                  style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w800,
+                                      color: AyurezeTheme.textSecondary),
+                                ),
+                              )),
                         ],
                       ),
                     ),
@@ -194,7 +219,7 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                           decoration: AyurezeTheme.panelDecoration(),
                           foregroundDecoration: dayOff
                               ? BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.4),
+                                  color: AppLook.card.withValues(alpha: 0.4),
                                   borderRadius: BorderRadius.circular(24))
                               : null,
                           child: ListTile(
@@ -205,16 +230,38 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                               children: [
                                 Expanded(
                                   flex: 4,
-                                  // A day name never breaks mid-word.
+                                  // A day name never breaks mid-word. Every
+                                  // day shrinks by the same amount (sized
+                                  // as the longest name), so the names
+                                  // stay one size down the list.
                                   child: FittedBox(
                                     fit: BoxFit.scaleDown,
                                     alignment: AlignmentDirectional.centerStart,
-                                    child: Text(
-                                      workingReq[index].dayIndex!,
-                                      maxLines: 1,
-                                      style: TextStyle(
-                                          fontWeight: FontWeight.w700,
-                                          color: AyurezeTheme.textPrimary),
+                                    child: Stack(
+                                      alignment:
+                                          AlignmentDirectional.centerStart,
+                                      children: [
+                                        Opacity(
+                                          opacity: 0,
+                                          child: Text(
+                                              workingReq
+                                                  .map((d) => d.dayIndex ?? '')
+                                                  .reduce((a, b) =>
+                                                      b.length > a.length
+                                                          ? b
+                                                          : a),
+                                              maxLines: 1,
+                                              style: const TextStyle(
+                                                  fontWeight: FontWeight.w700)),
+                                        ),
+                                        Text(
+                                          workingReq[index].dayIndex!,
+                                          maxLines: 1,
+                                          style: TextStyle(
+                                              fontWeight: FontWeight.w700,
+                                              color: AyurezeTheme.textPrimary),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ),
@@ -256,7 +303,7 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                                       style: TextStyle(
                                                           color: AyurezeTheme
                                                               .textSecondary,
-                                                          fontSize: 11)),
+                                                          fontSize: 12)),
                                                   const SizedBox(width: 4),
                                                   Text(endsTime[index],
                                                       style: TextStyle(
@@ -623,7 +670,8 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                                 actions: <Widget>[
                                                   TextButton(
                                                     child: Text(
-                                                        ScreenStrings.of(context)(
+                                                        ScreenStrings.of(
+                                                                context)(
                                                             'cancel_button'),
                                                         style: TextStyle(
                                                             color: AyurezeTheme

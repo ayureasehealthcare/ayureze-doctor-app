@@ -4,6 +4,7 @@ import 'package:doctro/localization/localization_constant.dart';
 import 'package:doctro/screens/videoCall/video_Call.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/app_look.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 class PhoneScreen extends StatefulWidget {
@@ -88,10 +89,13 @@ class _PhoneScreenState extends State<PhoneScreen> {
                           });
                         },
                         customBorder: const CircleBorder(),
-                        child: const _CallDisc(
+                        child: _CallDisc(
                             icon: Icons.call_end_rounded,
-                            colors: [Color(0xFFE0645C), Color(0xFFC2413A)],
-                            edge: Color(0xFF8A2C26)),
+                            colors: [
+                              AppLook.adapt(const Color(0xFFE0645C)),
+                              AppLook.adapt(const Color(0xFFC2413A))
+                            ],
+                            edge: AppLook.adapt(const Color(0xFF8A2C26))),
                       ),
                       InkWell(
                         onTap: () {

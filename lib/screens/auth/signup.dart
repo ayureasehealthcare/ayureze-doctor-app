@@ -363,7 +363,7 @@ class _CreateAccountState extends State<CreateAccount> {
                   getTranslated(context, AppString.register_description)
                       .toString(),
                   style: TextStyle(
-                      fontSize: 11, color: AyurezeTheme.textSecondary),
+                      fontSize: 12, color: AyurezeTheme.textSecondary),
                   textAlign: TextAlign.center,
                 ),
               ],
