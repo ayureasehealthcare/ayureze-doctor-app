@@ -160,6 +160,7 @@ flutter:
   assets:
     - assets/images/
     - assets/icons/
+    - assets/icons/ayureze/
     - assets/sounds/
     - assets/swastu/
     - assets/clay/

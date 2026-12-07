@@ -6,6 +6,7 @@ import 'package:doctro/helpers/appointment_filters.dart';
 import 'package:doctro/helpers/appointment_time.dart';
 import 'package:doctro/localization/localization_constant.dart';
 import 'package:doctro/services/copilot_service.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:doctro/theme/app_look.dart';
@@ -214,7 +215,7 @@ class DoctorHomeView extends StatelessWidget {
                           tr(context, AppString.home_tab_patients, 'Patients'),
                         ],
                         icons: const [
-                          Icons.radio_button_checked_rounded,
+                          Icons.event_available_rounded,
                           Icons.people_alt_rounded
                         ],
                         index: tab,
@@ -397,7 +398,7 @@ class _QuickActionTile extends StatelessWidget {
               height: 40,
               decoration: BoxDecoration(
                   color: Clay.mint, borderRadius: BorderRadius.circular(14)),
-              child: Icon(action.icon, size: 20, color: Clay.deep),
+              child: AppIcon(action.icon, size: 20, color: Clay.deep),
             ),
             const SizedBox(height: 8),
             Text(action.label,
@@ -1038,7 +1039,7 @@ class _PatientsTabState extends State<PatientsTab> {
           ),
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(children: [
-            Icon(Icons.search_rounded, color: Clay.muted),
+            AppIcon(Icons.search_rounded, color: Clay.muted),
             const SizedBox(width: 10),
             Expanded(
               child: TextField(
