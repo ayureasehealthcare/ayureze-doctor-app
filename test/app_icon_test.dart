@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:doctro/widgets/app_icon.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -59,5 +60,22 @@ void main() {
     expect(ayurIconFor(Icons.settings_rounded), AyurIcon.settings);
     expect(ayurIconFor(Icons.home_rounded), AyurIcon.home);
     expect(ayurIconFor(Icons.menu_rounded), isNull);
+  });
+
+  testWidgets(
+      'a button forcing a bigger box keeps the picture at its size, as Icon '
+      'does', (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: Center(
+        child: SizedBox.square(
+          dimension: 50,
+          child: AppIcon(Icons.search_rounded, size: 23),
+        ),
+      ),
+    ));
+    final svg = find.descendant(
+        of: find.byKey(const ValueKey('ayur-search')),
+        matching: find.byType(SvgPicture));
+    expect(tester.getSize(svg), const Size(23, 23));
   });
 }
