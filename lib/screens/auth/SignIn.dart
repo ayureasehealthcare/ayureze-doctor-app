@@ -349,7 +349,7 @@ class _SignInState extends State<SignIn> {
                                 .toString(),
                             style: TextStyle(
                                 fontSize: 14,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                                 color: AyurezeTheme.forestDeep),
                           ),
                         ),

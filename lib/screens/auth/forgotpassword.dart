@@ -64,7 +64,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             .toString(),
                         style: const TextStyle(
                             fontFamily: AyurezeTheme.fontSerif,
-                            fontSize: 34,
+                            fontSize: 32,
                             fontWeight: FontWeight.w500,
                             color: Colors.white,
                             letterSpacing: -0.5),

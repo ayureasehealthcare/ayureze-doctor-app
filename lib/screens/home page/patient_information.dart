@@ -856,7 +856,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                       child: Text(
                                         ' *  $drugEffect',
                                         style: TextStyle(
-                                            fontSize: 14.5,
+                                            fontSize: 15,
                                             color: AyurezeTheme.textSecondary),
                                       ),
                                     ),
@@ -888,7 +888,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                       child: Text(
                                         ' * $note',
                                         style: TextStyle(
-                                            fontSize: 14.5,
+                                            fontSize: 15,
                                             color: AyurezeTheme.textSecondary),
                                       ),
                                     ),

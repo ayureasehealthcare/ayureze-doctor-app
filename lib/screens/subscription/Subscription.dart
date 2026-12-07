@@ -170,7 +170,7 @@ class _SubSubscriptionState extends State<SubSubscription> {
                   style: const TextStyle(
                     fontSize: 13,
                     color: Colors.white,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -253,7 +253,7 @@ class _SubSubscriptionState extends State<SubSubscription> {
                 Text(
                   "${_currencyPrefix()}${option['price']} / ",
                   style: TextStyle(
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     fontSize: 18,
                     color: AyurezeTheme.textPrimary,
                   ),
@@ -274,7 +274,7 @@ class _SubSubscriptionState extends State<SubSubscription> {
                 Text(
                   getTranslated(context, AppString.free_validity).toString(),
                   style: TextStyle(
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     fontSize: 16,
                     color: AyurezeTheme.textPrimary,
                   ),
@@ -329,7 +329,7 @@ class _SubSubscriptionState extends State<SubSubscription> {
                   Text(
                     "${_currencyPrefix()}${option['price']} / ",
                     style: TextStyle(
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       fontSize: 16,
                       color: AyurezeTheme.textPrimary,
                     ),

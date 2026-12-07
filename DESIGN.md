@@ -30,6 +30,10 @@ patient app. Indian scripts fall back to the phone's Noto Sans families.
 - Clinical density is higher than the patient app, but the type floor is the
   same: **nothing under 12 px** (29 places at 10-11 px were raised to 12 on
   5 Dec 2026), and 14 px for anything a doctor acts on.
+- Sizes come from the shared scale only: 12, 13, 14, 15, 16, 17, 18, 20,
+  22, 24, 26, 28, 32 (display numbers above 32 excepted). Half sizes were
+  rounded up on 7 Dec 2026. Weights stop at **700**: the bundled Manrope and
+  Lora files are 400-700, so 800/900 were only ever faux-bold.
 - Astra output is always marked as a draft for the doctor to review.
 - Osler modals: the safe action is the default; red only for the
   destructive one.

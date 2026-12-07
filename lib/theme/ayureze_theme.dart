@@ -229,7 +229,7 @@ class AyurezeTheme {
             color: lightTextPrimary),
         contentTextStyle: TextStyle(
             fontFamily: fontSans,
-            fontSize: 14.5,
+            fontSize: 15,
             height: 1.4,
             color: lightTextSecondary),
       ),
@@ -271,9 +271,9 @@ class AyurezeTheme {
           ],
         ),
         labelStyle: const TextStyle(
-            fontFamily: fontSans, fontSize: 13.5, fontWeight: FontWeight.w700),
+            fontFamily: fontSans, fontSize: 14, fontWeight: FontWeight.w700),
         unselectedLabelStyle: const TextStyle(
-            fontFamily: fontSans, fontSize: 13.5, fontWeight: FontWeight.w600),
+            fontFamily: fontSans, fontSize: 14, fontWeight: FontWeight.w600),
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((s) =>
@@ -388,7 +388,7 @@ class AyurezeTheme {
         decoration: BoxDecoration(
             color: healingGreen100, borderRadius: BorderRadius.circular(10)),
         textStyle: const TextStyle(
-            fontFamily: fontSans, fontSize: 12.5, color: Colors.white),
+            fontFamily: fontSans, fontSize: 13, color: Colors.white),
       ),
       badgeTheme: BadgeThemeData(
           backgroundColor: sunshineYellow50, textColor: Colors.white),
@@ -524,11 +524,11 @@ class AyurezeTheme {
         hintStyle: TextStyle(
             fontFamily: fontSans,
             color: AppLook.adapt(const Color(0xFF8A948D)),
-            fontSize: 14.5),
+            fontSize: 15),
         labelStyle: TextStyle(
-            fontFamily: fontSans, color: lightTextSecondary, fontSize: 14.5),
+            fontFamily: fontSans, color: lightTextSecondary, fontSize: 15),
         floatingLabelStyle: TextStyle(
-            fontFamily: fontSans, color: healingGreen100, fontSize: 14.5),
+            fontFamily: fontSans, color: healingGreen100, fontSize: 15),
         prefixIconColor: lightTextSecondary,
         suffixIconColor: lightTextSecondary,
         border: OutlineInputBorder(
@@ -665,13 +665,13 @@ class AyurezeTheme {
                 headlineLarge: const TextStyle(
                   fontSize: 32,
                   height: 1.05,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: darkTextPrimary,
                 ),
                 headlineMedium: const TextStyle(
                   fontSize: 24,
                   height: 1.15,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: darkTextPrimary,
                 ),
                 titleLarge: const TextStyle(

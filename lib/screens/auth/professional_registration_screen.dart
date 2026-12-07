@@ -656,7 +656,7 @@ class _ProfessionalRegistrationScreenState
         Text(title,
             style: TextStyle(
                 fontSize: 18,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 color: AyurezeTheme.textPrimary)),
       ],
     );

@@ -55,7 +55,7 @@ class OslerInput extends StatelessWidget {
           onTap: onTap,
           validator: validator,
           style: TextStyle(
-              fontSize: 15.5,
+              fontSize: 16,
               fontWeight: FontWeight.w600,
               color: AyurezeTheme.textPrimary),
           // Fill, borders and hint colours come from inputDecorationTheme.

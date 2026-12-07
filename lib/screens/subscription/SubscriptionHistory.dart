@@ -180,7 +180,7 @@ class _SubscriptionHistoryState extends State<SubscriptionHistory> {
               .toString(),
           style: TextStyle(
             fontSize: 18,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             color: AyurezeTheme.textPrimary,
           ),
         ),
@@ -225,7 +225,7 @@ class _SubscriptionHistoryState extends State<SubscriptionHistory> {
                   "${getTranslated(context, AppString.subscription_plan).toString()}: ${item.subscription?.name ?? ""}",
                   style: TextStyle(
                     fontSize: 16,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     color: AyurezeTheme.textPrimary,
                   ),
                 ),
@@ -296,7 +296,7 @@ class _SubscriptionHistoryState extends State<SubscriptionHistory> {
           value,
           style: TextStyle(
             fontSize: 14,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             color: AyurezeTheme.textPrimary,
           ),
         ),

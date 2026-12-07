@@ -34,7 +34,7 @@ class RegistrationSuccessScreen extends StatelessWidget {
                 "Welcome, Dr. $doctorName!",
                 style: TextStyle(
                   fontFamily: AyurezeTheme.fontSerif,
-                  fontSize: 30,
+                  fontSize: 32,
                   fontWeight: FontWeight.w500,
                   color: AyurezeTheme.textPrimary,
                   letterSpacing: -0.5,
@@ -132,7 +132,7 @@ class RegistrationSuccessScreen extends StatelessWidget {
           label,
           style: TextStyle(
             fontSize: 12,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             color: AyurezeTheme.textSecondary,
             letterSpacing: 0.5,
           ),

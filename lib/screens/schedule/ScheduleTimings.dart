@@ -156,7 +156,7 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                   maxLines: 1,
                                   style: TextStyle(
                                       fontSize: 14,
-                                      fontWeight: FontWeight.w800,
+                                      fontWeight: FontWeight.w700,
                                       color: AyurezeTheme.textSecondary),
                                 ),
                               )),
@@ -173,7 +173,7 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                   maxLines: 1,
                                   style: TextStyle(
                                       fontSize: 14,
-                                      fontWeight: FontWeight.w800,
+                                      fontWeight: FontWeight.w700,
                                       color: AyurezeTheme.textSecondary),
                                 ),
                               )),
@@ -189,7 +189,7 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                   maxLines: 1,
                                   style: TextStyle(
                                       fontSize: 14,
-                                      fontWeight: FontWeight.w800,
+                                      fontWeight: FontWeight.w700,
                                       color: AyurezeTheme.textSecondary),
                                 ),
                               )),
@@ -377,7 +377,7 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                                           .toString(),
                                                       style: const TextStyle(
                                                           fontWeight:
-                                                              FontWeight.w800),
+                                                              FontWeight.w700),
                                                     ),
                                                     const SizedBox(height: 8),
                                                     SwitchScreen(checkStatus)
