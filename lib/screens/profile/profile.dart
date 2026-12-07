@@ -312,7 +312,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                             Text(
                               "$name",
                               style: TextStyle(
-                                fontSize: width! * 0.047,
+                                fontSize: 18,
                                 color: Colors.white.withOpacity(0.88),
                                 fontWeight: FontWeight.w600,
                               ),
@@ -391,7 +391,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                               .profile_doctor_name)
                                                       .toString(),
                                                   style: TextStyle(
-                                                      fontSize: width! * 0.04,
+                                                      fontSize: 16,
                                                       color: hintColor),
                                                 ),
                                                 TextFormField(
@@ -460,7 +460,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                               .profile_date_of_birth)
                                                       .toString(),
                                                   style: TextStyle(
-                                                      fontSize: width! * 0.04,
+                                                      fontSize: 16,
                                                       color: hintColor),
                                                 ),
                                                 TextFormField(
@@ -481,7 +481,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                                 .profile_date_of_birth_hint)
                                                         .toString(),
                                                     hintStyle: TextStyle(
-                                                      fontSize: width! * 0.04,
+                                                      fontSize: 16,
                                                       color: hintColor,
                                                     ),
                                                   ),
@@ -514,7 +514,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                             .select_hospital)
                                                     .toString(),
                                                 style: TextStyle(
-                                                    fontSize: width! * 0.04,
+                                                    fontSize: 16,
                                                     color: AyurezeTheme
                                                         .textSecondary),
                                               ),
@@ -560,7 +560,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                               .profile_gender)
                                                       .toString(),
                                                   style: TextStyle(
-                                                      fontSize: width! * 0.038,
+                                                      fontSize: 15,
                                                       color: AyurezeTheme
                                                           .textSecondary),
                                                 ),
@@ -617,7 +617,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                               .profile_description)
                                                       .toString(),
                                                   style: TextStyle(
-                                                      fontSize: width! * 0.04,
+                                                      fontSize: 16,
                                                       color: hintColor),
                                                 ),
                                                 // A few lines, any language, digits and
@@ -720,7 +720,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                             .profile_degree)
                                                     .toString(),
                                                 style: TextStyle(
-                                                    fontSize: width! * 0.038,
+                                                    fontSize: 15,
                                                     color: hintColor),
                                               ),
                                               TextFormField(
@@ -737,7 +737,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                               .profile_degree_hint)
                                                       .toString(),
                                                   hintStyle: TextStyle(
-                                                      fontSize: width! * 0.035,
+                                                      fontSize: 14,
                                                       color:
                                                           passwordVisibility),
                                                 ),
@@ -780,7 +780,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                             .profile_college)
                                                     .toString(),
                                                 style: TextStyle(
-                                                    fontSize: width! * 0.038,
+                                                    fontSize: 15,
                                                     color: hintColor),
                                               ),
                                               TextFormField(
@@ -797,7 +797,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                               .profile_college_hint)
                                                       .toString(),
                                                   hintStyle: TextStyle(
-                                                      fontSize: width! * 0.035,
+                                                      fontSize: 14,
                                                       color:
                                                           passwordVisibility),
                                                 ),
@@ -840,7 +840,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                             .profile_year_of_completion)
                                                     .toString(),
                                                 style: TextStyle(
-                                                    fontSize: width! * 0.038,
+                                                    fontSize: 15,
                                                     color: hintColor),
                                               ),
                                               TextFormField(
@@ -862,7 +862,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                               .profile_year_hint)
                                                       .toString(),
                                                   hintStyle: TextStyle(
-                                                      fontSize: width! * 0.035,
+                                                      fontSize: 14,
                                                       color:
                                                           passwordVisibility),
                                                 ),
@@ -1085,7 +1085,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                             .profile_dialog_certificate)
                                                     .toString(),
                                                 style: TextStyle(
-                                                    fontSize: width! * 0.038,
+                                                    fontSize: 15,
                                                     color: hintColor),
                                               )
                                             ],
@@ -1104,7 +1104,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                         .profile_dialog_certificate_hint)
                                                 .toString(),
                                             hintStyle: TextStyle(
-                                                fontSize: width! * 0.035,
+                                                fontSize: 14,
                                                 color: passwordVisibility),
                                           ),
                                           validator: (String? value) {
@@ -1139,7 +1139,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                             .profile_dialog_certificate_year)
                                                     .toString(),
                                                 style: TextStyle(
-                                                    fontSize: width! * 0.038,
+                                                    fontSize: 15,
                                                     color: hintColor),
                                               )
                                             ],
@@ -1164,7 +1164,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                         .profile_dialog_certificate_year_hint)
                                                 .toString(),
                                             hintStyle: TextStyle(
-                                                fontSize: width! * 0.035,
+                                                fontSize: 14,
                                                 color: passwordVisibility),
                                           ),
                                           validator: (String? value) {
@@ -1381,7 +1381,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                             .profile_experience)
                                                     .toString(),
                                                 style: TextStyle(
-                                                    fontSize: width! * 0.038,
+                                                    fontSize: 15,
                                                     color: hintColor),
                                               ),
                                               TextFormField(
@@ -1405,7 +1405,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                               .profile_experience_hint)
                                                       .toString(),
                                                   hintStyle: TextStyle(
-                                                      fontSize: width! * 0.035,
+                                                      fontSize: 14,
                                                       color:
                                                           passwordVisibility),
                                                 ),
@@ -1435,7 +1435,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                               Text(
                                                 "Video call fee",
                                                 style: TextStyle(
-                                                    fontSize: width! * 0.038,
+                                                    fontSize: 15,
                                                     color: hintColor),
                                               ),
                                               TextFormField(
@@ -1459,7 +1459,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                               .profile_appointment_fees_hint)
                                                       .toString(),
                                                   hintStyle: TextStyle(
-                                                      fontSize: width! * 0.035,
+                                                      fontSize: 14,
                                                       color:
                                                           passwordVisibility),
                                                 ),
@@ -1489,7 +1489,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                               Text(
                                                 "Audio call fee",
                                                 style: TextStyle(
-                                                    fontSize: width! * 0.038,
+                                                    fontSize: 15,
                                                     color: hintColor),
                                               ),
                                               TextFormField(
@@ -1513,7 +1513,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                               .profile_appointment_fees_hint)
                                                       .toString(),
                                                   hintStyle: TextStyle(
-                                                      fontSize: width! * 0.035,
+                                                      fontSize: 14,
                                                       color:
                                                           passwordVisibility),
                                                 ),
@@ -1547,7 +1547,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                             .profile_time_slot)
                                                     .toString(),
                                                 style: TextStyle(
-                                                    fontSize: width! * 0.038,
+                                                    fontSize: 15,
                                                     color: hintColor),
                                               ),
                                               TextFormField(
@@ -1571,7 +1571,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                               .profile_time_slot_hint)
                                                       .toString(),
                                                   hintStyle: TextStyle(
-                                                      fontSize: width! * 0.035,
+                                                      fontSize: 14,
                                                       color:
                                                           passwordVisibility),
                                                 ),
@@ -1603,7 +1603,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                         AppString.revenue_model)
                                                     .toString(),
                                                 style: TextStyle(
-                                                    fontSize: width! * 0.038,
+                                                    fontSize: 15,
                                                     color: hintColor),
                                               ),
                                               DropdownButtonFormField<String>(
@@ -1646,7 +1646,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                 },
                                                 decoration: InputDecoration(
                                                   hintStyle: TextStyle(
-                                                      fontSize: width! * 0.035,
+                                                      fontSize: 14,
                                                       color:
                                                           passwordVisibility),
                                                 ),
@@ -1669,7 +1669,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                             .profile_start_time)
                                                     .toString(),
                                                 style: TextStyle(
-                                                    fontSize: width! * 0.038,
+                                                    fontSize: 15,
                                                     color: hintColor),
                                               ),
                                               TextFormField(
@@ -1687,7 +1687,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                               .profile_start_time_hint)
                                                       .toString(),
                                                   hintStyle: TextStyle(
-                                                      fontSize: width! * 0.035,
+                                                      fontSize: 14,
                                                       color:
                                                           passwordVisibility),
                                                 ),
@@ -1770,7 +1770,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                             .profile_end_time)
                                                     .toString(),
                                                 style: TextStyle(
-                                                    fontSize: width! * 0.038,
+                                                    fontSize: 15,
                                                     color: hintColor),
                                               ),
                                               TextFormField(
@@ -1788,7 +1788,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                               .profile_end_time_hint)
                                                       .toString(),
                                                   hintStyle: TextStyle(
-                                                      fontSize: width! * 0.035,
+                                                      fontSize: 14,
                                                       color:
                                                           passwordVisibility),
                                                 ),
@@ -1869,7 +1869,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                             .profile_popular)
                                                     .toString(),
                                                 style: TextStyle(
-                                                    fontSize: width! * 0.038,
+                                                    fontSize: 15,
                                                     color: hintColor),
                                               ),
                                               DropdownButton(
