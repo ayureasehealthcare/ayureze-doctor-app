@@ -38,3 +38,14 @@
 }
 -keep class com.razorpay.AnalyticsEvent { *; }
 -dontwarn com.google.android.apps.nbu.paisa.inapp.client.api.**
+
+# Room / WorkManager: Room creates each database by reflection (Foo_Impl()),
+# so the generated classes and their no-argument constructors must survive R8.
+# Without this the app crashes at start: "Failed to create an instance of
+# class androidx.work.impl.WorkDatabase".
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+-keep class androidx.work.impl.WorkDatabase_Impl { *; }
+-keep class androidx.work.impl.** extends androidx.room.RoomDatabase { *; }
+-keep class androidx.startup.** { *; }
+-keep class * implements androidx.startup.Initializer { <init>(); }
+-dontwarn androidx.room.paging.**
