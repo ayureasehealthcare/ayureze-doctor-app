@@ -12,6 +12,7 @@ import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/screen_strings.dart';
 import 'package:doctro/screens/auth/professional_registration_screen.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
+import 'package:doctro/widgets/app_icon.dart';
 
 class ModernDrawer extends StatelessWidget {
   const ModernDrawer({Key? key}) : super(key: key);
@@ -190,7 +191,8 @@ class ModernDrawer extends StatelessWidget {
                 : AyurezeTheme.surfaceMuted,
             borderRadius: BorderRadius.circular(14),
           ),
-          child: Icon(icon,
+          alignment: Alignment.center,
+          child: AppIcon(icon,
               color: isDestructive
                   ? AyurezeTheme.remoteRed50
                   : AyurezeTheme.textPrimary,

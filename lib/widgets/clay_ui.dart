@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:doctro/theme/app_look.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -271,7 +272,9 @@ class _ClayButtonState extends State<ClayButton> {
             borderRadius: BorderRadius.circular(small ? 9 : 11)),
         alignment: Alignment.center,
         child: widget.leading ??
-            Icon(widget.icon, size: small ? 15 : 18, color: look.fg),
+            (widget.icon == null
+                ? const SizedBox.shrink()
+                : AppIcon(widget.icon!, size: small ? 15 : 18, color: look.fg)),
       );
     }
 
@@ -478,7 +481,10 @@ class ClayIconButton extends StatelessWidget {
             ),
             clipBehavior: Clip.antiAlias,
             child: Stack(alignment: Alignment.center, children: [
-              child ?? Icon(icon, size: 21, color: Clay.deep),
+              child ??
+                  (icon == null
+                      ? const SizedBox.shrink()
+                      : AppIcon(icon!, size: 21, color: Clay.deep)),
               if (dot)
                 Positioned(
                   top: 8,
@@ -571,8 +577,9 @@ class ClaySegmented extends StatelessWidget {
                     child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(icons[i],
+                          AppIcon(icons[i],
                               size: 17,
+                              filled: i == index,
                               color: i == index ? Colors.white : Clay.muted),
                           const SizedBox(width: 6),
                           Flexible(
@@ -751,7 +758,7 @@ class ClayChip extends StatelessWidget {
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (icon != null) ...[
-          Icon(icon, size: 15, color: Clay.deep),
+          AppIcon(icon!, size: 15, color: Clay.deep),
           const SizedBox(width: 6)
         ],
         Flexible(
