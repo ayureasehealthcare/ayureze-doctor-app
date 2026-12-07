@@ -67,11 +67,16 @@ class AyurIconView extends StatelessWidget {
       key: ValueKey('ayur-${icon.file}${filled ? '-filled' : ''}'),
       width: s,
       height: s,
-      child: SvgPicture.asset(ayurIconAsset(icon, filled: filled),
-          width: s,
-          height: s,
-          fit: BoxFit.contain,
-          colorFilter: ColorFilter.mode(c, BlendMode.srcIn)),
+      // Like [Icon]: when the parent forces a bigger box (an InkWell
+      // filling a button, say) the picture stays at its size in the middle
+      // instead of stretching to fill it.
+      child: Center(
+        child: SvgPicture.asset(ayurIconAsset(icon, filled: filled),
+            width: s,
+            height: s,
+            fit: BoxFit.contain,
+            colorFilter: ColorFilter.mode(c, BlendMode.srcIn)),
+      ),
     );
     return semanticLabel == null
         ? ExcludeSemantics(child: picture)
