@@ -1,4 +1,5 @@
 import 'dart:core';
+import 'package:doctro/services/core_auth.dart';
 import 'dart:io' show Platform;
 
 import 'package:dio/dio.dart';
@@ -276,7 +277,7 @@ class _SignInState extends State<SignIn> {
                               .toString(),
                           onPressed: () {
                             if (_formkey.currentState!.validate()) {
-                              callApiForLogin();
+                              _signIn();
                             }
                           },
                         ),
@@ -509,6 +510,65 @@ class _SignInState extends State<SignIn> {
 
     // Writes the chat record with the doctor id saved above.
     await authProvider.handleSignIn();
+  }
+
+  /// G6 (core_auth_enabled, read from the gate's auth/config): Firebase
+  /// sign-in (an old password account moves once through core), then the
+  /// doctor account from astra-payments' doctor-signin. No Laravel login;
+  /// the password is never kept. Off: the server's login as before.
+  Future<void> _signIn() async {
+    if (await CoreAuth.enabled()) {
+      if (mounted) await _coreSignIn();
+      return;
+    }
+    if (mounted) callApiForLogin();
+  }
+
+  Future<void> _coreSignIn() async {
+    CommonFunction.onLoading(context);
+    var loading = true;
+    void done() {
+      if (loading && mounted) CommonFunction.hideDialog(context);
+      loading = false;
+    }
+
+    try {
+      await CoreAuthService().signInWithEmail(email.text, password.text);
+      final idToken = await FirebaseAuth.instance.currentUser?.getIdToken();
+      final response = await doctorGoogleSignIn(idToken ?? '',
+          deviceToken: SharedPreferenceHelper.getString(Preferences.messageToken),
+          path: doctorSignInPath);
+      SharedPreferenceHelper.setString(Preferences.user_email, email.text.trim());
+      await _saveUserData(response);
+      await SharedPreferenceHelper.setBoolean(Preferences.is_logged_in, true);
+      if (!mounted) return;
+      done();
+      password.clear();
+      Navigator.pushNamedAndRemoveUntil(context, 'loginHome', (route) => false);
+    } on CoreAuthException catch (e) {
+      done();
+      if (mounted) OslerToast.error(context, e.message);
+    } on DoctorGoogleSignInException catch (e) {
+      // Signed in to Firebase, but not an (approved) doctor account.
+      done();
+      await SharedPreferenceHelper.clearDoctroSession();
+      await authProvider.handleSignOut();
+      if (mounted) {
+        OslerToast.error(
+            context,
+            e.reason == DoctorGoogleRefusal.noAccount || e.message.isEmpty
+                ? 'No AyurEze doctor account uses this sign-in yet. Create one first.'
+                : e.message);
+      }
+    } catch (e) {
+      done();
+      await SharedPreferenceHelper.clearDoctroSession();
+      await authProvider.handleSignOut();
+      if (mounted) {
+        OslerToast.error(
+            context, "Couldn't reach AyurEze. Check the internet and try again.");
+      }
+    }
   }
 
   Future<BaseModel<LoginResponse>> callApiForLogin() async {

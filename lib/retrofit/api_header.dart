@@ -1,10 +1,12 @@
 import 'package:dio/dio.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/constant/preferences.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 import '../helpers/logger.dart';
+import '../services/core_auth.dart';
 import 'core_api_router.dart';
 import 'session_expiry.dart';
 
@@ -55,15 +57,21 @@ class RetroApi {
               !requestOptions.path.contains('login') &&
               !requestOptions.path.contains('setting')) {
             try {
-              final refreshToken =
-                  SharedPreferenceHelper.getString(Preferences.refresh_token);
+              String? newToken;
+              if (CoreAuth.isOnNow()) {
+                // G6: the Firebase SDK's own token, no securetoken call.
+                newToken = await firebaseSdkToken();
+              } else {
+                final refreshToken =
+                    SharedPreferenceHelper.getString(Preferences.refresh_token);
 
-              if (refreshToken == 'N_A' || refreshToken.isEmpty) {
-                await SessionExpiry.handle();
-                return handler.reject(e);
+                if (refreshToken == 'N_A' || refreshToken.isEmpty) {
+                  await SessionExpiry.handle();
+                  return handler.reject(e);
+                }
+
+                newToken = await refreshFirebaseToken(refreshToken);
               }
-
-              final newToken = await refreshFirebaseToken(refreshToken);
 
               if (newToken != null) {
                 // Retry request with new token
@@ -97,6 +105,21 @@ class RetroApi {
       ),
     );
     return dio;
+  }
+
+  /// G6: a fresh ID token from the signed-in Firebase user (saved as the
+  /// app token), or null when nobody is signed in.
+  Future<String?> firebaseSdkToken() async {
+    try {
+      final token =
+          await FirebaseAuth.instance.currentUser?.getIdToken(true);
+      if (token == null || token.isEmpty) return null;
+      await SharedPreferenceHelper.setString(Preferences.auth_token, token);
+      return token;
+    } catch (e) {
+      logger.w('Firebase token not refreshed (${e.runtimeType})');
+      return null;
+    }
   }
 
   Future<String?> refreshFirebaseToken(String refreshToken) async {

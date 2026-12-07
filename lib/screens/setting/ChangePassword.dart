@@ -1,4 +1,5 @@
 import 'package:doctro/constant/app_icons.dart';
+import 'package:doctro/services/core_auth.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/color_constant.dart';
 import 'package:doctro/localization/localization_constant.dart';
@@ -279,6 +280,19 @@ class _ChangePasswordState extends State<ChangePassword> {
   }
 
   Future<BaseModel<ChangePasswordModel>> passwordChange() async {
+    // G6 (core_auth_enabled): Firebase re-authentication + new password.
+    if (CoreAuth.isOnNow()) {
+      try {
+        await CoreAuthService()
+            .changePassword(_oldPassword.text, _newPassword.text);
+        if (!mounted) return BaseModel();
+        OslerToast.success(context, 'Your password has been changed');
+        Navigator.pop(context);
+      } on CoreAuthException catch (e) {
+        if (mounted) OslerToast.error(context, e.message);
+      }
+      return BaseModel();
+    }
     ChangePasswordModel response;
     Map<String, dynamic> body = {
       "old_password": _oldPassword.text,

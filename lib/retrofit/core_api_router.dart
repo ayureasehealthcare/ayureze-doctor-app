@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../helpers/logger.dart';
+import '../services/core_auth.dart';
 import '../services/core_flags.dart';
 import 'apis.dart';
 
@@ -95,10 +96,26 @@ class CoreApiRouter extends Interceptor {
   final bool Function(CoreGroup group) _enabled;
   final DateTime Function() _now;
 
+  final bool Function() _authEnabled;
+
   CoreApiRouter(this._dio,
-      {bool Function(CoreGroup group)? enabled, DateTime Function()? now})
+      {bool Function(CoreGroup group)? enabled,
+      DateTime Function()? now,
+      bool Function()? authEnabled})
       : _enabled = enabled ?? groupEnabled,
-        _now = now ?? DateTime.now;
+        _now = now ?? DateTime.now,
+        _authEnabled = authEnabled ?? CoreAuth.isOnNow;
+
+  /// G6: Laravel's sign-in, sign-up, OTP and password paths. With
+  /// `core_auth_enabled` on they are refused here, before any network call.
+  static final RegExp _laravelAuth = RegExp(
+      r'/(doctor_login|doctor_register|login|register|check_otp|'
+      r'forgot_password|doctor_change_password|resendOtp/\d+|'
+      r'google_sign_in/[^/]*)$');
+
+  static bool isLaravelAuth(Uri uri) =>
+      uri.host == Uri.parse(Apis.baseUrl).host &&
+      _laravelAuth.hasMatch(uri.path);
 
   /// The remote flags: the master switch and the group's own flag.
   static bool groupEnabled(CoreGroup group) => switch (group) {
@@ -130,6 +147,12 @@ class CoreApiRouter extends Interceptor {
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     if (options.extra[_fellBack] == true) return handler.next(options);
+    if (isLaravelAuth(options.uri) && _authEnabled()) {
+      return handler.reject(DioException(
+          requestOptions: options,
+          type: DioExceptionType.cancel,
+          error: 'Laravel sign-in is off (core_auth_enabled)'));
+    }
     final route = routeFor(options.method, options.uri);
     final paused = _pausedUntil;
     if (route == null ||

@@ -1,4 +1,5 @@
 import 'package:doctro/constant/app_string.dart';
+import 'package:doctro/services/core_auth.dart';
 import 'package:doctro/constant/color_constant.dart';
 import 'package:doctro/widgets/osler_button.dart';
 import 'package:doctro/localization/localization_constant.dart';
@@ -133,6 +134,18 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   Future<BaseModel<ForgotPassword>> forgotPasswordScreenRequest() async {
+    // G6 (core_auth_enabled): Firebase's reset e-mail, one answer for all.
+    if (await CoreAuth.enabled()) {
+      try {
+        await CoreAuthService().sendPasswordReset(_email.text);
+        if (!mounted) return BaseModel();
+        OslerToast.success(context, CoreAuthService.resetSentMessage());
+        Navigator.pushReplacementNamed(context, "SignIn");
+      } on CoreAuthException catch (e) {
+        if (mounted) OslerToast.error(context, e.message);
+      }
+      return BaseModel();
+    }
     ForgotPassword response;
     try {
       Map<String, dynamic> body = {"email": _email.text};

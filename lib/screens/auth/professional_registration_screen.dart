@@ -1,4 +1,6 @@
 import 'package:doctro/localization/localization_constant.dart';
+import 'package:doctro/services/core_auth.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:doctro/constant/copilot_strings.dart';
 import 'package:doctro/constant/screen_strings.dart';
 import 'dart:io';
@@ -297,6 +299,13 @@ class _ProfessionalRegistrationScreenState
         "is_filled": 1,
       });
 
+      // G6 (core_auth_enabled): core's doctor sign-up with the doctor's own
+      // Firebase sign-in; no Laravel doctor_register.
+      if (await CoreAuth.enabled()) {
+        await _registerWithCore(finalData, combinedData, uniqueId);
+        return;
+      }
+
       // 4. Register in Legacy MySQL Backend
       final response = await RestClient(await RetroApi().dioData(context))
           .registerRequest(finalData);
@@ -367,6 +376,105 @@ class _ProfessionalRegistrationScreenState
       if (mounted) setState(() => _isLoading = false);
     }
   }
+
+  /// G6 sign-up: a Firebase account (the Google one already signed in, or
+  /// a new e-mail + password one), a verified e-mail, then core's
+  /// `auth/doctor_register`. The account waits for approval; the doctor
+  /// signs in once approved.
+  Future<void> _registerWithCore(Map<String, dynamic> finalData,
+      Map<String, dynamic> combinedData, String uniqueId) async {
+    final auth = FirebaseAuth.instance;
+    final email = '${finalData['email'] ?? ''}'.trim();
+    try {
+      var user = auth.currentUser;
+      if (user == null ||
+          (user.email ?? '').toLowerCase() != email.toLowerCase()) {
+        if (user != null) await auth.signOut();
+        try {
+          user = (await auth.createUserWithEmailAndPassword(
+                  email: email, password: '${finalData['password'] ?? ''}'))
+              .user;
+        } on FirebaseAuthException catch (e) {
+          if (!mounted) return;
+          OslerToast.error(
+              context,
+              switch (e.code) {
+                'email-already-in-use' =>
+                  'This email already has an account. Please sign in instead.',
+                'weak-password' =>
+                  'Choose a stronger password (at least 6 characters).',
+                'invalid-email' => "That email address doesn't look right.",
+                _ => _t(ScreenStrings.rgFailed),
+              });
+          return;
+        }
+      }
+      if (user == null) return;
+      final signUp = CoreDoctorSignUp();
+      var sent = false;
+      while (await signUp.register(finalData) ==
+          DoctorSignUpResult.verifyEmail) {
+        if (!sent) {
+          await user.sendEmailVerification().catchError((_) {});
+          sent = true;
+        }
+        if (!mounted || !await _askToVerifyEmail(email)) return;
+        await user.reload();
+      }
+      try {
+        await _supabaseService.saveDoctorProfile(
+          doctorId: uniqueId,
+          name: combinedData['name'] ?? '',
+          email: email,
+          phone: combinedData['phone'] ?? '',
+          gender: combinedData['gender'] ?? '',
+          dob: combinedData['dob'] ?? '',
+          photoUrl: "",
+          isFaceVerified: true,
+        );
+      } catch (e) {
+        debugPrint("Supabase Sync Error: $e");
+      }
+      // Not approved yet: nothing to sign in to until the console approves.
+      await auth.signOut();
+      if (!mounted) return;
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(
+          builder: (context) => RegistrationSuccessScreen(
+            doctorName: combinedData['name'] ?? '',
+            doctorId: uniqueId,
+            email: email,
+            subtitle:
+                'Your doctor account waits for approval. Sign in once it is approved.',
+          ),
+        ),
+        (route) => false,
+      );
+    } on CoreAuthException catch (e) {
+      if (mounted) OslerToast.error(context, e.message);
+    }
+  }
+
+  Future<bool> _askToVerifyEmail(String email) async =>
+      await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => AlertDialog(
+          title: const Text('Verify your email'),
+          content: Text(
+              'We sent a link to $email. Open it, then tap Continue.'),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Cancel')),
+            TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Continue')),
+          ],
+        ),
+      ) ==
+      true;
 
   void _savePreferences(Register response) {
     if (response.data == null) return;

@@ -25,6 +25,9 @@ abstract class CoreFlags {
   static const video = 'core_video_enabled';
   static const prescriptions = 'core_prescriptions_enabled';
   static const money = 'core_money_enabled';
+
+  /// G6 sign-in through Firebase only (services/core_auth.dart).
+  static const auth = 'core_auth_enabled';
   static const known = {
     master,
     catalog,
@@ -32,7 +35,8 @@ abstract class CoreFlags {
     bookings,
     video,
     prescriptions,
-    money
+    money,
+    auth
   };
 
   static const _kCache = 'core_flags_cache';

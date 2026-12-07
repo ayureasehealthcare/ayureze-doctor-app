@@ -1,4 +1,5 @@
 import 'package:doctro/constant/app_string.dart';
+import 'package:doctro/services/core_auth.dart';
 import 'package:doctro/widgets/osler_button.dart';
 import 'package:doctro/localization/localization_constant.dart';
 import 'package:doctro/model/ResentOtp.dart';
@@ -200,6 +201,12 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
   }
 
   Future<BaseModel<OtpVerify>> otpVerify() async {
+    // G6 (core_auth_enabled): no Laravel OTP. Back to sign-in.
+    if (CoreAuth.isOnNow()) {
+      OslerToast.error(context, 'Please sign in again.');
+      Navigator.pushNamedAndRemoveUntil(context, 'SignIn', (_) => false);
+      return BaseModel();
+    }
     Map<String, dynamic> body = {
       "user_id": id,
       "otp": _pinPutController.text,
@@ -244,6 +251,12 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
   }
 
   Future<BaseModel<ResentOtp>> resentOtpVerify() async {
+    // G6 (core_auth_enabled): no Laravel OTP. Back to sign-in.
+    if (CoreAuth.isOnNow()) {
+      OslerToast.error(context, 'Please sign in again.');
+      Navigator.pushNamedAndRemoveUntil(context, 'SignIn', (_) => false);
+      return BaseModel();
+    }
     ResentOtp response;
     try {
       response = await RestClient(await RetroApi().dioData(context))
