@@ -234,7 +234,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           item.user?.name ?? "",
                           style: TextStyle(
                             fontSize: 15,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             color: AyurezeTheme.textPrimary,
                           ),
                         ),
@@ -253,7 +253,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     Text(
                       item.title!.trim(),
                       style: TextStyle(
-                        fontSize: 13.5,
+                        fontSize: 14,
                         fontWeight: FontWeight.w700,
                         color: AyurezeTheme.forestDeep,
                       ),
@@ -303,7 +303,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               "${patientNotification.length}",
               style: TextStyle(
                 fontSize: 15,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 color: AyurezeTheme.forestDeep,
               ),
             ),

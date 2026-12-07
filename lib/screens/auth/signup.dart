@@ -351,7 +351,7 @@ class _CreateAccountState extends State<CreateAccount> {
                               .toString(),
                           style: TextStyle(
                               fontSize: 14,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                               color: AyurezeTheme.healingGreen100),
                         ),
                       ),

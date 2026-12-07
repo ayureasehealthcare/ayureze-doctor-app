@@ -250,7 +250,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
               ? AyurezeTheme.forestDeep
               : Colors.white,
           fontSize: 12,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w700,
         ),
       ),
     );
@@ -371,7 +371,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
                       name,
                       style: TextStyle(
                         fontSize: 15,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: AyurezeTheme.textPrimary,
                       ),
                       maxLines: 1,
@@ -415,7 +415,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
                   child: Text(
                     visitWhenLabel(date, time),
                     style: TextStyle(
-                      fontSize: 12.5,
+                      fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: AyurezeTheme.textPrimary,
                     ),
@@ -478,7 +478,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
                       name,
                       style: TextStyle(
                         fontSize: 15,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: AyurezeTheme.textPrimary,
                       ),
                       maxLines: 1,
@@ -522,7 +522,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
                   child: Text(
                     visitWhenLabel(date, time),
                     style: TextStyle(
-                      fontSize: 12.5,
+                      fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: AyurezeTheme.textPrimary,
                     ),

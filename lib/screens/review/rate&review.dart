@@ -292,7 +292,7 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
                       name,
                       style: TextStyle(
                         fontSize: 15,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: AyurezeTheme.textPrimary,
                       ),
                       maxLines: 1,

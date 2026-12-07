@@ -326,7 +326,7 @@ class _SettingScreenState extends State<SettingScreen> {
             title.toUpperCase(),
             style: TextStyle(
               fontSize: 12,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               color: AyurezeTheme.textSecondary,
               letterSpacing: 1.1,
             ),

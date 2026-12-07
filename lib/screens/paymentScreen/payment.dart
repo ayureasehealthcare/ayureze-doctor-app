@@ -225,7 +225,7 @@ class _PaymentScreen extends State<PaymentScreen> {
           getTranslated(context, AppString.payment_patient_list).toString(),
           style: TextStyle(
             fontSize: 18,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             color: AyurezeTheme.textPrimary,
           ),
         ),
@@ -318,7 +318,7 @@ class _PaymentScreen extends State<PaymentScreen> {
             "${SharedPreferenceHelper.getString(Preferences.currency_symbol)}${payment.amount}",
             style: TextStyle(
               fontSize: 15,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               color: AyurezeTheme.forestDeep,
             ),
           ),
@@ -355,7 +355,7 @@ class _PaymentScreen extends State<PaymentScreen> {
               "${paymentsRequest.length}",
               style: TextStyle(
                 fontSize: 15,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 color: AyurezeTheme.forestDeep,
               ),
             ),
@@ -388,7 +388,7 @@ class _PaymentScreen extends State<PaymentScreen> {
             "${SharedPreferenceHelper.getString(Preferences.currency_symbol)}$sum",
             style: const TextStyle(
               fontSize: 18,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               color: Colors.white,
             ),
           ),
