@@ -31,6 +31,7 @@ class SupabaseService {
 
   static const profilePath = 'api/v1/registry/doctor';
   static const verificationPath = 'api/v1/registry/doctor/verification';
+  static const codePath = 'api/v1/registry/doctor/code';
 
   SupabaseClient get _client {
     try {
@@ -46,6 +47,31 @@ class SupabaseService {
     final year = DateTime.now().year;
     final randomPart = const Uuid().v4().substring(0, 4).toUpperCase();
     return 'DOC-$year-$randomPart';
+  }
+
+  /// A new doctor id issued by the gate (bound to this sign-in; only such an
+  /// id can create a new Astra profile). Without the gate (not signed in,
+  /// offline) a local id is used: registration goes on, and the server copies
+  /// the doctor to Astra from AyurEze's database instead.
+  Future<String> newDoctorId() async {
+    final token = await _token();
+    if (token != null && token.isNotEmpty) {
+      try {
+        final dio = _dio ?? Dio(BaseOptions(baseUrl: Apis.astraBaseUrl));
+        final res = await dio.post<dynamic>(codePath,
+            options: Options(
+                headers: {'Authorization': 'Bearer $token'},
+                validateStatus: (_) => true));
+        final data = res.data;
+        final id = data is Map ? data['unique_id'] : null;
+        if (res.statusCode == 200 && id is String && id.startsWith('DOC-')) {
+          return id;
+        }
+      } catch (e) {
+        debugPrint('Doctor id not issued by the gate: $e');
+      }
+    }
+    return generateDoctorID();
   }
 
   /// Sends one write to the gate. True when saved; never throws (a failed
@@ -73,7 +99,8 @@ class SupabaseService {
     }
   }
 
-  /// Store doctor registration data in Astra (through the gate).
+  /// Store doctor registration data in Astra (through the gate). Face
+  /// verification is never sent: only the server may set it.
   Future<bool> saveDoctorProfile({
     required String doctorId,
     required String name,
@@ -82,7 +109,6 @@ class SupabaseService {
     required String gender,
     required String dob,
     required String? photoUrl,
-    required bool isFaceVerified,
   }) {
     return _send('PUT', profilePath, {
       'unique_id': doctorId,
@@ -92,7 +118,6 @@ class SupabaseService {
       'gender': gender,
       'dob': dob,
       'photo_url': (photoUrl == null || photoUrl.isEmpty) ? null : photoUrl,
-      'is_face_verified': isFaceVerified,
     });
   }
 

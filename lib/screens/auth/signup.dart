@@ -387,7 +387,7 @@ class _CreateAccountState extends State<CreateAccount> {
     try {
       CommonFunction.onLoading(context);
 
-      final doctorId = _supabaseService.generateDoctorID();
+      final doctorId = await _supabaseService.newDoctorId();
 
       String? photoUrl;
       if (_capturedImagePath != null) {
@@ -416,7 +416,6 @@ class _CreateAccountState extends State<CreateAccount> {
         gender: _genderSelect ?? "",
         dob: newDateApiPass,
         photoUrl: photoUrl,
-        isFaceVerified: _isFaceVerified,
       );
 
       response = await RestClient(await RetroApi().dioData(context))

@@ -272,7 +272,7 @@ class _ProfessionalRegistrationScreenState
     setState(() => _isLoading = true);
     try {
       // 1. Generate Unique ID
-      String uniqueId = _supabaseService.generateDoctorID();
+      String uniqueId = await _supabaseService.newDoctorId();
 
       // 2. Upload Documents to Supabase
       String? certUrl;
@@ -321,7 +321,6 @@ class _ProfessionalRegistrationScreenState
             gender: combinedData['gender'] ?? '',
             dob: combinedData['dob'] ?? '',
             photoUrl: "", // No photo captured without face scan
-            isFaceVerified: true,
           );
         } catch (e) {
           debugPrint("Supabase Sync Error: $e");
@@ -428,7 +427,6 @@ class _ProfessionalRegistrationScreenState
           gender: combinedData['gender'] ?? '',
           dob: combinedData['dob'] ?? '',
           photoUrl: "",
-          isFaceVerified: true,
         );
       } catch (e) {
         debugPrint("Supabase Sync Error: $e");
