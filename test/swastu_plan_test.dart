@@ -176,7 +176,7 @@ void main() {
     expect(find.byKey(const ValueKey('sp-reject')), findsNothing);
   });
 
-  test('every language has the new keys; Tamil is translated', () {
+  test('every language has the new keys, translated', () {
     final keys = CopilotStrings.en.keys.where((k) => k.startsWith('copilot_sp_'));
     expect(keys.length, greaterThan(35));
     for (final f in Directory('lib/localization/language').listSync().whereType<File>()) {
@@ -185,9 +185,11 @@ void main() {
         expect(map[k], isA<String>(), reason: '$k in ${f.path}');
       }
     }
-    final ta = jsonDecode(File('lib/localization/language/ta.json').readAsStringSync().replaceFirst('﻿', '')) as Map;
-    for (final k in keys) {
-      expect(ta[k], isNot(CopilotStrings.en[k]), reason: k);
+    for (final lang in ['ta', 'hi', 'ml', 'te', 'kn', 'mr', 'bn', 'gu', 'pa', 'or']) {
+      final map = jsonDecode(File('lib/localization/language/$lang.json').readAsStringSync().replaceFirst('﻿', '')) as Map;
+      for (final k in keys) {
+        expect(map[k], isNot(CopilotStrings.en[k]), reason: '$k in $lang');
+      }
     }
   });
 }
