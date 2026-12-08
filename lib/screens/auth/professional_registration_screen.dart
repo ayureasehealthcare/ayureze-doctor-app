@@ -312,7 +312,15 @@ class _ProfessionalRegistrationScreenState
       // The server has answered success:false with "Successfully
       // registered" for an account it did create.
       if (doctorRegistrationSucceeded(response)) {
-        // 5. Sync to Supabase
+        // 5. Save the sign-in first: the gate accepts the AyurEze login
+        // token, so the Astra copy and the document uploads below can go.
+        _savePreferences(response);
+        final signedIn = (response.token ?? '').isNotEmpty;
+        if (signedIn && !hasBothDocuments(finalData)) {
+          await _addDocumentsAfterSignUp(finalData, combinedData);
+        }
+
+        // 6. Sync to Supabase
         try {
           await _supabaseService.saveDoctorProfile(
             doctorId: uniqueId,
@@ -327,9 +335,8 @@ class _ProfessionalRegistrationScreenState
           debugPrint("Supabase Sync Error: $e");
         }
 
-        // 6. Save Preferences & Navigate
-        _savePreferences(response);
-        if ((response.token ?? '').isNotEmpty) {
+        // 7. Navigate
+        if (signedIn) {
           final client = RestClient(await RetroApi().dioData(context));
           await refreshDoctorIdFromProfile(client.doctorProfile);
         }
@@ -341,9 +348,10 @@ class _ProfessionalRegistrationScreenState
               doctorName: combinedData['name'] ?? '',
               doctorId: response.data?.uniqueId ?? uniqueId,
               email: combinedData['email'] ?? '',
-              subtitle: combinedData['hospital_id'] == null
-                  ? addClinicAfterSignupMessage
-                  : null,
+              subtitle: afterSignupMessage(
+                hasClinic: combinedData['hospital_id'] != null,
+                hasDocuments: hasBothDocuments(finalData),
+              ),
             ),
           ),
           (route) => false,
@@ -413,8 +421,8 @@ class _ProfessionalRegistrationScreenState
       await _uploadMissingDocuments(finalData, combinedData);
       final signUp = CoreDoctorSignUp();
       var sent = false;
-      while (await signUp.register(finalData) ==
-          DoctorSignUpResult.verifyEmail) {
+      while (
+          await signUp.register(finalData) == DoctorSignUpResult.verifyEmail) {
         if (!sent) {
           await user.sendEmailVerification().catchError((_) {});
           sent = true;
@@ -456,8 +464,34 @@ class _ProfessionalRegistrationScreenState
     }
   }
 
+  /// Legacy sign-up: the documents couldn't go before the account existed.
+  /// Now signed in, upload them through the gate and add their URLs to the
+  /// new profile. Never throws: a failure leaves them for Profile.
+  Future<void> _addDocumentsAfterSignUp(
+      Map<String, dynamic> finalData, Map<String, dynamic> combinedData) async {
+    final before = Map<String, dynamic>.from(finalData);
+    try {
+      await _uploadMissingDocuments(finalData, combinedData);
+      if (finalData['certificate'] == before['certificate'] &&
+          finalData['id_proof'] == before['id_proof']) {
+        return;
+      }
+      final client = RestClient(await RetroApi().dioData(context));
+      final res = await client.updateProfile(documentsUpdateBody(finalData));
+      if (res.success != true) {
+        debugPrint('Documents not added to the profile: ${res.msg}');
+        finalData['certificate'] = before['certificate'];
+        finalData['id_proof'] = before['id_proof'];
+      }
+    } catch (e) {
+      debugPrint('Documents not added after sign-up: $e');
+      finalData['certificate'] = before['certificate'];
+      finalData['id_proof'] = before['id_proof'];
+    }
+  }
+
   /// Uploads a picked certificate / ID proof not uploaded yet (no sign-in
-  /// before the Firebase account was created) and puts its URL in [finalData].
+  /// before the account was created) and puts its URL in [finalData].
   Future<void> _uploadMissingDocuments(
       Map<String, dynamic> finalData, Map<String, dynamic> combinedData) async {
     for (final (field, pathKey, kind) in const [
@@ -478,8 +512,8 @@ class _ProfessionalRegistrationScreenState
         barrierDismissible: false,
         builder: (context) => AlertDialog(
           title: const Text('Verify your email'),
-          content: Text(
-              'We sent a link to $email. Open it, then tap Continue.'),
+          content:
+              Text('We sent a link to $email. Open it, then tap Continue.'),
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(context, false),
