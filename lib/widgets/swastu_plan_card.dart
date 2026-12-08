@@ -6,8 +6,9 @@ import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-/// Swastu's summary since the last visit as an AI draft, with its sources and
-/// dates (Phase J). Nothing here reaches Swastu until the doctor approves.
+/// Swastu's summary since the last visit as an AI draft, with its source and
+/// date (Phase J). Nothing here reaches Swastu until the doctor approves.
+/// Patient-reported text is not included (shown apart by the card).
 ({String text, List<String> sources}) swastuPlanSeed(CopilotBrief brief, CopilotTr t) {
   final since = brief.since ?? '';
   final lines = <String>[
@@ -17,24 +18,8 @@ import 'package:intl/intl.dart';
   final sources = <String>[
     CopilotStrings.fill(t(CopilotStrings.spSrcBrief), {'date': since}),
   ];
-  final memory = brief.swastuMemory?.items ?? const <SwastuMemoryItem>[];
-  if (memory.isNotEmpty) {
-    lines
-      ..add('')
-      ..add(t(CopilotStrings.spToldHead))
-      ..addAll([for (final m in memory) '- ${m.text} (${m.date})']);
-    sources.add(
-        CopilotStrings.fill(t(CopilotStrings.spSrcMemory), {'dates': memory.map((m) => m.date).toSet().join(', ')}));
-  }
-  final notes = brief.visitNotes;
-  if (notes.isNotEmpty) {
-    lines
-      ..add('')
-      ..add(t(CopilotStrings.spQuestionsHead))
-      ..addAll([for (final n in notes) '- "${n.text}"${n.day.isEmpty ? '' : ' (${n.day})'}']);
-    sources.add(CopilotStrings.fill(t(CopilotStrings.spSrcNotes),
-        {'dates': notes.map((n) => n.day).where((d) => d.isNotEmpty).toSet().join(', ')}));
-  }
+  // The patient's own words (Swastu memory, visit notes) are never copied into the plan text: they are shown
+  // apart, quoted, as patient-reported (see _patientReported). The doctor writes the plan.
   lines
     ..add('')
     ..add(t(CopilotStrings.spPlanHead))
@@ -282,6 +267,32 @@ class _SwastuPlanCardState extends State<SwastuPlanCard> {
     );
   }
 
+  /// What the patient said (Swastu memory with consent, notes for the visit), quoted with date and source. Read
+  /// only: not part of the plan text the doctor approves.
+  List<Widget> _patientReported(CopilotBrief b) {
+    final memory = b.swastuMemory?.items ?? const <SwastuMemoryItem>[];
+    final notes = b.visitNotes;
+    if (memory.isEmpty && notes.isEmpty) return const [];
+    return [
+      Container(
+        key: const ValueKey('sp-patient-reported'),
+        width: double.infinity,
+        margin: const EdgeInsets.only(top: 8),
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(border: Border.all(color: Clay.mint), borderRadius: BorderRadius.circular(10)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(t(CopilotStrings.spPatientReported),
+              style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+          if (memory.isNotEmpty) _small(t(CopilotStrings.spToldHead)),
+          for (final m in memory) Text('"${m.text}" (${m.date})', style: const TextStyle(fontSize: 13)),
+          if (notes.isNotEmpty) _small(t(CopilotStrings.spQuestionsHead)),
+          for (final n in notes)
+            Text('"${n.text}"${n.day.isEmpty ? '' : ' (${n.day})'}', style: const TextStyle(fontSize: 13)),
+        ]),
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     if (!_on || (widget.patient ?? '').isEmpty) return const SizedBox.shrink();
@@ -304,6 +315,7 @@ class _SwastuPlanCardState extends State<SwastuPlanCard> {
                 label: Text(t(CopilotStrings.spStart))),
           ),
         if (memory?.consent == false) _small(t(CopilotStrings.spMemoryOff), key: const ValueKey('sp-memory-off')),
+        if (_brief != null) ..._patientReported(_brief!),
         if (_aiDraft)
           Container(
             key: const ValueKey('sp-ai-banner'),

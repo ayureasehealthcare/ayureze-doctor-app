@@ -916,5 +916,6 @@
   "copilot_sp_empty": "Write the notes and plan first.",
   "copilot_sp_saved": "Draft saved. Swastu doesn't see it.",
   "copilot_sp_approved": "Approved. Swastu will follow this plan.",
-  "copilot_sp_rejected": "Draft rejected. Its text was not kept."
+  "copilot_sp_rejected": "Draft rejected. Its text was not kept.",
+  "copilot_sp_patient_reported": "Patient reported (their own words; not part of the plan Swastu follows)"
 }

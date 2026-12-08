@@ -157,6 +157,7 @@ abstract class CopilotStrings {
   static const String spSaved = 'copilot_sp_saved';
   static const String spApproved = 'copilot_sp_approved';
   static const String spRejected = 'copilot_sp_rejected';
+  static const String spPatientReported = 'copilot_sp_patient_reported';
 
   /// The name of a reading kind ("sugar", "bp", "prakriti" ...).
   static String reading(String kind) => 'copilot_r_$kind';
@@ -311,6 +312,7 @@ abstract class CopilotStrings {
     spSaved: "Draft saved. Swastu doesn't see it.",
     spApproved: "Approved. Swastu will follow this plan.",
     spRejected: "Draft rejected. Its text was not kept.",
+    spPatientReported: "Patient reported (their own words; not part of the plan Swastu follows)",
     'copilot_r_weight': 'Weight',
     'copilot_r_sugar': 'Blood sugar',
     'copilot_r_bp': 'Blood pressure',

@@ -62,6 +62,9 @@ const brief = CopilotBrief(['Blood sugar 180 mg/dL on 2026-12-01', 'Missed 2 dos
     swastuMemory: SwastuMemory(consent: true, items: [SwastuMemoryItem('Knee pain on stairs', '2026-12-03', 'note')]));
 
 Future<void> pumpCard(WidgetTester tester, FakePlans plans, {bool? enabled = true}) async {
+  tester.view.physicalSize = const Size(1200, 3000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
   await tester.pumpWidget(MaterialApp(
       home: Scaffold(
           body: SingleChildScrollView(
@@ -97,18 +100,25 @@ void main() {
     expect(plans.calls, isEmpty);
   });
 
-  test('the AI draft lists its sources and dates; memory only when shared', () {
+  test('the AI draft has its source and date; patient words are never in the plan text', () {
     final seed = swastuPlanSeed(brief, CopilotStrings.fallback);
     expect(seed.text, contains('Summary since 2026-11-20 (Swastu AI draft, checked by the doctor):'));
-    expect(seed.text, contains('- Knee pain on stairs (2026-12-03)'));
-    expect(seed.text, contains('- "Can I walk after dinner?" (2026-12-02)'));
-    expect(seed.sources, [
-      'Swastu brief since 2026-11-20',
-      'What the patient told Swastu (2026-12-03)',
-      "Patient's notes for the visit (2026-12-02)",
-    ]);
-    const off = CopilotBrief(['x'], since: '2026-11-20', swastuMemory: SwastuMemory(consent: false));
-    expect(swastuPlanSeed(off, CopilotStrings.fallback).text, isNot(contains('told Swastu')));
+    expect(seed.text, contains('- Missed 2 doses this week'));
+    expect(seed.text, isNot(contains('Knee pain')));
+    expect(seed.text, isNot(contains('Can I walk')));
+    expect(seed.sources, ['Swastu brief since 2026-11-20']);
+  });
+
+  testWidgets('patient-reported words are shown apart, quoted, with dates', (tester) async {
+    final plans = FakePlans(const SwastuPlanView());
+    await pumpCard(tester, plans);
+    expect(find.byKey(const ValueKey('sp-patient-reported')), findsOneWidget);
+    expect(find.text('"Knee pain on stairs" (2026-12-03)'), findsOneWidget);
+    expect(find.text('"Can I walk after dinner?" (2026-12-02)'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('sp-start')));
+    await tester.pumpAndSettle();
+    final field = tester.widget<TextField>(find.byKey(const ValueKey('sp-text')));
+    expect(field.controller!.text, isNot(contains('Knee pain')));
   });
 
   testWidgets('another doctor is refused', (tester) async {
@@ -168,7 +178,7 @@ void main() {
 
   test('every language has the new keys; Tamil is translated', () {
     final keys = CopilotStrings.en.keys.where((k) => k.startsWith('copilot_sp_'));
-    expect(keys.length, greaterThan(30));
+    expect(keys.length, greaterThan(35));
     for (final f in Directory('lib/localization/language').listSync().whereType<File>()) {
       final map = jsonDecode(f.readAsStringSync().replaceFirst('﻿', '')) as Map;
       for (final k in keys) {
