@@ -38,7 +38,6 @@ class _CancelAppointmentScreen extends State<CancelAppointmentScreen> {
   String? dFullImage;
 
   String? phone;
-  int? subscription;
 
   //Search view
   TextEditingController _search = TextEditingController();
@@ -53,8 +52,6 @@ class _CancelAppointmentScreen extends State<CancelAppointmentScreen> {
       dName = SharedPreferenceHelper.getString(Preferences.name);
       dFullImage = SharedPreferenceHelper.getString(Preferences.image);
       phone = SharedPreferenceHelper.getString(Preferences.phone_no);
-      subscription =
-          SharedPreferenceHelper.getInt(Preferences.subscription_status);
     });
   }
 

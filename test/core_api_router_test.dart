@@ -100,8 +100,8 @@ void main() {
 
   test('other endpoints stay on Laravel', () async {
     adapter.laravel = (o) => json({'success': true, 'data': [], 'msg': 'l'});
-    await RestClient(dio).purchaseSubscriptionRequest({'subscription_id': 1});
-    expect(adapter.calls.single, 'POST ${Apis.baseUrl}purchase_subscrption');
+    await RestClient(dio).addPrescriptionRequest({'appointment_id': 1});
+    expect(adapter.calls.single, 'POST ${Apis.baseUrl}add_prescription');
   });
 
   group('G2/D2 profile', () {
@@ -446,11 +446,9 @@ void main() {
   group('D4 money and D5 medicines', () {
     Uri u(String p) => Uri.parse('${Apis.baseUrl}$p');
 
-    test('route table: reads only; buying a plan is never routed', () {
+    test('route table: reads only; plans and settlements are retired', () {
       for (final (m, p, g) in [
         ('GET', 'payment', CoreGroup.money),
-        ('GET', 'subscription', CoreGroup.money),
-        ('GET', 'finance_details', CoreGroup.money),
         ('GET', 'allMedicines', CoreGroup.prescriptions),
       ]) {
         final r = CoreApiRouter.routeFor(m, u(p));
@@ -458,10 +456,12 @@ void main() {
         expect(r!.readOnly, isTrue, reason: p);
       }
       expect(CoreApiRouter.routeFor('POST', u('purchase_subscrption')), isNull);
+      expect(CoreApiRouter.routeFor('GET', u('subscription')), isNull);
+      expect(CoreApiRouter.routeFor('GET', u('finance_details')), isNull);
       expect(CoreApiRouter.routeFor('POST', u('add_prescription')), isNull);
     });
 
-    test('flag on: earnings go to core, a purchase stays where it was',
+    test('flag on: earnings go to core',
         () async {
       adapter.core = (o) => json({
             'success': true,
@@ -478,21 +478,18 @@ void main() {
       expect(p.paymentData!.single.amount, '500.00');
       expect(adapter.calls.single,
           'GET https://astra.ayureze.in/api/v1/core/payment');
-      adapter.laravel = (o) => json({'success': true});
-      await RestClient(dio).purchaseSubscriptionRequest({'subscription_id': 2});
-      expect(adapter.calls.last, 'POST ${Apis.baseUrl}purchase_subscrption');
     });
 
     test('a read falls back on 5xx; a refusal is final', () async {
       adapter.core = (o) => json({'success': false, 'msg': 'down'}, 502);
       adapter.laravel = (o) => json({'success': true, 'data': []});
-      await RestClient(dio).purchaseDetailsRequest();
-      expect(adapter.calls.last, 'GET ${Apis.baseUrl}finance_details');
+      await RestClient(dio).paymentRequest();
+      expect(adapter.calls.last, 'GET ${Apis.baseUrl}payment');
       adapter.calls.clear();
       CoreApiRouter.reset();
       adapter.core =
           (o) => json({'success': false, 'msg': 'Only doctors can do this.'}, 403);
-      await expectLater(RestClient(dio).subscriptionRequest(),
+      await expectLater(RestClient(dio).paymentRequest(),
           throwsA(isA<DioException>()));
       expect(adapter.calls.length, 1);
     });

@@ -38,7 +38,6 @@ class _PaymentScreen extends State<PaymentScreen> {
   String? dName;
   String? dFullImage;
   String? phone;
-  int? subscription;
 
   final TextEditingController _search = TextEditingController();
   final List<Payments> _searchResult = [];
@@ -53,8 +52,6 @@ class _PaymentScreen extends State<PaymentScreen> {
       dName = SharedPreferenceHelper.getString(Preferences.name);
       dFullImage = SharedPreferenceHelper.getString(Preferences.image);
       phone = SharedPreferenceHelper.getString(Preferences.phone_no);
-      subscription =
-          SharedPreferenceHelper.getInt(Preferences.subscription_status);
     });
   }
 

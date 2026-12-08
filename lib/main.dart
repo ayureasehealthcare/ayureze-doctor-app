@@ -20,13 +20,10 @@ import 'package:doctro/retrofit/server_error.dart';
 import 'package:doctro/screens/auth/SignIn.dart';
 import 'package:doctro/screens/auth/forgotpassword.dart';
 import 'package:doctro/screens/notification/ViewAllNotification.dart';
-import 'package:doctro/screens/paymentScreen/PaymentGateway.dart';
 import 'package:doctro/screens/schedule/ScheduleTimings.dart';
 import 'package:doctro/screens/setting/ChangePassword.dart';
 import 'package:doctro/screens/setting/Setting.dart';
 import 'package:doctro/screens/setting/changeLanguage.dart';
-import 'package:doctro/screens/subscription/Subscription.dart';
-import 'package:doctro/screens/subscription/SubscriptionHistory.dart';
 import 'package:doctro/screens/videoCall/videocallhistory.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -309,48 +306,6 @@ class _MyAppState extends State<MyApp> {
         // from an older build are removed.
         SharedPreferenceHelper.forgetPaymentSecrets();
 
-        if (response.data!.stripePublicKey != null) {
-          SharedPreferenceHelper.setString(
-              Preferences.stripPublicKey, response.data!.stripePublicKey!);
-        }
-
-        if (response.data!.flutterwaveEncryptionKey != null) {
-          SharedPreferenceHelper.setString(
-              Preferences.flutterWave_encryption_key,
-              response.data!.flutterwaveEncryptionKey!);
-        }
-
-        if (response.data!.flutterwaveKey != null) {
-          SharedPreferenceHelper.setString(
-              Preferences.flutterWave_key, response.data!.flutterwaveKey!);
-        }
-
-        if (response.data!.paystackPublicKey != null) {
-          SharedPreferenceHelper.setString(Preferences.payStack_public_key,
-              response.data!.paystackPublicKey!);
-        }
-
-        if (response.data!.razorKey != null) {
-          SharedPreferenceHelper.setString(
-              Preferences.razor_key, response.data!.razorKey!);
-        }
-
-        if (response.data!.paypalProducationKey != null) {
-          SharedPreferenceHelper.setString(Preferences.payPal_production_key,
-              response.data!.paypalProducationKey!);
-        }
-
-        if (response.data!.paypalSandboxKey != null) {
-          SharedPreferenceHelper.setString(
-              Preferences.payPal_sandbox_key, response.data!.paypalSandboxKey!);
-        }
-
-        if (response.data!.paypalClientId != null) {
-          SharedPreferenceHelper.setString(
-              Preferences.paypal_client_key, response.data!.paypalClientId!);
-        }
-
-        
         if (response.data!.currencySymbol != null) {
           SharedPreferenceHelper.setString(
               Preferences.currency_symbol, response.data!.currencySymbol!);
@@ -565,14 +520,10 @@ class _MyAppState extends State<MyApp> {
                     'notifications': (context) => NotificationsScreen(),
                     'profile': (context) => ProfileScreen(),
                     'payment': (context) => PaymentScreen(),
-                    'subscription': (context) => SubSubscription(),
-                    'paymentGatewayRoutes': (context) => PaymentGatewayScreen(),
-                    'Subscription History': (context) => SubscriptionHistory(),
                     'Schedule Timings': (context) => ScheduleTimings(),
                     'Change Password': (context) => ChangePassword(),
                     'Change Language': (context) => ChangeLanguage(),
                     'ViewAllNotification': (context) => ViewAllNotification(),
-                    // 'Stripe': (context) => Stripe(),
                     'VideoCallHistory': (context) => VideoCallHistory(),
                     'Settings': (context) => SettingScreen(),
                     'ChatHome': (context) => HomePage(),

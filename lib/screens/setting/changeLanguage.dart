@@ -57,7 +57,6 @@ class _ChangeLanguageState extends State<ChangeLanguage> {
   final TextEditingController _pCollegeYear = TextEditingController();
   final TextEditingController _pCertificate = TextEditingController();
   final TextEditingController _pCertificateYear = TextEditingController();
-  final TextEditingController _pBasedOn = TextEditingController();
 
   final picker = ImagePicker();
 
@@ -295,7 +294,6 @@ class _ChangeLanguageState extends State<ChangeLanguage> {
         _pTimeSlot.text = response.data!.timeslot!;
         _pStartTime.text = response.data!.startTime!;
         _pEndTime.text = response.data!.endTime!;
-        _pBasedOn.text = response.data!.basedOn!;
         _pDesc.text = response.data!.desc!;
 
         _selectedPopular = response.data!.isPopular.toString();
@@ -329,7 +327,6 @@ class _ChangeLanguageState extends State<ChangeLanguage> {
       "timeslot": _pTimeSlot.text,
       "start_time": _pStartTime.text,
       "end_time": _pEndTime.text,
-      "based_on": _pBasedOn.text,
       "desc": _pDesc.text,
       "treatment_id": treatmentId,
       "category_id": categoryId,

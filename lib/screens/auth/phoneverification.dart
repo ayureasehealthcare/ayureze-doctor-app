@@ -282,8 +282,6 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
     // data.id is the user id, not the doctor id (see doctor_identity.dart).
     saveAccountUserId(data.id);
     SharedPreferenceHelper.setInt(Preferences.is_filled, data.isFilled ?? 0);
-    SharedPreferenceHelper.setInt(
-        Preferences.subscription_status, data.subscriptionStatus ?? -1);
 
     if (data.token != null && data.token!.isNotEmpty) {
       SharedPreferenceHelper.setString(Preferences.auth_token, data.token!);

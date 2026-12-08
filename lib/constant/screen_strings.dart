@@ -9,8 +9,7 @@ import 'package:flutter/widgets.dart';
 ///
 /// Not translated, on purpose: Astra's replies, server error messages
 /// (`msg`), doctor and programme names, and the values sent to the server
-/// (gender and revenue model stay "Male" / "Commission" etc.; only their
-/// labels are translated).
+/// (gender stays "Male" etc.; only its labels are translated).
 abstract class ScreenStrings {
   // Programme card
   static const String pcScore = 'scr_pc_score';
@@ -101,9 +100,6 @@ abstract class ScreenStrings {
   static const String rgRates = 'scr_rg_rates';
   static const String rgAudioFee = 'scr_rg_audio_fee';
   static const String rgVideoFee = 'scr_rg_video_fee';
-  static const String rgRevenue = 'scr_rg_revenue';
-  static const String rgCommission = 'scr_rg_commission';
-  static const String rgSubscription = 'scr_rg_subscription';
   static const String rgPractice = 'scr_rg_practice';
   static const String rgLanguages = 'scr_rg_languages';
   static const String rgBio = 'scr_rg_bio';
@@ -220,9 +216,6 @@ abstract class ScreenStrings {
     'scr_rg_rates': 'Consultation Rates',
     'scr_rg_audio_fee': 'Audio call fee (₹)',
     'scr_rg_video_fee': 'Video call fee (₹)',
-    'scr_rg_revenue': 'Revenue Model',
-    'scr_rg_commission': 'Commission',
-    'scr_rg_subscription': 'Subscription',
     'scr_rg_practice': 'Practice Details',
     'scr_rg_languages': 'Languages Spoken (e.g. English, Hindi)',
     'scr_rg_bio': 'Professional Bio / Description',

@@ -80,13 +80,10 @@ class CoreApiRouter extends Interceptor {
     // D5: the medicine list (prescriptions are written in Astra's Smart
     // Prescribe, not here).
     CoreRoute('GET', RegExp(r'^allMedicines$'), CoreGroup.prescriptions),
-    // D4: the doctor's own earnings, plans and subscription history, read
-    // only. Buying a plan is not routed: with this flag on the payment screen
-    // pays through astra-payments (SubscriptionCheckout) instead of
-    // purchase_subscrption, which took "paid" and the amount from the app.
+    // D4: the doctor's own consultation earnings, read only. Plans,
+    // subscriptions and commission settlements were retired (owner,
+    // 2026-12-08): doctors no longer buy plans.
     CoreRoute('GET', RegExp(r'^payment$'), CoreGroup.money),
-    CoreRoute('GET', RegExp(r'^subscription$'), CoreGroup.money),
-    CoreRoute('GET', RegExp(r'^finance_details$'), CoreGroup.money),
   ];
 
   static int _failures = 0;

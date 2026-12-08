@@ -56,8 +56,6 @@ class _ProfessionalRegistrationScreenState
   final TextEditingController _languageController = TextEditingController();
 
   String? _genderSelect;
-  String? _selectedRevenueModel;
-  List<String> _revenueModels = ["Commission", "Subscription"];
   List<String> _genders = ["Male", "Female", "Other"];
 
   File? _certificateImage;
@@ -249,7 +247,6 @@ class _ProfessionalRegistrationScreenState
         licenceNumber: _licenseController.text,
         clinicId: _existingClinicId,
       ),
-      "based_on": _selectedRevenueModel ?? "",
       "language": safeLanguage,
       "desc": _descController.text,
       "certificate": _existingCertificateUrl ?? "",
@@ -649,12 +646,6 @@ class _ProfessionalRegistrationScreenState
                                 isNumber: true)),
                       ],
                     ),
-                    const SizedBox(height: 10),
-                    _buildLabel(_t(ScreenStrings.rgRevenue)),
-                    _buildGenericDropdown(
-                        _revenueModels,
-                        (val) => setState(() => _selectedRevenueModel = val),
-                        _selectedRevenueModel),
                     const SizedBox(height: 35),
                     _buildSectionHeader(_t(ScreenStrings.rgPractice),
                         Icons.description_rounded),
@@ -772,15 +763,13 @@ class _ProfessionalRegistrationScreenState
 
   String _t(String key) => ScreenStrings.of(context)(key);
 
-  /// The label of a dropdown value; the value itself ("Male",
-  /// "Commission") is what the server gets.
+  /// The label of a dropdown value; the value itself ("Male") is what the
+  /// server gets.
   String _optionLabel(String value) => switch (value.toLowerCase()) {
         'male' ||
         'female' ||
         'other' =>
           genderLabel(context, value.toLowerCase()),
-        'commission' => _t(ScreenStrings.rgCommission),
-        'subscription' => _t(ScreenStrings.rgSubscription),
         _ => value,
       };
 

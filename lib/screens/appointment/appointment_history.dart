@@ -46,7 +46,6 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
   String? dName;
   String? dFullImage;
   String? phone;
-  int? subscription;
 
   late double width;
   late double height;
@@ -87,8 +86,6 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
       dName = SharedPreferenceHelper.getString(Preferences.name);
       dFullImage = SharedPreferenceHelper.getString(Preferences.image);
       phone = SharedPreferenceHelper.getString(Preferences.phone_no);
-      subscription =
-          SharedPreferenceHelper.getInt(Preferences.subscription_status);
     });
   }
 

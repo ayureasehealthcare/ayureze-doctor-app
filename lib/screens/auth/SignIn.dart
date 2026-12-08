@@ -487,14 +487,6 @@ class _SignInState extends State<SignIn> {
         DateTime.now().millisecondsSinceEpoch,
       );
     }
-    if (response.data!.subscriptionStatus == null) {
-      SharedPreferenceHelper.setInt(Preferences.subscription_status, -1);
-    } else {
-      SharedPreferenceHelper.setInt(
-        Preferences.subscription_status,
-        response.data!.subscriptionStatus!,
-      );
-    }
     SharedPreferenceHelper.setString(
       Preferences.chat_profile,
       response.data!.fullImage ?? '',
@@ -640,63 +632,6 @@ class _SignInState extends State<SignIn> {
         // from an older build are removed.
         SharedPreferenceHelper.forgetPaymentSecrets();
 
-        if (response.data!.stripePublicKey != null) {
-          SharedPreferenceHelper.setString(
-            Preferences.stripPublicKey,
-            response.data!.stripePublicKey!,
-          );
-        }
-
-        if (response.data!.flutterwaveEncryptionKey != null) {
-          SharedPreferenceHelper.setString(
-            Preferences.flutterWave_encryption_key,
-            response.data!.flutterwaveEncryptionKey!,
-          );
-        }
-
-        if (response.data!.flutterwaveKey != null) {
-          SharedPreferenceHelper.setString(
-            Preferences.flutterWave_key,
-            response.data!.flutterwaveKey!,
-          );
-        }
-
-        if (response.data!.paystackPublicKey != null) {
-          SharedPreferenceHelper.setString(
-            Preferences.payStack_public_key,
-            response.data!.paystackPublicKey!,
-          );
-        }
-
-        if (response.data!.razorKey != null) {
-          SharedPreferenceHelper.setString(
-            Preferences.razor_key,
-            response.data!.razorKey!,
-          );
-        }
-
-        if (response.data!.paypalProducationKey != null) {
-          SharedPreferenceHelper.setString(
-            Preferences.payPal_production_key,
-            response.data!.paypalProducationKey!,
-          );
-        }
-
-        if (response.data!.paypalSandboxKey != null) {
-          SharedPreferenceHelper.setString(
-            Preferences.payPal_sandbox_key,
-            response.data!.paypalSandboxKey!,
-          );
-        }
-
-        if (response.data!.paypalClientId != null) {
-          SharedPreferenceHelper.setString(
-            Preferences.paypal_client_key,
-            response.data!.paypalClientId!,
-          );
-        }
-
-        
         if (response.data!.currencySymbol != null) {
           SharedPreferenceHelper.setString(
             Preferences.currency_symbol,

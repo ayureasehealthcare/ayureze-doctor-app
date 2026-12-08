@@ -9,7 +9,6 @@ class Preferences {
   static const String image = "image";
   static const String phone_no = "phone_no";
   static const String email = "email";
-  static const String subscription_status = "subscription_status";
   static const String auth_token = "authToken";
   static const String uniqueId = "uniqueId";
   static const String refresh_token = "refresh_token";

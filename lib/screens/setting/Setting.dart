@@ -25,7 +25,6 @@ import '../../retrofit/api_header.dart';
 import '../../retrofit/base_model.dart';
 import '../../retrofit/network_api.dart';
 import '../../retrofit/server_error.dart';
-import '../subscription/SubscriptionHistory.dart';
 import 'ChangePassword.dart';
 import 'changeLanguage.dart';
 
@@ -56,9 +55,6 @@ class _SettingScreenState extends State<SettingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final hasSubscription =
-        SharedPreferenceHelper.getInt(Preferences.subscription_status) == 1;
-
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -182,31 +178,6 @@ class _SettingScreenState extends State<SettingScreen> {
                 ),
               ],
             ),
-            if (hasSubscription) ...[
-              const SizedBox(height: 18),
-              _buildSection(
-                title: getTranslated(
-                  context,
-                  AppString.settings_account_section,
-                ).toString(),
-                items: [
-                  _buildNavigationItem(
-                    icon: Icons.history_rounded,
-                    title: getTranslated(
-                      context,
-                      AppString.drawer_subscription_history,
-                    ).toString(),
-                    color: AyurezeTheme.healingGreen50,
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => SubscriptionHistory(),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
             const SizedBox(height: 18),
             _buildSection(
               title: getTranslated(

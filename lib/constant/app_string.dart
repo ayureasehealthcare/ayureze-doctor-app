@@ -41,9 +41,6 @@ class AppString {
   static const String home_title = "home_title";
   static const String home_show_all = "home_show_all";
   static const String home_age_data = "home_age_data";
-  static const String home_subscription_deActive = "home_subscription_deActive";
-  static const String home_please_active_plan = "home_please_active_plan";
-  static const String home_activate_subscription = "home_activate_subscription";
 
 //View All today's Appointment
   static const String today_appointment_heading = "today_appointment_heading";
@@ -75,8 +72,6 @@ class AppString {
   static const String drawer_notification = "drawer_notification";
   static const String drawer_callHistory = "drawer_callHistory";
   static const String drawer_schedule_timing = "drawer_schedule_timing";
-  static const String drawer_subscription_history =
-      "drawer_subscription_history";
   static const String drawer_change_password = "drawer_change_password";
   static const String drawer_change_language = "drawer_change_language";
   static const String drawer_logout = "drawer_logout";
@@ -191,18 +186,6 @@ class AppString {
   static const String view_all_payment = "view_all_payment";
   static const String payment_rs_total = "payment_rs_total";
 
-//Payment GateWay
-  static const String payment_gateway_cod = "payment_gateway_cod";
-  static const String payment_gateway_paypal = "payment_gateway_paypal";
-  static const String payment_gateway_razorpay = "payment_gateway_razorpay";
-  static const String payment_gateway_pay_stack = "payment_gateway_pay_stack";
-  static const String payment_gateway_stripe = "payment_gateway_stripe";
-  static const String payment_gateway_pay_method = "payment_gateway_pay_method";
-  static const String payment_gateway_flutter_wave =
-      "payment_gateway_flutter_wave";
-  static const String payment_gateway_pay = "payment_gateway_pay";
-  static const String payment_method_heading = "payment_method_heading";
-
 //Phone Verification
   static const String otp_verification_title = "otp_verification_title";
   static const String phone_verification_title = "phone_verification_title";
@@ -262,8 +245,6 @@ class AppString {
   static const String profile_expertise_hint = "profile_expertise_hint";
   static const String profile_time_slot = "profile_time_slot";
   static const String profile_time_slot_hint = "profile_time_slot_hint";
-  static const String revenue_model = "revenue_model";
-  static const String revenue_model_hint = "revenue_model_hint";
   static const String profile_start_time = "profile_start_time";
   static const String profile_start_time_hint = "profile_start_time_hint";
   static const String profile_end_time = "profile_end_time";
@@ -292,33 +273,9 @@ class AppString {
   static const String schedule_ok_button = "schedule_ok_button";
   static const String schedule_day_status = "schedule_day_status";
 
-//Stripe Payment
-  static const String stripe_number = "stripe_number";
-  static const String stripe_expiry_date = "stripe_expiry_date";
-  static const String stripe_cvv = "stripe_cvv";
-  static const String stripe_card_holder = "stripe_card_holder";
 
-//Subscription Screen
-  static const String choose_your_best_plan = "choose_your_best_plan";
-  static const String total_booking = "total_booking";
-  static const String free_validity = "free_validity";
   static const String edit_or_delete = "edit_or_delete";
-  static const String subscription_buy = "subscription_buy";
 
-//Subscription History Screen
-  static const String subscription_history_heading =
-      "subscription_history_heading";
-  static const String subscription_search_history =
-      "subscription_search_history";
-  static const String subscription_title = "subscription_title";
-  static const String subscription_plan = "subscription_plan";
-  static const String subscription_active_button = "subscription_active_button";
-  static const String subscription_expired = "subscription_expired";
-  static const String subscription_free = "subscription_free";
-  static const String subscription_payment = "subscription_payment";
-  static const String subscription_payment_type = "subscription_payment_type";
-  static const String subscription_start_end = "subscription_start_end";
-  static const String subscription_doctor_name = "subscription_doctor_name";
 
 //Change Language
   static const String chang_language = "chang_language";
@@ -358,13 +315,8 @@ class AppString {
   static const String please_select_categories = "please_select_categories";
   static const String please_select_expertise = "please_select_expertise";
   static const String please_enter_time_slot = "please_enter_time_slot";
-  static const String please_enter_based_on = "please_enter_based_on";
   static const String please_enter_start_time = "please_enter_start_time";
   static const String please_enter_end_time = "please_enter_end_time";
-
-//Payment GateWay Toast
-  static const String payment_success = "payment_success";
-  static const String payment_not_complete = "payment_not_complete";
 
 //Patient Information Toast
   static const String please_select_medicines = "please_select_medicines";
@@ -444,7 +396,6 @@ class AppString {
   static const String settings_privacy_policy = "settings_privacy_policy";
   static const String settings_terms_conditions = "settings_terms_conditions";
   static const String settings_delete_account = "settings_delete_account";
-  static const String settings_account_section = "settings_account_section";
   static const String settings_video_call_desc = "settings_video_call_desc";
 
   // Home (Today | Patients), patient page and Smart Prescribe.

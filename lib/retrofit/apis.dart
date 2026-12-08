@@ -22,15 +22,12 @@ class Apis {
   static const String treatment = "treatment";
   static const String categories = "categories/{id}";
   static const String expertise = "expertise/{id}";
-  static const String subscription = "subscription";
   static const String addPrescription = "add_prescription";
   static const String setting = "setting";
   static const String update_image = "doctor_update_image";
   static const String status_change = "status_change";
   static const String delete_account = "delete-account";
-  static const String purchase_subscription = "purchase_subscrption";
   static const String cancel_appointment = "cancel_appointment";
-  static const String finance_detail = "finance_details";
   static const String update_time = "update_time";
   static const String change_password = "doctor_change_password";
   static const String forgot_password = "forgot_password";
