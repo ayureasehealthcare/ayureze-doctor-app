@@ -3,7 +3,6 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
 import '../retrofit/apis.dart';
@@ -18,9 +17,13 @@ typedef GateTokenGetter = Future<String?> Function();
 /// it checks the doctor's sign-in, that the row is theirs and which columns
 /// may change, and writes with the server's key. The app never writes those
 /// tables with the public anon key. Without a sign-in nothing is written (the
-/// server copies new doctors from AyurEze's database). File uploads to the
-/// `doctor-profiles` bucket still use the anon key (see
-/// docs/backend/sql/2026-12-08_interlink.sql in the patient repository).
+/// server copies new doctors from AyurEze's database).
+///
+/// Files (live photo, signature, certificate, ID proof) go through the gate
+/// too (`POST api/v1/registry/doctor/upload`, multipart `kind` + one file):
+/// the gate picks the path in the `doctor-profiles` bucket from the sign-in,
+/// checks the type and size, uploads with the server's key and answers the
+/// public URL. The app never uploads with the anon key.
 class SupabaseService {
   SupabaseService({Dio? dio, GateTokenGetter? token})
       : _dio = dio,
@@ -32,15 +35,7 @@ class SupabaseService {
   static const profilePath = 'api/v1/registry/doctor';
   static const verificationPath = 'api/v1/registry/doctor/verification';
   static const codePath = 'api/v1/registry/doctor/code';
-
-  SupabaseClient get _client {
-    try {
-      return Supabase.instance.client;
-    } catch (e) {
-      throw Exception(
-          "Supabase is not initialized. Configure SUPABASE_URL and SUPABASE_ANON_KEY.");
-    }
-  }
+  static const uploadPath = 'api/v1/registry/doctor/upload';
 
   /// Generate a unique Doctor ID
   String generateDoctorID() {
@@ -121,36 +116,64 @@ class SupabaseService {
     });
   }
 
-  /// Upload captured live photo to Supabase Storage
-  Future<String?> uploadProfilePhoto(File photoFile, String doctorId) async {
-    try {
-      final fileName =
-          '$doctorId/profile_${DateTime.now().millisecondsSinceEpoch}.jpg';
-      final path =
-          await _client.storage.from('doctor-profiles').upload(fileName, photoFile);
+  /// Upload captured live photo (through the gate).
+  Future<String?> uploadProfilePhoto(File photoFile) async =>
+      _upload(await photoFile.readAsBytes(), DoctorUploadKind.photo,
+          name: photoFile.path);
 
-      if (path.isNotEmpty) {
-        return _client.storage.from('doctor-profiles').getPublicUrl(fileName);
-      }
-      return null;
+  /// Upload a certificate or ID proof image (through the gate).
+  Future<String?> uploadDocument(File file, DoctorUploadKind kind) async =>
+      _upload(await file.readAsBytes(), kind, name: file.path);
+
+  /// Upload cleaned signature PNG (through the gate). Null when it couldn't
+  /// be saved (never throws).
+  Future<String?> uploadSignature(Uint8List signatureBytes) async {
+    try {
+      return await _upload(signatureBytes, DoctorUploadKind.signature,
+          name: 'signature.png');
     } catch (e) {
-      throw Exception("Supabase Storage Error: $e");
+      debugPrint('Signature upload error: $e');
+      return null;
     }
   }
 
-  /// Upload cleaned signature PNG to Supabase Storage
-  Future<String?> uploadSignature(Uint8List signatureBytes, String doctorId) async {
-    try {
-      final fileName =
-          '$doctorId/signature_${DateTime.now().millisecondsSinceEpoch}.png';
-      await _client.storage.from('doctor-profiles').uploadBinary(
-          fileName, signatureBytes,
-          fileOptions: const FileOptions(contentType: 'image/png'));
-      return _client.storage.from('doctor-profiles').getPublicUrl(fileName);
-    } catch (e) {
-      debugPrint("Supabase Signature Upload Error: $e");
+  /// Sends one file to the gate, which stores it under the signed-in
+  /// doctor's own folder (it picks the path; the app sends none) and answers
+  /// its public URL. Null without a sign-in (nothing is sent); throws when
+  /// the gate refuses or can't be reached.
+  Future<String?> _upload(Uint8List bytes, DoctorUploadKind kind,
+      {String name = 'file'}) async {
+    final token = await _token();
+    if (token == null || token.isEmpty) {
+      debugPrint('Doctor file not uploaded: not signed in yet');
       return null;
     }
+    final dio = _dio ?? Dio(BaseOptions(baseUrl: Apis.astraBaseUrl));
+    final file = name.split('/').last;
+    final Response<dynamic> res;
+    try {
+      res = await dio.post<dynamic>(uploadPath,
+          data: FormData.fromMap({
+            'kind': kind.wire,
+            'file': MultipartFile.fromBytes(bytes,
+                filename: file.isEmpty ? 'file' : file),
+          }),
+          options: Options(
+              headers: {'Authorization': 'Bearer $token'},
+              validateStatus: (_) => true));
+    } catch (e) {
+      throw Exception('Upload failed: $e');
+    }
+    final data = res.data;
+    final url = data is Map ? data['url'] : null;
+    if ((res.statusCode == 200 || res.statusCode == 201) &&
+        url is String &&
+        url.startsWith('https://')) {
+      return url;
+    }
+    final detail = data is Map ? data['detail'] : null;
+    throw Exception(
+        'Upload failed (${res.statusCode})${detail is String ? ': $detail' : ''}');
   }
 
   /// Update the signature URL in the doctor's record (through the gate).
@@ -173,4 +196,15 @@ class SupabaseService {
       'wasabi_url': wasabiUrl,
     });
   }
+}
+
+/// What a doctor file is, as the gate's upload route names it.
+enum DoctorUploadKind {
+  photo('photo'),
+  signature('signature'),
+  certificate('certificate'),
+  idProof('id_proof');
+
+  const DoctorUploadKind(this.wire);
+  final String wire;
 }

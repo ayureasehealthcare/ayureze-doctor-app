@@ -391,8 +391,8 @@ class _CreateAccountState extends State<CreateAccount> {
 
       String? photoUrl;
       if (_capturedImagePath != null) {
-        photoUrl = await _supabaseService.uploadProfilePhoto(
-            File(_capturedImagePath!), doctorId);
+        photoUrl = await _supabaseService
+            .uploadProfilePhoto(File(_capturedImagePath!));
       }
 
       Map<String, dynamic> body = {
