@@ -121,6 +121,42 @@ abstract class CopilotStrings {
   static const String rdLatelyBalance = 'copilot_rd_lately_balance';
   static const String rdLatelyRaised = 'copilot_rd_lately_raised';
   static const String rdQuestionnaire = 'copilot_rd_questionnaire';
+  // Phase J: visit notes for Swastu (the doctor co-pilot loop)
+  static const String spTitle = 'copilot_sp_title';
+  static const String spAiDraft = 'copilot_sp_ai_draft';
+  static const String spStart = 'copilot_sp_start';
+  static const String spSources = 'copilot_sp_sources';
+  static const String spSrcBrief = 'copilot_sp_src_brief';
+  static const String spSrcNotes = 'copilot_sp_src_notes';
+  static const String spSrcMemory = 'copilot_sp_src_memory';
+  static const String spMemoryOff = 'copilot_sp_memory_off';
+  static const String spSummaryHead = 'copilot_sp_summary_head';
+  static const String spToldHead = 'copilot_sp_told_head';
+  static const String spQuestionsHead = 'copilot_sp_questions_head';
+  static const String spPlanHead = 'copilot_sp_plan_head';
+  static const String spTextLabel = 'copilot_sp_text_label';
+  static const String spValidUntil = 'copilot_sp_valid_until';
+  static const String spChangeDate = 'copilot_sp_change_date';
+  static const String spReviewed = 'copilot_sp_reviewed';
+  static const String spSaveDraft = 'copilot_sp_save_draft';
+  static const String spApprove = 'copilot_sp_approve';
+  static const String spApproveConfirm = 'copilot_sp_approve_confirm';
+  static const String spReject = 'copilot_sp_reject';
+  static const String spRejectConfirm = 'copilot_sp_reject_confirm';
+  static const String spCancel = 'copilot_sp_cancel';
+  static const String spConfirm = 'copilot_sp_confirm';
+  static const String spCurrent = 'copilot_sp_current';
+  static const String spSyncSent = 'copilot_sp_sync_sent';
+  static const String spSyncFailed = 'copilot_sp_sync_failed';
+  static const String spSyncNoApp = 'copilot_sp_sync_no_app';
+  static const String spResend = 'copilot_sp_resend';
+  static const String spNotYours = 'copilot_sp_not_yours';
+  static const String spChanged = 'copilot_sp_changed';
+  static const String spFailed = 'copilot_sp_failed';
+  static const String spEmpty = 'copilot_sp_empty';
+  static const String spSaved = 'copilot_sp_saved';
+  static const String spApproved = 'copilot_sp_approved';
+  static const String spRejected = 'copilot_sp_rejected';
 
   /// The name of a reading kind ("sugar", "bp", "prakriti" ...).
   static String reading(String kind) => 'copilot_r_$kind';
@@ -240,6 +276,41 @@ abstract class CopilotStrings {
     rdLatelyRaised: 'Lately: {dosha} raised',
     rdQuestionnaire:
         'Patient questionnaire, {date}. Please confirm in consultation.',
+    spTitle: "Visit notes for Swastu",
+    spAiDraft: "AI draft from Swastu. Check and edit it; nothing reaches Swastu until you approve it.",
+    spStart: "Start from Swastu's summary",
+    spSources: "Sources",
+    spSrcBrief: "Swastu brief since {date}",
+    spSrcNotes: "Patient's notes for the visit ({dates})",
+    spSrcMemory: "What the patient told Swastu ({dates})",
+    spMemoryOff: "The patient has Swastu memory off, so nothing from it is used.",
+    spSummaryHead: "Summary since {date} (Swastu AI draft, checked by the doctor):",
+    spToldHead: "The patient told Swastu:",
+    spQuestionsHead: "Questions the patient wants to ask:",
+    spPlanHead: "Plan:",
+    spTextLabel: "Notes and plan Swastu will follow",
+    spValidUntil: "Valid until {date}",
+    spChangeDate: "Change date",
+    spReviewed: "I have reviewed this text. Swastu will follow only this plan until the date above.",
+    spSaveDraft: "Save draft",
+    spApprove: "Approve and send to Swastu",
+    spApproveConfirm: "Swastu will follow this plan for this patient until {date}. It replaces the previous plan.",
+    spReject: "Reject draft",
+    spRejectConfirm: "Reject this draft? Its text will not be kept.",
+    spCancel: "Cancel",
+    spConfirm: "Confirm",
+    spCurrent: "Approved plan (version {v}) from {doctor} on {date}, valid until {until}",
+    spSyncSent: "Swastu has this plan.",
+    spSyncFailed: "Not yet stored in Swastu; Swastu reads it from our server meanwhile.",
+    spSyncNoApp: "The patient isn't signed in to the AyurEze app, so Swastu can't use this plan yet.",
+    spResend: "Send to Swastu again",
+    spNotYours: "Only the patient's own doctor can see this.",
+    spChanged: "The draft changed since you reviewed it. Review it again.",
+    spFailed: "Couldn't do that just now. Try again.",
+    spEmpty: "Write the notes and plan first.",
+    spSaved: "Draft saved. Swastu doesn't see it.",
+    spApproved: "Approved. Swastu will follow this plan.",
+    spRejected: "Draft rejected. Its text was not kept.",
     'copilot_r_weight': 'Weight',
     'copilot_r_sugar': 'Blood sugar',
     'copilot_r_bp': 'Blood pressure',

@@ -28,7 +28,13 @@ abstract class CoreFlags {
 
   /// G6 sign-in through Firebase only (services/core_auth.dart).
   static const auth = 'core_auth_enabled';
+
+  /// Phase J: the doctor co-pilot loop (Swastu's summary as an AI draft the
+  /// doctor approves; services/swastu_plan_service.dart). Not a backend
+  /// switch: read with [isFeatureOn], without the master switch.
+  static const copilotLoop = 'doctor_copilot_loop_enabled';
   static const known = {
+    copilotLoop,
     master,
     catalog,
     profile,
@@ -56,6 +62,22 @@ abstract class CoreFlags {
     final t = now ?? DateTime.now();
     if (t.isBefore(at) || t.difference(at) > cacheFor) return false;
     return _values[master] == true && _values[name] == true;
+  }
+
+  /// Whether the feature switch [name] is on now (no master switch; off
+  /// without a fresh answer from the gate).
+  static bool isFeatureOn(String name, {DateTime? now}) {
+    final at = _at;
+    if (at == null) return false;
+    final t = now ?? DateTime.now();
+    if (t.isBefore(at) || t.difference(at) > cacheFor) return false;
+    return _values[name] == true;
+  }
+
+  @visibleForTesting
+  static void setForTest(Map<String, bool> values, {DateTime? at}) {
+    _values = values;
+    _at = at ?? DateTime.now();
   }
 
   static Map<String, bool> parse(Object? json) {

@@ -6,6 +6,7 @@ import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/constant/preferences.dart';
 import 'package:doctro/retrofit/apis.dart';
 import 'package:doctro/services/ayurveda_service.dart';
+import 'package:doctro/services/swastu_plan_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 /// The doctor co-pilot at the gate: a pre-visit brief, a drafted visit note
@@ -120,6 +121,10 @@ class CopilotBrief {
   /// none).
   final AyurvedaBrief? ayurveda;
 
+  /// Phase J: what the patient told Swastu since the last visit, only with
+  /// their memory consent (null when the gate didn't send it).
+  final SwastuMemory? swastuMemory;
+
   const CopilotBrief(this.bullets,
       {this.source = 'rules',
       this.since,
@@ -127,7 +132,8 @@ class CopilotBrief {
       this.cached = false,
       this.medicines = const PatientMedicines(),
       this.visitNotes = const [],
-      this.ayurveda});
+      this.ayurveda,
+      this.swastuMemory});
 
   bool get isEmpty => bullets.isEmpty;
 
@@ -147,6 +153,7 @@ class CopilotBrief {
       medicines: PatientMedicines.fromJson(map['medicines']),
       visitNotes: VisitNote.listFrom(map['visit_notes']),
       ayurveda: AyurvedaBrief.fromJson(map['ayurveda']),
+      swastuMemory: SwastuMemory.fromJson(map['swastu_memory']),
     );
   }
 }
