@@ -99,6 +99,86 @@ void main() {
     });
   });
 
+  group('Doctor file uploads go through the gate', () {
+    const url =
+        'https://sb.example/storage/v1/object/public/doctor-profiles/fb-u/photo_1_ab.jpg';
+
+    test('photo: multipart kind + one file with the sign-in, no path sent',
+        () async {
+      final gate = FakeGate(201, {'url': url, 'path': 'fb-u/photo_1_ab.jpg'});
+      final s = SupabaseService(dio: dioWith(gate), token: () async => 'tok');
+      final dir = Directory.systemTemp.createTempSync('upl');
+      final f = File('${dir.path}/live.jpg')
+        ..writeAsBytesSync([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
+      expect(await s.uploadProfilePhoto(f), url);
+      final r = gate.asked.single;
+      expect(r.method, 'POST');
+      expect(r.path, SupabaseService.uploadPath);
+      expect(r.headers['Authorization'], 'Bearer tok');
+      final form = r.data as FormData;
+      expect(Map.fromEntries(form.fields), {'kind': 'photo'});
+      expect(form.files.single.key, 'file');
+      expect(form.files.single.value.filename, 'live.jpg');
+      expect(form.files.single.value.length, 7);
+      dir.deleteSync(recursive: true);
+    });
+
+    test('documents and signatures name their kind', () async {
+      final gate = FakeGate(201, {'url': url});
+      final s = SupabaseService(dio: dioWith(gate), token: () async => 'tok');
+      final dir = Directory.systemTemp.createTempSync('upl');
+      final f = File('${dir.path}/c.png')..writeAsBytesSync([1, 2]);
+      await s.uploadDocument(f, DoctorUploadKind.certificate);
+      await s.uploadDocument(f, DoctorUploadKind.idProof);
+      expect(await s.uploadSignature(Uint8List.fromList([1, 2])), url);
+      expect(
+          gate.asked
+              .map((r) => Map.fromEntries((r.data as FormData).fields)['kind'])
+              .toList(),
+          ['certificate', 'id_proof', 'signature']);
+      dir.deleteSync(recursive: true);
+    });
+
+    test('no sign-in: nothing is sent', () async {
+      final gate = FakeGate(201, {'url': url});
+      final s = SupabaseService(dio: dioWith(gate), token: () async => null);
+      expect(await s.uploadSignature(Uint8List.fromList([1])), isNull);
+      expect(gate.asked, isEmpty);
+    });
+
+    test('a refusal: photo/document throw (as before), signature is null',
+        () async {
+      final gate = FakeGate(415, {'detail': 'Only JPEG, PNG or WebP'});
+      final s = SupabaseService(dio: dioWith(gate), token: () async => 'tok');
+      final dir = Directory.systemTemp.createTempSync('upl');
+      final f = File('${dir.path}/x.jpg')..writeAsBytesSync([1]);
+      await expectLater(s.uploadProfilePhoto(f), throwsException);
+      await expectLater(
+          s.uploadDocument(f, DoctorUploadKind.idProof), throwsException);
+      expect(await s.uploadSignature(Uint8List.fromList([1])), isNull);
+      // a 2xx without an https URL is not a saved file either
+      final odd = SupabaseService(
+          dio: dioWith(FakeGate(201, {'url': 'http://x'})),
+          token: () async => 'tok');
+      await expectLater(odd.uploadProfilePhoto(f), throwsException);
+      dir.deleteSync(recursive: true);
+    });
+
+    test('no anon-key storage upload is left in the app', () {
+      final hits = Directory('lib')
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.dart'))
+          .where((f) {
+        final src = f.readAsStringSync();
+        return src.contains('storage.from(') ||
+            src.contains('getPublicUrl(') ||
+            src.contains('uploadBinary(');
+      }).map((f) => f.path);
+      expect(hits, isEmpty);
+    });
+  });
+
   group('Doctor deletion request', () {
     test('filed with the gate as a doctor erasure with the exact word',
         () async {

@@ -279,12 +279,13 @@ class _ProfessionalRegistrationScreenState
       String? idUrl;
 
       if (combinedData['certificate_path'] != null) {
-        certUrl = await _supabaseService.uploadProfilePhoto(
-            File(combinedData['certificate_path']), "${uniqueId}_cert");
+        certUrl = await _supabaseService.uploadDocument(
+            File(combinedData['certificate_path']),
+            DoctorUploadKind.certificate);
       }
       if (combinedData['id_proof_path'] != null) {
-        idUrl = await _supabaseService.uploadProfilePhoto(
-            File(combinedData['id_proof_path']), "${uniqueId}_idproof");
+        idUrl = await _supabaseService.uploadDocument(
+            File(combinedData['id_proof_path']), DoctorUploadKind.idProof);
       }
 
       // 3. Prepare Final Data
@@ -407,6 +408,9 @@ class _ProfessionalRegistrationScreenState
         }
       }
       if (user == null) return;
+      // Documents go through the gate, which needs a sign-in: send the ones
+      // that couldn't go before this account existed.
+      await _uploadMissingDocuments(finalData, combinedData);
       final signUp = CoreDoctorSignUp();
       var sent = false;
       while (await signUp.register(finalData) ==
@@ -449,6 +453,22 @@ class _ProfessionalRegistrationScreenState
       );
     } on CoreAuthException catch (e) {
       if (mounted) OslerToast.error(context, e.message);
+    }
+  }
+
+  /// Uploads a picked certificate / ID proof not uploaded yet (no sign-in
+  /// before the Firebase account was created) and puts its URL in [finalData].
+  Future<void> _uploadMissingDocuments(
+      Map<String, dynamic> finalData, Map<String, dynamic> combinedData) async {
+    for (final (field, pathKey, kind) in const [
+      ('certificate', 'certificate_path', DoctorUploadKind.certificate),
+      ('id_proof', 'id_proof_path', DoctorUploadKind.idProof),
+    ]) {
+      final path = combinedData[pathKey];
+      if (path is String && '${finalData[field] ?? ''}'.isEmpty) {
+        final url = await _supabaseService.uploadDocument(File(path), kind);
+        if (url != null) finalData[field] = url;
+      }
     }
   }
 
@@ -496,21 +516,16 @@ class _ProfessionalRegistrationScreenState
   Future<void> _updateProfile(Map<String, dynamic> profileData) async {
     setState(() => _isLoading = true);
     try {
-      String doctorId = SharedPreferenceHelper.getString(Preferences.uniqueId);
-      if (doctorId == 'N_A' || doctorId.isEmpty) {
-        doctorId = SharedPreferenceHelper.getString(Preferences.doctorId);
-      }
-
       String? certUrl = _existingCertificateUrl;
       String? idProofUrl = _existingIdProofUrl;
 
       if (_certificateImage != null) {
-        certUrl = await _supabaseService.uploadProfilePhoto(
-            _certificateImage!, "${doctorId}_cert");
+        certUrl = await _supabaseService.uploadDocument(
+            _certificateImage!, DoctorUploadKind.certificate);
       }
       if (_idProofImage != null) {
-        idProofUrl = await _supabaseService.uploadProfilePhoto(
-            _idProofImage!, "${doctorId}_idproof");
+        idProofUrl = await _supabaseService.uploadDocument(
+            _idProofImage!, DoctorUploadKind.idProof);
       }
 
       Map<String, dynamic> body = Map.from(profileData);
