@@ -1,3 +1,4 @@
+import 'package:doctro/constant/screen_strings.dart';
 import 'dart:convert';
 import 'dart:core';
 import 'dart:io';
@@ -1983,11 +1984,26 @@ class _ProfileScreen extends State<ProfileScreen> {
     try {
       response = await RestClient(await RetroApi().dioData(context))
           .updateProfile(body);
+      if (!mounted) return BaseModel()..data = response;
+      // Phase C: a refused update (success false) used to go home and show
+      // the server's refusal as a success; a network error showed nothing.
+      if (response.success != true) {
+        OslerToast.error(
+            context,
+            (response.msg ?? '').trim().isNotEmpty
+                ? response.msg!
+                : ScreenStrings.of(context)(ScreenStrings.profileNotSaved));
+        return BaseModel()..data = response;
+      }
       Navigator.pushNamed(context, "loginHome");
       SharedPreferenceHelper.setInt(Preferences.is_filled, 1);
-      OslerToast.success(context, response.msg!);
+      if ((response.msg ?? '').isNotEmpty) OslerToast.success(context, response.msg!);
     } catch (error, stacktrace) {
       // print("Exception occur: $error stackTrace: $stacktrace");
+      if (mounted) {
+        OslerToast.error(
+            context, ScreenStrings.of(context)(ScreenStrings.profileNotSaved));
+      }
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;

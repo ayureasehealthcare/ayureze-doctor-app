@@ -127,6 +127,7 @@ abstract class ScreenStrings {
   static const String callEnded = 'scr_call_ended';
   static const String dictateNotes = 'scr_dictate_notes';
   static const String google = 'scr_google';
+  static const String profileNotSaved = 'scr_profile_not_saved';
 
   static const Map<String, String> en = {
     'scr_pc_score': 'Swastu Score {score}',
@@ -243,6 +244,7 @@ abstract class ScreenStrings {
     'scr_call_ended': 'Call ended. Dictate the visit notes now?',
     'scr_dictate_notes': 'Dictate notes',
     'scr_google': 'Sign in with Google',
+    'scr_profile_not_saved': "Your profile wasn't saved. Please try again.",
   };
 
   static String fallback(String key) => en[key] ?? key;

@@ -880,5 +880,6 @@
   "scr_intake_failed": "Couldn't load the patient's health intake.",
   "scr_call_ended": "Call ended. Dictate the visit notes now?",
   "scr_dictate_notes": "Dictate notes",
-  "scr_google": "Sign in with Google"
+  "scr_google": "Sign in with Google",
+  "scr_profile_not_saved": "Your profile wasn't saved. Please try again."
 }
