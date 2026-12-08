@@ -77,7 +77,7 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
                     .toString(),
                 style: TextStyle(
                     fontFamily: AyurezeTheme.fontSerif,
-                    fontSize: width * 0.085,
+                    fontSize: 32,
                     fontWeight: FontWeight.w500,
                     color: AyurezeTheme.textPrimary),
               ),
@@ -87,8 +87,8 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
               child: Text(
                 getTranslated(context, AppString.phone_enter_your_otp_code)
                     .toString(),
-                style: TextStyle(
-                    fontSize: width * 0.040, color: AyurezeTheme.textSecondary),
+                style:
+                    TextStyle(fontSize: 16, color: AyurezeTheme.textSecondary),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -101,7 +101,7 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
                 // fieldsCount: 4,
                 length: 4,
                 autofocus: true,
-                // textStyle: TextStyle(fontSize: width * 0.04, color: colorWhite),
+                // textStyle: TextStyle(fontSize: 16, color: colorWhite),
                 focusNode: _pinPutFocusNode,
                 controller: _pinPutController,
                 submittedPinTheme: PinTheme().copyWith(
@@ -120,7 +120,7 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
                     padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(16),
-                      color: AyurezeTheme.forestDeep,
+                      color: AyurezeTheme.forestDeepFill,
                       border: Border.all(
                         color: AyurezeTheme.border,
                       ),
@@ -160,8 +160,7 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
                     getTranslated(context, AppString.phone_otp_not_received)
                         .toString(),
                     style: TextStyle(
-                        fontSize: width * 0.04,
-                        color: AyurezeTheme.textSecondary),
+                        fontSize: 16, color: AyurezeTheme.textSecondary),
                   ),
                   Container(
                     margin: EdgeInsets.symmetric(vertical: width * 0.02),
@@ -178,7 +177,7 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
                             style: TextStyle(
                                 color: AyurezeTheme.forestDeep,
                                 fontWeight: FontWeight.bold,
-                                fontSize: width * 0.04),
+                                fontSize: 16),
                           ),
                         ),
                       ],

@@ -11,6 +11,7 @@ import 'package:doctro/widgets/osler_card.dart';
 import 'package:doctro/widgets/osler_tag.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/app_look.dart';
 import 'package:intl/intl.dart';
 
 class SubscriptionHistory extends StatefulWidget {
@@ -107,14 +108,14 @@ class _SubscriptionHistoryState extends State<SubscriptionHistory> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.14),
+              color: AppLook.card.withOpacity(0.14),
               borderRadius: BorderRadius.circular(999),
             ),
             child: const Text(
               "Plan history",
               style: TextStyle(
                 color: Colors.white,
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -179,7 +180,7 @@ class _SubscriptionHistoryState extends State<SubscriptionHistory> {
               .toString(),
           style: TextStyle(
             fontSize: 18,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             color: AyurezeTheme.textPrimary,
           ),
         ),
@@ -224,7 +225,7 @@ class _SubscriptionHistoryState extends State<SubscriptionHistory> {
                   "${getTranslated(context, AppString.subscription_plan).toString()}: ${item.subscription?.name ?? ""}",
                   style: TextStyle(
                     fontSize: 16,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     color: AyurezeTheme.textPrimary,
                   ),
                 ),
@@ -295,7 +296,7 @@ class _SubscriptionHistoryState extends State<SubscriptionHistory> {
           value,
           style: TextStyle(
             fontSize: 14,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             color: AyurezeTheme.textPrimary,
           ),
         ),

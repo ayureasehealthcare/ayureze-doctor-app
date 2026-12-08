@@ -13,6 +13,11 @@ const String HINDI = "hi";
 const String MALAYALAM = "ml";
 const String TELUGU = "te";
 const String KANNADA = "kn";
+const String MARATHI = "mr";
+const String BENGALI = "bn";
+const String GUJARATI = "gu";
+const String PUNJABI = "pa";
+const String ODIA = "or";
 
 /// The languages the app has text for (lib/localization/language/*.json),
 /// English first: the fallback.
@@ -23,6 +28,11 @@ const List<Locale> appLocales = [
   Locale(TELUGU, 'IN'),
   Locale(KANNADA, 'IN'),
   Locale(MALAYALAM, 'IN'),
+  Locale(MARATHI, 'IN'),
+  Locale(BENGALI, 'IN'),
+  Locale(GUJARATI, 'IN'),
+  Locale(PUNJABI, 'IN'),
+  Locale(ODIA, 'IN'),
 ];
 
 /// The app's locale for the chosen (or the phone's) [wanted] one: matched
@@ -44,30 +54,11 @@ Future<Locale> setLocale(String languageCode) async {
 }
 
 Locale _locale(String languageCode) {
-  Locale _temp;
-  switch (languageCode) {
-    case ENGLISH:
-      _temp = Locale(languageCode, 'US');
-      break;
-    case TAMIL:
-      _temp = Locale(languageCode, 'IN');
-      break;
-    case HINDI:
-      _temp = Locale(languageCode, 'IN');
-      break;
-    case MALAYALAM:
-      _temp = Locale(languageCode, 'IN');
-      break;
-    case TELUGU:
-      _temp = Locale(languageCode, 'IN');
-      break;
-    case KANNADA:
-      _temp = Locale(languageCode, 'IN');
-      break;
-    default:
-      _temp = Locale(ENGLISH, 'US');
+  if (languageCode == ENGLISH) return const Locale(ENGLISH, 'US');
+  for (final l in appLocales) {
+    if (l.languageCode == languageCode) return l;
   }
-  return _temp;
+  return const Locale(ENGLISH, 'US');
 }
 
 Future<Locale> getLocale() async {

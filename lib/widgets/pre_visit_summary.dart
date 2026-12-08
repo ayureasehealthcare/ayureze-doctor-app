@@ -129,7 +129,7 @@ class _PreVisitSummaryCardState extends State<PreVisitSummaryCard> {
             const SizedBox(height: 6),
             Text(
               empty ? t(CopilotStrings.pvEmpty) : t(CopilotStrings.pvFrom),
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 12, color: AyurezeTheme.lightTextSecondary),
             ),
             if (_lines != null) ...[

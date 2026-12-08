@@ -325,7 +325,7 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
                             ? ScreenStrings.axActive
                             : ScreenStrings.axOffline),
                         style: TextStyle(
-                            color: AyurezeTheme.textSecondary, fontSize: 10)),
+                            color: AyurezeTheme.textSecondary, fontSize: 12)),
                   ],
                 ),
               ],
@@ -432,7 +432,7 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
               style: TextStyle(
                 color:
                     message.isMe ? Colors.white70 : AyurezeTheme.textSecondary,
-                fontSize: 10,
+                fontSize: 12,
               ),
             ),
           ],
@@ -504,7 +504,7 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
               child: Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AyurezeTheme.forestDeep,
+                  color: AyurezeTheme.forestDeepFill,
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(Icons.send_rounded,

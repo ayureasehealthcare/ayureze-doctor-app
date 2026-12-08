@@ -6,8 +6,10 @@ import 'package:doctro/helpers/appointment_filters.dart';
 import 'package:doctro/helpers/appointment_time.dart';
 import 'package:doctro/localization/localization_constant.dart';
 import 'package:doctro/services/copilot_service.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/app_look.dart';
 import 'package:intl/intl.dart';
 
 /// One visit as the home screen shows it.
@@ -213,7 +215,7 @@ class DoctorHomeView extends StatelessWidget {
                           tr(context, AppString.home_tab_patients, 'Patients'),
                         ],
                         icons: const [
-                          Icons.radio_button_checked_rounded,
+                          Icons.event_available_rounded,
                           Icons.people_alt_rounded
                         ],
                         index: tab,
@@ -396,7 +398,7 @@ class _QuickActionTile extends StatelessWidget {
               height: 40,
               decoration: BoxDecoration(
                   color: Clay.mint, borderRadius: BorderRadius.circular(14)),
-              child: Icon(action.icon, size: 20, color: Clay.deep),
+              child: AppIcon(action.icon, size: 20, color: Clay.deep),
             ),
             const SizedBox(height: 8),
             Text(action.label,
@@ -506,7 +508,7 @@ class _ComingUpRow extends StatelessWidget {
             ),
           ]),
         ),
-        const Icon(Icons.chevron_right_rounded, color: Clay.muted),
+        Icon(Icons.chevron_right_rounded, color: Clay.muted),
       ]),
     );
   }
@@ -610,7 +612,7 @@ class VisitRing extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: Clay.orange,
-                    border: Border.all(color: Colors.white, width: 3),
+                    border: Border.all(color: AppLook.rim(1.0), width: 3),
                     boxShadow: const [
                       BoxShadow(
                           color: Color(0x66F08A4B),
@@ -692,7 +694,7 @@ class _RingMarker extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           gradient: Clay.greenFace,
-          border: Border.all(color: Colors.white, width: 3),
+          border: Border.all(color: AppLook.rim(1.0), width: 3),
           boxShadow: Clay.softShadow,
         ),
         child: const Icon(Icons.check_rounded, color: Colors.white, size: 20),
@@ -704,9 +706,9 @@ class _RingMarker extends StatelessWidget {
       padding: EdgeInsets.all(isNext ? 9 : 8),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: Colors.white,
+        color: AppLook.card,
         border: Border.all(
-            color: isNext ? Clay.deep : const Color(0xFFEDF0EA),
+            color: isNext ? Clay.deep : AppLook.adapt(const Color(0xFFEDF0EA)),
             width: isNext ? 3.5 : 2),
         boxShadow: [
           if (isNext)
@@ -733,24 +735,28 @@ class _RingPainter extends CustomPainter {
     const start = VisitRing._start * math.pi / 180;
     const sweep = VisitRing._sweep * math.pi / 180;
     final glow = Paint()
-      ..color = const Color(0x141D4A36)
+      ..color = AppLook.adapt(const Color(0x141D4A36))
       ..style = PaintingStyle.stroke
       ..strokeWidth = 22
       ..strokeCap = StrokeCap.round
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
     canvas.drawArc(rect.shift(const Offset(0, 4)), start, sweep, false, glow);
     final track = Paint()
-      ..color = Colors.white.withValues(alpha: 0.92)
+      ..color = AppLook.glass(0.92)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 16
       ..strokeCap = StrokeCap.round;
     canvas.drawArc(rect, start, sweep, false, track);
     if (progress > 0) {
       final fill = Paint()
-        ..shader = const SweepGradient(
+        ..shader = SweepGradient(
           startAngle: 0,
           endAngle: math.pi * 2,
-          colors: [Color(0xFFF6B27C), Color(0xFFEF7D3C), Color(0xFFF6B27C)],
+          colors: [
+            AppLook.adapt(const Color(0xFFF6B27C)),
+            AppLook.adapt(const Color(0xFFEF7D3C)),
+            AppLook.adapt(const Color(0xFFF6B27C))
+          ],
           transform: GradientRotation(start),
         ).createShader(rect)
         ..style = PaintingStyle.stroke
@@ -947,10 +953,13 @@ class _SwastuNoticedCardState extends State<SwastuNoticedCard> {
     return GlassCard(
       key: const ValueKey('swastu-noticed'),
       padding: const EdgeInsets.all(16),
-      tint: const LinearGradient(
+      tint: LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Color(0xFFFFF8EC), Color(0xFFFDEBD7)],
+        colors: [
+          AppLook.adapt(const Color(0xFFFFF8EC)),
+          AppLook.adapt(const Color(0xFFFDEBD7))
+        ],
       ),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         SwastuAvatar(
@@ -1023,14 +1032,14 @@ class _PatientsTabState extends State<PatientsTab> {
         const SizedBox(height: 14),
         Container(
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.85),
+            color: AppLook.card.withValues(alpha: 0.85),
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: Colors.white, width: 1.4),
+            border: Border.all(color: AppLook.rim(1.0), width: 1.4),
             boxShadow: Clay.softShadow,
           ),
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(children: [
-            const Icon(Icons.search_rounded, color: Clay.muted),
+            AppIcon(Icons.search_rounded, color: Clay.muted),
             const SizedBox(width: 10),
             Expanded(
               child: TextField(
@@ -1136,7 +1145,7 @@ class PatientListCard extends StatelessWidget {
                   load: loadProgramme!),
           ]),
         ),
-        const Icon(Icons.chevron_right_rounded, color: Clay.muted),
+        Icon(Icons.chevron_right_rounded, color: Clay.muted),
       ]),
     );
   }
@@ -1212,7 +1221,7 @@ class _ScoreDot extends StatelessWidget {
         CircularProgressIndicator(
           value: (score / 100).clamp(0.0, 1.0),
           strokeWidth: 4,
-          backgroundColor: const Color(0xFFE6ECE4),
+          backgroundColor: AppLook.adapt(const Color(0xFFE6ECE4)),
           color: Clay.green1,
         ),
         Text('$score',

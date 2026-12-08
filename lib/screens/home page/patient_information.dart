@@ -5,6 +5,7 @@ import 'package:doctro/constant/care_plan_strings.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/constant/preferences.dart';
 import 'package:doctro/constant/screen_strings.dart';
+import 'package:doctro/widgets/appointment_status_confirm.dart';
 import 'package:doctro/localization/localization_constant.dart';
 import 'package:doctro/model/DoctorStatusChange.dart';
 import 'package:doctro/model/AllMedicines.dart';
@@ -18,6 +19,7 @@ import 'package:doctro/widgets/osler_loader.dart';
 import 'package:doctro/widgets/osler_toast.dart';
 import 'package:doctro/widgets/osler_status_badge.dart';
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/app_look.dart';
 import 'package:flutter/services.dart';
 import 'package:full_screen_image_null_safe/full_screen_image_null_safe.dart';
 import 'package:intl/intl.dart';
@@ -233,7 +235,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
+          icon: Icon(Icons.arrow_back_ios_new_rounded,
               color: Clay.deep, size: 20),
           tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           onPressed: () => Navigator.pop(context),
@@ -309,9 +311,9 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                         margin: const EdgeInsets.fromLTRB(16, 18, 16, 4),
                         padding: const EdgeInsets.all(5),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.72),
+                          color: AppLook.card.withValues(alpha: 0.72),
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: Colors.white),
+                          border: Border.all(color: AppLook.rim(1.0)),
                         ),
                         // Three tabs in a row: keep their labels inside on big text.
                         child: MediaQuery.withClampedTextScaling(
@@ -402,7 +404,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                                 .check_rounded,
                                                             small: true,
                                                             onPressed: () =>
-                                                                statusChangeRequest(
+                                                                confirmStatusChange(
                                                                     "complete"),
                                                           ),
                                                         ),
@@ -452,7 +454,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                       icon: Icons.check_rounded,
                                                       expand: true,
                                                       onPressed: () =>
-                                                          statusChangeRequest(
+                                                          confirmStatusChange(
                                                               "approve"),
                                                     ),
                                                   ),
@@ -468,7 +470,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                       tone: ClayTone.danger,
                                                       expand: true,
                                                       onPressed: () =>
-                                                          statusChangeRequest(
+                                                          confirmStatusChange(
                                                               "cancel"),
                                                     ),
                                                   ),
@@ -854,7 +856,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                       child: Text(
                                         ' *  $drugEffect',
                                         style: TextStyle(
-                                            fontSize: 14.5,
+                                            fontSize: 15,
                                             color: AyurezeTheme.textSecondary),
                                       ),
                                     ),
@@ -886,7 +888,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                       child: Text(
                                         ' * $note',
                                         style: TextStyle(
-                                            fontSize: 14.5,
+                                            fontSize: 15,
                                             color: AyurezeTheme.textSecondary),
                                       ),
                                     ),
@@ -1058,7 +1060,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
               ),
               if (appointmentType == 'video')
                 ListTile(
-                  leading: const Icon(Icons.videocam_rounded, color: Clay.deep),
+                  leading: Icon(Icons.videocam_rounded, color: Clay.deep),
                   title: Text(getTranslated(context, "video_call").toString()),
                   onTap: () {
                     Navigator.of(bc).pop();
@@ -1237,6 +1239,12 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
         ),
       ]),
     );
+  }
+
+  Future<void> confirmStatusChange(String status) async {
+    if (await confirmAppointmentStatus(context, status) && mounted) {
+      await statusChangeRequest(status);
+    }
   }
 
   Future<BaseModel<DoctorStatusChange>> statusChangeRequest(

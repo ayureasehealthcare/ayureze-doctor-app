@@ -5,6 +5,7 @@ import 'package:doctro/constant/preferences.dart';
 import 'package:doctro/retrofit/apis.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/app_look.dart';
 import 'package:intl/intl.dart';
 
 /// One number a patient told Swastu (weight, sugar, BP...).
@@ -401,14 +402,16 @@ class _PatientReadingsCardState extends State<PatientReadingsCard> {
               Icon(Icons.monitor_heart_rounded,
                   color: AyurezeTheme.forestDeep, size: 20),
               const SizedBox(width: 8),
-              Text(t(CopilotStrings.rdTitle),
-                  style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: AyurezeTheme.forestDeep)),
+              Expanded(
+                child: Text(t(CopilotStrings.rdTitle),
+                    style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: AyurezeTheme.forestDeep)),
+              ),
             ]),
             const SizedBox(height: 4),
             Text(t(CopilotStrings.rdNote),
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
             const SizedBox(height: 10),
             if (_failed)
@@ -460,7 +463,7 @@ class _WatchBlock extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F6F2),
+        color: AppLook.adapt(const Color(0xFFF1F6F2)),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
@@ -469,10 +472,12 @@ class _WatchBlock extends StatelessWidget {
           Row(children: [
             Icon(Icons.watch_rounded, size: 18, color: AyurezeTheme.forestDeep),
             const SizedBox(width: 6),
-            Text(t(CopilotStrings.rdWatchTitle),
-                style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: AyurezeTheme.forestDeep)),
+            Expanded(
+              child: Text(t(CopilotStrings.rdWatchTitle),
+                  style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: AyurezeTheme.forestDeep)),
+            ),
           ]),
           const SizedBox(height: 4),
           for (final w in watch)
@@ -484,7 +489,7 @@ class _WatchBlock extends StatelessWidget {
             ),
           const SizedBox(height: 4),
           Text(t(CopilotStrings.rdWatchNote),
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
         ],
       ),
@@ -509,7 +514,7 @@ class _ManasBlock extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: const Color(0xFFF3F1F8),
+        color: AppLook.adapt(const Color(0xFFF3F1F8)),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
@@ -545,7 +550,7 @@ class _ManasBlock extends StatelessWidget {
             ),
           const SizedBox(height: 4),
           Text(t(CopilotStrings.rdManasNote),
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
         ],
       ),
@@ -570,7 +575,7 @@ class _PrakritiBlock extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F6F2),
+        color: AppLook.adapt(const Color(0xFFF1F6F2)),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
@@ -594,7 +599,7 @@ class _PrakritiBlock extends StatelessWidget {
           Text(
               CopilotStrings.fill(
                   t(CopilotStrings.rdQuestionnaire), {'date': day}),
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 12, color: AyurezeTheme.lightTextSecondary)),
         ],
       ),

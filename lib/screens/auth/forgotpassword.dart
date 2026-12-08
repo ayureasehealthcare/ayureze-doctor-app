@@ -11,6 +11,7 @@ import 'package:doctro/retrofit/server_error.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:doctro/widgets/osler_toast.dart';
+import 'package:doctro/utils/email_check.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   @override
@@ -64,7 +65,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             .toString(),
                         style: const TextStyle(
                             fontFamily: AyurezeTheme.fontSerif,
-                            fontSize: 34,
+                            fontSize: 32,
                             fontWeight: FontWeight.w500,
                             color: Colors.white,
                             letterSpacing: -0.5),
@@ -103,9 +104,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             prefixIcon: Icon(Icons.alternate_email_rounded,
                                 size: 20, color: AyurezeTheme.forestDeep)),
                         validator: (String? value) {
-                          if (value!.isEmpty) {
+                          if (value!.trim().isEmpty) {
                             return getTranslated(
                                     context, AppString.please_enter_email)
+                                .toString();
+                          }
+                          if (!isValidEmail(value)) {
+                            return getTranslated(
+                                    context, AppString.please_enter_valid_email)
                                 .toString();
                           }
                           return null;
@@ -148,7 +154,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     }
     ForgotPassword response;
     try {
-      Map<String, dynamic> body = {"email": _email.text};
+      Map<String, dynamic> body = {"email": _email.text.trim()};
       response = (await RestClient(await RetroApi().dioData(context))
           .forgotPasswordScreen(body));
       setState(() {
@@ -160,7 +166,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         }
       });
     } catch (error, stacktrace) {
-      // print("Exception occur: $error stackTrace: $stacktrace");
+      // ServerError.withError shows the server's message as a toast.
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;

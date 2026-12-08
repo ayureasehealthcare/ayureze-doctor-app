@@ -5,9 +5,21 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:doctro/theme/app_look.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const galleryDir = 'build/gallery';
+/// Render variant, from GALLERY_VARIANT (comma separated): large (text
+/// 1.5x), huge (text 2.0x), small (360 dp wide), dark (dark look). Variant
+/// shots go to
+/// build/gallery-<variant>/.
+final galleryVariant = (Platform.environment['GALLERY_VARIANT'] ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .where((s) => s.isNotEmpty)
+    .toSet();
+final galleryDir = galleryVariant.isEmpty
+    ? 'build/gallery'
+    : 'build/gallery-${(galleryVariant.toList()..sort()).join('-')}';
 
 bool _fontsLoaded = false;
 
@@ -37,7 +49,7 @@ Future<void> loadFonts() async {
     if (any) await loader.load();
   }
 
-  for (final fam in ['Inter', 'Newsreader']) {
+  for (final fam in ['Manrope', 'Lora']) {
     await family(fam, [
       for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold'])
         pick('$fam-$w.ttf', 'assets/fonts/$fam-$w.ttf'),
@@ -70,6 +82,10 @@ Future<void> shoot(WidgetTester tester, String name) async {
 void shot(String name, Future<void> Function(WidgetTester) open) {
   testWidgets(name, (tester) async {
     await tester.runAsync(loadFonts);
+    if (galleryVariant.contains('dark')) {
+      AppLook.dark = true;
+      addTearDown(() => AppLook.dark = false);
+    }
     await open(tester);
     await tester.pumpAndSettle();
     await shoot(tester, name);
@@ -78,7 +94,21 @@ void shot(String name, Future<void> Function(WidgetTester) open) {
 
 /// A phone screen of [s] logical pixels at ratio 1.
 void size(WidgetTester t, Size s) {
-  t.view.physicalSize = s;
+  t.view.physicalSize =
+      galleryVariant.contains('small') ? Size(360, s.height) : s;
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
+  final scale = galleryVariant.contains('huge')
+      ? 2.0
+      : galleryVariant.contains('large')
+          ? 1.5
+          : null;
+  if (scale != null) {
+    t.platformDispatcher.textScaleFactorTestValue = scale;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+  }
+  if (galleryVariant.contains('dark')) {
+    AppLook.dark = true;
+    addTearDown(() => AppLook.dark = false);
+  }
 }

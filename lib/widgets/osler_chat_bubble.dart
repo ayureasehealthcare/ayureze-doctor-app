@@ -31,16 +31,15 @@ class OslerChatBubble extends StatelessWidget {
           if (!isMe && showAvatar) ...[
             avatar ??
                 CircleAvatar(
-                    radius: 16, backgroundColor: AyurezeTheme.healingGreen50),
+                    radius: 16, backgroundColor: AyurezeTheme.forestFill),
             const SizedBox(width: 8),
           ],
           Flexible(
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
-                color: isMe
-                    ? AyurezeTheme.healingGreen50
-                    : AyurezeTheme.surfaceMuted,
+                color:
+                    isMe ? AyurezeTheme.forestFill : AyurezeTheme.surfaceMuted,
                 borderRadius: BorderRadius.only(
                   topLeft: const Radius.circular(20),
                   topRight: const Radius.circular(20),
@@ -67,7 +66,7 @@ class OslerChatBubble extends StatelessWidget {
                         Text(
                           time!,
                           style: TextStyle(
-                            fontSize: 10,
+                            fontSize: 12,
                             color: isMe
                                 ? Colors.white70
                                 : AyurezeTheme.textSecondary,

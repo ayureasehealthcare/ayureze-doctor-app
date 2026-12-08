@@ -1,59 +1,117 @@
 name: Build Android APK
 
+# Builds a debug APK (installable for testing; signed with the debug key) on
+# every push to main, on pull requests, and by hand from the Actions tab.
 on:
   push:
     branches: ["main"]
+  pull_request:
   workflow_dispatch:
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    # This prevents the 5-hour hang. It forces the runner to stop if it gets stuck.
-    timeout-minutes: 60 
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
 
+# Pinned like Patientapp's CI. Unpinned "stable" moved to 3.50, whose new
+# ListTile assertion fails 18 tests on screens that are fine on 3.35
+# (checked 5 Dec 2026: 270 pass on 3.35.0). Move it on purpose, with the tests.
+env:
+  FLUTTER_VERSION: '3.35.0'
+
+jobs:
+  test:
+    name: Analyze & test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # 1. Clear unnecessary files from the runner to prevent the "No space left" error
-      - name: Free Disk Space (Ubuntu)
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Flutter pub get
+        run: flutter pub get
+
+      - name: Analyze (errors only)
+        # The code base has many old infos and warnings; errors fail CI.
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Run tests
+        # One at a time: some screen tests share fake HTTP and preferences.
+        run: flutter test --concurrency=1
+
+  build:
+    name: Build debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      # The build needs a lot of disk (Gradle caches, NDK, Flutter SDK) and
+      # the runner has ~7.8 GB of RAM: android/gradle.properties asks for a
+      # 5 GB Gradle heap, which plus a separate Kotlin daemon gets the runner
+      # OOM-killed. Free unused toolchains and cap memory (same as Patientapp).
+      - name: Free disk space
         run: |
-          sudo rm -rf /usr/share/dotnet
-          sudo rm -rf /opt/ghc
-          sudo rm -rf "/usr/local/share/boost"
-          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost \
+            /usr/share/swift /usr/local/share/powershell
+          sudo docker image prune --all --force > /dev/null 2>&1 || true
+          df -h /
+
+      - name: Limit Gradle memory for CI
+        # ~/.gradle/gradle.properties overrides android/gradle.properties.
+        run: |
+          mkdir -p ~/.gradle
+          cat >> ~/.gradle/gradle.properties <<'EOF'
+          org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=768m
+          kotlin.compiler.execution.strategy=in-process
+          org.gradle.workers.max=2
+          EOF
+
+      - name: Checkout
+        uses: actions/checkout@v4
 
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
+          # Cached Gradle downloads also avoid Maven Central "429 Too Many
+          # Requests", which failed the build on 1 Dec 2026.
+          cache: gradle
 
-      # 2. Use the official Flutter setup action (faster and takes up less disk space)
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: 'stable'
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
           cache: true
 
-      - name: Flutter Pub Get
+      - name: Flutter pub get
         run: flutter pub get
 
-      - name: Build Release APK
-        run: flutter build apk --release --no-tree-shake-icons
+      - name: Build debug APK
+        # One retry after a pause: Maven Central sometimes rate-limits runners.
+        run: |
+          flutter build apk --debug --no-tree-shake-icons && exit 0
+          echo "Build failed; retrying in 90 s (often a download rate limit)"
+          sleep 90
+          flutter build apk --debug --no-tree-shake-icons
 
-      - name: Upload Release APK
+      - name: Report disk and memory
+        if: always()
+        run: |
+          df -h /
+          free -h
+
+      - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
-
-      - name: Build Debug APK
-        run: flutter build apk --debug
-
-      # 3. Upload Debug APK
-      - name: Upload Debug APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: debug-apk
+          name: doctor-debug-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 7

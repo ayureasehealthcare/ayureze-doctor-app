@@ -1,4 +1,5 @@
 import 'package:doctro/constant/screen_strings.dart';
+import 'package:doctro/helpers/account_deletion.dart';
 import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/color_constant.dart';
@@ -14,6 +15,8 @@ import 'package:doctro/widgets/osler_card.dart';
 import 'package:doctro/widgets/osler_tooltip.dart';
 import 'package:doctro/widgets/osler_toast.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:doctro/theme/app_look.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
 import '../../model/UpdateProfile.dart';
@@ -45,7 +48,7 @@ class _SettingScreenState extends State<SettingScreen> {
 
   void _loadSettings() {
     setState(() {
-      isDarkMode = SharedPreferenceHelper.getBoolean(Preferences.is_dark_mode);
+      isDarkMode = AppLook.dark;
       isNotificationEnabled = SharedPreferenceHelper.getBoolean(
           Preferences.is_notification_enabled);
     });
@@ -91,7 +94,7 @@ class _SettingScreenState extends State<SettingScreen> {
                     AppString.settings_dark_mode,
                   ).toString(),
                   value: isDarkMode,
-                  color: const Color(0xFF7E8D9B),
+                  color: AppLook.adapt(const Color(0xFF7E8D9B)),
                   onChanged: (val) async {
                     setState(() => isDarkMode = val);
                     // Use ThemeProvider for instant theme change
@@ -110,7 +113,7 @@ class _SettingScreenState extends State<SettingScreen> {
                     context,
                     AppString.drawer_change_language,
                   ).toString(),
-                  color: const Color(0xFFE0B65A),
+                  color: AppLook.adapt(const Color(0xFFE0B65A)),
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(builder: (context) => ChangeLanguage()),
@@ -132,7 +135,7 @@ class _SettingScreenState extends State<SettingScreen> {
                     AppString.settings_push_notifications,
                   ).toString(),
                   value: isNotificationEnabled,
-                  color: const Color(0xFFE37C61),
+                  color: AppLook.adapt(const Color(0xFFE37C61)),
                   onChanged: (val) {
                     setState(() => isNotificationEnabled = val);
                     SharedPreferenceHelper.setBoolean(
@@ -150,7 +153,7 @@ class _SettingScreenState extends State<SettingScreen> {
                     AppString.settings_video_call_desc,
                   ).toString(),
                   value: isCallEnable,
-                  color: const Color(0xFF84A98C),
+                  color: AppLook.adapt(const Color(0xFF84A98C)),
                   onChanged: (val) {
                     setState(() => isCallEnable = val);
                     updateVCall(val ? 1 : 0);
@@ -171,7 +174,7 @@ class _SettingScreenState extends State<SettingScreen> {
                     context,
                     AppString.drawer_change_password,
                   ).toString(),
-                  color: const Color(0xFF5B7F6A),
+                  color: AppLook.adapt(const Color(0xFF5B7F6A)),
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(builder: (context) => ChangePassword()),
@@ -214,7 +217,7 @@ class _SettingScreenState extends State<SettingScreen> {
                 _buildNavigationItem(
                   icon: Icons.support_agent_rounded,
                   title: ScreenStrings.of(context)(ScreenStrings.stContact),
-                  color: const Color(0xFF7AA6D8),
+                  color: AppLook.adapt(const Color(0xFF7AA6D8)),
                   onTap: () {
                     OslerToast.info(context,
                         ScreenStrings.of(context)(ScreenStrings.stContactSoon));
@@ -226,7 +229,7 @@ class _SettingScreenState extends State<SettingScreen> {
                     context,
                     AppString.settings_privacy_policy,
                   ).toString(),
-                  color: const Color(0xFF84A98C),
+                  color: AppLook.adapt(const Color(0xFF84A98C)),
                   onTap: () {},
                 ),
                 _buildNavigationItem(
@@ -235,7 +238,7 @@ class _SettingScreenState extends State<SettingScreen> {
                     context,
                     AppString.settings_terms_conditions,
                   ).toString(),
-                  color: const Color(0xFF9A8F6A),
+                  color: AppLook.adapt(const Color(0xFF9A8F6A)),
                   onTap: () {},
                 ),
               ],
@@ -273,14 +276,14 @@ class _SettingScreenState extends State<SettingScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.14),
+              color: AppLook.card.withOpacity(0.14),
               borderRadius: BorderRadius.circular(999),
             ),
             child: Text(
               t(ScreenStrings.stChip),
               style: const TextStyle(
                 color: Colors.white,
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -323,7 +326,7 @@ class _SettingScreenState extends State<SettingScreen> {
             title.toUpperCase(),
             style: TextStyle(
               fontSize: 12,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               color: AyurezeTheme.textSecondary,
               letterSpacing: 1.1,
             ),
@@ -436,21 +439,47 @@ class _SettingScreenState extends State<SettingScreen> {
     );
   }
 
+  /// Doctor accounts are closed by the AyurEze team, not by the patient
+  /// `delete-account` endpoint (see [DoctorAccountDeletion]). The doctor types
+  /// DELETE exactly, then the request opens in their email app.
   void _showDeleteAccountDialog() {
     final t = ScreenStrings.of(context);
     OslerModal.show(
       context: context,
-      title: t(ScreenStrings.stDeleteTitle),
-      message: t(ScreenStrings.stDeleteBody),
+      title: t(ScreenStrings.stDelReqTitle),
+      message: t(ScreenStrings.stDelReqBody),
+      content: _DeletionRequestForm(onSend: _sendDeletionRequest),
       primaryText: t(ScreenStrings.stCancel),
-      secondaryText: t(ScreenStrings.stDelete),
-      primaryAction: () => Navigator.pop(context),
-      secondaryAction: () {
-        Navigator.pop(context);
-        OslerToast.success(context, t(ScreenStrings.stDeleteSent));
-      },
       isDanger: true,
     );
+  }
+
+  /// Opens the deletion request email. Nothing is deleted here and the
+  /// doctor stays signed in; the team confirms by email.
+  Future<void> _sendDeletionRequest() async {
+    final t = ScreenStrings.of(context);
+    String? pref(String key) {
+      final v = SharedPreferenceHelper.getString(key);
+      return v == 'N_A' ? null : v;
+    }
+
+    final uri = DoctorAccountDeletion.requestEmail(
+      name: pref(Preferences.name),
+      email: pref(Preferences.email),
+      phone: pref(Preferences.phone_no),
+    );
+    bool opened = false;
+    try {
+      opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      opened = false;
+    }
+    if (!mounted) return;
+    if (opened) {
+      OslerToast.success(context, t(ScreenStrings.stDelReqOpened));
+    } else {
+      OslerToast.error(context, t(ScreenStrings.stDelReqNoMail));
+    }
   }
 
   Future<BaseModel<DoctorProfile>> doctorProfile() async {
@@ -480,5 +509,58 @@ class _SettingScreenState extends State<SettingScreen> {
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;
+  }
+}
+
+/// The typed confirmation for a deletion request: the send button stays
+/// disabled until the doctor has typed DELETE exactly.
+class _DeletionRequestForm extends StatefulWidget {
+  const _DeletionRequestForm({required this.onSend});
+
+  final Future<void> Function() onSend;
+
+  @override
+  State<_DeletionRequestForm> createState() => _DeletionRequestFormState();
+}
+
+class _DeletionRequestFormState extends State<_DeletionRequestForm> {
+  final _typed = TextEditingController();
+
+  @override
+  void dispose() {
+    _typed.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = ScreenStrings.of(context);
+    final ok = DoctorAccountDeletion.confirmed(_typed.text);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextField(
+          key: const Key('delete_request_confirm'),
+          controller: _typed,
+          autocorrect: false,
+          enableSuggestions: false,
+          textCapitalization: TextCapitalization.characters,
+          decoration: InputDecoration(labelText: t(ScreenStrings.stDelReqHint)),
+          onChanged: (_) => setState(() {}),
+        ),
+        const SizedBox(height: 12),
+        FilledButton(
+          key: const Key('delete_request_send'),
+          style: FilledButton.styleFrom(backgroundColor: AyurezeTheme.danger),
+          onPressed: ok
+              ? () async {
+                  Navigator.of(context).pop();
+                  await widget.onSend();
+                }
+              : null,
+          child: Text(t(ScreenStrings.stDelReqSend)),
+        ),
+      ],
+    );
   }
 }

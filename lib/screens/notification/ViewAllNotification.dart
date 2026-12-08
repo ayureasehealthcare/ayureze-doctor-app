@@ -11,6 +11,7 @@ import 'package:doctro/retrofit/server_error.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/app_look.dart';
 
 class ViewAllNotification extends StatefulWidget {
   @override
@@ -80,14 +81,14 @@ class _ViewAllAppointmentState extends State<ViewAllNotification> {
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.14),
+                          color: AppLook.card.withOpacity(0.14),
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: const Text(
                           "Full inbox",
                           style: TextStyle(
                             color: Colors.white,
-                            fontSize: 11,
+                            fontSize: 12,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -168,7 +169,7 @@ class _ViewAllAppointmentState extends State<ViewAllNotification> {
                           item.user?.name ?? "",
                           style: TextStyle(
                             fontSize: 15,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             color: AyurezeTheme.textPrimary,
                           ),
                         ),

@@ -20,7 +20,7 @@ class OslerTooltip extends StatelessWidget {
       triggerMode: triggerMode ?? TooltipTriggerMode.tap,
       showDuration: const Duration(seconds: 2),
       decoration: BoxDecoration(
-        color: AyurezeTheme.healingGreen100,
+        color: AyurezeTheme.forestDeepFill,
         borderRadius: BorderRadius.circular(8),
       ),
       textStyle: const TextStyle(

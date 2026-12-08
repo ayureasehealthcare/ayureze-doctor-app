@@ -113,8 +113,8 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
           ),
           IconButton(
             tooltip: 'PDF',
-            icon: const Icon(Icons.picture_as_pdf_rounded,
-                size: 22, color: Clay.deep),
+            icon:
+                Icon(Icons.picture_as_pdf_rounded, size: 22, color: Clay.deep),
             onPressed: () => _downloadPDF(doc.id.toString()),
           ),
         ],

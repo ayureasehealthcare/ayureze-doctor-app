@@ -27,6 +27,7 @@ class Apis {
   static const String setting = "setting";
   static const String update_image = "doctor_update_image";
   static const String status_change = "status_change";
+  static const String delete_account = "delete-account";
   static const String purchase_subscription = "purchase_subscrption";
   static const String cancel_appointment = "cancel_appointment";
   static const String finance_detail = "finance_details";

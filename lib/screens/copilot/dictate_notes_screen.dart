@@ -454,7 +454,7 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
             Wrap(spacing: 6, runSpacing: 4, children: [
               for (final w in m.warnings)
                 Chip(
-                  label: Text(w, style: const TextStyle(fontSize: 11)),
+                  label: Text(w, style: const TextStyle(fontSize: 12)),
                   visualDensity: VisualDensity.compact,
                   backgroundColor: AyurezeTheme.sunshineYellow10,
                 ),

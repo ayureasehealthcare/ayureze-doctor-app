@@ -28,6 +28,7 @@ import 'package:doctro/screens/home%20page/patient_information.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/app_look.dart';
 import 'package:doctro/screens/astra/astra_ai_chat_screen.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/modern_drawer.dart';
@@ -151,34 +152,9 @@ class _LoginHomeScreenState extends State<LoginHomeScreen>
       }
     });
 
-    FirebaseMessaging.instance
-        .getInitialMessage()
-        .then((RemoteMessage? message) {
-      if (!mounted) return;
-      if (message != null) {
-        Map<String, dynamic> dataValue = message.data;
-        messageImage = dataValue['userImage'].toString();
-        messageName = dataValue['userName'].toString();
-        messageId = dataValue['userId'].toString();
-        userToken = dataValue['userToken'].toString();
-
-        if (widget.chat == "") {
-          if (SharedPreferenceHelper.getString(Preferences.email).isNotEmpty) {
-            Navigator.of(context).pushReplacement(MaterialPageRoute(
-                builder: (context) => ChatPage(
-                      peerNickname: messageName,
-                      peerAvatar: messageImage,
-                      peerId: messageId,
-                      token: userToken,
-                      isNavigate: '',
-                    )));
-          } else {
-            Navigator.pushReplacement(
-                context, MaterialPageRoute(builder: (context) => SignIn()));
-          }
-        }
-      }
-    });
+    // A push that launched the app is opened by MyApp.initApp
+    // (openNotification routes calls, appointments and chats). Opening it
+    // here too used to replace Home with a chat for every kind of push.
 
     authProvider = Provider.of<provider.AuthProvider>(context, listen: false);
     homeProvider = Provider.of<HomeProvider>(context, listen: false);
@@ -198,6 +174,11 @@ class _LoginHomeScreenState extends State<LoginHomeScreen>
   //Set Double Tap exit //
   void _handlePopInvoked(bool didPop, dynamic result) {
     if (didPop) return;
+    // Back from the Patients tab goes to Today first, like a tab bar.
+    if (_tab != 0) {
+      setState(() => _tab = 0);
+      return;
+    }
     DateTime now = DateTime.now();
     if (currentBackPressTime == null ||
         now.difference(currentBackPressTime!) > Duration(seconds: 2)) {
@@ -525,7 +506,7 @@ class _LoginHomeScreenState extends State<LoginHomeScreen>
       decoration: BoxDecoration(
         color: AyurezeTheme.surface,
         borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: Colors.white, width: 1.4),
+        border: Border.all(color: AppLook.rim(1.0), width: 1.4),
       ),
       width: width * 0.8,
       child: Container(

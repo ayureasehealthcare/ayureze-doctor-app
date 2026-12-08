@@ -1,6 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 
+/// The item a stored value stands for, or null when there is none.
+///
+/// Doctors who signed up in the app have gender "male", while the
+/// registration form lists "Male"; a [DropdownButton] whose value matches
+/// no item fails an assertion (a red / grey screen). So match ignoring
+/// case, and show the hint for anything else.
+String? matchingDropdownItem(List<String> items, String? value) {
+  if (value == null) return null;
+  if (items.contains(value)) return value;
+  final wanted = value.trim().toLowerCase();
+  for (final item in items) {
+    if (item.toLowerCase() == wanted) return item;
+  }
+  return null;
+}
+
 class OslerDropdown extends StatelessWidget {
   final String label;
   final String hint;
@@ -28,8 +44,7 @@ class OslerDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String? safeValue =
-        (value != null && items.contains(value)) ? value : null;
+    final String? safeValue = matchingDropdownItem(items, value);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

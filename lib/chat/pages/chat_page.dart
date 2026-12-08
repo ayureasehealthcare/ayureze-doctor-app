@@ -16,6 +16,7 @@ import 'package:doctro/screens/home%20page/login_home.dart';
 import 'package:firebase_auth/firebase_auth.dart' as FA;
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/app_look.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -254,7 +255,7 @@ class ChatPageState extends State<ChatPage> {
                     key: ValueKey('chat-own-$index'),
                     child: Text(
                       messageChat.content,
-                      style: const TextStyle(
+                      style: TextStyle(
                           color: ColorConstants.primaryColor, fontSize: 15),
                     ),
                     padding: const EdgeInsets.fromLTRB(15, 10, 15, 10),
@@ -263,8 +264,9 @@ class ChatPageState extends State<ChatPage> {
                     // The doctor's own messages: a clear mint, not a beige
                     // that disappears into the background.
                     decoration: BoxDecoration(
-                        color: const Color(0xFFDDF0E4),
-                        border: Border.all(color: const Color(0xFFB9DCC6)),
+                        color: AppLook.adapt(const Color(0xFFDDF0E4)),
+                        border: Border.all(
+                            color: AppLook.adapt(const Color(0xFFB9DCC6))),
                         borderRadius: BorderRadius.circular(18)),
                     margin: EdgeInsets.only(
                         bottom: isLastMessageRight(index) ? 20 : 10, right: 10),
@@ -280,7 +282,7 @@ class ChatPageState extends State<ChatPage> {
                                   ImageChunkEvent? loadingProgress) {
                                 if (loadingProgress == null) return child;
                                 return Container(
-                                  decoration: const BoxDecoration(
+                                  decoration: BoxDecoration(
                                     color: ColorConstants.greyColor2,
                                     borderRadius: BorderRadius.all(
                                       Radius.circular(16),
@@ -372,7 +374,7 @@ class ChatPageState extends State<ChatPage> {
               padding: const EdgeInsets.only(right: 14, bottom: 8),
               child: Text(
                 _messageTime(messageChat.timestamp),
-                style: const TextStyle(
+                style: TextStyle(
                     color: ColorConstants.greyColor,
                     fontSize: 12,
                     fontStyle: FontStyle.italic),
@@ -407,7 +409,7 @@ class ChatPageState extends State<ChatPage> {
                               );
                             },
                             errorBuilder: (context, object, stackTrace) {
-                              return const Icon(
+                              return Icon(
                                 Icons.account_circle_rounded,
                                 size: 35,
                                 color: ColorConstants.greyColor,
@@ -433,7 +435,8 @@ class ChatPageState extends State<ChatPage> {
                           constraints:
                               BoxConstraints(maxWidth: _bubbleMaxWidth),
                           decoration: BoxDecoration(
-                              color: ColorConstants.primaryColor,
+                              color: AppLook.pick(const Color(0xFF1D4A36),
+                                  const Color(0xFF22603F)),
                               borderRadius: BorderRadius.circular(18)),
                           margin: const EdgeInsets.only(left: 10),
                         )
@@ -448,7 +451,7 @@ class ChatPageState extends State<ChatPage> {
                                         ImageChunkEvent? loadingProgress) {
                                       if (loadingProgress == null) return child;
                                       return Container(
-                                        decoration: const BoxDecoration(
+                                        decoration: BoxDecoration(
                                           color: ColorConstants.greyColor2,
                                           borderRadius: BorderRadius.all(
                                             Radius.circular(16),
@@ -529,7 +532,7 @@ class ChatPageState extends State<ChatPage> {
                   ? Container(
                       child: Text(
                         _messageTime(messageChat.timestamp),
-                        style: const TextStyle(
+                        style: TextStyle(
                             color: ColorConstants.greyColor,
                             fontSize: 12,
                             fontStyle: FontStyle.italic),
@@ -592,7 +595,7 @@ class ChatPageState extends State<ChatPage> {
         elevation: 0,
         title: Text(
           this.peerNickname ?? '',
-          style: const TextStyle(color: ColorConstants.primaryColor),
+          style: TextStyle(color: ColorConstants.primaryColor),
         ),
         centerTitle: true,
         leading: InkWell(
@@ -648,15 +651,15 @@ class ChatPageState extends State<ChatPage> {
                 color: ColorConstants.primaryColor,
               ),
             ),
-            color: colorWhite,
+            color: AppLook.card,
           ),
           Flexible(
             child: TextField(
               onSubmitted: (value) {
                 onSendMessage(textEditingController.text, TypeMessage.text);
               },
-              style: const TextStyle(
-                  color: ColorConstants.primaryColor, fontSize: 15),
+              style:
+                  TextStyle(color: ColorConstants.primaryColor, fontSize: 15),
               controller: textEditingController,
               decoration: InputDecoration.collapsed(
                 hintText:
@@ -676,16 +679,16 @@ class ChatPageState extends State<ChatPage> {
                 color: ColorConstants.primaryColor,
               ),
             ),
-            color: colorWhite,
+            color: AppLook.card,
           ),
         ],
       ),
       width: double.infinity,
       height: 50,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
           border: Border(
               top: BorderSide(color: ColorConstants.greyColor2, width: 0.5)),
-          color: colorWhite),
+          color: AppLook.card),
     );
   }
 
@@ -714,7 +717,7 @@ class ChatPageState extends State<ChatPage> {
                             .toString()));
                   }
                 } else {
-                  return const Center(
+                  return Center(
                     child: CircularProgressIndicator(
                       color: ColorConstants.themeColor,
                     ),
@@ -722,7 +725,7 @@ class ChatPageState extends State<ChatPage> {
                 }
               },
             )
-          : const Center(
+          : Center(
               child: CircularProgressIndicator(
                 color: ColorConstants.themeColor,
               ),

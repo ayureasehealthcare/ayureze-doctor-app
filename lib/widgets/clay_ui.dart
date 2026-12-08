@@ -1,60 +1,78 @@
 import 'package:cached_network_image/cached_network_image.dart';
+// Flutter 3.50 moved CupertinoPageTransitionsBuilder out of material.dart.
+// ignore: unused_import, unnecessary_import
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/app_look.dart';
+import 'package:doctro/widgets/app_icon.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 /// The AyurEze look shared with the patient app: a warm mesh background,
 /// glass cards, raised ("clay") buttons with a darker edge, a segmented
-/// switch with a sliding green thumb, clay object icons, Inter for text and
-/// Newsreader for headings.
+/// switch with a sliding green thumb, clay object icons, Manrope for text and
+/// Lora for headings.
 ///
 /// Swastu (the character) appears only where Swastu speaks or acts (the
 /// co-pilot); everything else uses the object icons in assets/clay/.
 class Clay {
   Clay._();
 
-  static const Color ink = Color(0xFF1D2722);
-  static const Color deep = Color(0xFF1D4A36);
-  static const Color green1 = Color(0xFF3D9468);
+  static Color get ink =>
+      AppLook.pick(const Color(0xFF1D2722), const Color(0xFFE6EFE9));
+  static Color get deep =>
+      AppLook.pick(const Color(0xFF1D4A36), const Color(0xFF9AD3B6));
+  // Top of the raised green face: white text on it passes AA, 4.7:1 (the
+  // old 0xFF3D9468 was 3.7:1). Same as the patient app.
+  static const Color green1 = Color(0xFF2E8257);
   static const Color green2 = Color(0xFF22603F);
   static const Color edge = Color(0xFF143B27);
-  static const Color muted = Color(0xFF6A756E);
-  static const Color accent = Color(0xFFB4602B);
+  static Color get muted =>
+      AppLook.pick(const Color(0xFF5D6862), const Color(0xFFA5B4AB));
+  static Color get accent => AppLook.pick(
+      const Color(0xFFA3531B), const Color(0xFFE9A86A)); // AA (was B4602B)
   static const Color orange = Color(0xFFF08A4B);
   static const Color red = Color(0xFFC2413A);
-  static const Color mint = Color(0xFFEAF3EC);
-  static const Color base = Color(0xFFF7F2E9);
+  static Color get mint =>
+      AppLook.pick(const Color(0xFFEAF3EC), const Color(0xFF213A2E));
+  static Color get base =>
+      AppLook.pick(const Color(0xFFF7F2E9), const Color(0xFF121915));
 
-  static const String sans = 'Inter';
-  static const String serif = 'Newsreader';
+  /// [deep] as a fill under white text: deep in both looks.
+  static Color get deepFill =>
+      AppLook.pick(const Color(0xFF1D4A36), const Color(0xFF22603F));
 
-  /// A Newsreader heading.
+  static const String sans = 'Manrope';
+  static const String serif = 'Lora';
+
+  /// A Lora heading.
   static TextStyle heading(double size,
-          {Color color = ink, FontWeight weight = FontWeight.w500}) =>
+          {Color? color, FontWeight weight = FontWeight.w500}) =>
       TextStyle(
           fontFamily: serif,
           fontSize: size,
           height: 1.15,
-          color: color,
+          color: (color ?? ink),
           fontWeight: weight,
           letterSpacing: -0.3);
 
-  /// Inter body text.
+  /// Manrope body text.
   static TextStyle text(double size,
-          {Color color = ink,
+          {Color? color,
           FontWeight weight = FontWeight.w500,
           double? height}) =>
       TextStyle(
           fontFamily: sans,
           fontSize: size,
-          color: color,
+          color: (color ?? ink),
           fontWeight: weight,
           height: height);
 
   /// Small spaced capitals ("NEXT · 7:45 PM").
-  static TextStyle label({Color color = accent, double size = 12}) => TextStyle(
+  static TextStyle label({Color? color, double size = 12}) => TextStyle(
       fontFamily: sans,
       fontSize: size,
-      color: color,
+      color: (color ?? accent),
       fontWeight: FontWeight.w700,
       letterSpacing: 1.3);
 
@@ -84,12 +102,16 @@ class ClayBackground extends StatelessWidget {
           ),
         );
     return DecoratedBox(
-      decoration: const BoxDecoration(color: Clay.base),
+      decoration: BoxDecoration(color: Clay.base),
       child: Stack(children: [
-        blob(const Alignment(-1.1, -1.0), const Color(0xFFFDDDC0), 1.0),
-        blob(const Alignment(1.1, -0.7), const Color(0xFFFFF0CF), 0.9),
-        blob(const Alignment(0.9, 1.1), const Color(0xFFDDEEDD), 1.1),
-        blob(const Alignment(-1.0, 0.5), const Color(0xFFF2EFE4), 0.8),
+        blob(const Alignment(-1.1, -1.0),
+            AppLook.adapt(const Color(0xFFFDDDC0)), 1.0),
+        blob(const Alignment(1.1, -0.7), AppLook.adapt(const Color(0xFFFFF0CF)),
+            0.9),
+        blob(const Alignment(0.9, 1.1), AppLook.adapt(const Color(0xFFDDEEDD)),
+            1.1),
+        blob(const Alignment(-1.0, 0.5), AppLook.adapt(const Color(0xFFF2EFE4)),
+            0.8),
         Positioned.fill(child: child),
       ]),
     );
@@ -121,10 +143,10 @@ class GlassCard extends StatelessWidget {
     return Container(
       margin: margin,
       decoration: BoxDecoration(
-        color: tint == null ? Colors.white.withValues(alpha: 0.80) : null,
+        color: tint == null ? AppLook.glass(0.80) : null,
         gradient: tint,
         borderRadius: r,
-        border: Border.all(color: Colors.white, width: 1.4),
+        border: Border.all(color: AppLook.rim(1.0), width: 1.4),
         boxShadow: Clay.softShadow,
       ),
       child: Material(
@@ -193,8 +215,10 @@ class _ClayButtonState extends State<ClayButton> {
           face: const LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFFF39A5B), Color(0xFFD9692C)]),
-          edge: const Color(0xFFA64C1B),
+              // White text passes AA over the whole face (the old top,
+              // 0xFFF39A5B, was 2.2:1). Same as the patient app.
+              colors: [Color(0xFFC2581F), Color(0xFFA9501A)]),
+          edge: const Color(0xFF7E3A12),
           fg: Colors.white,
           disc: const Color(0x38FFFFFF),
           shine: true
@@ -202,14 +226,17 @@ class _ClayButtonState extends State<ClayButton> {
       case ClayTone.white:
       case ClayTone.danger:
         return (
-          face: const LinearGradient(
+          // Dark: a raised green-grey face a step above the cards.
+          face: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Colors.white, Color(0xFFF3F5F0)]),
-          edge: const Color(0xFFD7DDD3),
+              colors: AppLook.dark
+                  ? const [Color(0xFF2A3A31), Color(0xFF24322A)]
+                  : const [Colors.white, Color(0xFFF3F5F0)]),
+          edge: AppLook.pick(const Color(0xFFD7DDD3), const Color(0xFF0F1612)),
           fg: widget.tone == ClayTone.danger ? Clay.red : Clay.deep,
           disc: widget.tone == ClayTone.danger
-              ? const Color(0xFFFBE7E5)
+              ? AppLook.adapt(const Color(0xFFFBE7E5))
               : Clay.mint,
           shine: false
         );
@@ -245,12 +272,17 @@ class _ClayButtonState extends State<ClayButton> {
             borderRadius: BorderRadius.circular(small ? 9 : 11)),
         alignment: Alignment.center,
         child: widget.leading ??
-            Icon(widget.icon, size: small ? 15 : 18, color: look.fg),
+            (widget.icon == null
+                ? const SizedBox.shrink()
+                : AppIcon(widget.icon!, size: small ? 15 : 18, color: look.fg)),
       );
     }
 
-    return LayoutBuilder(builder: (context, c) {
-      final fill = widget.expand && c.hasBoundedWidth;
+    // No LayoutBuilder here: a dialog sizes its buttons by asking their
+    // intrinsic width, which a LayoutBuilder can't answer (the dialog then
+    // never lays out and the screen is left dimmed). _ClayWidth gives the
+    // row a bounded width in every case instead.
+    {
       final style =
           Clay.text(small ? 13.5 : 15, color: look.fg, weight: FontWeight.w700);
       // One word never breaks mid-word: it shrinks to fit instead.
@@ -265,11 +297,13 @@ class _ClayButtonState extends State<ClayButton> {
               textAlign: TextAlign.center,
               style: style);
       final row = Row(
-        mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
+        // Fills the width _ClayWidth settled on (the label's own width
+        // when the button isn't stretched), so the label stays centred.
+        mainAxisSize: MainAxisSize.max,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           if (hasLead) ...[lead(), SizedBox(width: small ? 7 : 9)],
-          if (c.hasBoundedWidth) Flexible(child: text) else text,
+          Flexible(child: text),
         ],
       );
       final pad = hasLead
@@ -278,69 +312,123 @@ class _ClayButtonState extends State<ClayButton> {
           : EdgeInsets.symmetric(
               horizontal: small ? 14 : 18, vertical: small ? 9 : 13);
       final pressed = _down && _enabled;
-      return Semantics(
-        button: true,
-        enabled: _enabled,
-        label: widget.label,
-        excludeSemantics: true,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapDown: _enabled ? (_) => setState(() => _down = true) : null,
-          onTapCancel: () => setState(() => _down = false),
-          onTapUp: (_) => setState(() => _down = false),
-          onTap: _enabled ? widget.onPressed : null,
-          child: Opacity(
-            opacity: widget.onPressed == null ? 0.5 : 1,
-            child: Padding(
-              padding: EdgeInsets.only(bottom: edgeH),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 90),
-                transform: Matrix4.translationValues(0, pressed ? edgeH : 0, 0),
-                decoration: BoxDecoration(
-                  gradient: look.face,
-                  borderRadius: radius,
-                  boxShadow: [
-                    BoxShadow(
-                        color: look.edge,
-                        offset: Offset(0, pressed ? 0 : edgeH)),
-                    if (!pressed)
+      return _ClayWidth(
+        fill: widget.expand,
+        child: Semantics(
+          button: true,
+          enabled: _enabled,
+          label: widget.label,
+          excludeSemantics: true,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapDown: _enabled ? (_) => setState(() => _down = true) : null,
+            onTapCancel: () => setState(() => _down = false),
+            onTapUp: (_) => setState(() => _down = false),
+            onTap: _enabled ? widget.onPressed : null,
+            child: Opacity(
+              opacity: widget.onPressed == null ? 0.5 : 1,
+              child: Padding(
+                padding: EdgeInsets.only(bottom: edgeH),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 90),
+                  transform:
+                      Matrix4.translationValues(0, pressed ? edgeH : 0, 0),
+                  decoration: BoxDecoration(
+                    gradient: look.face,
+                    borderRadius: radius,
+                    boxShadow: [
                       BoxShadow(
-                          color: look.edge.withValues(alpha: 0.22),
-                          blurRadius: 16,
-                          offset: const Offset(0, 9)),
-                  ],
-                ),
-                child: Stack(children: [
-                  if (look.shine)
-                    Positioned(
-                      left: 10,
-                      right: 10,
-                      top: 3,
-                      height: small ? 12 : 16,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(14),
-                              bottom: Radius.circular(30)),
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.white.withValues(alpha: 0.30),
-                              Colors.white.withValues(alpha: 0)
-                            ],
+                          color: look.edge,
+                          offset: Offset(0, pressed ? 0 : edgeH)),
+                      if (!pressed)
+                        BoxShadow(
+                            color: look.edge.withValues(alpha: 0.22),
+                            blurRadius: 16,
+                            offset: const Offset(0, 9)),
+                    ],
+                  ),
+                  child: Stack(children: [
+                    if (look.shine)
+                      Positioned(
+                        left: 10,
+                        right: 10,
+                        top: 3,
+                        height: small ? 12 : 16,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            borderRadius: const BorderRadius.vertical(
+                                top: Radius.circular(14),
+                                bottom: Radius.circular(30)),
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [AppLook.glass(0.30), AppLook.glass(0)],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  Padding(padding: pad, child: row),
-                ]),
+                    Padding(padding: pad, child: row),
+                  ]),
+                ),
               ),
             ),
           ),
         ),
       );
-    });
+    }
+  }
+}
+
+/// Lays a clay button out at the full width it is given when [fill] is set
+/// and that width is bounded; otherwise at its own width (its label, capped
+/// by what is given). Unlike a LayoutBuilder it answers intrinsic sizes, so
+/// the button works inside an AlertDialog or IntrinsicWidth.
+class _ClayWidth extends SingleChildRenderObjectWidget {
+  final bool fill;
+  const _ClayWidth({required this.fill, required Widget super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderClayWidth(fill);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderClayWidth r) =>
+      r.fill = fill;
+}
+
+class _RenderClayWidth extends RenderProxyBox {
+  _RenderClayWidth(this._fill);
+
+  bool _fill;
+  set fill(bool v) {
+    if (v == _fill) return;
+    _fill = v;
+    markNeedsLayout();
+  }
+
+  BoxConstraints _childConstraints(BoxConstraints c) {
+    if (_fill && c.hasBoundedWidth) return c.tighten(width: c.maxWidth);
+    final own = child!.getMaxIntrinsicWidth(
+        c.hasBoundedHeight ? c.maxHeight : double.infinity);
+    final w = c.constrainWidth(own);
+    return c.copyWith(minWidth: w, maxWidth: w);
+  }
+
+  @override
+  void performLayout() {
+    if (child == null) {
+      size = constraints.smallest;
+      return;
+    }
+    child!.layout(_childConstraints(constraints), parentUsesSize: true);
+    size = constraints.constrain(child!.size);
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    if (child == null) return constraints.smallest;
+    return constraints
+        .constrain(child!.getDryLayout(_childConstraints(constraints)));
   }
 }
 
@@ -376,10 +464,12 @@ class ClayIconButton extends StatelessWidget {
             width: size,
             height: size,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
+              gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [Colors.white, Color(0xFFF2F4EF)]),
+                  colors: AppLook.dark
+                      ? const [Color(0xFF2A3A31), Color(0xFF24322A)]
+                      : const [Colors.white, Color(0xFFF2F4EF)]),
               borderRadius: BorderRadius.circular(size * 0.35),
               boxShadow: const [
                 BoxShadow(color: Color(0xFFDDE3D9), offset: Offset(0, 3)),
@@ -391,7 +481,10 @@ class ClayIconButton extends StatelessWidget {
             ),
             clipBehavior: Clip.antiAlias,
             child: Stack(alignment: Alignment.center, children: [
-              child ?? Icon(icon, size: 21, color: Clay.deep),
+              child ??
+                  (icon == null
+                      ? const SizedBox.shrink()
+                      : AppIcon(icon!, size: 21, color: Clay.deep)),
               if (dot)
                 Positioned(
                   top: 8,
@@ -402,7 +495,7 @@ class ClayIconButton extends StatelessWidget {
                     decoration: BoxDecoration(
                         color: Clay.orange,
                         shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 2)),
+                        border: Border.all(color: AppLook.rim(1.0), width: 2)),
                   ),
                 ),
             ]),
@@ -433,9 +526,9 @@ class ClaySegmented extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.72),
+        color: AppLook.card.withValues(alpha: 0.72),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: Colors.white, width: 1.2),
+        border: Border.all(color: AppLook.rim(1.0), width: 1.2),
         boxShadow: const [
           BoxShadow(
               color: Color(0x101D4A36), blurRadius: 10, offset: Offset(0, 3))
@@ -484,8 +577,9 @@ class ClaySegmented extends StatelessWidget {
                     child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(icons[i],
+                          AppIcon(icons[i],
                               size: 17,
+                              filled: i == index,
                               color: i == index ? Colors.white : Clay.muted),
                           const SizedBox(width: 6),
                           Flexible(
@@ -536,7 +630,7 @@ class SwastuAvatar extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: const Color(0xFFE3F1E6),
+        color: AppLook.adapt(const Color(0xFFE3F1E6)),
         borderRadius: BorderRadius.circular(size * 0.32),
       ),
       padding: EdgeInsets.all(size * 0.08),
@@ -580,12 +674,24 @@ class PersonAvatar extends StatelessWidget {
   const PersonAvatar(
       {super.key, required this.name, this.imageUrl, this.size = 48});
 
-  static const _palette = [
-    (Color(0xFFDCE8F8), Color(0xFF2F66A8)),
-    (Color(0xFFF9E0D2), Color(0xFFB5602A)),
-    (Color(0xFFDCEFE2), Color(0xFF2F7A53)),
-    (Color(0xFFEDE4FA), Color(0xFF6A4BB8)),
-  ];
+  static List<(Color, Color)> get _palette => [
+        (
+          AppLook.adapt(const Color(0xFFDCE8F8)),
+          AppLook.adapt(const Color(0xFF2F66A8))
+        ),
+        (
+          AppLook.adapt(const Color(0xFFF9E0D2)),
+          AppLook.adapt(const Color(0xFFB5602A))
+        ),
+        (
+          AppLook.adapt(const Color(0xFFDCEFE2)),
+          AppLook.adapt(const Color(0xFF2F7A53))
+        ),
+        (
+          AppLook.adapt(const Color(0xFFEDE4FA)),
+          AppLook.adapt(const Color(0xFF6A4BB8))
+        ),
+      ];
 
   @override
   Widget build(BuildContext context) {
@@ -599,7 +705,7 @@ class PersonAvatar extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.$1,
         shape: BoxShape.circle,
-        border: Border.all(color: Colors.white, width: 2),
+        border: Border.all(color: AppLook.rim(1.0), width: 2),
       ),
       child: FittedBox(
         fit: BoxFit.scaleDown,
@@ -619,7 +725,7 @@ class PersonAvatar extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(color: Colors.white, width: 2)),
+            border: Border.all(color: AppLook.rim(1.0), width: 2)),
         child: ClipOval(
           child: CachedNetworkImage(
             imageUrl: imageUrl!,
@@ -646,13 +752,13 @@ class ClayChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.75),
+        color: AppLook.card.withValues(alpha: 0.75),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: Colors.white),
+        border: Border.all(color: AppLook.rim(1.0)),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (icon != null) ...[
-          Icon(icon, size: 15, color: Clay.deep),
+          AppIcon(icon!, size: 15, color: Clay.deep),
           const SizedBox(width: 6)
         ],
         Flexible(

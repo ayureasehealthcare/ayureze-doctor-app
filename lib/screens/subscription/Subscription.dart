@@ -16,6 +16,7 @@ import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/osler_button.dart';
 import 'package:doctro/widgets/osler_card.dart';
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/app_look.dart';
 
 class SubSubscription extends StatefulWidget {
   @override
@@ -104,14 +105,14 @@ class _SubSubscriptionState extends State<SubSubscription> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.14),
+              color: AppLook.card.withOpacity(0.14),
               borderRadius: BorderRadius.circular(999),
             ),
             child: const Text(
               "Subscription plans",
               style: TextStyle(
                 color: Colors.white,
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -161,7 +162,7 @@ class _SubSubscriptionState extends State<SubSubscription> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
-                  color: AyurezeTheme.healingGreen100,
+                  color: AyurezeTheme.forestDeepFill,
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Text(
@@ -169,7 +170,7 @@ class _SubSubscriptionState extends State<SubSubscription> {
                   style: const TextStyle(
                     fontSize: 13,
                     color: Colors.white,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -252,7 +253,7 @@ class _SubSubscriptionState extends State<SubSubscription> {
                 Text(
                   "${_currencyPrefix()}${option['price']} / ",
                   style: TextStyle(
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     fontSize: 18,
                     color: AyurezeTheme.textPrimary,
                   ),
@@ -273,7 +274,7 @@ class _SubSubscriptionState extends State<SubSubscription> {
                 Text(
                   getTranslated(context, AppString.free_validity).toString(),
                   style: TextStyle(
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     fontSize: 16,
                     color: AyurezeTheme.textPrimary,
                   ),
@@ -328,7 +329,7 @@ class _SubSubscriptionState extends State<SubSubscription> {
                   Text(
                     "${_currencyPrefix()}${option['price']} / ",
                     style: TextStyle(
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       fontSize: 16,
                       color: AyurezeTheme.textPrimary,
                     ),

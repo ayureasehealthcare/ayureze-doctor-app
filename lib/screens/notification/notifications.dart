@@ -13,6 +13,7 @@ import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/modern_drawer.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/app_look.dart';
 
 class NotificationsScreen extends StatefulWidget {
   @override
@@ -149,14 +150,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.14),
+              color: AppLook.card.withOpacity(0.14),
               borderRadius: BorderRadius.circular(999),
             ),
             child: const Text(
               "Inbox",
               style: TextStyle(
                 color: Colors.white,
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -233,7 +234,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           item.user?.name ?? "",
                           style: TextStyle(
                             fontSize: 15,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             color: AyurezeTheme.textPrimary,
                           ),
                         ),
@@ -252,7 +253,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     Text(
                       item.title!.trim(),
                       style: TextStyle(
-                        fontSize: 13.5,
+                        fontSize: 14,
                         fontWeight: FontWeight.w700,
                         color: AyurezeTheme.forestDeep,
                       ),
@@ -296,13 +297,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 ),
               ),
             ),
-            const Icon(Icons.arrow_forward_rounded, size: 20, color: Clay.deep),
+            Icon(Icons.arrow_forward_rounded, size: 20, color: Clay.deep),
             const SizedBox(width: 10),
             Text(
               "${patientNotification.length}",
               style: TextStyle(
                 fontSize: 15,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 color: AyurezeTheme.forestDeep,
               ),
             ),

@@ -24,6 +24,12 @@
 		<string>????</string>
 		<key>CFBundleVersion</key>
 		<string>$(FLUTTER_BUILD_NUMBER)</string>
+		<key>NSCameraUsageDescription</key>
+		<string>AyurEze uses the camera for video consultations with your patients and to take photos for your profile and chats.</string>
+		<key>NSMicrophoneUsageDescription</key>
+		<string>AyurEze uses the microphone for video consultations, voice messages to Astra AI and dictating consultation notes.</string>
+		<key>NSPhotoLibraryUsageDescription</key>
+		<string>AyurEze lets you choose photos for your profile, certificates and chat messages.</string>
 		<key>LSRequiresIPhoneOS</key>
 		<true/>
 		<key>UIApplicationSupportsIndirectInputEvents</key>

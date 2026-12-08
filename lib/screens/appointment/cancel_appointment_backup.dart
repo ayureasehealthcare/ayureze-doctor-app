@@ -108,7 +108,7 @@ class _CancelAppointmentScreen extends State<CancelAppointmentScreen> {
                                                   .cancel_appointment_heading)
                                           .toString(),
                                       style: TextStyle(
-                                          fontSize: width * 0.05,
+                                          fontSize: 20,
                                           color: AyurezeTheme.textPrimary),
                                     ),
                                   ),
@@ -161,7 +161,7 @@ class _CancelAppointmentScreen extends State<CancelAppointmentScreen> {
                                                   .search_cancel_appointment)
                                           .toString(),
                                       hintStyle: TextStyle(
-                                        fontSize: width * 0.045,
+                                        fontSize: 18,
                                         color: AyurezeTheme.textSecondary
                                             .withOpacity(0.3),
                                       ),

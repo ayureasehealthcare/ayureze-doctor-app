@@ -33,6 +33,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/app_look.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -155,6 +156,7 @@ Future<void> main() async {
   }
   unawaited(CoreFlags.refresh());
 
+  await AppLookChoice.load().catchError((_) {});
   runApp(MyApp(prefs: _prefs!, firebaseInitialized: firebaseInitialized));
 }
 
@@ -492,13 +494,9 @@ class _MyAppState extends State<MyApp> {
       final FirebaseFirestore firebaseFirestore = FirebaseFirestore.instance;
       final FirebaseStorage firebaseStorage = FirebaseStorage.instance;
 
-      return AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle(
-          statusBarColor: Colors.transparent,
-          statusBarIconBrightness: Brightness.dark,
-          systemNavigationBarColor: Colors.white,
-          systemNavigationBarIconBrightness: Brightness.dark,
-        ),
+      // Light or dark (phone setting or the doctor's choice); sets the
+      // status and navigation bars to match.
+      return AppLookScope(
         child: ChangeNotifierProvider<OverlayHandlerProvider>(
           create: (_) => OverlayHandlerProvider(),
           child: MultiProvider(
@@ -529,6 +527,7 @@ class _MyAppState extends State<MyApp> {
             child: Consumer<ThemeProvider>(
               builder: (context, themeProvider, child) {
                 return MaterialApp(
+                  // Light and dark both come from AppLook (theme follows it).
                   themeMode: ThemeMode.light,
                   navigatorKey: navigatorKey,
                   title: "Ayureze",
@@ -600,7 +599,7 @@ class FirebaseUnavailableScreen extends StatelessWidget {
             padding: const EdgeInsets.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              children: const [
+              children: [
                 Icon(Icons.cloud_off_rounded,
                     size: 52, color: AyurezeTheme.remoteRed50),
                 SizedBox(height: 12),

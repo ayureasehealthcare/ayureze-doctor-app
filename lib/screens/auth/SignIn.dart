@@ -31,10 +31,12 @@ import 'package:doctro/widgets/osler_input.dart';
 import 'package:doctro/widgets/osler_alert.dart';
 import 'package:doctro/widgets/osler_tooltip.dart';
 import 'package:doctro/widgets/osler_toast.dart';
+import 'package:doctro/utils/email_check.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/app_look.dart';
 import 'package:doctro/helpers/doctor_identity.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
@@ -127,14 +129,14 @@ class _SignInState extends State<SignIn> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 6),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.14),
+                            color: AppLook.card.withOpacity(0.14),
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: const Text(
                             "Doctor workspace",
                             style: TextStyle(
                                 color: Colors.white,
-                                fontSize: 11,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w700),
                           ),
                         ),
@@ -210,16 +212,14 @@ class _SignInState extends State<SignIn> {
                           prefixIcon: Icon(Icons.alternate_email_rounded,
                               size: 20, color: AyurezeTheme.healingGreen100),
                           validator: (String? value) {
-                            if (value!.isEmpty) {
+                            if (value!.trim().isEmpty) {
                               return getTranslated(
-                                      context, AppString.login_email_validator)
+                                      context, AppString.please_enter_email)
                                   .toString();
                             }
-                            if (!RegExp(
-                                    r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+")
-                                .hasMatch(value)) {
-                              return getTranslated(
-                                      context, AppString.login_email_validator2)
+                            if (!isValidEmail(value)) {
+                              return getTranslated(context,
+                                      AppString.please_enter_valid_email)
                                   .toString();
                             }
                             return null;
@@ -247,8 +247,8 @@ class _SignInState extends State<SignIn> {
                           ),
                           validator: (String? value) {
                             if (value!.isEmpty) {
-                              return getTranslated(context,
-                                      AppString.login_password_validator)
+                              return getTranslated(
+                                      context, AppString.please_enter_password)
                                   .toString();
                             }
                             return null;
@@ -310,7 +310,8 @@ class _SignInState extends State<SignIn> {
                         // The glass (white) raised button; Google's own
                         // mark stays in its brand colours.
                         ClayButton(
-                          label: ScreenStrings.of(context)(ScreenStrings.google),
+                          label:
+                              ScreenStrings.of(context)(ScreenStrings.google),
                           tone: ClayTone.white,
                           expand: true,
                           leading: SvgPicture.string(
@@ -349,7 +350,7 @@ class _SignInState extends State<SignIn> {
                                 .toString(),
                             style: TextStyle(
                                 fontSize: 14,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                                 color: AyurezeTheme.forestDeep),
                           ),
                         ),
@@ -421,7 +422,7 @@ class _SignInState extends State<SignIn> {
         await SharedPreferenceHelper.clearDoctroSession();
         await authProvider.handleSignOut();
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text(
                 "Couldn't reach AyurEze. Check the internet and try again."),
             backgroundColor: AyurezeTheme.remoteRed100,
@@ -573,12 +574,12 @@ class _SignInState extends State<SignIn> {
 
   Future<BaseModel<LoginResponse>> callApiForLogin() async {
     Map<String, dynamic> body = {
-      "email": email.text,
+      "email": email.text.trim(),
       "password": password.text,
       "device_token": SharedPreferenceHelper.getString(Preferences.messageToken)
     };
 
-    SharedPreferenceHelper.setString(Preferences.user_email, email.text);
+    SharedPreferenceHelper.setString(Preferences.user_email, email.text.trim());
 
     LoginResponse response;
 
@@ -593,7 +594,7 @@ class _SignInState extends State<SignIn> {
         OslerToast.success(context, response.msg!);
 
         if (response.data!.verify == 0) {
-          final data = OtpData(otp: response.data!.otp, id: response.data!.id);
+          final data = OtpData(id: response.data!.id);
           Navigator.push(
             context,
             MaterialPageRoute(
@@ -606,7 +607,7 @@ class _SignInState extends State<SignIn> {
         }
       } else {
         if (response.data != null && response.data!.verify == 0) {
-          final data = OtpData(otp: response.data!.otp, id: response.data!.id);
+          final data = OtpData(id: response.data!.id);
           Navigator.push(
             context,
             MaterialPageRoute(
@@ -619,9 +620,9 @@ class _SignInState extends State<SignIn> {
       }
     } catch (error, stacktrace) {
       CommonFunction.hideDialog(context);
-      if (error is DioException) {
-        print("Login Error Response: ${error.response?.data}");
-      }
+      // The login body is never logged: Laravel's doctor_login can carry the
+      // OTP, which must not reach device logs.
+      // ServerError.withError below shows the server's message as a toast.
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;

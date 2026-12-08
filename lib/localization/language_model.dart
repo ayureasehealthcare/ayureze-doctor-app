@@ -14,6 +14,11 @@ class Language {
       Language(4, 'Malayalam', '🇮🇳', 'ml'),
       Language(5, 'Telugu', '🇮🇳', 'te'),
       Language(6, 'Kannada', '🇮🇳', 'kn'),
+      Language(7, 'Marathi', '🇮🇳', 'mr'),
+      Language(8, 'Bengali', '🇮🇳', 'bn'),
+      Language(9, 'Gujarati', '🇮🇳', 'gu'),
+      Language(10, 'Punjabi', '🇮🇳', 'pa'),
+      Language(11, 'Odia', '🇮🇳', 'or'),
     ];
   }
 }

@@ -42,6 +42,13 @@ post_install do |installer|
     flutter_additional_ios_build_settings(target)
     target.build_configurations.each do |build_configuration|
       build_configuration.build_settings['ENABLE_BITCODE'] = 'NO'
+      # permission_handler compiles every iOS permission out unless enabled here;
+      # without these, camera/microphone requests always come back denied.
+      build_configuration.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] ||= ['$(inherited)']
+      build_configuration.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] += [
+        'PERMISSION_CAMERA=1',
+        'PERMISSION_MICROPHONE=1',
+      ]
     end
   end
 end

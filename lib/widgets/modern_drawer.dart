@@ -1,5 +1,6 @@
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/app_look.dart';
 import 'package:provider/provider.dart';
 import 'package:doctro/chat/providers/auth_provider.dart' as chat;
 import 'package:doctro/constant/app_icons.dart';
@@ -8,8 +9,10 @@ import 'package:doctro/constant/preferences.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/localization/localization_constant.dart';
 import 'package:doctro/constant/app_string.dart';
+import 'package:doctro/constant/screen_strings.dart';
 import 'package:doctro/screens/auth/professional_registration_screen.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
+import 'package:doctro/widgets/app_icon.dart';
 
 class ModernDrawer extends StatelessWidget {
   const ModernDrawer({Key? key}) : super(key: key);
@@ -40,15 +43,15 @@ class ModernDrawer extends StatelessWidget {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.14),
+                      color: AppLook.card.withOpacity(0.14),
                       borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: Colors.white.withOpacity(0.16)),
+                      border: Border.all(color: AppLook.rim(0.16)),
                     ),
                     child: const Text(
                       "Ayureze Doctor Desk",
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 11,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.3,
                       ),
@@ -76,21 +79,10 @@ class ModernDrawer extends StatelessWidget {
                         color: Colors.white.withOpacity(0.74), fontSize: 13),
                   ),
                   const SizedBox(height: 14),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: AyurezeTheme.healingGreen10,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      "Verified Professional",
-                      style: TextStyle(
-                        color: AyurezeTheme.forestDeep,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
+                  ProfileStatusBadge(
+                    filled:
+                        SharedPreferenceHelper.getInt(Preferences.is_filled) ==
+                            1,
                   ),
                 ],
               ),
@@ -199,7 +191,8 @@ class ModernDrawer extends StatelessWidget {
                 : AyurezeTheme.surfaceMuted,
             borderRadius: BorderRadius.circular(14),
           ),
-          child: Icon(icon,
+          alignment: Alignment.center,
+          child: AppIcon(icon,
               color: isDestructive
                   ? AyurezeTheme.remoteRed50
                   : AyurezeTheme.textPrimary,
@@ -253,9 +246,43 @@ class ModernDrawer extends StatelessWidget {
             },
             child: Text(
                 getTranslated(context, AppString.logout_button).toString(),
-                style: const TextStyle(color: AyurezeTheme.remoteRed50)),
+                style: TextStyle(color: AyurezeTheme.remoteRed50)),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The drawer header's badge. It used to call every doctor verified, whether
+/// they were or not; it now says whether the professional profile is filled
+/// in (`is_filled`), which the admin needs before the doctor is listed to
+/// patients.
+class ProfileStatusBadge extends StatelessWidget {
+  const ProfileStatusBadge({super.key, required this.filled});
+
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = ScreenStrings.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: filled
+            ? AyurezeTheme.healingGreen10
+            : AppLook.adapt(const Color(0xFFFFF1D6)),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        t(filled ? ScreenStrings.dwProfileDone : ScreenStrings.dwProfileTodo),
+        style: TextStyle(
+          color: filled
+              ? AyurezeTheme.forestDeep
+              : AppLook.pick(const Color(0xFF8A5A00), const Color(0xFFE9B96A)),
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }

@@ -17,6 +17,7 @@ import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/modern_drawer.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/app_look.dart';
 import 'package:provider/provider.dart';
 import 'package:doctro/chat/providers/auth_provider.dart' as chat;
 
@@ -152,14 +153,14 @@ class _PaymentScreen extends State<PaymentScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.14),
+              color: AppLook.card.withOpacity(0.14),
               borderRadius: BorderRadius.circular(999),
             ),
             child: const Text(
               "Billing overview",
               style: TextStyle(
                 color: Colors.white,
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -210,7 +211,7 @@ class _PaymentScreen extends State<PaymentScreen> {
               onChanged: onSearchTextChanged,
             ),
           ),
-          const Icon(Icons.search_rounded, size: 21, color: Clay.muted),
+          Icon(Icons.search_rounded, size: 21, color: Clay.muted),
         ],
       ),
     );
@@ -224,7 +225,7 @@ class _PaymentScreen extends State<PaymentScreen> {
           getTranslated(context, AppString.payment_patient_list).toString(),
           style: TextStyle(
             fontSize: 18,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             color: AyurezeTheme.textPrimary,
           ),
         ),
@@ -317,7 +318,7 @@ class _PaymentScreen extends State<PaymentScreen> {
             "${SharedPreferenceHelper.getString(Preferences.currency_symbol)}${payment.amount}",
             style: TextStyle(
               fontSize: 15,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               color: AyurezeTheme.forestDeep,
             ),
           ),
@@ -348,13 +349,13 @@ class _PaymentScreen extends State<PaymentScreen> {
                 ),
               ),
             ),
-            const Icon(Icons.arrow_forward_rounded, size: 20, color: Clay.deep),
+            Icon(Icons.arrow_forward_rounded, size: 20, color: Clay.deep),
             const SizedBox(width: 10),
             Text(
               "${paymentsRequest.length}",
               style: TextStyle(
                 fontSize: 15,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 color: AyurezeTheme.forestDeep,
               ),
             ),
@@ -369,7 +370,7 @@ class _PaymentScreen extends State<PaymentScreen> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
       decoration: BoxDecoration(
-        color: AyurezeTheme.forestDeep,
+        color: AyurezeTheme.forestDeepFill,
         borderRadius: BorderRadius.circular(22),
       ),
       child: Row(
@@ -387,7 +388,7 @@ class _PaymentScreen extends State<PaymentScreen> {
             "${SharedPreferenceHelper.getString(Preferences.currency_symbol)}$sum",
             style: const TextStyle(
               fontSize: 18,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               color: Colors.white,
             ),
           ),
@@ -399,7 +400,8 @@ class _PaymentScreen extends State<PaymentScreen> {
   Widget _buildEmptyState() {
     return ClayEmptyState(
         icon: 'wallet',
-        message: getTranslated(context, AppString.no_user).toString());
+        message: getTranslated(context, AppString.payments_empty) ??
+            'No payments yet.');
   }
 
   bool _searching() => _search.text.isNotEmpty;

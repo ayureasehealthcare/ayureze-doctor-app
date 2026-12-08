@@ -35,7 +35,10 @@ final coming = [
 ];
 
 Future<void> pumpHome(WidgetTester tester,
-    {int tab = 0, double scale = 1, Size size = const Size(390, 844)}) async {
+    {int tab = 0,
+    double scale = 1,
+    Size size = const Size(390, 844),
+    VoidCallback? onProfile}) async {
   tester.view.physicalSize = size * 2;
   tester.view.devicePixelRatio = 2;
   addTearDown(tester.view.reset);
@@ -70,7 +73,7 @@ Future<void> pumpHome(WidgetTester tester,
           ),
           onRefresh: () async {},
           onMenu: () {},
-          onProfile: () {},
+          onProfile: onProfile ?? () {},
           onOpenVisit: (_) {},
           onJoinCall: (_) {},
           onOpenPatient: (_) {},
@@ -156,6 +159,14 @@ void main() {
     await tester.scrollUntilVisible(find.text('₹12,400'), 300,
         scrollable: find.byType(Scrollable).first);
     expect(find.text('₹12,400'), findsOneWidget);
+  });
+
+  testWidgets('tapping the avatar opens the profile', (tester) async {
+    var opened = 0;
+    await pumpHome(tester, onProfile: () => opened++);
+    await tester.tap(find.descendant(
+        of: find.byType(ClayIconButton), matching: find.byType(PersonAvatar)));
+    expect(opened, 1);
   });
 
   testWidgets('Join call is offered only for a video visit', (tester) async {

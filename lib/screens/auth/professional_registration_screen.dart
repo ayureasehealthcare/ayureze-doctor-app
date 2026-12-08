@@ -9,6 +9,7 @@ import 'package:dio/dio.dart';
 
 import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/widgets/osler_button.dart';
+import 'package:doctro/widgets/osler_dropdown.dart';
 import 'package:doctro/widgets/osler_toast.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/retrofit/api_header.dart';
@@ -748,7 +749,7 @@ class _ProfessionalRegistrationScreenState
                       const SizedBox(height: 4),
                       Text(_t(ScreenStrings.rgTapToSelect),
                           style: TextStyle(
-                              color: AyurezeTheme.textSecondary, fontSize: 10)),
+                              color: AyurezeTheme.textSecondary, fontSize: 12)),
                     ],
                   ),
       ),
@@ -763,7 +764,7 @@ class _ProfessionalRegistrationScreenState
         Text(title,
             style: TextStyle(
                 fontSize: 18,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 color: AyurezeTheme.textPrimary)),
       ],
     );
@@ -812,7 +813,7 @@ class _ProfessionalRegistrationScreenState
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
-          value: value,
+          value: matchingDropdownItem(items, value),
           isExpanded: true,
           icon: Icon(Icons.keyboard_arrow_down_rounded,
               color: AyurezeTheme.textSecondary),
@@ -874,8 +875,7 @@ class _ProfessionalRegistrationScreenState
                   OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
               errorBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
-                  borderSide:
-                      const BorderSide(color: AyurezeTheme.remoteRed50)),
+                  borderSide: BorderSide(color: AyurezeTheme.remoteRed50)),
             ),
             validator: (value) => value == null || value.isEmpty
                 ? _t(ScreenStrings.rgRequired)

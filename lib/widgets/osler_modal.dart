@@ -68,6 +68,13 @@ class OslerModal extends StatelessWidget {
     );
   }
 
+  /// Closes this sheet once. A caller's action may already have closed it;
+  /// popping again would close the screen underneath as well.
+  static void _close(BuildContext context) {
+    final route = ModalRoute.of(context);
+    if (route != null && route.isCurrent) Navigator.pop(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -98,7 +105,7 @@ class OslerModal extends StatelessWidget {
                 Align(
                   alignment: Alignment.centerRight,
                   child: GestureDetector(
-                    onTap: () => Navigator.pop(context),
+                    onTap: () => _close(context),
                     child: Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
@@ -154,10 +161,9 @@ class OslerModal extends StatelessWidget {
                     if (primaryText != null)
                       OslerButton(
                         text: primaryText!,
-                        customColor: isDanger ? AyurezeTheme.remoteRed50 : null,
                         onPressed: () {
                           primaryAction?.call();
-                          Navigator.pop(context);
+                          _close(context);
                         },
                       ),
                     if (secondaryText != null) ...[
@@ -165,9 +171,12 @@ class OslerModal extends StatelessWidget {
                       OslerButton(
                         text: secondaryText!,
                         style: OslerButtonStyle.secondary,
+                        // The secondary button is the one that acts (Delete,
+                        // Cancel appointment), so it carries the danger red.
+                        customColor: isDanger ? AyurezeTheme.danger : null,
                         onPressed: () {
                           secondaryAction?.call();
-                          Navigator.pop(context);
+                          _close(context);
                         },
                       ),
                     ],

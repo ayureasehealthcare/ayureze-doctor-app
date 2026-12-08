@@ -1,40 +1,26 @@
 import 'package:flutter/material.dart';
-import 'package:doctro/constant/preferences.dart';
-import 'package:doctro/constant/prefConstatnt.dart';
+import 'package:doctro/theme/app_look.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+/// Kept for old callers: light or dark now lives in [AppLook] and the
+/// doctor's choice in [AppLookChoice] (follow the phone, light or dark).
 class ThemeProvider extends ChangeNotifier {
-  bool _isDarkMode = false;
-
-  bool get isDarkMode => _isDarkMode;
-
   ThemeProvider() {
-    _loadTheme();
+    AppLookChoice.mode.addListener(notifyListeners);
   }
 
-  void _loadTheme() async {
-    final prefs = await SharedPreferences.getInstance();
-    _isDarkMode = prefs.getBool(Preferences.is_dark_mode) ?? false;
-    AyurezeTheme.updateThemeMode(_isDarkMode);
-    notifyListeners();
-  }
+  bool get isDarkMode => AppLook.dark;
 
-  Future<void> toggleDarkMode() async {
-    _isDarkMode = !_isDarkMode;
-    AyurezeTheme.updateThemeMode(_isDarkMode);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(Preferences.is_dark_mode, _isDarkMode);
-    notifyListeners();
-  }
+  Future<void> toggleDarkMode() => setDarkMode(!AppLook.dark);
 
-  Future<void> setDarkMode(bool value) async {
-    _isDarkMode = value;
-    AyurezeTheme.updateThemeMode(_isDarkMode);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(Preferences.is_dark_mode, _isDarkMode);
-    notifyListeners();
-  }
+  Future<void> setDarkMode(bool value) =>
+      AppLookChoice.set(value ? AppLookMode.dark : AppLookMode.light);
 
-  ThemeData get theme => AyurezeTheme.theme(isDarkMode: _isDarkMode);
+  ThemeData get theme => AyurezeTheme.theme();
+
+  @override
+  void dispose() {
+    AppLookChoice.mode.removeListener(notifyListeners);
+    super.dispose();
+  }
 }

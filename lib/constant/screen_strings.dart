@@ -40,6 +40,27 @@ abstract class ScreenStrings {
   static const String stCancel = 'scr_st_cancel';
   static const String stDelete = 'scr_st_delete';
   static const String stDeleteSent = 'scr_st_delete_sent';
+  static const String stDeleteDone = 'scr_st_delete_done';
+  static const String stDeleteFailed = 'scr_st_delete_failed';
+  static const String stDelReqTitle = 'scr_st_delreq_title';
+  static const String stDelReqBody = 'scr_st_delreq_body';
+  static const String stDelReqHint = 'scr_st_delreq_hint';
+  static const String stDelReqSend = 'scr_st_delreq_send';
+  static const String stDelReqOpened = 'scr_st_delreq_opened';
+  static const String stDelReqNoMail = 'scr_st_delreq_no_mail';
+
+  // Patient page: confirm before changing an appointment's status
+  static const String piApproveTitle = 'scr_pi_approve_title';
+  static const String piApproveBody = 'scr_pi_approve_body';
+  static const String piCancelTitle = 'scr_pi_cancel_title';
+  static const String piCancelBody = 'scr_pi_cancel_body';
+  static const String piCompleteTitle = 'scr_pi_complete_title';
+  static const String piCompleteBody = 'scr_pi_complete_body';
+  static const String piBack = 'scr_pi_back';
+
+  // Drawer
+  static const String dwProfileDone = 'scr_dw_profile_done';
+  static const String dwProfileTodo = 'scr_dw_profile_todo';
 
   // Astra AI chat
   static const String axActive = 'scr_ax_active';
@@ -137,6 +158,31 @@ abstract class ScreenStrings {
     'scr_st_cancel': 'Cancel',
     'scr_st_delete': 'Delete',
     'scr_st_delete_sent': 'Request submitted to admin',
+    'scr_st_delete_done': 'Your account has been deleted.',
+    'scr_st_delete_failed': "Couldn't delete your account. Please try again.",
+    'scr_st_delreq_title':
+        "Request account deletion",
+    'scr_st_delreq_body':
+        "Doctor accounts are closed by the AyurEze team, so your patients' consultations and records can be handed over safely. Type DELETE below to send the request from your email app. The team will confirm by email before anything is removed.",
+    'scr_st_delreq_hint':
+        "Type DELETE to confirm",
+    'scr_st_delreq_send':
+        "Send deletion request",
+    'scr_st_delreq_opened':
+        "Your email app has the request ready. Send it to finish.",
+    'scr_st_delreq_no_mail':
+        "No email app found. Write to support@ayureze.in to request account deletion.",
+    'scr_pi_approve_title': 'Approve this appointment?',
+    'scr_pi_approve_body': 'The patient will see it as confirmed.',
+    'scr_pi_cancel_title': 'Cancel this appointment?',
+    'scr_pi_cancel_body':
+        "The patient will see it as cancelled. This can't be undone.",
+    'scr_pi_complete_title': 'Mark this appointment as completed?',
+    'scr_pi_complete_body':
+        "Do this once the consultation is over. This can't be undone.",
+    'scr_pi_back': 'Go back',
+    'scr_dw_profile_done': 'Profile complete',
+    'scr_dw_profile_todo': 'Profile incomplete',
     'scr_ax_active': 'Always Active',
     'scr_ax_offline': 'Brain Offline',
     'scr_ax_hello':
