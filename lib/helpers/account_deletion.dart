@@ -1,12 +1,20 @@
+import 'package:dio/dio.dart';
+
+import '../retrofit/apis.dart';
+
+/// What happened to a deletion request sent to the gate.
+enum DeletionRequestResult { filed, unavailable }
+
 /// Doctor account deletion is a request the AyurEze team handles.
 ///
-/// The server's `delete-account` endpoint closes a *patient* account (it
-/// anonymises the caller's users row). No doctor deletion endpoint exists on
-/// Laravel, ayureze-core or the gate, and a doctor account cannot simply be
-/// anonymised: patients' consultations, prescriptions and payouts must be
-/// handed over first. So the doctor app never calls `delete-account`; it asks
-/// for an exact typed confirmation and then opens an email to support with
-/// the request, and the team confirms before anything is removed.
+/// The server's `delete-account` endpoint closes a *patient* account, and a
+/// doctor account cannot simply be anonymised: patients' consultations,
+/// prescriptions and payouts must be handed over first. So the doctor app
+/// never calls `delete-account`. After an exact typed confirmation it files
+/// an erasure request with the gate (`POST api/v1/account/erasure`, kind
+/// doctor), which staff see and run in the admin console (Privacy and
+/// erasure) once the handover is done. When the gate can't take it (no
+/// sign-in, offline, switched off) the app opens an email to support instead.
 class DoctorAccountDeletion {
   DoctorAccountDeletion._();
 
@@ -44,4 +52,26 @@ class DoctorAccountDeletion {
       .map((e) =>
           '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value)}')
       .join('&');
+
+  static const String requestPath = 'api/v1/account/erasure';
+
+  /// Files the request with the gate. [token] is the doctor's sign-in.
+  static Future<DeletionRequestResult> fileWithGate(String? token,
+      {Dio? dio}) async {
+    if (token == null || token.isEmpty) return DeletionRequestResult.unavailable;
+    try {
+      final client = dio ?? Dio(BaseOptions(baseUrl: Apis.astraBaseUrl));
+      final res = await client.post<dynamic>(requestPath,
+          data: {'confirm': confirmWord, 'kind': 'doctor'},
+          options: Options(
+              headers: {'Authorization': 'Bearer $token'},
+              validateStatus: (_) => true));
+      final code = res.statusCode ?? 0;
+      return code == 200 || code == 201
+          ? DeletionRequestResult.filed
+          : DeletionRequestResult.unavailable;
+    } catch (_) {
+      return DeletionRequestResult.unavailable;
+    }
+  }
 }

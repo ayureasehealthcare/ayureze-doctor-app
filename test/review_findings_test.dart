@@ -55,8 +55,12 @@ void main() {
       expect(src, contains('DoctorAccountDeletion.confirmed'));
       final helper =
           File('lib/helpers/account_deletion.dart').readAsStringSync();
-      expect(helper, isNot(contains('Apis.')));
-      expect(helper, isNot(contains('dio')));
+      // It files a doctor erasure request with the gate, never the patient endpoint.
+      expect(helper, isNot(contains('Apis.delete_account')));
+      expect(helper, isNot(contains("'delete-account'")));
+      expect(helper, contains("'api/v1/account/erasure'"));
+      expect(helper, contains("'kind': 'doctor'"));
+      expect(src, contains('DoctorAccountDeletion.fileWithGate'));
     });
   });
 

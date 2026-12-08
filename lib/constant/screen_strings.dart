@@ -47,6 +47,7 @@ abstract class ScreenStrings {
   static const String stDelReqSend = 'scr_st_delreq_send';
   static const String stDelReqOpened = 'scr_st_delreq_opened';
   static const String stDelReqNoMail = 'scr_st_delreq_no_mail';
+  static const String stDelReqFiled = 'scr_st_delreq_filed';
 
   // Patient page: confirm before changing an appointment's status
   static const String piApproveTitle = 'scr_pi_approve_title';
@@ -159,7 +160,7 @@ abstract class ScreenStrings {
     'scr_st_delreq_title':
         "Request account deletion",
     'scr_st_delreq_body':
-        "Doctor accounts are closed by the AyurEze team, so your patients' consultations and records can be handed over safely. Type DELETE below to send the request from your email app. The team will confirm by email before anything is removed.",
+        "Doctor accounts are closed by the AyurEze team, so your patients' consultations and records can be handed over safely. Type DELETE below to send the request. The team will confirm by email before anything is removed.",
     'scr_st_delreq_hint':
         "Type DELETE to confirm",
     'scr_st_delreq_send':
@@ -168,6 +169,8 @@ abstract class ScreenStrings {
         "Your email app has the request ready. Send it to finish.",
     'scr_st_delreq_no_mail':
         "No email app found. Write to support@ayureze.in to request account deletion.",
+    'scr_st_delreq_filed':
+        "Your deletion request is with the AyurEze team. They will confirm by email before anything is removed.",
     'scr_pi_approve_title': 'Approve this appointment?',
     'scr_pi_approve_body': 'The patient will see it as confirmed.',
     'scr_pi_cancel_title': 'Cancel this appointment?',

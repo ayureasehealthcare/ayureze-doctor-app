@@ -1,5 +1,6 @@
 import 'package:doctro/constant/screen_strings.dart';
 import 'package:doctro/helpers/account_deletion.dart';
+import 'package:doctro/services/gate_token.dart';
 import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/color_constant.dart';
@@ -412,7 +413,7 @@ class _SettingScreenState extends State<SettingScreen> {
 
   /// Doctor accounts are closed by the AyurEze team, not by the patient
   /// `delete-account` endpoint (see [DoctorAccountDeletion]). The doctor types
-  /// DELETE exactly, then the request opens in their email app.
+  /// DELETE exactly, then the request goes to the team (email as fallback).
   void _showDeleteAccountDialog() {
     final t = ScreenStrings.of(context);
     OslerModal.show(
@@ -425,10 +426,17 @@ class _SettingScreenState extends State<SettingScreen> {
     );
   }
 
-  /// Opens the deletion request email. Nothing is deleted here and the
-  /// doctor stays signed in; the team confirms by email.
+  /// Files the deletion request with the gate (staff run it from the admin
+  /// console); when that isn't possible, opens the request email instead.
+  /// Nothing is deleted here and the doctor stays signed in.
   Future<void> _sendDeletionRequest() async {
     final t = ScreenStrings.of(context);
+    final filed = await DoctorAccountDeletion.fileWithGate(await gateToken());
+    if (!mounted) return;
+    if (filed == DeletionRequestResult.filed) {
+      OslerToast.success(context, t(ScreenStrings.stDelReqFiled));
+      return;
+    }
     String? pref(String key) {
       final v = SharedPreferenceHelper.getString(key);
       return v == 'N_A' ? null : v;
