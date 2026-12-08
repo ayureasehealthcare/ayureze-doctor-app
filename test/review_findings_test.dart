@@ -1,16 +1,9 @@
 import 'dart:io';
 
-import 'package:dio/dio.dart';
 import 'package:doctro/helpers/account_deletion.dart';
-import 'package:doctro/retrofit/apis.dart';
 import 'package:doctro/widgets/appointment_status_confirm.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-Response<dynamic> _ok(dynamic data, [int status = 200]) => Response(
-    requestOptions: RequestOptions(path: Apis.delete_account),
-    statusCode: status,
-    data: data);
 
 Future<bool?> _ask(WidgetTester t, String status) async {
   bool? result;
@@ -31,60 +24,57 @@ Future<bool?> _ask(WidgetTester t, String status) async {
 }
 
 void main() {
-  group('Delete Account calls the server', () {
-    final original = AccountDeletion.send;
-    tearDown(() => AccountDeletion.send = original);
-
-    test('success with the server message', () async {
-      String? path;
-      AccountDeletion.send = (dio) async {
-        path = Apis.delete_account;
-        return _ok({'success': true, 'message': 'Account deleted'});
-      };
-      final r = await AccountDeletion.run(Dio());
-      expect(path, 'delete-account');
-      expect(r.deleted, isTrue);
-      expect(r.message, 'Account deleted');
+  group('Doctor Delete Account is a confirmed request, not the patient endpoint',
+      () {
+    test('only the exact word DELETE confirms', () {
+      expect(DoctorAccountDeletion.confirmed('DELETE'), isTrue);
+      expect(DoctorAccountDeletion.confirmed('  DELETE '), isTrue);
+      expect(DoctorAccountDeletion.confirmed('delete'), isFalse);
+      expect(DoctorAccountDeletion.confirmed('DELET'), isFalse);
+      expect(DoctorAccountDeletion.confirmed(''), isFalse);
     });
 
-    test('success:1 and msg also count', () {
-      final r = AccountDeletion.parse({'success': 1, 'msg': 'Done'});
-      expect(r.deleted, isTrue);
-      expect(r.message, 'Done');
+    test('the request email goes to support with the doctor details', () {
+      final uri = DoctorAccountDeletion.requestEmail(
+          name: 'Dr A', email: 'a@x.in', phone: null);
+      expect(uri.scheme, 'mailto');
+      expect(uri.path, 'support@ayureze.in');
+      final q = uri.queryParameters;
+      expect(q['subject'], 'Doctor account deletion request');
+      expect(q['body'], contains('Name: Dr A'));
+      expect(q['body'], contains('Registered email: a@x.in'));
+      expect(q['body'], isNot(contains('phone')));
+      expect(uri.toString(), isNot(contains('+')));
     });
 
-    test('success:false is not deleted', () {
-      final r = AccountDeletion.parse({'success': false, 'msg': 'Not allowed'});
-      expect(r.deleted, isFalse);
-      expect(r.message, 'Not allowed');
-      expect(AccountDeletion.parse('<html>').deleted, isFalse);
-    });
-
-    test('an HTTP error is not deleted and keeps the server message',
-        () async {
-      AccountDeletion.send = (dio) async => throw DioException(
-          requestOptions: RequestOptions(path: Apis.delete_account),
-          type: DioExceptionType.badResponse,
-          response: _ok({'message': 'Server error'}, 500));
-      final r = await AccountDeletion.run(Dio());
-      expect(r.deleted, isFalse);
-      expect(r.message, 'Server error');
-    });
-
-    test('offline is not deleted, with no message', () async {
-      AccountDeletion.send = (dio) async => throw DioException(
-          requestOptions: RequestOptions(path: Apis.delete_account),
-          type: DioExceptionType.connectionError);
-      final r = await AccountDeletion.run(Dio());
-      expect(r.deleted, isFalse);
-      expect(r.message, isNull);
-    });
-
-    test('Settings no longer just shows "Request submitted to admin"', () {
+    test('Settings never calls the patient delete-account endpoint', () {
       final src = File('lib/screens/setting/Setting.dart').readAsStringSync();
-      expect(src, isNot(contains('stDeleteSent')));
-      expect(src, contains('AccountDeletion.run'));
+      expect(src, isNot(contains('Apis.delete_account')));
+      expect(src, isNot(contains('AccountDeletion.run')));
+      expect(src, contains('DoctorAccountDeletion.requestEmail'));
+      expect(src, contains('DoctorAccountDeletion.confirmed'));
+      final helper =
+          File('lib/helpers/account_deletion.dart').readAsStringSync();
+      // It files a doctor erasure request with the gate, never the patient endpoint.
+      expect(helper, isNot(contains('Apis.delete_account')));
+      expect(helper, isNot(contains("'delete-account'")));
+      expect(helper, contains("'api/v1/account/erasure'"));
+      expect(helper, contains("'kind': 'doctor'"));
+      expect(src, contains('DoctorAccountDeletion.fileWithGate'));
     });
+  });
+
+  test('no screen reads or passes on an OTP from a login/register response',
+      () {
+    for (final f in [
+      'lib/screens/auth/SignIn.dart',
+      'lib/screens/auth/signup.dart',
+      'lib/screens/auth/phoneverification.dart',
+    ]) {
+      final src = File(f).readAsStringSync();
+      expect(src, isNot(contains(RegExp(r'\.otp\b'))), reason: f);
+      expect(src, isNot(contains("['otp']")), reason: f);
+    }
   });
 
   group('Approve / Cancel / Complete ask first', () {

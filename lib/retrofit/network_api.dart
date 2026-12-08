@@ -3,11 +3,9 @@ import 'package:doctro/model/AllMedicines.dart';
 import 'package:doctro/model/CancelAppointment.dart';
 import 'package:doctro/model/ChangePassword.dart';
 import 'package:doctro/model/DoctorStatusChange.dart';
-import 'package:doctro/model/FinanceDetails.dart';
 import 'package:doctro/model/ForgotPassword.dart';
 import 'package:doctro/model/Notification.dart';
 import 'package:doctro/model/ResentOtp.dart';
-import 'package:doctro/model/Subscription.dart';
 import 'package:doctro/model/Treatment.dart';
 import 'package:doctro/model/UpdateProfile.dart';
 import 'package:doctro/model/UpdateTiming.dart';
@@ -21,7 +19,6 @@ import 'package:doctro/model/hospital.dart';
 import 'package:doctro/model/login.dart';
 import 'package:doctro/model/otp_verify.dart';
 import 'package:doctro/model/payment.dart';
-import 'package:doctro/model/purchaseSubscription.dart';
 import 'package:doctro/model/register.dart';
 import 'package:doctro/model/review.dart';
 import 'package:doctro/model/setting.dart';
@@ -87,9 +84,6 @@ abstract class RestClient {
   @GET(Apis.expertise)
   Future<Expertise> expertiseRequest(@Path() int? id);
 
-  @GET(Apis.subscription)
-  Future<SubscriptionPlan> subscriptionRequest();
-
   @POST(Apis.addPrescription)
   Future<AddPrescription> addPrescriptionRequest(@Body() body);
 
@@ -99,17 +93,11 @@ abstract class RestClient {
   @POST(Apis.update_image)
   Future<ImageUpload> uploadImage(@Body() body);
 
-  @POST(Apis.purchase_subscription)
-  Future<PurchaseSubscription> purchaseSubscriptionRequest(@Body() body);
-
   @POST(Apis.status_change)
   Future<DoctorStatusChange> doctorStatusChangeRequest(@Body() body);
 
   @GET(Apis.cancel_appointment)
   Future<CancelAppointment> cancelAppointmentRequest();
-
-  @GET(Apis.finance_detail)
-  Future<FinanceDetails> purchaseDetailsRequest();
 
   @POST(Apis.update_time)
   Future<UpdateTiming> updateTimingRequest(@Body() body);

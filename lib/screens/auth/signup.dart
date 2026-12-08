@@ -387,12 +387,12 @@ class _CreateAccountState extends State<CreateAccount> {
     try {
       CommonFunction.onLoading(context);
 
-      final doctorId = _supabaseService.generateDoctorID();
+      final doctorId = await _supabaseService.newDoctorId();
 
       String? photoUrl;
       if (_capturedImagePath != null) {
-        photoUrl = await _supabaseService.uploadProfilePhoto(
-            File(_capturedImagePath!), doctorId);
+        photoUrl = await _supabaseService
+            .uploadProfilePhoto(File(_capturedImagePath!));
       }
 
       Map<String, dynamic> body = {
@@ -416,14 +416,13 @@ class _CreateAccountState extends State<CreateAccount> {
         gender: _genderSelect ?? "",
         dob: newDateApiPass,
         photoUrl: photoUrl,
-        isFaceVerified: _isFaceVerified,
       );
 
       response = await RestClient(await RetroApi().dioData(context))
           .registerRequest(body);
 
       CommonFunction.hideDialog(context);
-      final data = OtpData(otp: response.data!.otp, id: response.data!.id);
+      final data = OtpData(id: response.data!.id);
 
       Navigator.pushReplacement(
         context,

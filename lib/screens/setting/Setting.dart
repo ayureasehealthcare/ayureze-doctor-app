@@ -1,6 +1,6 @@
 import 'package:doctro/constant/screen_strings.dart';
-import 'package:doctro/chat/providers/auth_provider.dart' as chat;
 import 'package:doctro/helpers/account_deletion.dart';
+import 'package:doctro/services/gate_token.dart';
 import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/color_constant.dart';
@@ -16,6 +16,7 @@ import 'package:doctro/widgets/osler_card.dart';
 import 'package:doctro/widgets/osler_tooltip.dart';
 import 'package:doctro/widgets/osler_toast.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:doctro/theme/app_look.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
@@ -25,7 +26,6 @@ import '../../retrofit/api_header.dart';
 import '../../retrofit/base_model.dart';
 import '../../retrofit/network_api.dart';
 import '../../retrofit/server_error.dart';
-import '../subscription/SubscriptionHistory.dart';
 import 'ChangePassword.dart';
 import 'changeLanguage.dart';
 
@@ -56,9 +56,6 @@ class _SettingScreenState extends State<SettingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final hasSubscription =
-        SharedPreferenceHelper.getInt(Preferences.subscription_status) == 1;
-
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -182,31 +179,6 @@ class _SettingScreenState extends State<SettingScreen> {
                 ),
               ],
             ),
-            if (hasSubscription) ...[
-              const SizedBox(height: 18),
-              _buildSection(
-                title: getTranslated(
-                  context,
-                  AppString.settings_account_section,
-                ).toString(),
-                items: [
-                  _buildNavigationItem(
-                    icon: Icons.history_rounded,
-                    title: getTranslated(
-                      context,
-                      AppString.drawer_subscription_history,
-                    ).toString(),
-                    color: AyurezeTheme.healingGreen50,
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => SubscriptionHistory(),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
             const SizedBox(height: 18),
             _buildSection(
               title: getTranslated(
@@ -439,42 +411,54 @@ class _SettingScreenState extends State<SettingScreen> {
     );
   }
 
+  /// Doctor accounts are closed by the AyurEze team, not by the patient
+  /// `delete-account` endpoint (see [DoctorAccountDeletion]). The doctor types
+  /// DELETE exactly, then the request goes to the team (email as fallback).
   void _showDeleteAccountDialog() {
     final t = ScreenStrings.of(context);
     OslerModal.show(
       context: context,
-      title: t(ScreenStrings.stDeleteTitle),
-      message: t(ScreenStrings.stDeleteBody),
+      title: t(ScreenStrings.stDelReqTitle),
+      message: t(ScreenStrings.stDelReqBody),
+      content: _DeletionRequestForm(onSend: _sendDeletionRequest),
       primaryText: t(ScreenStrings.stCancel),
-      secondaryText: t(ScreenStrings.stDelete),
-      // The sheet closes itself after either button.
-      secondaryAction: _deleteAccount,
       isDanger: true,
     );
   }
 
-  /// Deletes the account on the server, then signs out like Logout does.
-  /// On failure the doctor stays signed in and sees why.
-  Future<void> _deleteAccount() async {
+  /// Files the deletion request with the gate (staff run it from the admin
+  /// console); when that isn't possible, opens the request email instead.
+  /// Nothing is deleted here and the doctor stays signed in.
+  Future<void> _sendDeletionRequest() async {
     final t = ScreenStrings.of(context);
-    final authProvider = Provider.of<chat.AuthProvider>(context, listen: false);
-    final navigator = Navigator.of(context);
-    final result = await AccountDeletion.run(await RetroApi().dioData(context));
+    final filed = await DoctorAccountDeletion.fileWithGate(await gateToken());
     if (!mounted) return;
-    if (!result.deleted) {
-      OslerToast.error(
-          context, result.message ?? t(ScreenStrings.stDeleteFailed));
+    if (filed == DeletionRequestResult.filed) {
+      OslerToast.success(context, t(ScreenStrings.stDelReqFiled));
       return;
     }
-    OslerToast.success(
-        context, result.message ?? t(ScreenStrings.stDeleteDone));
-    try {
-      await authProvider.handleSignOut();
-    } catch (_) {
-      // Signed out of the server account already; carry on.
+    String? pref(String key) {
+      final v = SharedPreferenceHelper.getString(key);
+      return v == 'N_A' ? null : v;
     }
-    await SharedPreferenceHelper.clearPref();
-    navigator.pushNamedAndRemoveUntil('SignIn', (route) => false);
+
+    final uri = DoctorAccountDeletion.requestEmail(
+      name: pref(Preferences.name),
+      email: pref(Preferences.email),
+      phone: pref(Preferences.phone_no),
+    );
+    bool opened = false;
+    try {
+      opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      opened = false;
+    }
+    if (!mounted) return;
+    if (opened) {
+      OslerToast.success(context, t(ScreenStrings.stDelReqOpened));
+    } else {
+      OslerToast.error(context, t(ScreenStrings.stDelReqNoMail));
+    }
   }
 
   Future<BaseModel<DoctorProfile>> doctorProfile() async {
@@ -504,5 +488,58 @@ class _SettingScreenState extends State<SettingScreen> {
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;
+  }
+}
+
+/// The typed confirmation for a deletion request: the send button stays
+/// disabled until the doctor has typed DELETE exactly.
+class _DeletionRequestForm extends StatefulWidget {
+  const _DeletionRequestForm({required this.onSend});
+
+  final Future<void> Function() onSend;
+
+  @override
+  State<_DeletionRequestForm> createState() => _DeletionRequestFormState();
+}
+
+class _DeletionRequestFormState extends State<_DeletionRequestForm> {
+  final _typed = TextEditingController();
+
+  @override
+  void dispose() {
+    _typed.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = ScreenStrings.of(context);
+    final ok = DoctorAccountDeletion.confirmed(_typed.text);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextField(
+          key: const Key('delete_request_confirm'),
+          controller: _typed,
+          autocorrect: false,
+          enableSuggestions: false,
+          textCapitalization: TextCapitalization.characters,
+          decoration: InputDecoration(labelText: t(ScreenStrings.stDelReqHint)),
+          onChanged: (_) => setState(() {}),
+        ),
+        const SizedBox(height: 12),
+        FilledButton(
+          key: const Key('delete_request_send'),
+          style: FilledButton.styleFrom(backgroundColor: AyurezeTheme.danger),
+          onPressed: ok
+              ? () async {
+                  Navigator.of(context).pop();
+                  await widget.onSend();
+                }
+              : null,
+          child: Text(t(ScreenStrings.stDelReqSend)),
+        ),
+      ],
+    );
   }
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
@@ -5,6 +6,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:doctro/constant/preferences.dart';
+import 'package:doctro/services/core_flags.dart';
 import 'package:doctro/helpers/logger.dart';
 import 'package:doctro/helpers/navigator_key.dart';
 import 'package:doctro/helpers/push_notifications.dart';
@@ -18,13 +20,10 @@ import 'package:doctro/retrofit/server_error.dart';
 import 'package:doctro/screens/auth/SignIn.dart';
 import 'package:doctro/screens/auth/forgotpassword.dart';
 import 'package:doctro/screens/notification/ViewAllNotification.dart';
-import 'package:doctro/screens/paymentScreen/PaymentGateway.dart';
 import 'package:doctro/screens/schedule/ScheduleTimings.dart';
 import 'package:doctro/screens/setting/ChangePassword.dart';
 import 'package:doctro/screens/setting/Setting.dart';
 import 'package:doctro/screens/setting/changeLanguage.dart';
-import 'package:doctro/screens/subscription/Subscription.dart';
-import 'package:doctro/screens/subscription/SubscriptionHistory.dart';
 import 'package:doctro/screens/videoCall/videocallhistory.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -144,6 +143,15 @@ Future<void> main() async {
     // Ideally we should show an error screen, but for now we'll try to continue
     _prefs = await SharedPreferences.getInstance();
   }
+
+  // The switches for moving off the Laravel server (all off unless the gate
+  // says on): the kept answer now, a fresh one in the background.
+  try {
+    await CoreFlags.load();
+  } catch (e) {
+    debugPrint("Core switches not loaded: $e");
+  }
+  unawaited(CoreFlags.refresh());
 
   await AppLookChoice.load().catchError((_) {});
   runApp(MyApp(prefs: _prefs!, firebaseInitialized: firebaseInitialized));
@@ -294,56 +302,9 @@ class _MyAppState extends State<MyApp> {
           await RestClient(await RetroApi2().dioData2()).settingRequest();
       log("Data = ${response.data?.toJson()} ");
       if (SharedPreferenceHelper.getBoolean(Preferences.is_logged_in) == true) {
-        if (response.data!.stripeSecretKey != null) {
-          SharedPreferenceHelper.setString(
-              Preferences.stripeSecretKey, response.data!.stripeSecretKey!);
-        }
-
-        if (response.data!.stripePublicKey != null) {
-          SharedPreferenceHelper.setString(
-              Preferences.stripPublicKey, response.data!.stripePublicKey!);
-        }
-
-        if (response.data!.flutterwaveEncryptionKey != null) {
-          SharedPreferenceHelper.setString(
-              Preferences.flutterWave_encryption_key,
-              response.data!.flutterwaveEncryptionKey!);
-        }
-
-        if (response.data!.flutterwaveKey != null) {
-          SharedPreferenceHelper.setString(
-              Preferences.flutterWave_key, response.data!.flutterwaveKey!);
-        }
-
-        if (response.data!.paystackPublicKey != null) {
-          SharedPreferenceHelper.setString(Preferences.payStack_public_key,
-              response.data!.paystackPublicKey!);
-        }
-
-        if (response.data!.razorKey != null) {
-          SharedPreferenceHelper.setString(
-              Preferences.razor_key, response.data!.razorKey!);
-        }
-
-        if (response.data!.paypalProducationKey != null) {
-          SharedPreferenceHelper.setString(Preferences.payPal_production_key,
-              response.data!.paypalProducationKey!);
-        }
-
-        if (response.data!.paypalSandboxKey != null) {
-          SharedPreferenceHelper.setString(
-              Preferences.payPal_sandbox_key, response.data!.paypalSandboxKey!);
-        }
-
-        if (response.data!.paypalClientId != null) {
-          SharedPreferenceHelper.setString(
-              Preferences.paypal_client_key, response.data!.paypalClientId!);
-        }
-
-        if (response.data!.paypalSecretKey != null) {
-          SharedPreferenceHelper.setString(
-              Preferences.paypal_secret_key, response.data!.paypalSecretKey!);
-        }
+        // Payment secret keys never stay on the phone (B1/M-8): any kept
+        // from an older build are removed.
+        SharedPreferenceHelper.forgetPaymentSecrets();
 
         if (response.data!.currencySymbol != null) {
           SharedPreferenceHelper.setString(
@@ -559,14 +520,10 @@ class _MyAppState extends State<MyApp> {
                     'notifications': (context) => NotificationsScreen(),
                     'profile': (context) => ProfileScreen(),
                     'payment': (context) => PaymentScreen(),
-                    'subscription': (context) => SubSubscription(),
-                    'paymentGatewayRoutes': (context) => PaymentGatewayScreen(),
-                    'Subscription History': (context) => SubscriptionHistory(),
                     'Schedule Timings': (context) => ScheduleTimings(),
                     'Change Password': (context) => ChangePassword(),
                     'Change Language': (context) => ChangeLanguage(),
                     'ViewAllNotification': (context) => ViewAllNotification(),
-                    // 'Stripe': (context) => Stripe(),
                     'VideoCallHistory': (context) => VideoCallHistory(),
                     'Settings': (context) => SettingScreen(),
                     'ChatHome': (context) => HomePage(),

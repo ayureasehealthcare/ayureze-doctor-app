@@ -27,11 +27,13 @@ class DoctorGoogleSignInException implements Exception {
 /// (a Google sign-in with a verified email) and returns an AyurEze login
 /// token, so the app never sends a shared password for Google accounts.
 Future<LoginResponse> doctorGoogleSignIn(String firebaseIdToken,
-    {String? deviceToken, Dio? dio}) async {
+    {String? deviceToken,
+    Dio? dio,
+    String path = 'api/v1/payments/account/doctor-google-signin'}) async {
   final client = dio ?? Dio(BaseOptions(baseUrl: Apis.astraBaseUrl));
   try {
     final r = await client.post<Map<String, dynamic>>(
-      'api/v1/payments/account/doctor-google-signin',
+      path,
       data: {'device_token': deviceToken},
       options: Options(headers: {'Authorization': 'Bearer $firebaseIdToken'}),
     );
@@ -63,3 +65,7 @@ Future<LoginResponse> doctorGoogleSignIn(String firebaseIdToken,
     }
   }
 }
+
+/// G6: any Firebase sign-in (e-mail/password too) of an approved doctor;
+/// the answer's `token` is the caller's own Firebase ID token.
+const doctorSignInPath = 'api/v1/payments/account/doctor-signin';

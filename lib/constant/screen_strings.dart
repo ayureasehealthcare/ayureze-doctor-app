@@ -9,8 +9,7 @@ import 'package:flutter/widgets.dart';
 ///
 /// Not translated, on purpose: Astra's replies, server error messages
 /// (`msg`), doctor and programme names, and the values sent to the server
-/// (gender and revenue model stay "Male" / "Commission" etc.; only their
-/// labels are translated).
+/// (gender stays "Male" etc.; only its labels are translated).
 abstract class ScreenStrings {
   // Programme card
   static const String pcScore = 'scr_pc_score';
@@ -42,6 +41,13 @@ abstract class ScreenStrings {
   static const String stDeleteSent = 'scr_st_delete_sent';
   static const String stDeleteDone = 'scr_st_delete_done';
   static const String stDeleteFailed = 'scr_st_delete_failed';
+  static const String stDelReqTitle = 'scr_st_delreq_title';
+  static const String stDelReqBody = 'scr_st_delreq_body';
+  static const String stDelReqHint = 'scr_st_delreq_hint';
+  static const String stDelReqSend = 'scr_st_delreq_send';
+  static const String stDelReqOpened = 'scr_st_delreq_opened';
+  static const String stDelReqNoMail = 'scr_st_delreq_no_mail';
+  static const String stDelReqFiled = 'scr_st_delreq_filed';
 
   // Patient page: confirm before changing an appointment's status
   static const String piApproveTitle = 'scr_pi_approve_title';
@@ -95,9 +101,6 @@ abstract class ScreenStrings {
   static const String rgRates = 'scr_rg_rates';
   static const String rgAudioFee = 'scr_rg_audio_fee';
   static const String rgVideoFee = 'scr_rg_video_fee';
-  static const String rgRevenue = 'scr_rg_revenue';
-  static const String rgCommission = 'scr_rg_commission';
-  static const String rgSubscription = 'scr_rg_subscription';
   static const String rgPractice = 'scr_rg_practice';
   static const String rgLanguages = 'scr_rg_languages';
   static const String rgBio = 'scr_rg_bio';
@@ -124,6 +127,7 @@ abstract class ScreenStrings {
   static const String callEnded = 'scr_call_ended';
   static const String dictateNotes = 'scr_dictate_notes';
   static const String google = 'scr_google';
+  static const String profileNotSaved = 'scr_profile_not_saved';
 
   static const Map<String, String> en = {
     'scr_pc_score': 'Swastu Score {score}',
@@ -154,6 +158,20 @@ abstract class ScreenStrings {
     'scr_st_delete_sent': 'Request submitted to admin',
     'scr_st_delete_done': 'Your account has been deleted.',
     'scr_st_delete_failed': "Couldn't delete your account. Please try again.",
+    'scr_st_delreq_title':
+        "Request account deletion",
+    'scr_st_delreq_body':
+        "Doctor accounts are closed by the AyurEze team, so your patients' consultations and records can be handed over safely. Type DELETE below to send the request. The team will confirm by email before anything is removed.",
+    'scr_st_delreq_hint':
+        "Type DELETE to confirm",
+    'scr_st_delreq_send':
+        "Send deletion request",
+    'scr_st_delreq_opened':
+        "Your email app has the request ready. Send it to finish.",
+    'scr_st_delreq_no_mail':
+        "No email app found. Write to support@ayureze.in to request account deletion.",
+    'scr_st_delreq_filed':
+        "Your deletion request is with the AyurEze team. They will confirm by email before anything is removed.",
     'scr_pi_approve_title': 'Approve this appointment?',
     'scr_pi_approve_body': 'The patient will see it as confirmed.',
     'scr_pi_cancel_title': 'Cancel this appointment?',
@@ -202,9 +220,6 @@ abstract class ScreenStrings {
     'scr_rg_rates': 'Consultation Rates',
     'scr_rg_audio_fee': 'Audio call fee (₹)',
     'scr_rg_video_fee': 'Video call fee (₹)',
-    'scr_rg_revenue': 'Revenue Model',
-    'scr_rg_commission': 'Commission',
-    'scr_rg_subscription': 'Subscription',
     'scr_rg_practice': 'Practice Details',
     'scr_rg_languages': 'Languages Spoken (e.g. English, Hindi)',
     'scr_rg_bio': 'Professional Bio / Description',
@@ -229,6 +244,7 @@ abstract class ScreenStrings {
     'scr_call_ended': 'Call ended. Dictate the visit notes now?',
     'scr_dictate_notes': 'Dictate notes',
     'scr_google': 'Sign in with Google',
+    'scr_profile_not_saved': "Your profile wasn't saved. Please try again.",
   };
 
   static String fallback(String key) => en[key] ?? key;

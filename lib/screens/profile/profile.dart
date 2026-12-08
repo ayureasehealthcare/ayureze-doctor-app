@@ -1,3 +1,4 @@
+import 'package:doctro/constant/screen_strings.dart';
 import 'dart:convert';
 import 'dart:core';
 import 'dart:io';
@@ -109,7 +110,6 @@ class _ProfileScreen extends State<ProfileScreen> {
   TextEditingController _pCollegeYear = TextEditingController();
   TextEditingController _pCertificate = TextEditingController();
   TextEditingController _pCertificateYear = TextEditingController();
-  TextEditingController _pBasedOn = TextEditingController();
 
   //Set Open Drawer
   final GlobalKey<FormState> _formkey = GlobalKey<FormState>();
@@ -1599,70 +1599,6 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                 CrossAxisAlignment.start,
                                             children: [
                                               Text(
-                                                getTranslated(context,
-                                                        AppString.revenue_model)
-                                                    .toString(),
-                                                style: TextStyle(
-                                                    fontSize: 15,
-                                                    color: hintColor),
-                                              ),
-                                              DropdownButtonFormField<String>(
-                                                isExpanded: true,
-                                                value: [
-                                                  "Commission",
-                                                  "Subscription"
-                                                ].contains(_pBasedOn.text)
-                                                    ? _pBasedOn.text
-                                                    : null,
-                                                hint: Text(getTranslated(
-                                                        context,
-                                                        AppString
-                                                            .revenue_model_hint)
-                                                    .toString()),
-                                                items: [
-                                                  "Commission",
-                                                  "Subscription"
-                                                ].map((String value) {
-                                                  return DropdownMenuItem<
-                                                      String>(
-                                                    value: value,
-                                                    child: Text(value),
-                                                  );
-                                                }).toList(),
-                                                onChanged: (newValue) {
-                                                  setState(() {
-                                                    _pBasedOn.text = newValue!;
-                                                  });
-                                                },
-                                                validator: (value) {
-                                                  if (_pBasedOn.text.isEmpty) {
-                                                    return getTranslated(
-                                                            context,
-                                                            AppString
-                                                                .please_enter_based_on)
-                                                        .toString();
-                                                  }
-                                                  return null;
-                                                },
-                                                decoration: InputDecoration(
-                                                  hintStyle: TextStyle(
-                                                      fontSize: 14,
-                                                      color:
-                                                          passwordVisibility),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        Container(
-                                          alignment: Alignment.topLeft,
-                                          margin: EdgeInsets.only(
-                                              top: width! * 0.02),
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
                                                 getTranslated(
                                                         context,
                                                         AppString
@@ -2039,7 +1975,6 @@ class _ProfileScreen extends State<ProfileScreen> {
       "end_time": _pEndTime.text.toLowerCase(),
       "timeslot": _pTimeSlot.text,
       "desc": _pDesc.text,
-      "based_on": _pBasedOn.text,
       "is_popular": _selectedPopular ==
               getTranslated(context, AppString.popular_yes).toString()
           ? 1
@@ -2049,11 +1984,26 @@ class _ProfileScreen extends State<ProfileScreen> {
     try {
       response = await RestClient(await RetroApi().dioData(context))
           .updateProfile(body);
+      if (!mounted) return BaseModel()..data = response;
+      // Phase C: a refused update (success false) used to go home and show
+      // the server's refusal as a success; a network error showed nothing.
+      if (response.success != true) {
+        OslerToast.error(
+            context,
+            (response.msg ?? '').trim().isNotEmpty
+                ? response.msg!
+                : ScreenStrings.of(context)(ScreenStrings.profileNotSaved));
+        return BaseModel()..data = response;
+      }
       Navigator.pushNamed(context, "loginHome");
       SharedPreferenceHelper.setInt(Preferences.is_filled, 1);
-      OslerToast.success(context, response.msg!);
+      if ((response.msg ?? '').isNotEmpty) OslerToast.success(context, response.msg!);
     } catch (error, stacktrace) {
       // print("Exception occur: $error stackTrace: $stacktrace");
+      if (mounted) {
+        OslerToast.error(
+            context, ScreenStrings.of(context)(ScreenStrings.profileNotSaved));
+      }
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;
@@ -2125,11 +2075,6 @@ class _ProfileScreen extends State<ProfileScreen> {
       _pTimeSlot.text = response.data!.timeslot!;
       _pStartTime.text = response.data!.startTime!;
       _pEndTime.text = response.data!.endTime!;
-      // Shown as the matching choice whatever its capitals ("commission").
-      final basedOn = response.data!.basedOn ?? '';
-      _pBasedOn.text = const ['Commission', 'Subscription'].firstWhere(
-          (o) => o.toLowerCase() == basedOn.trim().toLowerCase(),
-          orElse: () => basedOn);
 
       _selectedPopular = response.data!.isPopular.toString();
 

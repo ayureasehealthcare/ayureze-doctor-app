@@ -1,4 +1,5 @@
 import 'dart:core';
+import 'package:doctro/services/core_auth.dart';
 import 'dart:io' show Platform;
 
 import 'package:dio/dio.dart';
@@ -276,7 +277,7 @@ class _SignInState extends State<SignIn> {
                               .toString(),
                           onPressed: () {
                             if (_formkey.currentState!.validate()) {
-                              callApiForLogin();
+                              _signIn();
                             }
                           },
                         ),
@@ -486,14 +487,6 @@ class _SignInState extends State<SignIn> {
         DateTime.now().millisecondsSinceEpoch,
       );
     }
-    if (response.data!.subscriptionStatus == null) {
-      SharedPreferenceHelper.setInt(Preferences.subscription_status, -1);
-    } else {
-      SharedPreferenceHelper.setInt(
-        Preferences.subscription_status,
-        response.data!.subscriptionStatus!,
-      );
-    }
     SharedPreferenceHelper.setString(
       Preferences.chat_profile,
       response.data!.fullImage ?? '',
@@ -510,6 +503,65 @@ class _SignInState extends State<SignIn> {
 
     // Writes the chat record with the doctor id saved above.
     await authProvider.handleSignIn();
+  }
+
+  /// G6 (core_auth_enabled, read from the gate's auth/config): Firebase
+  /// sign-in (an old password account moves once through core), then the
+  /// doctor account from astra-payments' doctor-signin. No Laravel login;
+  /// the password is never kept. Off: the server's login as before.
+  Future<void> _signIn() async {
+    if (await CoreAuth.enabled()) {
+      if (mounted) await _coreSignIn();
+      return;
+    }
+    if (mounted) callApiForLogin();
+  }
+
+  Future<void> _coreSignIn() async {
+    CommonFunction.onLoading(context);
+    var loading = true;
+    void done() {
+      if (loading && mounted) CommonFunction.hideDialog(context);
+      loading = false;
+    }
+
+    try {
+      await CoreAuthService().signInWithEmail(email.text, password.text);
+      final idToken = await FirebaseAuth.instance.currentUser?.getIdToken();
+      final response = await doctorGoogleSignIn(idToken ?? '',
+          deviceToken: SharedPreferenceHelper.getString(Preferences.messageToken),
+          path: doctorSignInPath);
+      SharedPreferenceHelper.setString(Preferences.user_email, email.text.trim());
+      await _saveUserData(response);
+      await SharedPreferenceHelper.setBoolean(Preferences.is_logged_in, true);
+      if (!mounted) return;
+      done();
+      password.clear();
+      Navigator.pushNamedAndRemoveUntil(context, 'loginHome', (route) => false);
+    } on CoreAuthException catch (e) {
+      done();
+      if (mounted) OslerToast.error(context, e.message);
+    } on DoctorGoogleSignInException catch (e) {
+      // Signed in to Firebase, but not an (approved) doctor account.
+      done();
+      await SharedPreferenceHelper.clearDoctroSession();
+      await authProvider.handleSignOut();
+      if (mounted) {
+        OslerToast.error(
+            context,
+            e.reason == DoctorGoogleRefusal.noAccount || e.message.isEmpty
+                ? 'No AyurEze doctor account uses this sign-in yet. Create one first.'
+                : e.message);
+      }
+    } catch (e) {
+      done();
+      await SharedPreferenceHelper.clearDoctroSession();
+      await authProvider.handleSignOut();
+      if (mounted) {
+        OslerToast.error(
+            context, "Couldn't reach AyurEze. Check the internet and try again.");
+      }
+    }
   }
 
   Future<BaseModel<LoginResponse>> callApiForLogin() async {
@@ -534,7 +586,7 @@ class _SignInState extends State<SignIn> {
         OslerToast.success(context, response.msg!);
 
         if (response.data!.verify == 0) {
-          final data = OtpData(otp: response.data!.otp, id: response.data!.id);
+          final data = OtpData(id: response.data!.id);
           Navigator.push(
             context,
             MaterialPageRoute(
@@ -547,7 +599,7 @@ class _SignInState extends State<SignIn> {
         }
       } else {
         if (response.data != null && response.data!.verify == 0) {
-          final data = OtpData(otp: response.data!.otp, id: response.data!.id);
+          final data = OtpData(id: response.data!.id);
           Navigator.push(
             context,
             MaterialPageRoute(
@@ -560,9 +612,8 @@ class _SignInState extends State<SignIn> {
       }
     } catch (error, stacktrace) {
       CommonFunction.hideDialog(context);
-      if (error is DioException) {
-        print("Login Error Response: ${error.response?.data}");
-      }
+      // The login body is never logged: Laravel's doctor_login can carry the
+      // OTP, which must not reach device logs.
       // ServerError.withError below shows the server's message as a toast.
       return BaseModel()..setException(ServerError.withError(error: error));
     }
@@ -577,75 +628,9 @@ class _SignInState extends State<SignIn> {
           await RestClient(await RetroApi2().dioData2()).settingRequest();
 
       if (SharedPreferenceHelper.getBoolean(Preferences.is_logged_in) == true) {
-        if (response.data!.stripeSecretKey != null) {
-          SharedPreferenceHelper.setString(
-            Preferences.stripeSecretKey,
-            response.data!.stripeSecretKey!,
-          );
-        }
-
-        if (response.data!.stripePublicKey != null) {
-          SharedPreferenceHelper.setString(
-            Preferences.stripPublicKey,
-            response.data!.stripePublicKey!,
-          );
-        }
-
-        if (response.data!.flutterwaveEncryptionKey != null) {
-          SharedPreferenceHelper.setString(
-            Preferences.flutterWave_encryption_key,
-            response.data!.flutterwaveEncryptionKey!,
-          );
-        }
-
-        if (response.data!.flutterwaveKey != null) {
-          SharedPreferenceHelper.setString(
-            Preferences.flutterWave_key,
-            response.data!.flutterwaveKey!,
-          );
-        }
-
-        if (response.data!.paystackPublicKey != null) {
-          SharedPreferenceHelper.setString(
-            Preferences.payStack_public_key,
-            response.data!.paystackPublicKey!,
-          );
-        }
-
-        if (response.data!.razorKey != null) {
-          SharedPreferenceHelper.setString(
-            Preferences.razor_key,
-            response.data!.razorKey!,
-          );
-        }
-
-        if (response.data!.paypalProducationKey != null) {
-          SharedPreferenceHelper.setString(
-            Preferences.payPal_production_key,
-            response.data!.paypalProducationKey!,
-          );
-        }
-
-        if (response.data!.paypalSandboxKey != null) {
-          SharedPreferenceHelper.setString(
-            Preferences.payPal_sandbox_key,
-            response.data!.paypalSandboxKey!,
-          );
-        }
-
-        if (response.data!.paypalClientId != null) {
-          SharedPreferenceHelper.setString(
-            Preferences.paypal_client_key,
-            response.data!.paypalClientId!,
-          );
-        }
-
-        if (response.data!.paypalSecretKey != null) {
-          SharedPreferenceHelper.setString(
-            Preferences.paypal_secret_key,
-            response.data!.paypalSecretKey!,
-          );
-        }
+        // Payment secret keys never stay on the phone (B1/M-8): any kept
+        // from an older build are removed.
+        SharedPreferenceHelper.forgetPaymentSecrets();
 
         if (response.data!.currencySymbol != null) {
           SharedPreferenceHelper.setString(

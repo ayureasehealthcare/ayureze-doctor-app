@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:doctro/services/core_flags.dart';
+
 // import 'package:onesignal_flutter/onesignal_flutter.dart';
 import 'package:doctro/helpers/appointment_time.dart';
 import 'package:doctro/chat/constants/firestore_constants.dart';
@@ -26,11 +28,9 @@ import 'package:doctro/screens/home%20page/patient_information.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
-import 'package:doctro/theme/app_look.dart';
 import 'package:doctro/screens/astra/astra_ai_chat_screen.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/modern_drawer.dart';
-import 'package:doctro/widgets/osler_button.dart';
 import 'package:doctro/widgets/osler_toast.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -74,7 +74,6 @@ class _LoginHomeScreenState extends State<LoginHomeScreen>
   String? dName;
   String? dFullImage;
   int? isFilled;
-  int? subscription;
   String? phone;
 
   late HomeProvider homeProvider;
@@ -123,6 +122,7 @@ class _LoginHomeScreenState extends State<LoginHomeScreen>
           SharedPreferenceHelper.getBoolean(Preferences.is_logged_in);
 
       if (isLoggedIn) {
+        unawaited(CoreFlags.refresh());
         settingRequest();
         todayAppointment = todayAppointmentsFunction();
         // Repairs installs that saved the user id as the doctor id.
@@ -133,8 +133,6 @@ class _LoginHomeScreenState extends State<LoginHomeScreen>
       dName = SharedPreferenceHelper.getString(Preferences.name);
       dFullImage = SharedPreferenceHelper.getString(Preferences.image);
       isFilled = SharedPreferenceHelper.getInt(Preferences.is_filled);
-      subscription =
-          SharedPreferenceHelper.getInt(Preferences.subscription_status);
       phone = SharedPreferenceHelper.getString(Preferences.phone_no);
     });
 
@@ -497,92 +495,6 @@ class _LoginHomeScreenState extends State<LoginHomeScreen>
     return BaseModel()..data = response;
   }
 
-  Widget dialog() {
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: width * 0.1),
-      decoration: BoxDecoration(
-        color: AyurezeTheme.surface,
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: AppLook.rim(1.0), width: 1.4),
-      ),
-      width: width * 0.8,
-      child: Container(
-        height: 280,
-        child: Align(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const ClayIcon('coins', size: 64),
-              SizedBox(
-                height: 10,
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: Text(
-                  getTranslated(context, AppString.home_subscription_deActive)
-                      .toString(),
-                  style: TextStyle(
-                      fontFamily: AyurezeTheme.fontSerif,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w500,
-                      color: AyurezeTheme.textPrimary,
-                      decoration: TextDecoration.none),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-              GestureDetector(
-                onTap: () {
-                  Navigator.pushReplacementNamed(context, "subscription");
-                },
-                child: Container(
-                  margin: EdgeInsets.only(top: height * 0.02),
-                  child: Text(
-                    getTranslated(context, AppString.home_please_active_plan)
-                        .toString(),
-                    style: TextStyle(
-                        fontSize: 14,
-                        color: AyurezeTheme.textSecondary,
-                        decoration: TextDecoration.none),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-              ),
-              GestureDetector(
-                onTap: () {
-                  Navigator.pushReplacementNamed(context, "subscription");
-                },
-                child: Container(
-                  margin: EdgeInsets.only(top: height * 0.02),
-                  child: Text(
-                    getTranslated(context, AppString.home_please_active_plan)
-                        .toString(),
-                    style: TextStyle(
-                        fontSize: 14,
-                        color: AyurezeTheme.textSecondary,
-                        decoration: TextDecoration.none),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-              ),
-              SizedBox(
-                height: 10,
-              ),
-              Container(
-                margin: EdgeInsets.only(left: 12, right: 12),
-                child: OslerButton(
-                    text: getTranslated(
-                            context, AppString.home_activate_subscription)
-                        .toString(),
-                    onPressed: () => Navigator.pushReplacementNamed(
-                        context, "subscription")),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   // Future<void> getOneSingleToken() async {
   //   try {
   //     OneSignal.Notifications.addClickListener((event) async {
@@ -673,56 +585,9 @@ class _LoginHomeScreenState extends State<LoginHomeScreen>
         }
         if (SharedPreferenceHelper.getBoolean(Preferences.is_logged_in) ==
             true) {
-          if (response.data!.stripeSecretKey != null) {
-            SharedPreferenceHelper.setString(
-                Preferences.stripeSecretKey, response.data!.stripeSecretKey!);
-          }
-
-          if (response.data!.stripePublicKey != null) {
-            SharedPreferenceHelper.setString(
-                Preferences.stripPublicKey, response.data!.stripePublicKey!);
-          }
-
-          if (response.data!.flutterwaveEncryptionKey != null) {
-            SharedPreferenceHelper.setString(
-                Preferences.flutterWave_encryption_key,
-                response.data!.flutterwaveEncryptionKey!);
-          }
-
-          if (response.data!.flutterwaveKey != null) {
-            SharedPreferenceHelper.setString(
-                Preferences.flutterWave_key, response.data!.flutterwaveKey!);
-          }
-
-          if (response.data!.paystackPublicKey != null) {
-            SharedPreferenceHelper.setString(Preferences.payStack_public_key,
-                response.data!.paystackPublicKey!);
-          }
-
-          if (response.data!.razorKey != null) {
-            SharedPreferenceHelper.setString(
-                Preferences.razor_key, response.data!.razorKey!);
-          }
-
-          if (response.data!.paypalProducationKey != null) {
-            SharedPreferenceHelper.setString(Preferences.payPal_production_key,
-                response.data!.paypalProducationKey!);
-          }
-
-          if (response.data!.paypalSandboxKey != null) {
-            SharedPreferenceHelper.setString(Preferences.payPal_sandbox_key,
-                response.data!.paypalSandboxKey!);
-          }
-
-          if (response.data!.paypalClientId != null) {
-            SharedPreferenceHelper.setString(
-                Preferences.paypal_client_key, response.data!.paypalClientId!);
-          }
-
-          if (response.data!.paypalSecretKey != null) {
-            SharedPreferenceHelper.setString(
-                Preferences.paypal_secret_key, response.data!.paypalSecretKey!);
-          }
+          // Payment secret keys never stay on the phone (B1/M-8): any kept
+        // from an older build are removed.
+        SharedPreferenceHelper.forgetPaymentSecrets();
 
           if (response.data!.currencySymbol != null) {
             SharedPreferenceHelper.setString(

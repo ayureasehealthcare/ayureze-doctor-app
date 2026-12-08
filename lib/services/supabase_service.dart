@@ -1,16 +1,41 @@
 import 'dart:io';
-import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:uuid/uuid.dart';
 import 'dart:typed_data';
 
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:uuid/uuid.dart';
+
+import '../retrofit/apis.dart';
+import 'gate_token.dart';
+
+typedef GateTokenGetter = Future<String?> Function();
+
+/// The doctor's Astra (Supabase) profile.
+///
+/// Table writes (`doctors`, `doctor_verification_logs`) go through the gate
+/// (`PUT api/v1/registry/doctor`, `POST api/v1/registry/doctor/verification`):
+/// it checks the doctor's sign-in, that the row is theirs and which columns
+/// may change, and writes with the server's key. The app never writes those
+/// tables with the public anon key. Without a sign-in nothing is written (the
+/// server copies new doctors from AyurEze's database).
+///
+/// Files (live photo, signature, certificate, ID proof) go through the gate
+/// too (`POST api/v1/registry/doctor/upload`, multipart `kind` + one file):
+/// the gate picks the path in the `doctor-profiles` bucket from the sign-in,
+/// checks the type and size, uploads with the server's key and answers the
+/// public URL. The app never uploads with the anon key.
 class SupabaseService {
-  SupabaseClient get _client {
-    try {
-      return Supabase.instance.client;
-    } catch (e) {
-      throw Exception("Supabase is not initialized. Configure SUPABASE_URL and SUPABASE_ANON_KEY.");
-    }
-  }
+  SupabaseService({Dio? dio, GateTokenGetter? token})
+      : _dio = dio,
+        _token = token ?? gateToken;
+
+  final Dio? _dio;
+  final GateTokenGetter _token;
+
+  static const profilePath = 'api/v1/registry/doctor';
+  static const verificationPath = 'api/v1/registry/doctor/verification';
+  static const codePath = 'api/v1/registry/doctor/code';
+  static const uploadPath = 'api/v1/registry/doctor/upload';
 
   /// Generate a unique Doctor ID
   String generateDoctorID() {
@@ -19,8 +44,59 @@ class SupabaseService {
     return 'DOC-$year-$randomPart';
   }
 
-  /// Store doctor registration data in Supabase
-  Future<void> saveDoctorProfile({
+  /// A new doctor id issued by the gate (bound to this sign-in; only such an
+  /// id can create a new Astra profile). Without the gate (not signed in,
+  /// offline) a local id is used: registration goes on, and the server copies
+  /// the doctor to Astra from AyurEze's database instead.
+  Future<String> newDoctorId() async {
+    final token = await _token();
+    if (token != null && token.isNotEmpty) {
+      try {
+        final dio = _dio ?? Dio(BaseOptions(baseUrl: Apis.astraBaseUrl));
+        final res = await dio.post<dynamic>(codePath,
+            options: Options(
+                headers: {'Authorization': 'Bearer $token'},
+                validateStatus: (_) => true));
+        final data = res.data;
+        final id = data is Map ? data['unique_id'] : null;
+        if (res.statusCode == 200 && id is String && id.startsWith('DOC-')) {
+          return id;
+        }
+      } catch (e) {
+        debugPrint('Doctor id not issued by the gate: $e');
+      }
+    }
+    return generateDoctorID();
+  }
+
+  /// Sends one write to the gate. True when saved; never throws (a failed
+  /// copy must not stop registration).
+  Future<bool> _send(String method, String path, Map<String, dynamic> body) async {
+    final token = await _token();
+    if (token == null || token.isEmpty) {
+      debugPrint('Doctor profile not saved to Astra: not signed in yet');
+      return false;
+    }
+    try {
+      final dio = _dio ?? Dio(BaseOptions(baseUrl: Apis.astraBaseUrl));
+      final res = await dio.request<dynamic>(path,
+          data: body,
+          options: Options(
+              method: method,
+              headers: {'Authorization': 'Bearer $token'},
+              validateStatus: (_) => true));
+      final ok = (res.statusCode ?? 0) >= 200 && (res.statusCode ?? 0) < 300;
+      if (!ok) debugPrint('Doctor profile not saved: ${res.statusCode}');
+      return ok;
+    } catch (e) {
+      debugPrint('Doctor profile not saved: $e');
+      return false;
+    }
+  }
+
+  /// Store doctor registration data in Astra (through the gate). Face
+  /// verification is never sent: only the server may set it.
+  Future<bool> saveDoctorProfile({
     required String doctorId,
     required String name,
     required String email,
@@ -28,86 +104,107 @@ class SupabaseService {
     required String gender,
     required String dob,
     required String? photoUrl,
-    required bool isFaceVerified,
-  }) async {
-    try {
-      await _client.from('doctors').upsert({
-        'unique_id': doctorId,
-        'name': name,
-        'email': email,
-        'phone': phone,
-        'gender': gender,
-        'dob': dob,
-        'photo_url': photoUrl,
-        'is_face_verified': isFaceVerified,
-        'updated_at': DateTime.now().toIso8601String(),
-      }, onConflict: 'unique_id');
-    } catch (e) {
-      throw Exception("Supabase Database Error: $e");
-    }
+  }) {
+    return _send('PUT', profilePath, {
+      'unique_id': doctorId,
+      'name': name,
+      'email': email,
+      'phone': phone,
+      'gender': gender,
+      'dob': dob,
+      'photo_url': (photoUrl == null || photoUrl.isEmpty) ? null : photoUrl,
+    });
   }
 
-  /// Upload captured live photo to Supabase Storage
-  Future<String?> uploadProfilePhoto(File photoFile, String doctorId) async {
+  /// Upload captured live photo (through the gate).
+  Future<String?> uploadProfilePhoto(File photoFile) async =>
+      _upload(await photoFile.readAsBytes(), DoctorUploadKind.photo,
+          name: photoFile.path);
+
+  /// Upload a certificate or ID proof image (through the gate).
+  Future<String?> uploadDocument(File file, DoctorUploadKind kind) async =>
+      _upload(await file.readAsBytes(), kind, name: file.path);
+
+  /// Upload cleaned signature PNG (through the gate). Null when it couldn't
+  /// be saved (never throws).
+  Future<String?> uploadSignature(Uint8List signatureBytes) async {
     try {
-      final fileName = '$doctorId/profile_${DateTime.now().millisecondsSinceEpoch}.jpg';
-      final path = await _client.storage
-          .from('doctor-profiles')
-          .upload(fileName, photoFile);
-      
-      if (path.isNotEmpty) {
-        return _client.storage.from('doctor-profiles').getPublicUrl(fileName);
-      }
-      return null;
+      return await _upload(signatureBytes, DoctorUploadKind.signature,
+          name: 'signature.png');
     } catch (e) {
-      throw Exception("Supabase Storage Error: $e");
-    }
-  }
-  /// Upload cleaned signature PNG to Supabase Storage
-  Future<String?> uploadSignature(Uint8List signatureBytes, String doctorId) async {
-    try {
-      final fileName = '$doctorId/signature_${DateTime.now().millisecondsSinceEpoch}.png';
-      
-      // We assume a bucket 'doctor-profiles' exists or use a folder inside it
-      await _client.storage
-          .from('doctor-profiles')
-          .uploadBinary(fileName, signatureBytes, fileOptions: const FileOptions(contentType: 'image/png'));
-      
-      return _client.storage.from('doctor-profiles').getPublicUrl(fileName);
-    } catch (e) {
-      print("Supabase Signature Upload Error: $e");
+      debugPrint('Signature upload error: $e');
       return null;
     }
   }
 
-  /// Update the signature URL in the doctor's database record
-  Future<void> updateSignatureUrl(String doctorId, String signatureUrl) async {
-    try {
-      await _client.from('doctors').update({
-        'signature_url': signatureUrl,
-        'updated_at': DateTime.now().toIso8601String(),
-      }).eq('unique_id', doctorId);
-    } catch (e) {
-       print("Supabase DB Signature Sync Error: $e");
+  /// Sends one file to the gate, which stores it under the signed-in
+  /// doctor's own folder (it picks the path; the app sends none) and answers
+  /// its public URL. Null without a sign-in (nothing is sent); throws when
+  /// the gate refuses or can't be reached.
+  Future<String?> _upload(Uint8List bytes, DoctorUploadKind kind,
+      {String name = 'file'}) async {
+    final token = await _token();
+    if (token == null || token.isEmpty) {
+      debugPrint('Doctor file not uploaded: not signed in yet');
+      return null;
     }
+    final dio = _dio ?? Dio(BaseOptions(baseUrl: Apis.astraBaseUrl));
+    final file = name.split('/').last;
+    final Response<dynamic> res;
+    try {
+      res = await dio.post<dynamic>(uploadPath,
+          data: FormData.fromMap({
+            'kind': kind.wire,
+            'file': MultipartFile.fromBytes(bytes,
+                filename: file.isEmpty ? 'file' : file),
+          }),
+          options: Options(
+              headers: {'Authorization': 'Bearer $token'},
+              validateStatus: (_) => true));
+    } catch (e) {
+      throw Exception('Upload failed: $e');
+    }
+    final data = res.data;
+    final url = data is Map ? data['url'] : null;
+    if ((res.statusCode == 200 || res.statusCode == 201) &&
+        url is String &&
+        url.startsWith('https://')) {
+      return url;
+    }
+    final detail = data is Map ? data['detail'] : null;
+    throw Exception(
+        'Upload failed (${res.statusCode})${detail is String ? ': $detail' : ''}');
   }
-  /// Log document verification metadata in Supabase
-  Future<void> logVerificationDocument({
+
+  /// Update the signature URL in the doctor's record (through the gate).
+  Future<bool> updateSignatureUrl(String doctorId, String signatureUrl) {
+    return _send('PUT', profilePath,
+        {'unique_id': doctorId, 'signature_url': signatureUrl});
+  }
+
+  /// Log document verification metadata (through the gate).
+  Future<bool> logVerificationDocument({
     required String doctorId,
     required String docType,
     required String docNumber,
     required String wasabiUrl,
-  }) async {
-    try {
-      await _client.from('doctor_verification_logs').insert({
-        'doctor_unique_id': doctorId,
-        'document_type': docType,
-        'document_number': docNumber,
-        'wasabi_url': wasabiUrl,
-        'uploaded_at': DateTime.now().toIso8601String(),
-      });
-    } catch (e) {
-      print("Supabase Verification Log Error: $e");
-    }
+  }) {
+    return _send('POST', verificationPath, {
+      'doctor_unique_id': doctorId,
+      'document_type': docType,
+      'document_number': docNumber,
+      'wasabi_url': wasabiUrl,
+    });
   }
+}
+
+/// What a doctor file is, as the gate's upload route names it.
+enum DoctorUploadKind {
+  photo('photo'),
+  signature('signature'),
+  certificate('certificate'),
+  idProof('id_proof');
+
+  const DoctorUploadKind(this.wire);
+  final String wire;
 }

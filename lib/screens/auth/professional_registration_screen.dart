@@ -1,4 +1,6 @@
 import 'package:doctro/localization/localization_constant.dart';
+import 'package:doctro/services/core_auth.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:doctro/constant/copilot_strings.dart';
 import 'package:doctro/constant/screen_strings.dart';
 import 'dart:io';
@@ -54,8 +56,6 @@ class _ProfessionalRegistrationScreenState
   final TextEditingController _languageController = TextEditingController();
 
   String? _genderSelect;
-  String? _selectedRevenueModel;
-  List<String> _revenueModels = ["Commission", "Subscription"];
   List<String> _genders = ["Male", "Female", "Other"];
 
   File? _certificateImage;
@@ -247,7 +247,6 @@ class _ProfessionalRegistrationScreenState
         licenceNumber: _licenseController.text,
         clinicId: _existingClinicId,
       ),
-      "based_on": _selectedRevenueModel ?? "",
       "language": safeLanguage,
       "desc": _descController.text,
       "certificate": _existingCertificateUrl ?? "",
@@ -273,19 +272,20 @@ class _ProfessionalRegistrationScreenState
     setState(() => _isLoading = true);
     try {
       // 1. Generate Unique ID
-      String uniqueId = _supabaseService.generateDoctorID();
+      String uniqueId = await _supabaseService.newDoctorId();
 
       // 2. Upload Documents to Supabase
       String? certUrl;
       String? idUrl;
 
       if (combinedData['certificate_path'] != null) {
-        certUrl = await _supabaseService.uploadProfilePhoto(
-            File(combinedData['certificate_path']), "${uniqueId}_cert");
+        certUrl = await _supabaseService.uploadDocument(
+            File(combinedData['certificate_path']),
+            DoctorUploadKind.certificate);
       }
       if (combinedData['id_proof_path'] != null) {
-        idUrl = await _supabaseService.uploadProfilePhoto(
-            File(combinedData['id_proof_path']), "${uniqueId}_idproof");
+        idUrl = await _supabaseService.uploadDocument(
+            File(combinedData['id_proof_path']), DoctorUploadKind.idProof);
       }
 
       // 3. Prepare Final Data
@@ -297,6 +297,13 @@ class _ProfessionalRegistrationScreenState
         "id_proof": idUrl ?? "",
         "is_filled": 1,
       });
+
+      // G6 (core_auth_enabled): core's doctor sign-up with the doctor's own
+      // Firebase sign-in; no Laravel doctor_register.
+      if (await CoreAuth.enabled()) {
+        await _registerWithCore(finalData, combinedData, uniqueId);
+        return;
+      }
 
       // 4. Register in Legacy MySQL Backend
       final response = await RestClient(await RetroApi().dioData(context))
@@ -315,7 +322,6 @@ class _ProfessionalRegistrationScreenState
             gender: combinedData['gender'] ?? '',
             dob: combinedData['dob'] ?? '',
             photoUrl: "", // No photo captured without face scan
-            isFaceVerified: true,
           );
         } catch (e) {
           debugPrint("Supabase Sync Error: $e");
@@ -369,6 +375,123 @@ class _ProfessionalRegistrationScreenState
     }
   }
 
+  /// G6 sign-up: a Firebase account (the Google one already signed in, or
+  /// a new e-mail + password one), a verified e-mail, then core's
+  /// `auth/doctor_register`. The account waits for approval; the doctor
+  /// signs in once approved.
+  Future<void> _registerWithCore(Map<String, dynamic> finalData,
+      Map<String, dynamic> combinedData, String uniqueId) async {
+    final auth = FirebaseAuth.instance;
+    final email = '${finalData['email'] ?? ''}'.trim();
+    try {
+      var user = auth.currentUser;
+      if (user == null ||
+          (user.email ?? '').toLowerCase() != email.toLowerCase()) {
+        if (user != null) await auth.signOut();
+        try {
+          user = (await auth.createUserWithEmailAndPassword(
+                  email: email, password: '${finalData['password'] ?? ''}'))
+              .user;
+        } on FirebaseAuthException catch (e) {
+          if (!mounted) return;
+          OslerToast.error(
+              context,
+              switch (e.code) {
+                'email-already-in-use' =>
+                  'This email already has an account. Please sign in instead.',
+                'weak-password' =>
+                  'Choose a stronger password (at least 6 characters).',
+                'invalid-email' => "That email address doesn't look right.",
+                _ => _t(ScreenStrings.rgFailed),
+              });
+          return;
+        }
+      }
+      if (user == null) return;
+      // Documents go through the gate, which needs a sign-in: send the ones
+      // that couldn't go before this account existed.
+      await _uploadMissingDocuments(finalData, combinedData);
+      final signUp = CoreDoctorSignUp();
+      var sent = false;
+      while (await signUp.register(finalData) ==
+          DoctorSignUpResult.verifyEmail) {
+        if (!sent) {
+          await user.sendEmailVerification().catchError((_) {});
+          sent = true;
+        }
+        if (!mounted || !await _askToVerifyEmail(email)) return;
+        await user.reload();
+      }
+      try {
+        await _supabaseService.saveDoctorProfile(
+          doctorId: uniqueId,
+          name: combinedData['name'] ?? '',
+          email: email,
+          phone: combinedData['phone'] ?? '',
+          gender: combinedData['gender'] ?? '',
+          dob: combinedData['dob'] ?? '',
+          photoUrl: "",
+        );
+      } catch (e) {
+        debugPrint("Supabase Sync Error: $e");
+      }
+      // Not approved yet: nothing to sign in to until the console approves.
+      await auth.signOut();
+      if (!mounted) return;
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(
+          builder: (context) => RegistrationSuccessScreen(
+            doctorName: combinedData['name'] ?? '',
+            doctorId: uniqueId,
+            email: email,
+            subtitle:
+                'Your doctor account waits for approval. Sign in once it is approved.',
+          ),
+        ),
+        (route) => false,
+      );
+    } on CoreAuthException catch (e) {
+      if (mounted) OslerToast.error(context, e.message);
+    }
+  }
+
+  /// Uploads a picked certificate / ID proof not uploaded yet (no sign-in
+  /// before the Firebase account was created) and puts its URL in [finalData].
+  Future<void> _uploadMissingDocuments(
+      Map<String, dynamic> finalData, Map<String, dynamic> combinedData) async {
+    for (final (field, pathKey, kind) in const [
+      ('certificate', 'certificate_path', DoctorUploadKind.certificate),
+      ('id_proof', 'id_proof_path', DoctorUploadKind.idProof),
+    ]) {
+      final path = combinedData[pathKey];
+      if (path is String && '${finalData[field] ?? ''}'.isEmpty) {
+        final url = await _supabaseService.uploadDocument(File(path), kind);
+        if (url != null) finalData[field] = url;
+      }
+    }
+  }
+
+  Future<bool> _askToVerifyEmail(String email) async =>
+      await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => AlertDialog(
+          title: const Text('Verify your email'),
+          content: Text(
+              'We sent a link to $email. Open it, then tap Continue.'),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Cancel')),
+            TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Continue')),
+          ],
+        ),
+      ) ==
+      true;
+
   void _savePreferences(Register response) {
     if (response.data == null) return;
     final data = response.data!;
@@ -393,21 +516,16 @@ class _ProfessionalRegistrationScreenState
   Future<void> _updateProfile(Map<String, dynamic> profileData) async {
     setState(() => _isLoading = true);
     try {
-      String doctorId = SharedPreferenceHelper.getString(Preferences.uniqueId);
-      if (doctorId == 'N_A' || doctorId.isEmpty) {
-        doctorId = SharedPreferenceHelper.getString(Preferences.doctorId);
-      }
-
       String? certUrl = _existingCertificateUrl;
       String? idProofUrl = _existingIdProofUrl;
 
       if (_certificateImage != null) {
-        certUrl = await _supabaseService.uploadProfilePhoto(
-            _certificateImage!, "${doctorId}_cert");
+        certUrl = await _supabaseService.uploadDocument(
+            _certificateImage!, DoctorUploadKind.certificate);
       }
       if (_idProofImage != null) {
-        idProofUrl = await _supabaseService.uploadProfilePhoto(
-            _idProofImage!, "${doctorId}_idproof");
+        idProofUrl = await _supabaseService.uploadDocument(
+            _idProofImage!, DoctorUploadKind.idProof);
       }
 
       Map<String, dynamic> body = Map.from(profileData);
@@ -541,12 +659,6 @@ class _ProfessionalRegistrationScreenState
                                 isNumber: true)),
                       ],
                     ),
-                    const SizedBox(height: 10),
-                    _buildLabel(_t(ScreenStrings.rgRevenue)),
-                    _buildGenericDropdown(
-                        _revenueModels,
-                        (val) => setState(() => _selectedRevenueModel = val),
-                        _selectedRevenueModel),
                     const SizedBox(height: 35),
                     _buildSectionHeader(_t(ScreenStrings.rgPractice),
                         Icons.description_rounded),
@@ -664,15 +776,13 @@ class _ProfessionalRegistrationScreenState
 
   String _t(String key) => ScreenStrings.of(context)(key);
 
-  /// The label of a dropdown value; the value itself ("Male",
-  /// "Commission") is what the server gets.
+  /// The label of a dropdown value; the value itself ("Male") is what the
+  /// server gets.
   String _optionLabel(String value) => switch (value.toLowerCase()) {
         'male' ||
         'female' ||
         'other' =>
           genderLabel(context, value.toLowerCase()),
-        'commission' => _t(ScreenStrings.rgCommission),
-        'subscription' => _t(ScreenStrings.rgSubscription),
         _ => value,
       };
 

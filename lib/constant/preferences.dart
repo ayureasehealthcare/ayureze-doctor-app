@@ -65,6 +65,13 @@ class SharedPreferenceHelper {
   static List<String> getStringList(String key) => _preferences?.getStringList(key) ?? [];
 
   //deletes..
+  /// Removes the Stripe/PayPal secret keys older builds kept from `setting`
+  /// (the server must never hand them out; ayureze-core sends none).
+  static Future<void> forgetPaymentSecrets() async {
+    await remove(Preferences.stripeSecretKey);
+    await remove(Preferences.paypal_secret_key);
+  }
+
   static Future<bool> remove(String key) async {
     if (_preferences == null) {
       _preferences = await _instance;

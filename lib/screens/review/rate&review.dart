@@ -40,7 +40,6 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
   String? dName;
   String? dFullImage;
   String? phone;
-  int? subscription;
 
   TextEditingController _search = TextEditingController();
   List<ReviewData> _searchResult = [];
@@ -53,8 +52,6 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
       dName = SharedPreferenceHelper.getString(Preferences.name);
       dFullImage = SharedPreferenceHelper.getString(Preferences.image);
       phone = SharedPreferenceHelper.getString(Preferences.phone_no);
-      subscription =
-          SharedPreferenceHelper.getInt(Preferences.subscription_status);
       reviewDatas = reviewRequest();
     });
   }
