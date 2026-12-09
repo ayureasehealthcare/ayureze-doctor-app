@@ -284,4 +284,12 @@ void main() {
       expect(find.text('No intake forms yet.'), findsOneWidget);
     });
   });
+
+  test('a document download names the patient whose list was opened',
+      () async {
+    final gate = FakeGate((o) => (200, {'url': 'https://files.test/a.pdf'}));
+    await serviceWith(gate).download('DOC-7', 'uid-1');
+    expect(gate.asked.single.path, 'api/v1/documents/download/DOC-7');
+    expect(gate.asked.single.queryParameters, {'patient_id': 'uid-1'});
+  });
 }

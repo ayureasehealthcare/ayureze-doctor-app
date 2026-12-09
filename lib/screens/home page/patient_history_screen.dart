@@ -58,7 +58,7 @@ class PatientHistoryScreen extends StatelessWidget {
           _HistoryList<HistoryDocument>(
             load: () => s.documents(patientId),
             empty: 'hist_docs_none',
-            item: (c, d) => _DocCard(doc: d, service: s),
+            item: (c, d) => _DocCard(doc: d, service: s, patientId: patientId),
           ),
           _HistoryList<HistoryIntake>(
             load: () => s.intakes(patientId),
@@ -362,7 +362,9 @@ class _PrescriptionHistoryScreenState extends State<PrescriptionHistoryScreen> {
 class _DocCard extends StatefulWidget {
   final HistoryDocument doc;
   final PatientHistoryService service;
-  const _DocCard({required this.doc, required this.service});
+  final String patientId;
+  const _DocCard(
+      {required this.doc, required this.service, required this.patientId});
 
   @override
   State<_DocCard> createState() => _DocCardState();
@@ -375,7 +377,7 @@ class _DocCardState extends State<_DocCard> {
     setState(() => _opening = true);
     String t(String k) => HistoryStrings.t(context, k);
     try {
-      final f = await widget.service.download(widget.doc.id);
+      final f = await widget.service.download(widget.doc.id, widget.patientId);
       if (!mounted) return;
       final title = widget.doc.title;
       switch (f.kind) {

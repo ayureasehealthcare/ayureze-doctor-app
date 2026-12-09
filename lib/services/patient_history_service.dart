@@ -346,9 +346,13 @@ class PatientHistoryService {
         ]..sort((a, b) => _when(b.createdAt).compareTo(_when(a.createdAt)));
       });
 
-  Future<HistoryFile> download(String documentId) => _call(() async {
+  /// [patientId] is the patient whose documents list was opened: the gate
+  /// only lets a doctor open a document that is in that patient's list.
+  Future<HistoryFile> download(String documentId, String patientId) =>
+      _call(() async {
         final r = await _dio.get<List<int>>(
             'api/v1/documents/download/${_id(documentId)}',
+            queryParameters: {'patient_id': patientId.trim()},
             options: await _auth(type: ResponseType.bytes));
         return historyFileFrom(Uint8List.fromList(r.data ?? const <int>[]),
             r.headers.value(Headers.contentTypeHeader));
