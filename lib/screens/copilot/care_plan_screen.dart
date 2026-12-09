@@ -446,24 +446,59 @@ class _CarePlanScreenState extends State<CarePlanScreen> {
                 style: Clay.text(13, color: Clay.muted)),
             const SizedBox(height: 8),
             ClayButton(
+              key: const ValueKey('care-plan-conflicts-reviewed'),
               label: t(CarePlanStrings.reviewed, 'Mark reviewed'),
               small: true,
               tone: ClayTone.white,
-              onPressed: _busy
-                  ? null
-                  : () async {
-                      try {
-                        final nv =
-                            await _service.conflictsReviewed(widget.patient);
-                        if (mounted) setState(() => _view = nv);
-                      } on CopilotException catch (e) {
-                        _say(e.message);
-                      }
-                    },
+              onPressed: _busy ? null : _markConflictsReviewed,
             ),
           ]),
         ),
       );
+
+  /// Asks first, then tells the gate the doctor has looked at every open
+  /// conflict, and shows the refreshed plan from its answer. The conflicts stay in the history.
+  Future<void> _markConflictsReviewed() async {
+    final n = _view?.conflicts.length ?? 0;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(t(CarePlanStrings.conflictsConfirmTitle,
+            'Mark the differences reviewed?')),
+        content: Text(CopilotStrings.fill(
+            t(CarePlanStrings.conflictsConfirmBody,
+                "You have looked at {n} difference(s) the patient's app found. They stay in the plan's history. Reminders keep following the plan as it is now."),
+            {'n': '$n'})),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(dialog, false),
+              child: Text(t(CarePlanStrings.cancel, 'Cancel'))),
+          FilledButton(
+            key: const ValueKey('care-plan-conflicts-confirm'),
+            onPressed: () => Navigator.pop(dialog, true),
+            child: Text(t(CarePlanStrings.reviewed, 'Mark reviewed')),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      final r = await _service.conflictsReviewed(widget.patient);
+      if (!mounted) return;
+      setState(() => _view = r.view);
+      _say(CopilotStrings.fill(
+          t(CarePlanStrings.conflictsReviewedDone,
+              'Marked {n} difference(s) reviewed.'),
+          {'n': '${r.reviewed}'}));
+      // The gate's answer is the refreshed view; no reload, so a draft
+      // being edited is kept as it is.
+    } on CopilotException catch (e) {
+      _say(e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
   Widget _editor() => Padding(
         padding: const EdgeInsets.only(top: 12),

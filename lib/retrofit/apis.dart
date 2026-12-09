@@ -63,7 +63,6 @@ class Apis {
   static const String astra_search_patients = "api/v1/patients/search/{search_term}";
   static const String astra_verify_patient = "api/v1/patients/verify/{patient_code}";
   static const String astra_patient_profile = "api/v1/patients/profile/{patient_id}";
-  static const String astra_create_consultation = "api/v1/patients/consultation";
 
   // Prescriptions
   static const String astra_create_prescription = "api/v1/api/prescriptions/create";
@@ -81,14 +80,12 @@ class Apis {
 
   // Unified Prescription Workflow (Magic Button)
   static const String astra_execute_workflow = "api/v1/prescription-workflow/execute";
-  static const String astra_workflow_status = "api/v1/prescription-workflow/status/{prescription_id}";
 
   // Smart Auto-Cart (Shopify)
   static const String astra_ai_shop_assist = "api/v1/shopify/ai-shop-assist";
   static const String astra_create_draft_order = "api/v1/shopify/draft-order";
   static const String astra_product_search = "api/v1/shopify/products/search/{medicine_name}";
   static const String astra_available_medicines = "api/v1/shopify/products/available";
-  static const String astra_shopify_sync = "api/v1/shopify/sync";
   static const String astra_draft_order_status = "api/v1/shopify/draft-order/{draft_order_id}";
   static const String astra_validate_prescription = "api/v1/shopify/validate-prescription";
   static const String astra_order_details = "api/v1/shopify/order-details/{draft_order_id}";
@@ -96,10 +93,6 @@ class Apis {
   // Astra Brain AI
   static const String astra_brain_chat = "api/v1/brain/chat";
   static const String astra_brain_doctor_summary = "api/v1/brain/doctor-summary";
-  static const String astra_brain_analyze_safety = "api/v1/brain/analyze-safety";
-  static const String astra_brain_extract_schedule = "api/v1/brain/extract-schedule";
-  static const String astra_brain_profile_analysis = "api/v1/brain/profile-analysis";
-  static const String astra_brain_generate_wellness = "api/v1/brain/generate-wellness";
   static const String astra_brain_health = "api/v1/brain/health";
 
   // Astra Fill (Voice & Text Processing)
@@ -117,10 +110,8 @@ class Apis {
 
   // Orders
   static const String astra_save_prescription_record = "api/v1/orders/prescription/save";
-  static const String astra_update_order_status = "api/v1/orders/prescription/status";
   static const String astra_patient_orders = "api/v1/orders/patient/{patient_id}";
   static const String astra_order_prescription = "api/v1/orders/prescription/{prescription_id}";
-  static const String astra_orders_by_status = "api/v1/orders/status/{status}";
 
   // Notifications
   static const String astra_store_fcm_token = "api/v1/notifications/store-fcm-token";

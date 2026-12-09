@@ -1092,7 +1092,6 @@ class _SearchMedicineSheetState extends State<SearchMedicineSheet> {
   final AstraApiService _astraApiService = AstraApiService();
   List _results = [];
   bool _isLoading = false;
-  bool _isSyncing = false;
   Timer? _debounce;
 
   String _t(String key) => RxStrings.of(context)(key);
@@ -1113,13 +1112,7 @@ class _SearchMedicineSheetState extends State<SearchMedicineSheet> {
   Future<void> _loadAvailableMedicines() async {
     setState(() => _isLoading = true);
     try {
-      List results = await _astraApiService.getAvailableMedicines();
-      if (results.isEmpty) {
-        final all = await _astraApiService.getAllShopifyProducts();
-        if (all['success'] == true && all['products'] is List) {
-          results = List.from(all['products']);
-        }
-      }
+      final List results = await _astraApiService.getAvailableMedicines();
       if (mounted) {
         setState(() => _results = results);
       }
@@ -1130,24 +1123,6 @@ class _SearchMedicineSheetState extends State<SearchMedicineSheet> {
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
-    }
-  }
-
-  Future<void> _syncShopify() async {
-    setState(() => _isSyncing = true);
-    try {
-      await _astraApiService.syncShopifyProducts();
-      await _loadAvailableMedicines();
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(_t(RxStrings.syncDone))));
-      }
-    } catch (e) {
-      if (mounted)
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(_t(RxStrings.syncFailed))));
-    } finally {
-      if (mounted) setState(() => _isSyncing = false);
     }
   }
 
@@ -1190,17 +1165,6 @@ class _SearchMedicineSheetState extends State<SearchMedicineSheet> {
             children: [
               Text(_t(RxStrings.searchTitle),
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-              if (_isSyncing)
-                SizedBox(
-                    height: 20,
-                    width: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2))
-              else
-                TextButton.icon(
-                  onPressed: _syncShopify,
-                  icon: Icon(Icons.sync_rounded, size: 16),
-                  label: Text(_t(RxStrings.syncShopify)),
-                ),
             ],
           ),
           SizedBox(height: 10),

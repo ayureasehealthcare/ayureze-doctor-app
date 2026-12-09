@@ -45,17 +45,9 @@ class _MicRecorder implements NoteRecorder {
   Future<void> dispose() => _recorder.dispose();
 }
 
-/// The medicine list the prescription screen already loads (Astra's
-/// available medicines, else all Shopify products).
-Future<List<dynamic>> loadFormulary() async {
-  final api = AstraApiService();
-  final list = await api.getAvailableMedicines();
-  if (list.isNotEmpty) return list;
-  final all = await api.getAllShopifyProducts();
-  return all['products'] is List
-      ? List<dynamic>.from(all['products'])
-      : const [];
-}
+/// The medicine list the prescription screen already loads (the Shopify
+/// catalogue's available medicines).
+Future<List<dynamic>> loadFormulary() => AstraApiService().getAvailableMedicines();
 
 typedef OpenPrescription = void Function(
     BuildContext context, List<Map<String, dynamic>> items, String diagnosis);

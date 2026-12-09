@@ -423,9 +423,14 @@ class CarePlanService {
             options: await _auth());
       });
 
-  Future<CarePlanView> conflictsReviewed(String patient) => _call(() async {
+  /// Marks every open conflict reviewed (they stay in the history). The
+  /// gate answers how many it marked with the refreshed view.
+  Future<({int reviewed, CarePlanView view})> conflictsReviewed(
+          String patient) =>
+      _call(() async {
         final r = await _dio.post('${_base(patient)}/conflicts/reviewed',
             options: await _auth());
-        return CarePlanView.fromJson(r.data);
+        final n = r.data is Map ? (r.data as Map)['reviewed'] : null;
+        return (reviewed: n is int ? n : 0, view: CarePlanView.fromJson(r.data));
       });
 }

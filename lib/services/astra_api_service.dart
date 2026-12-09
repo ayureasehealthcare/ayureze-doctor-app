@@ -8,6 +8,51 @@ import 'package:doctro/retrofit/apis.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/constant/preferences.dart';
 
+/// One intake record from Astra's answer to astra-fill/patient/{id}/latest.
+/// The spec gives no schema: the record itself, a list (newest first), or
+/// the record under `data` / `record` / `intake`. Anything else is "none".
+Map<String, dynamic> latestIntakeFrom(Object? data) {
+  if (data is List) {
+    return data.isNotEmpty && data.first is Map
+        ? latestIntakeFrom(data.first)
+        : {};
+  }
+  if (data is! Map) return {};
+  for (final k in const ['data', 'record', 'intake']) {
+    final inner = data[k];
+    if (inner is Map || inner is List) return latestIntakeFrom(inner);
+  }
+  // A bare status answer ("no intake yet") is not a record.
+  const statusOnly = {'success', 'message', 'detail', 'status', 'count'};
+  if (data.keys.every((k) => statusOnly.contains(k))) return {};
+  return Map<String, dynamic>.from(data);
+}
+
+/// Products from Astra's answer to shopify/products/search/{name}: a
+/// ProductMappingInfo (medicine_name, shopify_variant_id,
+/// shopify_product_title, is_available, suggested_alternatives) becomes the
+/// mapped product when it is available, then its alternatives. A list (or
+/// a {products: [...]} answer) is taken as it is.
+List<dynamic> productsFromSearch(Object? data) {
+  if (data is List) return data;
+  if (data is! Map) return const [];
+  for (final k in const ['products', 'items', 'results']) {
+    if (data[k] is List) return data[k] as List;
+  }
+  final out = <dynamic>[];
+  final variant = data['shopify_variant_id'];
+  if (data['is_available'] == true && variant != null && '$variant'.isNotEmpty) {
+    out.add({
+      ...data,
+      'medicine_name': data['shopify_product_title'] ?? data['medicine_name'],
+      'shopify_variant_id': variant,
+    });
+  }
+  final alternatives = data['suggested_alternatives'];
+  if (alternatives is List) out.addAll(alternatives.whereType<Map>());
+  return out;
+}
+
 /// Astra AI Healthcare API Service
 ///
 /// This service connects the Doctor App to the Astra AI Backend
@@ -267,18 +312,6 @@ class AstraApiService {
     }
   }
 
-  /// Create consultation record
-  Future<Map<String, dynamic>> createConsultation(
-      Map<String, dynamic> data) async {
-    try {
-      final response =
-          await _dio.post(Apis.astra_create_consultation, data: data);
-      return response.data;
-    } catch (e) {
-      throw _handleError(e);
-    }
-  }
-
   // ============================================================
   // PRESCRIPTION ENDPOINTS
   // ============================================================
@@ -470,32 +503,9 @@ class AstraApiService {
     }
   }
 
-  /// Check workflow status
-  Future<Map<String, dynamic>> checkWorkflowStatus(
-      String prescriptionId) async {
-    try {
-      final String path = Apis.astra_workflow_status
-          .replaceFirst('{prescription_id}', prescriptionId);
-      final response = await _dio.get(path);
-      return response.data;
-    } catch (e) {
-      throw _handleError(e);
-    }
-  }
-
   // ============================================================
   // SMART AUTO-CART (Shopify Integration)
   // ============================================================
-
-  /// Sync Shopify products (Force sync from Shopify to Astra DB)
-  Future<Map<String, dynamic>> syncShopifyProducts() async {
-    try {
-      final response = await _dio.post(Apis.astra_shopify_sync);
-      return response.data;
-    } catch (e) {
-      throw _handleError(e);
-    }
-  }
 
   /// Check Shopify sync status
   Future<Map<String, dynamic>> getShopifyStatus() async {
@@ -543,57 +553,22 @@ class AstraApiService {
   /// Search medicine products
   Future<List<dynamic>> searchMedicineProducts(String medicineName) async {
     try {
-      final response =
-          await _dio.get('/api/v1/shopify/products/search/$medicineName');
-      return _extractProducts(response.data);
+      final response = await _dio.get(
+          '/api/v1/shopify/products/search/${Uri.encodeComponent(medicineName.trim())}');
+      return productsFromSearch(response.data);
     } catch (e) {
       return [];
     }
   }
 
-  /// Get available medicines
+  /// The medicines in the Shopify catalogue
+  /// (GET /api/v1/shopify/products/available, the only list in the spec).
   Future<List<dynamic>> getAvailableMedicines() async {
     try {
       final response = await _dio.get('/api/v1/shopify/products/available');
-      final products = _extractProducts(response.data);
-      if (products.isNotEmpty) return products;
-
-      // Fallback 1: generic products endpoint
-      final fallbackResponse = await _dio.get('/api/v1/shopify/products');
-      final fallbackProducts = _extractProducts(fallbackResponse.data);
-      if (fallbackProducts.isNotEmpty) return fallbackProducts;
-
-      // Fallback 2: explicit all-products endpoint
-      final allResponse = await _dio.get('/api/v1/shopify/products/all');
-      return _extractProducts(allResponse.data);
+      return _extractProducts(response.data);
     } catch (e) {
-      try {
-        final allResponse = await _dio.get('/api/v1/shopify/products/all');
-        return _extractProducts(allResponse.data);
-      } catch (_) {
-        return [];
-      }
-    }
-  }
-
-  /// Get ALL Shopify products (for debugging)
-  Future<Map<String, dynamic>> getAllShopifyProducts() async {
-    try {
-      final response = await _dio.get('/api/v1/shopify/products/all');
-      List products = _extractProducts(response.data);
-      return {'success': true, 'products': products, 'count': products.length};
-    } catch (e) {
-      try {
-        final response = await _dio.get('/api/v1/shopify/products');
-        List products = _extractProducts(response.data);
-        return {
-          'success': true,
-          'products': products,
-          'count': products.length
-        };
-      } catch (e2) {
-        return {'success': false, 'error': e2.toString()};
-      }
+      return [];
     }
   }
 
@@ -667,53 +642,6 @@ class AstraApiService {
     }
   }
 
-  /// Analyze medication safety
-  Future<Map<String, dynamic>> analyzeSafety(Map<String, dynamic> data) async {
-    try {
-      final response =
-          await _dio.post('/api/v1/brain/analyze-safety', data: data);
-      return response.data;
-    } catch (e) {
-      throw _handleError(e);
-    }
-  }
-
-  /// Extract medication schedule from text
-  Future<Map<String, dynamic>> extractSchedule(
-      Map<String, dynamic> data) async {
-    try {
-      final response =
-          await _dio.post('/api/v1/brain/extract-schedule', data: data);
-      return response.data;
-    } catch (e) {
-      throw _handleError(e);
-    }
-  }
-
-  /// Patient profile analysis
-  Future<Map<String, dynamic>> profileAnalysis(
-      Map<String, dynamic> data) async {
-    try {
-      final response =
-          await _dio.post('/api/v1/brain/profile-analysis', data: data);
-      return response.data;
-    } catch (e) {
-      throw _handleError(e);
-    }
-  }
-
-  /// Generate wellness recommendations
-  Future<Map<String, dynamic>> generateWellness(
-      Map<String, dynamic> data) async {
-    try {
-      final response =
-          await _dio.post('/api/v1/brain/generate-wellness', data: data);
-      return response.data;
-    } catch (e) {
-      throw _handleError(e);
-    }
-  }
-
   /// Get order details
   Future<Map<String, dynamic>> getOrderDetails(String draftOrderId) async {
     try {
@@ -779,10 +707,12 @@ class AstraApiService {
   }
 
   /// Get the latest Astra Fill record for a patient
+  /// (GET /api/v1/astra-fill/patient/{id}/latest, as [AstraService] does).
   Future<Map<String, dynamic>> getLatestAstraFill(String patientId) async {
     try {
-      final response = await _dio.get('/api/v1/astra-fill/latest/$patientId');
-      return response.data ?? {};
+      final response =
+          await _dio.get('/api/v1/astra-fill/patient/$patientId/latest');
+      return latestIntakeFrom(response.data);
     } catch (e) {
       return {};
     }
@@ -889,18 +819,6 @@ class AstraApiService {
     }
   }
 
-  /// Update order status
-  Future<Map<String, dynamic>> updateOrderStatus(
-      Map<String, dynamic> data) async {
-    try {
-      final response =
-          await _dio.patch('/api/v1/orders/prescription/status', data: data);
-      return response.data;
-    } catch (e) {
-      throw _handleError(e);
-    }
-  }
-
   /// Get patient order history
   Future<List<dynamic>> getPatientOrderHistory(String patientId) async {
     try {
@@ -920,16 +838,6 @@ class AstraApiService {
       return response.data;
     } catch (e) {
       return {};
-    }
-  }
-
-  /// Get orders by status
-  Future<List<dynamic>> getOrdersByStatus(String status) async {
-    try {
-      final response = await _dio.get('/api/v1/orders/status/$status');
-      return response.data ?? [];
-    } catch (e) {
-      return [];
     }
   }
 

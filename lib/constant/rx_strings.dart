@@ -111,11 +111,8 @@ abstract class RxStrings {
 
   // Medicine search
   static const String searchTitle = 'rx_search_title';
-  static const String syncShopify = 'rx_sync_shopify';
   static const String searchHint = 'rx_search_hint';
   static const String loadMedicinesFailed = 'rx_load_medicines_failed';
-  static const String syncDone = 'rx_sync_done';
-  static const String syncFailed = 'rx_sync_failed';
   static const String searchFailed = 'rx_search_failed';
 
   // Sending errors (the app's own; Astra's texts pass through as they are)
@@ -266,11 +263,8 @@ abstract class RxStrings {
     reviewBack: 'Back to edit',
     reviewConfirm: 'Confirm and send',
     searchTitle: 'Search Medicines',
-    syncShopify: 'Sync Shopify',
     searchHint: 'Type medicine name',
     loadMedicinesFailed: 'Failed to load medicines',
-    syncDone: 'Shopify Sync Complete',
-    syncFailed: 'Sync failed',
     searchFailed: 'Search failed',
     errNotEnabled:
         "Your account isn't enabled for prescribing yet. Ask the AyurEze admin to enable prescribing for you, then send this again.",

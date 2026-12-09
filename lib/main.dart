@@ -37,7 +37,6 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'theme/ayureze_theme.dart';
 import 'theme/theme_provider.dart';
@@ -71,32 +70,8 @@ Future<void> main() async {
     debugPrint(".env not found, using compile-time environment values.");
   }
 
-  String? getEnvSafe(String key) {
-    try {
-      return dotenv.maybeGet(key);
-    } catch (_) {
-      return null;
-    }
-  }
-
-  final String supabaseUrl = getEnvSafe('SUPABASE_URL') ??
-      const String.fromEnvironment('SUPABASE_URL');
-  final String supabaseAnonKey = getEnvSafe('SUPABASE_ANON_KEY') ??
-      const String.fromEnvironment('SUPABASE_ANON_KEY');
-
-  if (supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty) {
-    try {
-      await Supabase.initialize(
-        url: supabaseUrl,
-        anonKey: supabaseAnonKey,
-      );
-    } catch (e) {
-      debugPrint("Supabase initialization failed: $e");
-    }
-  } else {
-    debugPrint(
-        "Supabase not initialized: missing SUPABASE_URL or SUPABASE_ANON_KEY.");
-  }
+  // Supabase is not initialised: the app never queried it (the doctor's
+  // profile, codes and uploads go through the gate, see SupabaseService).
 
   // Use a safer initialization sequence
   SharedPreferences? _prefs;
