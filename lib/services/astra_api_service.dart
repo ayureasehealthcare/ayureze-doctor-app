@@ -312,18 +312,6 @@ class AstraApiService {
     }
   }
 
-  /// Create consultation record
-  Future<Map<String, dynamic>> createConsultation(
-      Map<String, dynamic> data) async {
-    try {
-      final response =
-          await _dio.post(Apis.astra_create_consultation, data: data);
-      return response.data;
-    } catch (e) {
-      throw _handleError(e);
-    }
-  }
-
   // ============================================================
   // PRESCRIPTION ENDPOINTS
   // ============================================================
@@ -515,19 +503,6 @@ class AstraApiService {
     }
   }
 
-  /// Check workflow status
-  Future<Map<String, dynamic>> checkWorkflowStatus(
-      String prescriptionId) async {
-    try {
-      final String path = Apis.astra_workflow_status
-          .replaceFirst('{prescription_id}', prescriptionId);
-      final response = await _dio.get(path);
-      return response.data;
-    } catch (e) {
-      throw _handleError(e);
-    }
-  }
-
   // ============================================================
   // SMART AUTO-CART (Shopify Integration)
   // ============================================================
@@ -661,53 +636,6 @@ class AstraApiService {
       // Astra's address uses an underscore (the engine's own uses a hyphen).
       final response =
           await _dio.post('/api/v1/brain/doctor_summary', data: data);
-      return response.data;
-    } catch (e) {
-      throw _handleError(e);
-    }
-  }
-
-  /// Analyze medication safety
-  Future<Map<String, dynamic>> analyzeSafety(Map<String, dynamic> data) async {
-    try {
-      final response =
-          await _dio.post('/api/v1/brain/analyze-safety', data: data);
-      return response.data;
-    } catch (e) {
-      throw _handleError(e);
-    }
-  }
-
-  /// Extract medication schedule from text
-  Future<Map<String, dynamic>> extractSchedule(
-      Map<String, dynamic> data) async {
-    try {
-      final response =
-          await _dio.post('/api/v1/brain/extract-schedule', data: data);
-      return response.data;
-    } catch (e) {
-      throw _handleError(e);
-    }
-  }
-
-  /// Patient profile analysis
-  Future<Map<String, dynamic>> profileAnalysis(
-      Map<String, dynamic> data) async {
-    try {
-      final response =
-          await _dio.post('/api/v1/brain/profile-analysis', data: data);
-      return response.data;
-    } catch (e) {
-      throw _handleError(e);
-    }
-  }
-
-  /// Generate wellness recommendations
-  Future<Map<String, dynamic>> generateWellness(
-      Map<String, dynamic> data) async {
-    try {
-      final response =
-          await _dio.post('/api/v1/brain/generate-wellness', data: data);
       return response.data;
     } catch (e) {
       throw _handleError(e);
@@ -891,18 +819,6 @@ class AstraApiService {
     }
   }
 
-  /// Update order status
-  Future<Map<String, dynamic>> updateOrderStatus(
-      Map<String, dynamic> data) async {
-    try {
-      final response =
-          await _dio.patch('/api/v1/orders/prescription/status', data: data);
-      return response.data;
-    } catch (e) {
-      throw _handleError(e);
-    }
-  }
-
   /// Get patient order history
   Future<List<dynamic>> getPatientOrderHistory(String patientId) async {
     try {
@@ -922,16 +838,6 @@ class AstraApiService {
       return response.data;
     } catch (e) {
       return {};
-    }
-  }
-
-  /// Get orders by status
-  Future<List<dynamic>> getOrdersByStatus(String status) async {
-    try {
-      final response = await _dio.get('/api/v1/orders/status/$status');
-      return response.data ?? [];
-    } catch (e) {
-      return [];
     }
   }
 
