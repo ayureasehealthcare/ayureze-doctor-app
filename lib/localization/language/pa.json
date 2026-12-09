@@ -917,5 +917,8 @@
   "copilot_sp_saved": "ਡਰਾਫਟ ਸੰਭਾਲਿਆ ਗਿਆ। Swastu ਇਸਨੂੰ ਨਹੀਂ ਦੇਖਦਾ।",
   "copilot_sp_approved": "ਮਨਜ਼ੂਰ। Swastu ਇਸ ਯੋਜਨਾ ਦੀ ਪਾਲਣਾ ਕਰੇਗਾ।",
   "copilot_sp_rejected": "ਡਰਾਫਟ ਨਾ-ਮਨਜ਼ੂਰ ਕੀਤਾ ਗਿਆ। ਇਸਦੀ ਲਿਖਤ ਨਹੀਂ ਰੱਖੀ ਗਈ।",
-  "copilot_sp_patient_reported": "ਮਰੀਜ਼ ਨੇ ਦੱਸਿਆ (ਉਹਨਾਂ ਦੇ ਆਪਣੇ ਸ਼ਬਦ; Swastu ਜਿਸ ਯੋਜਨਾ ਦੀ ਪਾਲਣਾ ਕਰਦਾ ਹੈ ਉਸਦਾ ਹਿੱਸਾ ਨਹੀਂ)"
+  "copilot_sp_patient_reported": "ਮਰੀਜ਼ ਨੇ ਦੱਸਿਆ (ਉਹਨਾਂ ਦੇ ਆਪਣੇ ਸ਼ਬਦ; Swastu ਜਿਸ ਯੋਜਨਾ ਦੀ ਪਾਲਣਾ ਕਰਦਾ ਹੈ ਉਸਦਾ ਹਿੱਸਾ ਨਹੀਂ)",
+  "care_plan_conflicts_confirm_title": "ਫ਼ਰਕਾਂ ਨੂੰ ਜਾਂਚਿਆ ਗਿਆ ਮਾਰਕ ਕਰਨਾ ਹੈ?",
+  "care_plan_conflicts_confirm_body": "ਮਰੀਜ਼ ਦੀ ਐਪ ਨੂੰ ਮਿਲੇ {n} ਫ਼ਰਕ ਤੁਸੀਂ ਦੇਖ ਲਏ ਹਨ। ਇਹ ਯੋਜਨਾ ਦੇ ਇਤਿਹਾਸ ਵਿੱਚ ਰਹਿਣਗੇ। ਰਿਮਾਈਂਡਰ ਮੌਜੂਦਾ ਯੋਜਨਾ ਅਨੁਸਾਰ ਹੀ ਚੱਲਣਗੇ।",
+  "care_plan_conflicts_reviewed_done": "{n} ਫ਼ਰਕ ਜਾਂਚੇ ਗਏ ਮਾਰਕ ਕੀਤੇ।"
 }

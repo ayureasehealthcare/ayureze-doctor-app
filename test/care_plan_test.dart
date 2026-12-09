@@ -162,6 +162,27 @@ void main() {
           throwsA(predicate((e) => '$e'.contains('changed since'))));
     });
 
+    test('mark reviewed posts to the gate and reads its count and view',
+        () async {
+      final gate = FakeGate((o) => (
+            200,
+            {
+              'reviewed': 2,
+              'current': stored(id: 9, version: 2, status: 'approved'),
+              'history': [],
+              'conflicts': []
+            }
+          ));
+      final r = await serviceWith(gate).conflictsReviewed('9876543210');
+      expect(gate.asked.single.method, 'POST');
+      expect(gate.asked.single.path,
+          'api/v1/doctor/patients/9876543210/care-plan/conflicts/reviewed');
+      expect(gate.asked.single.headers['Authorization'], 'Bearer doctor-token');
+      expect(r.reviewed, 2);
+      expect(r.view.current!.version, 2);
+      expect(r.view.conflicts, isEmpty);
+    });
+
     test('the view: current, draft, versions with audit, open conflicts', () {
       final v = CarePlanView.fromJson({
         'current': stored(id: 9, version: 2, status: 'approved'),
@@ -199,7 +220,9 @@ void main() {
 
   group('on screen', () {
     Future<FakeGate> open(WidgetTester tester,
-        {String aiNote = '', Map<String, dynamic>? current}) async {
+        {String aiNote = '',
+        Map<String, dynamic>? current,
+        List<Map<String, dynamic>> conflicts = const []}) async {
       tester.view.physicalSize = const Size(1200, 4000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -213,9 +236,28 @@ void main() {
         if (o.path.endsWith('/withdraw')) {
           return (200, {'plan': stored(version: 1, status: 'withdrawn')});
         }
+        if (o.path.endsWith('/conflicts/reviewed')) {
+          final n = conflicts.length;
+          conflicts = const [];
+          return (
+            200,
+            {
+              'reviewed': n,
+              'current': current,
+              'draft': null,
+              'history': [],
+              'conflicts': []
+            }
+          );
+        }
         return (
           200,
-          {'current': current, 'draft': null, 'history': [], 'conflicts': []}
+          {
+            'current': current,
+            'draft': null,
+            'history': [],
+            'conflicts': conflicts
+          }
         );
       });
       await tester.pumpWidget(MaterialApp(
@@ -283,6 +325,41 @@ void main() {
           gate.asked.where((o) => o.path.endsWith('/9/withdraw')).single;
       expect(sent.data,
           {'confirm': 'withdraw', 'reason': 'Moved to hospital care'});
+    });
+
+    testWidgets('conflicts are marked reviewed only after confirming',
+        (tester) async {
+      final gate = await open(tester,
+          current: stored(id: 9, version: 1, status: 'approved'),
+          conflicts: [
+            {
+              'id': 1,
+              'medicine': 'Triphala churna',
+              'plan_says': '1 tsp',
+              'prescription_says': '2 tablets'
+            }
+          ]);
+      expect(find.byKey(const ValueKey('care-plan-conflicts')), findsOneWidget);
+      final mark = find.byKey(const ValueKey('care-plan-conflicts-reviewed'));
+      await tester.tap(mark);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(gate.asked.where((o) => o.path.endsWith('/conflicts/reviewed')),
+          isEmpty);
+      await tester.tap(mark);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('1 difference(s)'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('care-plan-conflicts-confirm')));
+      await tester.pumpAndSettle();
+      expect(
+          gate.asked
+              .where((o) => o.path.endsWith('/conflicts/reviewed'))
+              .single
+              .method,
+          'POST');
+      expect(find.byKey(const ValueKey('care-plan-conflicts')), findsNothing);
+      expect(find.text('Marked 1 difference(s) reviewed.'), findsOneWidget);
     });
 
     testWidgets(

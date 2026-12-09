@@ -917,5 +917,8 @@
   "copilot_sp_saved": "Draft saved. Swastu doesn't see it.",
   "copilot_sp_approved": "Approved. Swastu will follow this plan.",
   "copilot_sp_rejected": "Draft rejected. Its text was not kept.",
-  "copilot_sp_patient_reported": "Patient reported (their own words; not part of the plan Swastu follows)"
+  "copilot_sp_patient_reported": "Patient reported (their own words; not part of the plan Swastu follows)",
+  "care_plan_conflicts_confirm_title": "Mark the differences reviewed?",
+  "care_plan_conflicts_confirm_body": "You have looked at {n} difference(s) the patient's app found. They stay in the plan's history. Reminders keep following the plan as it is now.",
+  "care_plan_conflicts_reviewed_done": "Marked {n} difference(s) reviewed."
 }

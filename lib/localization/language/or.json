@@ -917,5 +917,8 @@
   "copilot_sp_saved": "ଡ୍ରାଫ୍ଟ ସେଭ ହେଲା। Swastu ଏହା ଦେଖେ ନାହିଁ।",
   "copilot_sp_approved": "ଅନୁମୋଦିତ। Swastu ଏହି ଯୋଜନା ଅନୁସରଣ କରିବ।",
   "copilot_sp_rejected": "ଡ୍ରାଫ୍ଟ ପ୍ରତ୍ୟାଖ୍ୟାତ। ଏହାର ଲେଖା ରଖାଯାଇନାହିଁ।",
-  "copilot_sp_patient_reported": "ରୋଗୀ ଜଣାଇଛନ୍ତି (ତାଙ୍କ ନିଜ ଶବ୍ଦ; Swastu ଅନୁସରଣ କରୁଥିବା ଯୋଜନାର ଅଂଶ ନୁହେଁ)"
+  "copilot_sp_patient_reported": "ରୋଗୀ ଜଣାଇଛନ୍ତି (ତାଙ୍କ ନିଜ ଶବ୍ଦ; Swastu ଅନୁସରଣ କରୁଥିବା ଯୋଜନାର ଅଂଶ ନୁହେଁ)",
+  "care_plan_conflicts_confirm_title": "ପାର୍ଥକ୍ୟଗୁଡ଼ିକୁ ସମୀକ୍ଷିତ ଚିହ୍ନିତ କରିବେ?",
+  "care_plan_conflicts_confirm_body": "ରୋଗୀଙ୍କ ଆପ୍ ପାଇଥିବା {n}ଟି ପାର୍ଥକ୍ୟ ଆପଣ ଦେଖିସାରିଛନ୍ତି। ସେଗୁଡ଼ିକ ଯୋଜନାର ଇତିହାସରେ ରହିବ। ରିମାଇଣ୍ଡର ବର୍ତ୍ତମାନର ଯୋଜନା ଅନୁସାରେ ହିଁ ଚାଲିବ।",
+  "care_plan_conflicts_reviewed_done": "{n}ଟି ପାର୍ଥକ୍ୟ ସମୀକ୍ଷିତ ଚିହ୍ନିତ ହେଲା।"
 }

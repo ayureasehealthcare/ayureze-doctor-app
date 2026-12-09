@@ -917,5 +917,8 @@
   "copilot_sp_saved": "খসড়া সেভ হয়েছে। Swastu এটি দেখতে পায় না।",
   "copilot_sp_approved": "অনুমোদিত। Swastu এই পরিকল্পনা মেনে চলবে।",
   "copilot_sp_rejected": "খসড়া প্রত্যাখ্যাত। এর লেখা রাখা হয়নি।",
-  "copilot_sp_patient_reported": "রোগীর জানানো (তাঁর নিজের কথা; Swastu যে পরিকল্পনা মেনে চলে তার অংশ নয়)"
+  "copilot_sp_patient_reported": "রোগীর জানানো (তাঁর নিজের কথা; Swastu যে পরিকল্পনা মেনে চলে তার অংশ নয়)",
+  "care_plan_conflicts_confirm_title": "পার্থক্যগুলো পর্যালোচিত চিহ্নিত করবেন?",
+  "care_plan_conflicts_confirm_body": "রোগীর অ্যাপ যে {n}টি পার্থক্য পেয়েছে আপনি তা দেখেছেন। এগুলো প্ল্যানের ইতিহাসে থাকবে। রিমাইন্ডার এখনকার প্ল্যান অনুযায়ীই চলবে।",
+  "care_plan_conflicts_reviewed_done": "{n}টি পার্থক্য পর্যালোচিত চিহ্নিত হয়েছে।"
 }

@@ -917,5 +917,8 @@
   "copilot_sp_saved": "ड्राफ्ट सेव्ह झाला. Swastu ला तो दिसत नाही.",
   "copilot_sp_approved": "मंजूर झाले. Swastu ही योजना पाळेल.",
   "copilot_sp_rejected": "ड्राफ्ट नाकारला. त्याचा मजकूर ठेवला नाही.",
-  "copilot_sp_patient_reported": "रुग्णाने सांगितलेले (त्यांचे स्वतःचे शब्द; Swastu पाळत असलेल्या योजनेचा भाग नाही)"
+  "copilot_sp_patient_reported": "रुग्णाने सांगितलेले (त्यांचे स्वतःचे शब्द; Swastu पाळत असलेल्या योजनेचा भाग नाही)",
+  "care_plan_conflicts_confirm_title": "फरक तपासले म्हणून चिन्हांकित करायचे?",
+  "care_plan_conflicts_confirm_body": "रुग्णाच्या ॲपला सापडलेले {n} फरक तुम्ही पाहिले आहेत. ते प्लॅनच्या इतिहासात राहतील. रिमाइंडर सध्याच्या प्लॅननुसारच चालू राहतील.",
+  "care_plan_conflicts_reviewed_done": "{n} फरक तपासले म्हणून चिन्हांकित केले."
 }
