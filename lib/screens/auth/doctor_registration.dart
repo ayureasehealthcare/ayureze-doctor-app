@@ -27,7 +27,9 @@ final RegExp _errorMessage = RegExp(
 bool doctorRegistrationSucceeded(Register response) {
   if (response.success == true) return true;
   final msg = (response.msg ?? '').trim();
-  if (msg.isNotEmpty && _errorMessage.hasMatch(msg) && !_successMessage.hasMatch(msg)) {
+  if (msg.isNotEmpty &&
+      _errorMessage.hasMatch(msg) &&
+      !_successMessage.hasMatch(msg)) {
     return false;
   }
   if (_successMessage.hasMatch(msg)) return true;
@@ -41,7 +43,8 @@ bool doctorRegistrationSucceeded(Register response) {
 String? clinicIdOrNull(String? raw) {
   final value = raw?.trim() ?? '';
   if (value.isEmpty) return null;
-  final parts = value.split(',').map((p) => p.trim()).where((p) => p.isNotEmpty).toList();
+  final parts =
+      value.split(',').map((p) => p.trim()).where((p) => p.isNotEmpty).toList();
   if (parts.isEmpty) return null;
   for (final p in parts) {
     final n = int.tryParse(p);
@@ -61,5 +64,46 @@ Map<String, dynamic> doctorLicenceAndClinicFields({
   return {
     'license_number': licenceNumber.trim(),
     if (clinic != null) 'hospital_id': clinic,
+  };
+}
+
+/// Shown after a legacy sign-up whose certificate or ID proof couldn't be
+/// uploaded (no sign-in token in the answer, or the upload failed).
+const String addDocumentsAfterSignupMessage =
+    "Open Profile to add your certificate and ID proof.";
+
+/// The success-screen line after a legacy sign-up: what the doctor still has
+/// to do in Profile (clinic, documents), or null when nothing is left.
+String? afterSignupMessage(
+    {required bool hasClinic, required bool hasDocuments}) {
+  final parts = [
+    if (!hasClinic) addClinicAfterSignupMessage,
+    if (!hasDocuments) addDocumentsAfterSignupMessage,
+  ];
+  return parts.isEmpty ? null : parts.join(' ');
+}
+
+/// True when both the certificate and the ID proof URLs are in [data].
+bool hasBothDocuments(Map<String, dynamic> data) =>
+    '${data['certificate'] ?? ''}'.isNotEmpty &&
+    '${data['id_proof'] ?? ''}'.isNotEmpty;
+
+/// The profile update that adds the documents uploaded after a legacy
+/// sign-up: the same fields Profile sends, never the password, the local
+/// file paths or sign-up-only fields.
+Map<String, dynamic> documentsUpdateBody(Map<String, dynamic> finalData) {
+  const skip = {
+    'password',
+    'password_confirmation',
+    'confirm_password',
+    'certificate_path',
+    'id_proof_path',
+    'unique_id',
+    'is_face_verified',
+  };
+  return {
+    for (final e in finalData.entries)
+      if (!skip.contains(e.key)) e.key: e.value,
+    'is_filled': 1,
   };
 }
