@@ -96,7 +96,6 @@ dependencies:
   agora_rtc_engine: ^6.5.3
   record: ^6.2.0
   audioplayers: ^6.1.0
-  supabase_flutter: ^2.8.3
   path: ^1.9.0
   image: ^4.2.0
   minio: ^3.5.8
