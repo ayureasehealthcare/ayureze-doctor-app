@@ -1,4 +1,9 @@
 {
+  "update_required_title": "Update required",
+  "update_required_body": "This version of the AyurEze doctor app is no longer supported. Please install the latest version to keep using the app.",
+  "update_required_button": "Download update",
+  "update_required_retry": "Check again",
+  "update_required_open_failed": "Couldn't open the link. Please open it in your browser:",
   "add_medicine_button": "Add Medicine",
   "afternoon": "Afternoon",
   "allow_patients_to_video_call_directly": "Allow patients to video call directly?",

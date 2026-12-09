@@ -1,4 +1,9 @@
 {
+  "update_required_title": "અપડેટ જરૂરી છે",
+  "update_required_body": "AyurEze ડૉક્ટર ઍપનું આ સંસ્કરણ હવે સમર્થિત નથી. ઍપનો ઉપયોગ ચાલુ રાખવા માટે કૃપા કરીને નવીનતમ સંસ્કરણ ઇન્સ્ટોલ કરો.",
+  "update_required_button": "અપડેટ ડાઉનલોડ કરો",
+  "update_required_retry": "ફરી તપાસો",
+  "update_required_open_failed": "લિંક ખોલી શકાઈ નહીં. કૃપા કરીને તેને તમારા બ્રાઉઝરમાં ખોલો:",
   "add_medicine_button": "દવા ઉમેરો",
   "afternoon": "બપોર",
   "allow_patients_to_video_call_directly": "દર્દીઓને સીધો વીડિયો કૉલ કરવા દેવો છે?",

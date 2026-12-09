@@ -1,4 +1,9 @@
 {
+  "update_required_title": "ਅੱਪਡੇਟ ਲੋੜੀਂਦਾ ਹੈ",
+  "update_required_body": "AyurEze ਡਾਕਟਰ ਐਪ ਦਾ ਇਹ ਸੰਸਕਰਣ ਹੁਣ ਸਮਰਥਿਤ ਨਹੀਂ ਹੈ। ਐਪ ਵਰਤਣਾ ਜਾਰੀ ਰੱਖਣ ਲਈ ਕਿਰਪਾ ਕਰਕੇ ਨਵੀਨਤਮ ਸੰਸਕਰਣ ਇੰਸਟਾਲ ਕਰੋ।",
+  "update_required_button": "ਅੱਪਡੇਟ ਡਾਊਨਲੋਡ ਕਰੋ",
+  "update_required_retry": "ਦੁਬਾਰਾ ਜਾਂਚੋ",
+  "update_required_open_failed": "ਲਿੰਕ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਇਸਨੂੰ ਆਪਣੇ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਖੋਲ੍ਹੋ:",
   "add_medicine_button": "ਦਵਾਈ ਜੋੜੋ",
   "afternoon": "ਦੁਪਹਿਰ",
   "allow_patients_to_video_call_directly": "ਕੀ ਮਰੀਜ਼ਾਂ ਨੂੰ ਸਿੱਧੀ ਵੀਡੀਓ ਕਾਲ ਕਰਨ ਦਿੱਤੀ ਜਾਵੇ?",

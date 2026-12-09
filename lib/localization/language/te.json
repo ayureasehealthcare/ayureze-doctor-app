@@ -1,4 +1,9 @@
 ﻿{
+  "update_required_title": "అప్‌డేట్ అవసరం",
+  "update_required_body": "AyurEze డాక్టర్ యాప్ యొక్క ఈ వెర్షన్‌కు ఇకపై మద్దతు లేదు. యాప్‌ను ఉపయోగించడం కొనసాగించడానికి దయచేసి తాజా వెర్షన్‌ను ఇన్‌స్టాల్ చేయండి.",
+  "update_required_button": "అప్‌డేట్ డౌన్‌లోడ్ చేయండి",
+  "update_required_retry": "మళ్ళీ తనిఖీ చేయండి",
+  "update_required_open_failed": "లింక్ తెరవలేకపోయాము. దయచేసి మీ బ్రౌజర్‌లో తెరవండి:",
     "add_medicine_button":  "మెడిసిన్ జోడించండి",
     "afternoon":  "మధ్యాహ్నం",
     "allow_patients_to_video_call_directly":  "రోగులను నేరుగా వీడియో కాల్ చేయడానికి అనుమతించాలా?",

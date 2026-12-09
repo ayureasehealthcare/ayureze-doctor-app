@@ -1,4 +1,9 @@
 {
+  "update_required_title": "ଅପଡେଟ୍ ଆବଶ୍ୟକ",
+  "update_required_body": "AyurEze ଡାକ୍ତର ଆପ୍‌ର ଏହି ସଂସ୍କରଣ ଆଉ ସମର୍ଥିତ ନୁହେଁ। ଆପ୍ ବ୍ୟବହାର ଜାରି ରଖିବାକୁ ଦୟାକରି ସର୍ବଶେଷ ସଂସ୍କରଣ ଇନଷ୍ଟଲ୍ କରନ୍ତୁ।",
+  "update_required_button": "ଅପଡେଟ୍ ଡାଉନଲୋଡ୍ କରନ୍ତୁ",
+  "update_required_retry": "ପୁଣି ଯାଞ୍ଚ କରନ୍ତୁ",
+  "update_required_open_failed": "ଲିଙ୍କ୍ ଖୋଲିହେଲା ନାହିଁ। ଦୟାକରି ଏହାକୁ ଆପଣଙ୍କ ବ୍ରାଉଜରରେ ଖୋଲନ୍ତୁ:",
   "add_medicine_button": "ଔଷଧ ଯୋଡ଼ନ୍ତୁ",
   "afternoon": "ଅପରାହ୍ନ",
   "allow_patients_to_video_call_directly": "ରୋଗୀମାନଙ୍କୁ ସିଧାସଳଖ ଭିଡିଓ କଲ କରିବାକୁ ଅନୁମତି ଦେବେ?",
