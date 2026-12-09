@@ -1,7 +1,8 @@
 import 'package:doctro/constant/screen_strings.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:doctro/pdf_creation/pdf_viewer_page.dart';
+import 'package:doctro/services/doctor_profile_pdf.dart';
 
 class DoctorListScreen extends StatefulWidget {
   const DoctorListScreen({super.key});
@@ -41,12 +42,18 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
     });
   }
 
+  /// The profile PDF from ayureze-core on our VPS (with the doctor's
+  /// sign-in), opened in the app's PDF viewer.
   Future<void> _downloadPDF(String id) async {
-    final url = "https://ayureze.org/doctor_profile_pdf/$id";
-    if (await canLaunchUrl(Uri.parse(url))) {
-      await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-    } else {
-      throw 'Could not launch $url';
+    try {
+      final file = await DoctorProfilePdf().downloadToFile(id);
+      if (!mounted) return;
+      await Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => PdfViewerPage(path: file)));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text("Couldn't open the profile PDF. Try again later.")));
     }
   }
 
