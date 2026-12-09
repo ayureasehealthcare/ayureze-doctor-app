@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:doctro/chat/providers/home_provider.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/care_plan_strings.dart';
+import 'package:doctro/constant/history_strings.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/constant/preferences.dart';
 import 'package:doctro/constant/screen_strings.dart';
@@ -31,6 +32,7 @@ import '../../chat/models/user_chat.dart';
 import '../../chat/pages/chat_page.dart';
 import '../videoCall/video_Call.dart';
 import 'package:doctro/screens/copilot/care_plan_screen.dart';
+import 'package:doctro/screens/home page/patient_history_screen.dart';
 import 'package:doctro/screens/astra/prescription_screen.dart';
 import 'package:doctro/widgets/astra_fill_display.dart';
 import 'package:doctro/widgets/patient_readings.dart';
@@ -312,6 +314,17 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                 icon: Icons.assignment_turned_in_rounded,
                                 onPressed: _openCarePlan,
                               ),
+                              // Read only: past prescriptions, documents
+                              // and intake forms (after a visit).
+                              if (_astraPatientId.isNotEmpty)
+                                ClayButton(
+                                  key: const ValueKey('patient-history'),
+                                  label: HistoryStrings.t(
+                                      context, 'hist_button'),
+                                  tone: ClayTone.white,
+                                  icon: Icons.history_rounded,
+                                  onPressed: _openHistory,
+                                ),
                             ]),
                           ),
                         ),
@@ -1371,6 +1384,20 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
           patient: patient,
           patientName: name ?? "Patient",
           appointmentId: id?.toString(),
+        ),
+      ),
+    );
+  }
+
+  void _openHistory() {
+    final patient = _astraPatientId;
+    if (patient.isEmpty) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => PatientHistoryScreen(
+          patientId: patient,
+          patientName: name ?? "Patient",
         ),
       ),
     );
