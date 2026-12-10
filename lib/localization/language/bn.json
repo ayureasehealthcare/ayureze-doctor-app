@@ -1,4 +1,9 @@
 {
+  "update_required_title": "আপডেট প্রয়োজন",
+  "update_required_body": "AyurEze ডাক্তার অ্যাপের এই সংস্করণটি আর সমর্থিত নয়। অ্যাপটি ব্যবহার চালিয়ে যেতে অনুগ্রহ করে সর্বশেষ সংস্করণটি ইনস্টল করুন।",
+  "update_required_button": "আপডেট ডাউনলোড করুন",
+  "update_required_retry": "আবার দেখুন",
+  "update_required_open_failed": "লিঙ্কটি খোলা যায়নি। অনুগ্রহ করে আপনার ব্রাউজারে খুলুন:",
   "add_medicine_button": "ওষুধ যোগ করুন",
   "afternoon": "দুপুর",
   "allow_patients_to_video_call_directly": "রোগীদের সরাসরি ভিডিও কল করতে দেবেন?",

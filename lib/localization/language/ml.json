@@ -1,4 +1,9 @@
 ﻿{
+  "update_required_title": "അപ്‌ഡേറ്റ് ആവശ്യമാണ്",
+  "update_required_body": "AyurEze ഡോക്ടർ ആപ്പിന്റെ ഈ പതിപ്പ് ഇനി പിന്തുണയ്ക്കുന്നില്ല. ആപ്പ് തുടർന്നും ഉപയോഗിക്കാൻ ഏറ്റവും പുതിയ പതിപ്പ് ഇൻസ്റ്റാൾ ചെയ്യുക.",
+  "update_required_button": "അപ്‌ഡേറ്റ് ഡൗൺലോഡ് ചെയ്യുക",
+  "update_required_retry": "വീണ്ടും പരിശോധിക്കുക",
+  "update_required_open_failed": "ലിങ്ക് തുറക്കാനായില്ല. ദയവായി നിങ്ങളുടെ ബ്രൗസറിൽ തുറക്കുക:",
     "add_medicine_button":  "മരുന്ന് ചേർക്കുക",
     "afternoon":  "ഉച്ചയ്ക്ക്",
     "allow_patients_to_video_call_directly":  "രോഗികളെ നേരിട്ട് വീഡിയോ കോൾ ചെയ്യാൻ അനുവദിക്കണോ?",

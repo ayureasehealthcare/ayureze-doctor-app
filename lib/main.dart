@@ -38,6 +38,8 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'screens/update_required_screen.dart';
+import 'services/app_update.dart';
 import 'theme/ayureze_theme.dart';
 import 'theme/theme_provider.dart';
 import 'VideoCall/overlay_handler.dart';
@@ -160,7 +162,7 @@ class MyApp extends StatefulWidget {
   }
 }
 
-class _MyAppState extends State<MyApp> {
+class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   Locale? _locale = const Locale('en', 'US');
   String messageImage = '';
   String messageName = '';
@@ -169,10 +171,25 @@ class _MyAppState extends State<MyApp> {
 
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    // The gate's oldest allowed build (GUARD_MIN_BUILD_DOCTOR): below it
+    // the "Update required" screen covers the app.
+    AppUpdate.check();
     if (widget.firebaseInitialized) {
       initApp();
     }
     // settingRequest();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) AppUpdate.check();
   }
 
   String msgId = "";
@@ -463,6 +480,20 @@ class _MyAppState extends State<MyApp> {
                   title: "Ayureze",
                   debugShowCheckedModeBanner: false,
                   theme: themeProvider.theme,
+                  // Kept above every route; the navigator below stays as it is.
+                  builder: (context, child) => ValueListenableBuilder<bool>(
+                    valueListenable: AppUpdate.required,
+                    builder: (context, mustUpdate, _) => Stack(children: [
+                      if (child != null) child,
+                      if (mustUpdate)
+                        Positioned.fill(
+                          child: Overlay(initialEntries: [
+                            OverlayEntry(
+                                builder: (_) => const UpdateRequiredScreen()),
+                          ]),
+                        ),
+                    ]),
+                  ),
                   home: SharedPreferenceHelper.hasDoctroSession()
                       ? LoginHomeScreen(chat: "")
                       : SignIn(),

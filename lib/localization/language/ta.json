@@ -1,4 +1,9 @@
 ﻿{
+  "update_required_title": "புதுப்பிப்பு தேவை",
+  "update_required_body": "AyurEze மருத்துவர் செயலியின் இந்தப் பதிப்பு இனி ஆதரிக்கப்படாது. செயலியைத் தொடர்ந்து பயன்படுத்த சமீபத்திய பதிப்பை நிறுவவும்.",
+  "update_required_button": "புதுப்பிப்பைப் பதிவிறக்கு",
+  "update_required_retry": "மீண்டும் சரிபார்",
+  "update_required_open_failed": "இணைப்பைத் திறக்க முடியவில்லை. உங்கள் உலாவியில் திறக்கவும்:",
     "add_medicine_button":  "மருந்து சேர்க்கவும்",
     "afternoon":  "மதியம்",
     "allow_patients_to_video_call_directly":  "நோயாளிகளை நேரடியாக வீடியோ கால் செய்ய அனுமதிக்கவா?",

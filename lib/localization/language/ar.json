@@ -1,4 +1,9 @@
 {
+  "update_required_title": "التحديث مطلوب",
+  "update_required_body": "لم يعد هذا الإصدار من تطبيق AyurEze للأطباء مدعومًا. يرجى تثبيت أحدث إصدار لمتابعة استخدام التطبيق.",
+  "update_required_button": "تنزيل التحديث",
+  "update_required_retry": "تحقق مرة أخرى",
+  "update_required_open_failed": "تعذّر فتح الرابط. يرجى فتحه في المتصفح:",
   "add_medicine_button": "إضافة الطب",
   "afternoon": "بعد الظهيرة",
   "allow_patients_to_video_call_directly": "السماح للمرضى بإجراء مكالمة فيديو مباشرة؟",

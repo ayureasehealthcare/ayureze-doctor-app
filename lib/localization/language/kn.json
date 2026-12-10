@@ -1,4 +1,9 @@
 ﻿{
+  "update_required_title": "ಅಪ್‌ಡೇಟ್ ಅಗತ್ಯವಿದೆ",
+  "update_required_body": "AyurEze ವೈದ್ಯರ ಆ್ಯಪ್‌ನ ಈ ಆವೃತ್ತಿಗೆ ಇನ್ನು ಬೆಂಬಲವಿಲ್ಲ. ಆ್ಯಪ್ ಬಳಸುವುದನ್ನು ಮುಂದುವರಿಸಲು ದಯವಿಟ್ಟು ಇತ್ತೀಚಿನ ಆವೃತ್ತಿಯನ್ನು ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ.",
+  "update_required_button": "ಅಪ್‌ಡೇಟ್ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ",
+  "update_required_retry": "ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ",
+  "update_required_open_failed": "ಲಿಂಕ್ ತೆರೆಯಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ತೆರೆಯಿರಿ:",
     "add_medicine_button":  "ಔಷಧ ಸೇರಿಸಿ",
     "afternoon":  "ಮಧ್ಯಾಹ್ನ",
     "allow_patients_to_video_call_directly":  "ರೋಗಿಗಳಿಗೆ ನೇರವಾಗಿ ವೀಡಿಯೊ ಕರೆ ಮಾಡಲು ಅನುಮತಿಸುವುದೇ?",
