@@ -38,9 +38,15 @@ abstract class CoreFlags {
   /// doctor suggestion (services/routing_profile_service.dart). A feature
   /// switch like [copilotLoop]: read with [isFeatureOn].
   static const doctorSuggestion = 'swastu_doctor_suggestion_enabled';
+
+  /// Phase C4: doses and check-in days since the last visit, beside the
+  /// pre-visit brief (services/adherence_service.dart). A feature switch:
+  /// read with [isFeatureOn].
+  static const adherenceView = 'doctor_adherence_view_enabled';
   static const known = {
     copilotLoop,
     doctorSuggestion,
+    adherenceView,
     master,
     catalog,
     profile,

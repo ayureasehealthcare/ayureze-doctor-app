@@ -41,6 +41,7 @@ import 'package:doctro/services/astra_service.dart';
 import 'package:doctro/services/patient_intake_resolver.dart';
 import 'package:doctro/services/copilot_service.dart';
 import 'package:doctro/widgets/copilot_brief.dart';
+import 'package:doctro/widgets/adherence_card.dart';
 import 'package:doctro/widgets/swastu_plan_card.dart';
 import 'package:doctro/widgets/programme_card.dart';
 import 'package:doctro/screens/copilot/dictate_notes_screen.dart';
@@ -266,6 +267,13 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                       // notes dictation, at the top of the patient page.
                       PreVisitBriefCard(
                         key: ValueKey('brief-${_copilotPatient ?? ''}'),
+                        patient: _copilotPatient,
+                      ),
+                      // Phase C4: doses and check-in days since the last
+                      // visit (numbers only); hidden unless the flag is on
+                      // and the patient is this doctor's.
+                      AdherenceCard(
+                        key: ValueKey('adherence-${_copilotPatient ?? ''}'),
                         patient: _copilotPatient,
                       ),
                       // Phase J: the doctor's notes and plan for Swastu

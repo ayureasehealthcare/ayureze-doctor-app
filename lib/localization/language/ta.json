@@ -959,5 +959,15 @@
   "copilot_brief_intake_skipped": "தவிர்க்கப்பட்டது",
   "copilot_brief_intake_notes": "ஸ்வஸ்து குறிப்புகள்",
   "copilot_brief_intake_ai": "AI தயாரித்தது; நோயாளியிடம் சரிபாருங்கள். இது நோயறிதல் அல்ல.",
-  "copilot_brief_intake_meta": "இந்த முன்பதிவுக்காக {day} அன்று நோயாளி உறுதிசெய்தார்"
+  "copilot_brief_intake_meta": "இந்த முன்பதிவுக்காக {day} அன்று நோயாளி உறுதிசெய்தார்",
+  "copilot_adh_title": "கடைசி வருகைக்குப் பிறகு மருந்துகளும் தினசரி பதிவுகளும்",
+  "copilot_adh_doses": "எடுத்த மருந்துகள்: பதிவான {days} நாட்களில் {due}-இல் {taken}",
+  "copilot_adh_missed": "{missed} தவறியது, {skipped} தவிர்த்தது",
+  "copilot_adh_whatsapp": "WhatsApp பதிலில் எடுத்ததாகக் குறித்தது: {n}",
+  "copilot_adh_checkins": "தினசரி பதிவு நாட்கள்: {total}-இல் {n}",
+  "copilot_adh_none": "நோயாளியின் செயலியில் இருந்து இன்னும் மருந்துப் பதிவு இல்லை",
+  "copilot_adh_no_record": "பதிவு இல்லை",
+  "copilot_adh_checked_in": "பதிவு செய்தார்",
+  "copilot_adh_recent": "கடைசி 14 நாட்கள்",
+  "copilot_adh_note": "நோயாளியின் செயலி பதிவு செய்த எண்கள். பதிவு இல்லாத நாள் தவறிய நாள் அல்ல. நோயாளியுடன் நீங்கள் பார்ப்பதற்காக; இது நோயறிதல் அல்ல."
 }

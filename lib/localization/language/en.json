@@ -959,5 +959,15 @@
   "copilot_brief_intake_skipped": "Skipped",
   "copilot_brief_intake_notes": "Swastu notes",
   "copilot_brief_intake_ai": "AI-prepared, check with the patient. Not a diagnosis.",
-  "copilot_brief_intake_meta": "Confirmed by the patient on {day} for this booking"
+  "copilot_brief_intake_meta": "Confirmed by the patient on {day} for this booking",
+  "copilot_adh_title": "Doses and check-ins since the last visit",
+  "copilot_adh_doses": "Doses taken: {taken} of {due} on {days} recorded days",
+  "copilot_adh_missed": "{missed} missed, {skipped} skipped",
+  "copilot_adh_whatsapp": "Marked taken by WhatsApp reply: {n}",
+  "copilot_adh_checkins": "Check-in days: {n} of {total}",
+  "copilot_adh_none": "No dose record from the patient's app yet",
+  "copilot_adh_no_record": "no record",
+  "copilot_adh_checked_in": "checked in",
+  "copilot_adh_recent": "Last 14 days",
+  "copilot_adh_note": "Numbers the patient's app recorded. A day with no record is not a missed day. For your review with the patient; not a diagnosis."
 }

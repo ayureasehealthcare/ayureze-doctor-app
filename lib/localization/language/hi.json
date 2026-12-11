@@ -959,5 +959,15 @@
   "copilot_brief_intake_skipped": "छोड़ा गया",
   "copilot_brief_intake_notes": "स्वस्तु नोट्स",
   "copilot_brief_intake_ai": "AI द्वारा तैयार; मरीज़ से जाँच लें। यह निदान नहीं है।",
-  "copilot_brief_intake_meta": "इस बुकिंग के लिए मरीज़ ने {day} को पुष्टि की"
+  "copilot_brief_intake_meta": "इस बुकिंग के लिए मरीज़ ने {day} को पुष्टि की",
+  "copilot_adh_title": "पिछली विज़िट के बाद से खुराकें और चेक-इन",
+  "copilot_adh_doses": "ली गई खुराकें: दर्ज {days} दिनों में {due} में से {taken}",
+  "copilot_adh_missed": "{missed} छूटीं, {skipped} छोड़ीं",
+  "copilot_adh_whatsapp": "WhatsApp जवाब से ली गई बताई: {n}",
+  "copilot_adh_checkins": "चेक-इन वाले दिन: {total} में से {n}",
+  "copilot_adh_none": "मरीज़ के ऐप से अभी कोई खुराक रिकॉर्ड नहीं",
+  "copilot_adh_no_record": "रिकॉर्ड नहीं",
+  "copilot_adh_checked_in": "चेक-इन किया",
+  "copilot_adh_recent": "पिछले 14 दिन",
+  "copilot_adh_note": "मरीज़ के ऐप में दर्ज संख्याएँ। जिस दिन का रिकॉर्ड नहीं, वह छूटा हुआ दिन नहीं है। मरीज़ के साथ आपकी समीक्षा के लिए; यह निदान नहीं है।"
 }

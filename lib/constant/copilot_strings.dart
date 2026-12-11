@@ -84,6 +84,17 @@ abstract class CopilotStrings {
   static const String briefIntakeNotes = 'copilot_brief_intake_notes';
   static const String briefIntakeAi = 'copilot_brief_intake_ai';
   static const String briefIntakeMeta = 'copilot_brief_intake_meta';
+  // Phase C4: doses and check-in days since the last visit
+  static const String adhTitle = 'copilot_adh_title';
+  static const String adhDoses = 'copilot_adh_doses';
+  static const String adhMissed = 'copilot_adh_missed';
+  static const String adhWhatsapp = 'copilot_adh_whatsapp';
+  static const String adhCheckins = 'copilot_adh_checkins';
+  static const String adhNone = 'copilot_adh_none';
+  static const String adhNoRecord = 'copilot_adh_no_record';
+  static const String adhCheckedIn = 'copilot_adh_checked_in';
+  static const String adhRecent = 'copilot_adh_recent';
+  static const String adhNote = 'copilot_adh_note';
   static const String briefMarking = 'copilot_brief_marking';
   static const String briefMarkSeen = 'copilot_brief_mark_seen';
   static const String briefMedsTitle = 'copilot_brief_meds_title';
@@ -242,6 +253,26 @@ abstract class CopilotStrings {
     briefIntakeNotes: 'Swastu notes',
     briefIntakeAi: 'AI-prepared, check with the patient. Not a diagnosis.',
     briefIntakeMeta: 'Confirmed by the patient on {day} for this booking',
+    adhTitle:
+        "Doses and check-ins since the last visit",
+    adhDoses:
+        "Doses taken: {taken} of {due} on {days} recorded days",
+    adhMissed:
+        "{missed} missed, {skipped} skipped",
+    adhWhatsapp:
+        "Marked taken by WhatsApp reply: {n}",
+    adhCheckins:
+        "Check-in days: {n} of {total}",
+    adhNone:
+        "No dose record from the patient's app yet",
+    adhNoRecord:
+        "no record",
+    adhCheckedIn:
+        "checked in",
+    adhRecent:
+        "Last 14 days",
+    adhNote:
+        "Numbers the patient's app recorded. A day with no record is not a missed day. For your review with the patient; not a diagnosis.",
     briefMarking: 'Marking…',
     briefMarkSeen: 'Mark seen',
     briefMedsTitle: 'Other medicines and medicine check',
