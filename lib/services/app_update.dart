@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../helpers/logger.dart';
+import '../localization/language_model.dart';
 import '../retrofit/apis.dart';
 import 'core_auth.dart';
 
@@ -35,7 +36,11 @@ abstract class AppUpdate {
 
   /// Whether [own] must update for the gate's [minBuild].
   static bool isBelow(int? own, int? minBuild) =>
-      own != null && own > 0 && minBuild != null && minBuild > 0 && own < minBuild;
+      own != null &&
+      own > 0 &&
+      minBuild != null &&
+      minBuild > 0 &&
+      own < minBuild;
 
   static Future<int?> ownBuild() async {
     if (debugOwnBuild != null) return debugOwnBuild;
@@ -51,6 +56,7 @@ abstract class AppUpdate {
 
   /// Asks the gate and updates [required]. Returns the new value.
   static Future<bool> check({Dio? dio}) async {
+    await Language.loadServerCodes();
     try {
       final own = await ownBuild();
       final client = dio ??
@@ -64,6 +70,8 @@ abstract class AppUpdate {
       });
       final data = r.data is String ? jsonDecode(r.data) : r.data;
       if (data is Map) {
+        // Phase R1: the languages Settings offers (kept if absent or bad).
+        await Language.applyServerCodes(data['app_languages']);
         final min = data['min_build'];
         final url = data['update_url'];
         if (url is String && url.startsWith('https://')) updateUrl = url;

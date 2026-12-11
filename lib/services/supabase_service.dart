@@ -21,9 +21,13 @@ typedef GateTokenGetter = Future<String?> Function();
 ///
 /// Files (live photo, signature, certificate, ID proof) go through the gate
 /// too (`POST api/v1/registry/doctor/upload`, multipart `kind` + one file):
-/// the gate picks the path in the `doctor-profiles` bucket from the sign-in,
-/// checks the type and size, uploads with the server's key and answers the
-/// public URL. The app never uploads with the anon key.
+/// the gate picks the path from the sign-in, checks the type and size,
+/// uploads with the server's key and answers a URL. The app never uploads
+/// with the anon key. Photos and signatures go to the public
+/// `doctor-profiles` bucket (patients see them); certificates and ID proofs
+/// (S3, 2026-12-11) go to a private bucket and the URL is a gate reference
+/// ([isPrivateDocument]) that opens only for this doctor through
+/// [documentLink], a link that lasts a few minutes.
 class SupabaseService {
   SupabaseService({Dio? dio, GateTokenGetter? token})
       : _dio = dio,
@@ -71,7 +75,8 @@ class SupabaseService {
 
   /// Sends one write to the gate. True when saved; never throws (a failed
   /// copy must not stop registration).
-  Future<bool> _send(String method, String path, Map<String, dynamic> body) async {
+  Future<bool> _send(
+      String method, String path, Map<String, dynamic> body) async {
     final token = await _token();
     if (token == null || token.isEmpty) {
       debugPrint('Doctor profile not saved to Astra: not signed in yet');
@@ -174,6 +179,41 @@ class SupabaseService {
     final detail = data is Map ? data['detail'] : null;
     throw Exception(
         'Upload failed (${res.statusCode})${detail is String ? ': $detail' : ''}');
+  }
+
+  static const documentPath = 'api/v1/registry/doctor/document/';
+
+  /// Whether [url] is the gate's reference to a private certificate or ID
+  /// proof (not a public file link).
+  static bool isPrivateDocument(String? url) =>
+      url != null &&
+      url.startsWith('https://') &&
+      url.contains('/$documentPath');
+
+  /// A short-lived link to this doctor's own private document [ref], or
+  /// null (not signed in, not theirs, offline). Never throws.
+  Future<String?> documentLink(String ref) async {
+    if (!isPrivateDocument(ref)) return null;
+    final token = await _token();
+    if (token == null || token.isEmpty) return null;
+    try {
+      final path = ref.substring(ref.indexOf('/$documentPath') + 1);
+      final dio = _dio ?? Dio(BaseOptions(baseUrl: Apis.astraBaseUrl));
+      final res = await dio.get<dynamic>(path,
+          options: Options(
+              headers: {'Authorization': 'Bearer $token'},
+              validateStatus: (_) => true));
+      final data = res.data;
+      final url = data is Map ? data['url'] : null;
+      return res.statusCode == 200 &&
+              url is String &&
+              url.startsWith('https://')
+          ? url
+          : null;
+    } catch (e) {
+      debugPrint('Document link not fetched: $e');
+      return null;
+    }
   }
 
   /// Update the signature URL in the doctor's record (through the gate).
