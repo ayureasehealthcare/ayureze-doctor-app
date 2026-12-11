@@ -33,8 +33,14 @@ abstract class CoreFlags {
   /// doctor approves; services/swastu_plan_service.dart). Not a backend
   /// switch: read with [isFeatureOn], without the master switch.
   static const copilotLoop = 'doctor_copilot_loop_enabled';
+
+  /// Phase C2: the doctor's focus areas and consult languages, for Swastu's
+  /// doctor suggestion (services/routing_profile_service.dart). A feature
+  /// switch like [copilotLoop]: read with [isFeatureOn].
+  static const doctorSuggestion = 'swastu_doctor_suggestion_enabled';
   static const known = {
     copilotLoop,
+    doctorSuggestion,
     master,
     catalog,
     profile,

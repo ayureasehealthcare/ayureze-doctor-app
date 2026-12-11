@@ -38,6 +38,8 @@ import 'package:intl/intl.dart';
 import 'package:doctro/helpers/doctor_education.dart';
 import 'package:doctro/helpers/doctor_certificate.dart';
 import 'package:doctro/helpers/profile_rows.dart';
+import 'package:doctro/screens/profile/focus_languages_screen.dart';
+import 'package:doctro/services/routing_profile_service.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({Key? key}) : super(key: key);
@@ -610,6 +612,22 @@ class _ProfileScreen extends State<ProfileScreen> {
                                               crossAxisAlignment:
                                                   CrossAxisAlignment.start,
                                               children: [
+                                                // Phase C2: focus areas and consult languages
+                                                // for Swastu's doctor suggestion (flag).
+                                                if (RoutingProfileService.enabled)
+                                                  ListTile(
+                                                    key: const ValueKey('profile-focus-languages'),
+                                                    contentPadding: EdgeInsets.zero,
+                                                    title: const Text('Focus areas and languages'),
+                                                    subtitle: const Text(
+                                                        'Used when Swastu suggests doctors to a patient'),
+                                                    trailing: const Icon(Icons.chevron_right),
+                                                    onTap: () => Navigator.push(
+                                                        context,
+                                                        MaterialPageRoute(
+                                                            builder: (_) =>
+                                                                const FocusLanguagesScreen())),
+                                                  ),
                                                 Text(
                                                   getTranslated(
                                                           context,
