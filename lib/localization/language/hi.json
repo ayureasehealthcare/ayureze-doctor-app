@@ -953,5 +953,11 @@
   "hist_intake_patient_words": "मरीज़ ने बताया (उनके अपने शब्द)",
   "hist_intake_confirmed": "मरीज़ ने पुष्टि की",
   "hist_intake_unconfirmed": "मरीज़ ने पुष्टि नहीं की",
-  "hist_intake_complaint": "मुख्य शिकायत: {v}"
+  "hist_intake_complaint": "मुख्य शिकायत: {v}",
+  "copilot_brief_intake_title": "विज़िट से पहले के जवाब (स्वस्तु इनटेक)",
+  "copilot_brief_intake_reported": "मरीज़ द्वारा बताया गया (उनके अपने शब्दों में)",
+  "copilot_brief_intake_skipped": "छोड़ा गया",
+  "copilot_brief_intake_notes": "स्वस्तु नोट्स",
+  "copilot_brief_intake_ai": "AI द्वारा तैयार; मरीज़ से जाँच लें। यह निदान नहीं है।",
+  "copilot_brief_intake_meta": "इस बुकिंग के लिए मरीज़ ने {day} को पुष्टि की"
 }

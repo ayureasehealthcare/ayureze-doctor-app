@@ -953,5 +953,11 @@
   "hist_intake_patient_words": "நோயாளி கூறியது (அவர்களின் சொந்த வார்த்தைகள்)",
   "hist_intake_confirmed": "நோயாளி உறுதிசெய்தார்",
   "hist_intake_unconfirmed": "நோயாளி உறுதிசெய்யவில்லை",
-  "hist_intake_complaint": "முக்கிய புகார்: {v}"
+  "hist_intake_complaint": "முக்கிய புகார்: {v}",
+  "copilot_brief_intake_title": "வருகைக்கு முந்தைய பதில்கள் (ஸ்வஸ்து உள்ளீடு)",
+  "copilot_brief_intake_reported": "நோயாளி தெரிவித்தது (அவர்களின் சொந்த வார்த்தைகளில்)",
+  "copilot_brief_intake_skipped": "தவிர்க்கப்பட்டது",
+  "copilot_brief_intake_notes": "ஸ்வஸ்து குறிப்புகள்",
+  "copilot_brief_intake_ai": "AI தயாரித்தது; நோயாளியிடம் சரிபாருங்கள். இது நோயறிதல் அல்ல.",
+  "copilot_brief_intake_meta": "இந்த முன்பதிவுக்காக {day} அன்று நோயாளி உறுதிசெய்தார்"
 }

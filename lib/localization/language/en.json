@@ -953,5 +953,11 @@
   "hist_intake_patient_words": "Patient reported (their own words)",
   "hist_intake_confirmed": "Confirmed by the patient",
   "hist_intake_unconfirmed": "Not confirmed by the patient",
-  "hist_intake_complaint": "Main complaint: {v}"
+  "hist_intake_complaint": "Main complaint: {v}",
+  "copilot_brief_intake_title": "Before-visit answers (Swastu intake)",
+  "copilot_brief_intake_reported": "Patient reported (their own words)",
+  "copilot_brief_intake_skipped": "Skipped",
+  "copilot_brief_intake_notes": "Swastu notes",
+  "copilot_brief_intake_ai": "AI-prepared, check with the patient. Not a diagnosis.",
+  "copilot_brief_intake_meta": "Confirmed by the patient on {day} for this booking"
 }

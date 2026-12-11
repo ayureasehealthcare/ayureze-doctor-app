@@ -508,6 +508,87 @@ void main() {
       expect(find.text("Patient's notes for this visit"), findsNothing);
     });
   });
+
+  group("Phase C1: the patient's Swastu intake", () {
+    final intakeJson = {
+      'id': 3,
+      'appointment_id': '21',
+      'day': '10 Dec',
+      'language': 'ta',
+      'ai_prepared': true,
+      'patient_reported': [
+        {'key': 'concern', 'question': 'What is the main health concern?', 'answer': '<b>Knee</b> pain', 'skipped': false},
+        {'key': 'allergies', 'question': 'Any allergies?', 'answer': '', 'skipped': true},
+        {'key': 'conditions', 'question': 'Long-term conditions?', 'answer': 'சர்க்கரை நோய்', 'skipped': false},
+      ],
+      'swastu_notes': ['Skipped: allergies', 'Answered in Tamil'],
+    };
+
+    Widget card(Map<String, dynamic> brief) => MaterialApp(
+          home: Scaffold(
+            body: ListView(children: [
+              PreVisitBriefCard(
+                patient: '9876543210',
+                load: (p, {bool refresh = false}) async => CopilotBrief.fromJson(brief),
+              ),
+            ]),
+          ),
+        );
+
+    test('the brief reads the intake; none or broken is no intake', () {
+      final i = CopilotBrief.fromJson({'bullets': [], 'intake': intakeJson}).intake!;
+      expect(i.reported.map((a) => a.answer), ['<b>Knee</b> pain', '', 'சர்க்கரை நோய்']);
+      expect(i.reported[1].skipped, isTrue);
+      expect(i.swastuNotes, ['Skipped: allergies', 'Answered in Tamil']);
+      expect(i.appointmentId, '21');
+      expect(CopilotBrief.fromJson({'bullets': []}).intake, isNull);
+      expect(CopilotBrief.fromJson({'bullets': [], 'intake': 'junk'}).intake, isNull);
+      expect(CopilotBrief.fromJson({'bullets': [], 'intake': {'patient_reported': []}}).intake, isNull);
+      final dirty = PatientIntake.fromJson({
+        'patient_reported': [
+          {'question': 'Q', 'answer': 'a\u0000b\nc'}
+        ]
+      })!;
+      expect(dirty.reported.single.answer, 'a b c');
+    });
+
+    testWidgets('two separate sections: the patient\'s words as plain text, Swastu notes marked AI-prepared',
+        (tester) async {
+      await tester.pumpWidget(card({'bullets': ['Doses: 18 of 24 taken'], 'intake': intakeJson}));
+      await tester.pumpAndSettle();
+      expect(find.text('Before-visit answers (Swastu intake)'), findsOneWidget);
+      final reported = find.byKey(const ValueKey('brief-intake-reported'));
+      final notes = find.byKey(const ValueKey('brief-intake-notes'));
+      expect(find.descendant(of: reported, matching: find.text('Patient reported (their own words)')), findsOneWidget);
+      // verbatim, never interpreted as markup
+      expect(find.descendant(of: reported, matching: find.text('<b>Knee</b> pain')), findsOneWidget);
+      expect(find.descendant(of: reported, matching: find.text('சர்க்கரை நோய்')), findsOneWidget);
+      expect(find.descendant(of: reported, matching: find.text('Skipped')), findsOneWidget);
+      expect(find.descendant(of: reported, matching: find.textContaining('Answered in Tamil')), findsNothing);
+      expect(find.descendant(of: notes, matching: find.text('Swastu notes')), findsOneWidget);
+      expect(find.descendant(of: notes, matching: find.text('AI-prepared, check with the patient. Not a diagnosis.')),
+          findsOneWidget);
+      expect(find.descendant(of: notes, matching: find.text('• Answered in Tamil')), findsOneWidget);
+      expect(find.descendant(of: notes, matching: find.textContaining('Knee')), findsNothing);
+      expect(find.text('Confirmed by the patient on 10 Dec for this booking'), findsOneWidget);
+    });
+
+    testWidgets('no intake from the gate (flag off, or not this doctor\'s booking): nothing shown', (tester) async {
+      await tester.pumpWidget(card({'bullets': ['Doses: 18 of 24 taken']}));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('brief-intake')), findsNothing);
+      expect(find.text('Swastu notes'), findsNothing);
+    });
+
+    testWidgets('readable at the largest text size', (tester) async {
+      await tester.pumpWidget(MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(2.0)),
+          child: card({'bullets': [], 'intake': intakeJson})));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const ValueKey('brief-intake')), findsOneWidget);
+    });
+  });
 }
 
 class FakeRecorder implements NoteRecorder {
@@ -525,5 +606,4 @@ class FakeRecorder implements NoteRecorder {
 
   @override
   Future<void> dispose() async {}
-
 }

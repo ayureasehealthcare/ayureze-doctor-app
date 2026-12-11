@@ -165,6 +165,79 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
     );
   }
 
+  /// Phase C1: the patient's Swastu intake for this booking, in two parts
+  /// that never mix: "Patient reported" (their own words, shown as plain
+  /// text exactly as sent) and "Swastu notes" (AI-prepared, to be checked
+  /// with the patient).
+  Widget _intakeSection(PatientIntake intake) {
+    final muted = TextStyle(fontSize: 12, color: AyurezeTheme.lightTextSecondary);
+    return Container(
+      key: const ValueKey('brief-intake'),
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: AyurezeTheme.healingGreen10,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(Icons.assignment_rounded, size: 18, color: AyurezeTheme.forestDeep),
+          const SizedBox(width: 6),
+          Expanded(
+              child: Text(t(CopilotStrings.briefIntakeTitle),
+                  style: const TextStyle(fontWeight: FontWeight.w700))),
+        ]),
+        if (intake.day.isNotEmpty)
+          Text(CopilotStrings.fill(t(CopilotStrings.briefIntakeMeta), {'day': intake.day}), style: muted),
+        Container(
+          key: const ValueKey('brief-intake-reported'),
+          width: double.infinity,
+          margin: const EdgeInsets.only(top: 8),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(t(CopilotStrings.briefIntakeReported),
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AyurezeTheme.forestDeep)),
+            for (final a in intake.reported)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(a.question, style: muted),
+                  // Plain text: whatever the patient typed is shown, never interpreted.
+                  Text(a.skipped ? t(CopilotStrings.briefIntakeSkipped) : a.answer,
+                      style: TextStyle(
+                          fontSize: 14,
+                          fontStyle: a.skipped ? FontStyle.italic : FontStyle.normal,
+                          color: a.skipped ? AyurezeTheme.textSecondary : null)),
+                ]),
+              ),
+          ]),
+        ),
+        if (intake.swastuNotes.isNotEmpty)
+          Container(
+            key: const ValueKey('brief-intake-notes'),
+            width: double.infinity,
+            margin: const EdgeInsets.only(top: 10),
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: AyurezeTheme.sunshineYellow10,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(t(CopilotStrings.briefIntakeNotes),
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+              Text(t(CopilotStrings.briefIntakeAi),
+                  key: const ValueKey('brief-intake-ai'), style: muted),
+              for (final n in intake.swastuNotes)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text('• $n', style: const TextStyle(fontSize: 13.5)),
+                ),
+            ]),
+          ),
+      ]),
+    );
+  }
+
   /// The newest clinician-confirmed Ayurveda findings, labelled as such
   /// (from the doctor's own record, not from the patient's app).
   Widget _ayurvedaSection(AyurvedaBrief a) => Container(
@@ -365,6 +438,7 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
                       ),
                     ]),
               ),
+            if (brief.intake != null) _intakeSection(brief.intake!),
             if (_notes.isNotEmpty) _notesSection(_notes),
             if (brief.ayurveda != null) _ayurvedaSection(brief.ayurveda!),
             if (_medicines != null && !_medicines!.isEmpty)

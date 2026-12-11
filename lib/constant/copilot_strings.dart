@@ -78,6 +78,12 @@ abstract class CopilotStrings {
   static const String briefNotesTitle = 'copilot_brief_notes_title';
   static const String briefNotesNote = 'copilot_brief_notes_note';
   static const String briefSeen = 'copilot_brief_seen';
+  static const String briefIntakeTitle = 'copilot_brief_intake_title';
+  static const String briefIntakeReported = 'copilot_brief_intake_reported';
+  static const String briefIntakeSkipped = 'copilot_brief_intake_skipped';
+  static const String briefIntakeNotes = 'copilot_brief_intake_notes';
+  static const String briefIntakeAi = 'copilot_brief_intake_ai';
+  static const String briefIntakeMeta = 'copilot_brief_intake_meta';
   static const String briefMarking = 'copilot_brief_marking';
   static const String briefMarkSeen = 'copilot_brief_mark_seen';
   static const String briefMedsTitle = 'copilot_brief_meds_title';
@@ -230,6 +236,12 @@ abstract class CopilotStrings {
     briefNotesNote:
         "In the patient's own words, from their app. Not checked by anyone.",
     briefSeen: 'seen',
+    briefIntakeTitle: 'Before-visit answers (Swastu intake)',
+    briefIntakeReported: 'Patient reported (their own words)',
+    briefIntakeSkipped: 'Skipped',
+    briefIntakeNotes: 'Swastu notes',
+    briefIntakeAi: 'AI-prepared, check with the patient. Not a diagnosis.',
+    briefIntakeMeta: 'Confirmed by the patient on {day} for this booking',
     briefMarking: 'Marking…',
     briefMarkSeen: 'Mark seen',
     briefMedsTitle: 'Other medicines and medicine check',

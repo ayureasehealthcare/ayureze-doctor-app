@@ -101,6 +101,58 @@ class VisitNote {
       ];
 }
 
+/// One answer of the patient's Swastu intake, as they gave it.
+class IntakeAnswerRow {
+  final String question;
+  final String answer;
+  final bool skipped;
+  const IntakeAnswerRow(this.question, this.answer, {this.skipped = false});
+}
+
+/// Phase C1: the patient's Swastu intake attached to this doctor's booking
+/// (the gate sends it only to that booking's doctor, with the intake and
+/// co-pilot flags on). [reported] is the patient's own words, shown as they
+/// are; [swastuNotes] are Swastu's AI-prepared notes, kept apart and to be
+/// checked with the patient.
+class PatientIntake {
+  final String day;
+  final String? appointmentId;
+  final List<IntakeAnswerRow> reported;
+  final List<String> swastuNotes;
+
+  const PatientIntake(
+      {this.day = '', this.appointmentId, this.reported = const [], this.swastuNotes = const []});
+
+  static final RegExp _control = RegExp(r'[\u0000-\u001f\u007f-\u009f]');
+
+  static String _plain(Object? v, int max) {
+    final s = (v is String ? v : '').replaceAll(_control, ' ').trim();
+    return s.length > max ? s.substring(0, max) : s;
+  }
+
+  /// The gate's `intake`, or null when there is none (or it is broken).
+  static PatientIntake? fromJson(Object? data) {
+    if (data is! Map || data['patient_reported'] is! List) return null;
+    final rows = <IntakeAnswerRow>[
+      for (final a in data['patient_reported'] as List)
+        if (a is Map && _plain(a['question'], 300).isNotEmpty)
+          IntakeAnswerRow(_plain(a['question'], 300), _plain(a['answer'], 300),
+              skipped: a['skipped'] == true || _plain(a['answer'], 300).isEmpty)
+    ];
+    if (rows.isEmpty) return null;
+    final notes = data['swastu_notes'];
+    return PatientIntake(
+      day: _plain(data['day'], 20),
+      appointmentId: data['appointment_id'] == null ? null : '${data['appointment_id']}',
+      reported: rows,
+      swastuNotes: [
+        for (final n in (notes is List ? notes : const []))
+          if (_plain(n, 240).isNotEmpty) _plain(n, 240)
+      ].take(8).toList(),
+    );
+  }
+}
+
 /// The pre-visit brief: 5-8 plain, factual bullets.
 class CopilotBrief {
   final List<String> bullets;
@@ -125,6 +177,9 @@ class CopilotBrief {
   /// their memory consent (null when the gate didn't send it).
   final SwastuMemory? swastuMemory;
 
+  /// Phase C1: the patient's intake for this booking (null when none).
+  final PatientIntake? intake;
+
   const CopilotBrief(this.bullets,
       {this.source = 'rules',
       this.since,
@@ -133,7 +188,8 @@ class CopilotBrief {
       this.medicines = const PatientMedicines(),
       this.visitNotes = const [],
       this.ayurveda,
-      this.swastuMemory});
+      this.swastuMemory,
+      this.intake});
 
   bool get isEmpty => bullets.isEmpty;
 
@@ -154,6 +210,7 @@ class CopilotBrief {
       visitNotes: VisitNote.listFrom(map['visit_notes']),
       ayurveda: AyurvedaBrief.fromJson(map['ayurveda']),
       swastuMemory: SwastuMemory.fromJson(map['swastu_memory']),
+      intake: PatientIntake.fromJson(map['intake']),
     );
   }
 }
