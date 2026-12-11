@@ -36,6 +36,7 @@ class ChangeLanguage extends StatefulWidget {
 class _ChangeLanguageState extends State<ChangeLanguage> {
   Future? languageLoader;
   String? name;
+  List<Language> _languages = Language.languageList();
 
   var convertDegree;
   // Server value of `education` as loaded; this screen does not edit it,
@@ -142,9 +143,11 @@ class _ChangeLanguageState extends State<ChangeLanguage> {
                     final currentLanguageCode =
                         SharedPreferenceHelper.getString(
                             Preferences.current_language_code);
+                    // Phase R1: the server's languages, plus the doctor's own.
+                    _languages = Language.offered(keep: currentLanguageCode);
                     value = currentLanguageCode == 'N_A'
                         ? 0
-                        : Language.languageList().indexWhere(
+                        : _languages.indexWhere(
                             (lang) => lang.languageCode == currentLanguageCode,
                           );
                     if (value == -1) {
@@ -152,7 +155,7 @@ class _ChangeLanguageState extends State<ChangeLanguage> {
                     }
                     return <Widget>[];
                   })(),
-                  ...List.generate(Language.languageList().length, (index) {
+                  ...List.generate(_languages.length, (index) {
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: Container(
@@ -164,8 +167,7 @@ class _ChangeLanguageState extends State<ChangeLanguage> {
                           activeColor: AyurezeTheme.forestDeep,
                           onChanged: (dynamic selected) async {
                             final int selectedIndex = selected as int;
-                            final selectedLanguage =
-                                Language.languageList()[selectedIndex];
+                            final selectedLanguage = _languages[selectedIndex];
                             value = selectedIndex;
                             final Locale local =
                                 await setLocale(selectedLanguage.languageCode);
@@ -185,7 +187,7 @@ class _ChangeLanguageState extends State<ChangeLanguage> {
                                 context, "loginHome");
                           },
                           title: Text(
-                            Language.languageList()[index].name,
+                            _languages[index].name,
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,

@@ -76,6 +76,9 @@ class _ProfessionalRegistrationScreenState
 
   final SupabaseService _supabaseService = SupabaseService();
 
+  /// Short-lived links to private documents, fetched once per screen.
+  final Map<String, Future<String?>> _docLinks = {};
+
   DateTime? _parseDobFlexible(String raw) {
     final value = raw.trim();
     if (value.isEmpty) return null;
@@ -770,7 +773,25 @@ class _ProfessionalRegistrationScreenState
             : url != null && url.isNotEmpty
                 ? ClipRRect(
                     borderRadius: BorderRadius.circular(18),
-                    child: Image.network(url, fit: BoxFit.cover),
+                    // S3: a private certificate / ID proof opens through a
+                    // short-lived link from the gate.
+                    child: SupabaseService.isPrivateDocument(url)
+                        ? FutureBuilder<String?>(
+                            future: _docLinks[url] ??=
+                                _supabaseService.documentLink(url),
+                            builder: (context, snap) => snap.data == null
+                                ? Center(
+                                    child: Icon(Icons.lock_rounded,
+                                        size: 40,
+                                        color: AyurezeTheme.healingGreen50))
+                                : Image.network(snap.data!,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) => Center(
+                                        child: Icon(Icons.description_rounded,
+                                            size: 40,
+                                            color:
+                                                AyurezeTheme.healingGreen50))))
+                        : Image.network(url, fit: BoxFit.cover),
                   )
                 : Column(
                     mainAxisAlignment: MainAxisAlignment.center,
