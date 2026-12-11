@@ -18,7 +18,8 @@ class AdherenceCard extends StatefulWidget {
   /// For tests: the flag's value (else the gate's answer).
   final bool? enabled;
 
-  const AdherenceCard({super.key, required this.patient, this.load, this.enabled});
+  const AdherenceCard(
+      {super.key, required this.patient, this.load, this.enabled});
 
   @override
   State<AdherenceCard> createState() => _AdherenceCardState();
@@ -57,7 +58,8 @@ class _AdherenceCardState extends State<AdherenceCard> {
   Widget build(BuildContext context) {
     final d = _data;
     if (!_on || d == null) return const SizedBox.shrink();
-    final muted = TextStyle(fontSize: 12, color: AyurezeTheme.lightTextSecondary);
+    final muted =
+        TextStyle(fontSize: 12, color: AyurezeTheme.lightTextSecondary);
     final recent = d.days.reversed.take(14).toList();
     return GlassCard(
       key: const ValueKey('adherence-card'),
@@ -65,44 +67,56 @@ class _AdherenceCardState extends State<AdherenceCard> {
       padding: const EdgeInsets.all(14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Icon(Icons.medication_rounded, size: 20, color: AyurezeTheme.forestDeep),
+          Icon(Icons.medication_rounded,
+              size: 20, color: AyurezeTheme.forestDeep),
           const SizedBox(width: 8),
           Expanded(
               child: Text(t(CopilotStrings.adhTitle),
-                  style: Clay.text(15.5, color: Clay.deep, weight: FontWeight.w700))),
+                  style: Clay.text(15.5,
+                      color: Clay.deep, weight: FontWeight.w700))),
         ]),
         const SizedBox(height: 8),
-        if (d.daysRecorded == 0)
+        if (!d.dosesShown)
+          Text(t(CopilotStrings.adhDosesHidden),
+              key: const ValueKey('adherence-doses-hidden'))
+        else if (d.daysRecorded == 0)
           Text(t(CopilotStrings.adhNone), key: const ValueKey('adherence-none'))
         else ...[
           Text(
-              CopilotStrings.fill(t(CopilotStrings.adhDoses),
-                  {'taken': d.dosesTaken, 'due': d.dosesDue, 'days': d.daysRecorded}),
+              CopilotStrings.fill(t(CopilotStrings.adhDoses), {
+                'taken': d.dosesTaken,
+                'due': d.dosesDue,
+                'days': d.daysRecorded
+              }),
               key: const ValueKey('adherence-doses'),
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+              style:
+                  const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
           if (d.dosesMissed + d.dosesSkipped > 0)
             Text(CopilotStrings.fill(t(CopilotStrings.adhMissed),
                 {'missed': d.dosesMissed, 'skipped': d.dosesSkipped})),
         ],
         if (d.whatsappTaken > 0)
-          Text(CopilotStrings.fill(t(CopilotStrings.adhWhatsapp), {'n': d.whatsappTaken})),
+          Text(CopilotStrings.fill(
+              t(CopilotStrings.adhWhatsapp), {'n': d.whatsappTaken})),
         Text(
-            CopilotStrings.fill(
-                t(CopilotStrings.adhCheckins), {'n': d.checkinDays, 'total': d.daysTotal}),
+            CopilotStrings.fill(t(CopilotStrings.adhCheckins),
+                {'n': d.checkinDays, 'total': d.daysTotal}),
             key: const ValueKey('adherence-checkins')),
         if (recent.isNotEmpty) ...[
           const SizedBox(height: 8),
-          Text(t(CopilotStrings.adhRecent), style: Clay.label(color: Clay.accent, size: 11)),
+          Text(t(CopilotStrings.adhRecent),
+              style: Clay.label(color: Clay.accent, size: 11)),
           for (final day in recent)
             Padding(
               padding: const EdgeInsets.only(top: 2),
               child: Text(
                   '${_day(day.date)} · '
-                  '${day.recorded ? '${day.dosesTaken ?? 0}/${day.dosesDue ?? 0}' : t(CopilotStrings.adhNoRecord)}'
-                  '${day.checkin ? ' · ${t(CopilotStrings.adhCheckedIn)}' : ''}',
+                  '${!d.dosesShown ? (day.checkin ? t(CopilotStrings.adhCheckedIn) : '—') : '${day.recorded ? '${day.dosesTaken ?? 0}/${day.dosesDue ?? 0}' : t(CopilotStrings.adhNoRecord)}${day.checkin ? ' · ${t(CopilotStrings.adhCheckedIn)}' : ''}'}',
                   style: TextStyle(
                       fontSize: 13,
-                      color: day.recorded ? null : AyurezeTheme.textSecondary)),
+                      color: day.recorded || day.checkin
+                          ? null
+                          : AyurezeTheme.textSecondary)),
             ),
         ],
         const SizedBox(height: 8),

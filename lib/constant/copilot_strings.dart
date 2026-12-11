@@ -95,6 +95,7 @@ abstract class CopilotStrings {
   static const String adhCheckedIn = 'copilot_adh_checked_in';
   static const String adhRecent = 'copilot_adh_recent';
   static const String adhNote = 'copilot_adh_note';
+  static const String adhDosesHidden = 'copilot_adh_doses_hidden';
   static const String briefMarking = 'copilot_brief_marking';
   static const String briefMarkSeen = 'copilot_brief_mark_seen';
   static const String briefMedsTitle = 'copilot_brief_meds_title';
@@ -271,6 +272,8 @@ abstract class CopilotStrings {
         "checked in",
     adhRecent:
         "Last 14 days",
+    adhDosesHidden:
+        "Dose numbers are not shown: the patient has no setting yet to share their dose record with you.",
     adhNote:
         "Numbers the patient's app recorded. A day with no record is not a missed day. For your review with the patient; not a diagnosis.",
     briefMarking: 'Marking…',

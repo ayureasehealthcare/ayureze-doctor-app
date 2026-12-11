@@ -54,8 +54,13 @@ class PatientAdherence {
   final int checkinDays;
   final int daysTotal;
 
+  /// False until the patient can agree to share their dose record with
+  /// their doctor (no such setting yet): then only check-in days come.
+  final bool dosesShown;
+
   const PatientAdherence(
       {this.since = '',
+      this.dosesShown = false,
       this.days = const [],
       this.dosesDue = 0,
       this.dosesTaken = 0,
@@ -73,6 +78,7 @@ class PatientAdherence {
     final t = m['totals'] is Map ? m['totals'] as Map : const {};
     return PatientAdherence(
       since: '${m['since'] ?? ''}',
+      dosesShown: m['doses_shown'] == true,
       days: [
         for (final d in (m['days'] is List ? m['days'] as List : const []))
           if (AdherenceDay.fromJson(d) case final day?) day
