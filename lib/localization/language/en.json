@@ -970,5 +970,5 @@
   "copilot_adh_checked_in": "checked in",
   "copilot_adh_recent": "Last 14 days",
   "copilot_adh_note": "Numbers the patient's app recorded. A day with no record is not a missed day. For your review with the patient; not a diagnosis.",
-  "copilot_adh_doses_hidden": "Dose numbers are not shown: the patient has no setting yet to share their dose record with you."
+  "copilot_adh_doses_hidden": "Dose numbers are not shown: the patient has not turned on sharing their doses with you."
 }

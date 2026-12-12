@@ -273,7 +273,7 @@ abstract class CopilotStrings {
     adhRecent:
         "Last 14 days",
     adhDosesHidden:
-        "Dose numbers are not shown: the patient has no setting yet to share their dose record with you.",
+        "Dose numbers are not shown: the patient has not turned on sharing their doses with you.",
     adhNote:
         "Numbers the patient's app recorded. A day with no record is not a missed day. For your review with the patient; not a diagnosis.",
     briefMarking: 'Marking…',
