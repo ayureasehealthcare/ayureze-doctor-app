@@ -5,7 +5,6 @@ import 'package:doctro/VideoCall/overlay_handler.dart';
 import 'package:doctro/VideoCall/overlay_service.dart';
 import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/app_string.dart';
-import 'package:doctro/constant/color_constant.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/constant/preferences.dart';
 import 'package:doctro/localization/localization_constant.dart';
@@ -17,12 +16,12 @@ import 'package:doctro/retrofit/base_model.dart';
 import 'package:doctro/retrofit/network_api.dart';
 import 'package:doctro/retrofit/server_error.dart';
 import 'package:doctro/screens/home page/login_home.dart';
+import 'package:doctro/screens/videoCall/agora_join.dart';
 import 'package:doctro/screens/videoCall/model/doctorAgoraTokenGenerateModel.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/osler_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:doctro/theme/app_look.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import 'package:intl/intl.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:pip_view/pip_view.dart';
@@ -525,7 +524,13 @@ class _VideoCallState extends State<VideoCall> {
       response =
           await RestClient(await RetroApi().dioData(context)).doctorProfile();
       if (response.success == true) {
-        token = response.data!.agoraToken;
+        // Own uid-bound pass from ayureze-core when sent, else the shared token.
+        final join = AgoraJoin.choose(
+            token: response.data!.agoraToken,
+            uid: response.data!.uid,
+            tokenUid: response.data!.tokenUid);
+        token = join.token;
+        uid = join.uid;
         channelName = response.data!.channelName;
         doctorId = response.data!.id;
         await initAgora();
@@ -547,7 +552,12 @@ class _VideoCallState extends State<VideoCall> {
           .generateDoctorAgoraTokenCall(body);
       if (response.success == true) {
         channelName = response.data!.cn;
-        token = response.data!.token;
+        final join = AgoraJoin.choose(
+            token: response.data!.token,
+            uid: response.data!.uid,
+            tokenUid: response.data!.tokenUid);
+        token = join.token;
+        uid = join.uid;
         doctorId = int.tryParse(SharedPreferenceHelper.doctorIdOrNull() ?? '');
         await initAgora();
         if (mounted) setState(() {});

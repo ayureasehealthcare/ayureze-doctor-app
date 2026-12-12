@@ -59,6 +59,10 @@ class Data {
   String? phone;
   String? agoraToken;
   String? channelName;
+  // ayureze-core, for an incoming call: the doctor's own Agora uid and a
+  // token bound to it (absent on Laravel).
+  dynamic uid;
+  String? tokenUid;
   String? fullImage;
   Hospital? hospital;
 
@@ -98,6 +102,8 @@ class Data {
       this.phone,
       this.agoraToken,
       this.channelName,
+      this.uid,
+      this.tokenUid,
       this.fullImage,
       this.hospital});
 
@@ -137,6 +143,8 @@ class Data {
     phone = json['phone'];
     agoraToken = json['agora_token'];
     channelName = json['channel_name'];
+    uid = json['uid'];
+    tokenUid = json['token_uid'] is String ? json['token_uid'] : null;
     fullImage = json['fullImage'];
     hospital = json['hospital'] != null
         ? new Hospital.fromJson(json['hospital'])
@@ -180,6 +188,8 @@ class Data {
     data['phone'] = this.phone;
     data['agora_token'] = this.agoraToken;
     data['channel_name'] = this.channelName;
+    if (uid != null) data['uid'] = uid;
+    if (tokenUid != null) data['token_uid'] = tokenUid;
     data['fullImage'] = this.fullImage;
     if (this.hospital != null) {
       data['hospital'] = this.hospital!.toJson();
