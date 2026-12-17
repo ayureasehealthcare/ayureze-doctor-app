@@ -190,10 +190,7 @@ class _SettingScreenState extends State<SettingScreen> {
                   icon: AppIcons.supportAgent,
                   title: ScreenStrings.of(context)(ScreenStrings.stContact),
                   color: AppLook.adapt(const Color(0xFF7AA6D8)),
-                  onTap: () {
-                    OslerToast.info(context,
-                        ScreenStrings.of(context)(ScreenStrings.stContactSoon));
-                  },
+                  onTap: _contactSupport,
                 ),
                 _buildNavigationItem(
                   icon: AppIcons.privacyTip,
@@ -459,6 +456,21 @@ class _SettingScreenState extends State<SettingScreen> {
     } else {
       OslerToast.error(context, t(ScreenStrings.stDelReqNoMail));
     }
+  }
+
+  /// Opens an email to support@ayureze.in; with no mail app, says where
+  /// to write instead.
+  Future<void> _contactSupport() async {
+    bool opened = false;
+    try {
+      opened = await launchUrl(DoctorAccountDeletion.supportRequest(),
+          mode: LaunchMode.externalApplication);
+    } catch (_) {
+      opened = false;
+    }
+    if (!mounted || opened) return;
+    OslerToast.info(
+        context, ScreenStrings.of(context)(ScreenStrings.stContactNoMail));
   }
 
   Future<BaseModel<DoctorProfile>> doctorProfile() async {

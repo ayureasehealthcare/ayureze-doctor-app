@@ -30,7 +30,7 @@ abstract class ScreenStrings {
   static const String stDarkOn = 'scr_st_dark_on';
   static const String stDarkOff = 'scr_st_dark_off';
   static const String stContact = 'scr_st_contact';
-  static const String stContactSoon = 'scr_st_contact_soon';
+  static const String stContactNoMail = 'scr_st_contact_no_mail';
   static const String stChip = 'scr_st_chip';
   static const String stHeadline = 'scr_st_headline';
   static const String stLead = 'scr_st_lead';
@@ -145,7 +145,8 @@ abstract class ScreenStrings {
     'scr_st_dark_on': 'Dark mode: ON',
     'scr_st_dark_off': 'Dark mode: OFF',
     'scr_st_contact': 'Contact Support',
-    'scr_st_contact_soon': 'Support ticket system coming soon',
+    'scr_st_contact_no_mail':
+        'No email app found. Write to support@ayureze.in for help.',
     'scr_st_chip': 'Workspace controls',
     'scr_st_headline': 'Tune how your AyurEze desk behaves day to day.',
     'scr_st_lead':

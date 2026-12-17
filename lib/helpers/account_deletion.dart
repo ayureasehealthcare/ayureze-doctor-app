@@ -47,6 +47,18 @@ class DoctorAccountDeletion {
     );
   }
 
+  /// An email to AyurEze support (Settings, Contact Support). Only the
+  /// app version goes in; the doctor writes the rest.
+  static Uri supportRequest({String? appVersion}) => Uri(
+        scheme: 'mailto',
+        path: DoctorAccountDeletion.supportEmail,
+        query: _encode({
+          'subject': 'AyurEze Doctor app: support',
+          if (appVersion != null && appVersion.isNotEmpty)
+            'body': '\n\nApp version: $appVersion\n',
+        }),
+      );
+
   // Uri(queryParameters:) encodes spaces as '+', which mail apps show as-is.
   static String _encode(Map<String, String> params) => params.entries
       .map((e) =>
