@@ -865,7 +865,7 @@ class ClayEmptyState extends StatelessWidget {
         ClayButton(
             key: const ValueKey('empty-state-action'),
             label: actionLabel!,
-            icon: Icons.refresh_rounded,
+            icon: AppIcons.refresh,
             small: true,
             onPressed: onAction),
       ],

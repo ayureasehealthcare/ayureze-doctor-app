@@ -1,6 +1,6 @@
 import 'dart:async';
+import 'package:doctro/widgets/app_icon.dart';
 
-import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/constant/preferences.dart';
@@ -258,7 +258,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: Row(
         children: [
-          Icon(AppIcons.search, size: 18, color: AyurezeTheme.textSecondary),
+          AppIcon(AppIcons.search, size: 18, color: AyurezeTheme.textSecondary),
           const SizedBox(width: 10),
           Expanded(
             child: TextField(
@@ -404,7 +404,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
             ),
             child: Row(
               children: [
-                Icon(AppIcons.clock, size: 14, color: AyurezeTheme.forestDeep),
+                AppIcon(AppIcons.clock, size: 14, color: AyurezeTheme.forestDeep),
                 const SizedBox(width: 6),
                 // The doctor's own name isn't repeated on every card of
                 // their own list; the date reads like the home screen's.
@@ -427,7 +427,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
             const SizedBox(height: 10),
             Row(
               children: [
-                Icon(AppIcons.hospital,
+                AppIcon(AppIcons.hospital,
                     size: 14, color: AyurezeTheme.textSecondary),
                 const SizedBox(width: 6),
                 Expanded(
@@ -511,7 +511,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
             ),
             child: Row(
               children: [
-                Icon(AppIcons.clock, size: 14, color: AyurezeTheme.forestDeep),
+                AppIcon(AppIcons.clock, size: 14, color: AyurezeTheme.forestDeep),
                 const SizedBox(width: 6),
                 // The doctor's own name isn't repeated on every card of
                 // their own list; the date reads like the home screen's.

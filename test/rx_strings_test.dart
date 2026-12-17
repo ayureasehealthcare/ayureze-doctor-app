@@ -10,6 +10,9 @@ import 'package:doctro/services/astra_api_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:doctro/widgets/app_icon.dart';
+
+import 'support/find_icon.dart';
 
 const langs = ['en', 'hi', 'ta', 'te', 'kn', 'ml', 'mr', 'bn', 'gu', 'pa', 'or'];
 
@@ -224,7 +227,7 @@ void main() {
           reason: 'the food label');
       await tester.tap(find.descendant(
           of: find.byKey(const Key('rx-route')),
-          matching: find.byIcon(Icons.expand_more_rounded)));
+          matching: findIcon(AppIcons.expandMore)));
       await tester.pumpAndSettle();
       expect(find.text('नाक से (नस्य)'), findsWidgets);
       await tester.tap(find.text('मुँह से').last);

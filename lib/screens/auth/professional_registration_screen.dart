@@ -1,4 +1,5 @@
 import 'package:doctro/localization/localization_constant.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/services/core_auth.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:doctro/constant/copilot_strings.dart';
@@ -7,7 +8,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 
-import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/widgets/osler_button.dart';
 import 'package:doctro/widgets/osler_dropdown.dart';
 import 'package:doctro/widgets/osler_toast.dart';
@@ -610,7 +610,7 @@ class _ProfessionalRegistrationScreenState
       appBar: AppBar(
         title: Text(_t(ScreenStrings.rgTitle)),
         leading: IconButton(
-            icon: Icon(Icons.arrow_back_ios_new_rounded,
+            icon: AppIcon(AppIcons.arrowBackIosNew,
                 color: AyurezeTheme.textPrimary, size: 20),
             onPressed: () => Navigator.pop(context)),
       ),
@@ -626,16 +626,16 @@ class _ProfessionalRegistrationScreenState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _buildSectionHeader(
-                        _t(ScreenStrings.rgPersonal), Icons.person_rounded),
+                        _t(ScreenStrings.rgPersonal), AppIcons.person),
                     const SizedBox(height: 15),
                     widget.personalData != null
                         ? _buildPersonalSummaryCard()
                         : Column(
                             children: [
                               _buildTextField(_t(ScreenStrings.rgFullName),
-                                  _nameController, Icons.badge_rounded),
+                                  _nameController, AppIcons.badge),
                               _buildTextField(_t(ScreenStrings.rgEmail),
-                                  _emailController, Icons.email_rounded),
+                                  _emailController, AppIcons.email),
                               _buildTextField(_t(ScreenStrings.rgPhone),
                                   _phoneController, AppIcons.phone,
                                   isNumber: true),
@@ -660,7 +660,7 @@ class _ProfessionalRegistrationScreenState
                                       child: _buildTextField(
                                           _t(ScreenStrings.rgDobLabel),
                                           _dobController,
-                                          Icons.cake_rounded,
+                                          AppIcons.cake,
                                           isReadOnly: true,
                                           onTap: () => _selectDate(context))),
                                 ],
@@ -670,44 +670,44 @@ class _ProfessionalRegistrationScreenState
                     const SizedBox(height: 10),
                     const SizedBox(height: 35),
                     _buildSectionHeader(
-                        _t(ScreenStrings.rgCredentials), Icons.badge_rounded),
+                        _t(ScreenStrings.rgCredentials), AppIcons.badge),
                     const SizedBox(height: 15),
                     _buildTextField(_t(ScreenStrings.rgLicence),
-                        _licenseController, Icons.verified_user_rounded),
+                        _licenseController, AppIcons.verifiedUser),
                     _buildTextField(_t(ScreenStrings.rgEducation),
-                        _educationController, Icons.school_rounded),
+                        _educationController, AppIcons.school),
                     _buildTextField(_t(ScreenStrings.rgExperience),
-                        _experienceController, Icons.history_rounded,
+                        _experienceController, AppIcons.history,
                         isNumber: true),
                     const SizedBox(height: 35),
                     _buildSectionHeader(_t(ScreenStrings.rgRates),
-                        Icons.account_balance_wallet_rounded),
+                        AppIcons.accountBalanceWallet),
                     const SizedBox(height: 15),
                     Row(
                       children: [
                         Expanded(
                             child: _buildTextField(_t(ScreenStrings.rgAudioFee),
-                                _feesController, Icons.phone_android_rounded,
+                                _feesController, AppIcons.phoneAndroid,
                                 isNumber: true)),
                         const SizedBox(width: 15),
                         Expanded(
                             child: _buildTextField(_t(ScreenStrings.rgVideoFee),
-                                _videoFeesController, Icons.videocam_rounded,
+                                _videoFeesController, AppIcons.videocam,
                                 isNumber: true)),
                       ],
                     ),
                     const SizedBox(height: 35),
                     _buildSectionHeader(_t(ScreenStrings.rgPractice),
-                        Icons.description_rounded),
+                        AppIcons.description),
                     const SizedBox(height: 15),
                     _buildTextField(_t(ScreenStrings.rgLanguages),
-                        _languageController, Icons.translate_rounded),
+                        _languageController, AppIcons.translate),
                     _buildTextField(_t(ScreenStrings.rgBio), _descController,
-                        Icons.article_rounded,
+                        AppIcons.article,
                         maxLines: 3),
                     const SizedBox(height: 35),
                     _buildSectionHeader(
-                        _t(ScreenStrings.rgDocs), Icons.cloud_upload_rounded),
+                        _t(ScreenStrings.rgDocs), AppIcons.cloudUpload),
                     const SizedBox(height: 15),
                     _buildLabel(_t(ScreenStrings.rgCertificate)),
                     _buildUploadBox(
@@ -781,13 +781,13 @@ class _ProfessionalRegistrationScreenState
                                 _supabaseService.documentLink(url),
                             builder: (context, snap) => snap.data == null
                                 ? Center(
-                                    child: Icon(Icons.lock_rounded,
+                                    child: AppIcon(AppIcons.lock,
                                         size: 40,
                                         color: AyurezeTheme.healingGreen50))
                                 : Image.network(snap.data!,
                                     fit: BoxFit.cover,
                                     errorBuilder: (_, __, ___) => Center(
-                                        child: Icon(Icons.description_rounded,
+                                        child: AppIcon(AppIcons.description,
                                             size: 40,
                                             color:
                                                 AyurezeTheme.healingGreen50))))
@@ -796,7 +796,7 @@ class _ProfessionalRegistrationScreenState
                 : Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.add_a_photo_rounded,
+                      AppIcon(AppIcons.addAPhoto,
                           size: 40,
                           color: AyurezeTheme.healingGreen50.withOpacity(0.65)),
                       const SizedBox(height: 10),
@@ -818,7 +818,7 @@ class _ProfessionalRegistrationScreenState
   Widget _buildSectionHeader(String title, IconData icon) {
     return Row(
       children: [
-        Icon(icon, color: AyurezeTheme.healingGreen100, size: 22),
+        AppIcon(icon, color: AyurezeTheme.healingGreen100, size: 22),
         const SizedBox(width: 10),
         Text(title,
             style: TextStyle(
@@ -872,7 +872,7 @@ class _ProfessionalRegistrationScreenState
         child: DropdownButton<String>(
           value: matchingDropdownItem(items, value),
           isExpanded: true,
-          icon: Icon(Icons.keyboard_arrow_down_rounded,
+          icon: AppIcon(AppIcons.keyboardArrowDown,
               color: AyurezeTheme.textSecondary),
           hint: Text(_t(ScreenStrings.rgSelect),
               style:
@@ -915,7 +915,7 @@ class _ProfessionalRegistrationScreenState
                 color: AyurezeTheme.textPrimary),
             decoration: InputDecoration(
               prefixIcon:
-                  Icon(icon, color: AyurezeTheme.textSecondary, size: 20),
+                  AppIcon(icon, color: AyurezeTheme.textSecondary, size: 20),
               filled: true,
               fillColor: AyurezeTheme.surface,
               contentPadding:
@@ -970,17 +970,17 @@ class _ProfessionalRegistrationScreenState
       ),
       child: Column(
         children: [
-          _buildSummaryRow(Icons.person_rounded, _t(ScreenStrings.rgName),
+          _buildSummaryRow(AppIcons.person, _t(ScreenStrings.rgName),
               _nameController.text),
           const Divider(height: 20),
-          _buildSummaryRow(Icons.email_rounded, _t(ScreenStrings.rgEmailShort),
+          _buildSummaryRow(AppIcons.email, _t(ScreenStrings.rgEmailShort),
               _emailController.text),
           const Divider(height: 20),
-          _buildSummaryRow(Icons.cake_rounded, _t(ScreenStrings.rgDobShort),
+          _buildSummaryRow(AppIcons.cake, _t(ScreenStrings.rgDobShort),
               _dobController.text),
           const Divider(height: 20),
           _buildSummaryRow(
-              Icons.wc_rounded,
+              AppIcons.wc,
               _t(ScreenStrings.rgGender),
               _genderSelect == null
                   ? _t(ScreenStrings.rgNotSelected)
@@ -993,7 +993,7 @@ class _ProfessionalRegistrationScreenState
   Widget _buildSummaryRow(IconData icon, String label, String value) {
     return Row(
       children: [
-        Icon(icon, size: 18, color: AyurezeTheme.healingGreen100),
+        AppIcon(icon, size: 18, color: AyurezeTheme.healingGreen100),
         const SizedBox(width: 12),
         Text("$label: ",
             style: TextStyle(color: AyurezeTheme.textSecondary, fontSize: 13)),

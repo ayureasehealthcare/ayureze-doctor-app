@@ -1,6 +1,6 @@
 import 'dart:convert';
+import 'package:doctro/widgets/app_icon.dart';
 
-import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/color_constant.dart';
 import 'package:doctro/constant/common_function.dart';
@@ -105,7 +105,7 @@ class _ChangeLanguageState extends State<ChangeLanguage> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          icon: Icon(
+          icon: AppIcon(
             AppIcons.back,
             color: AyurezeTheme.forestDeep,
             size: 20,

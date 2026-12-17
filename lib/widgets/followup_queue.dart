@@ -1,4 +1,5 @@
 import 'package:doctro/constant/copilot_strings.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/services/copilot_service.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:flutter/material.dart';
@@ -51,7 +52,7 @@ class _FollowupQueueCardState extends State<FollowupQueueCard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(children: [
-              Icon(Icons.notifications_active_rounded,
+              AppIcon(AppIcons.notificationsActive,
                   color: AyurezeTheme.forestDeep, size: 20),
               const SizedBox(width: 8),
               Expanded(
@@ -125,13 +126,13 @@ class _FollowupQueueCardState extends State<FollowupQueueCard> {
             if (p.phone.isNotEmpty)
               TextButton.icon(
                 onPressed: () => widget.onContact(p),
-                icon: const Icon(Icons.call_rounded, size: 18),
+                icon: const AppIcon(AppIcons.call, size: 18),
                 label: Text(t(CopilotStrings.queueContact)),
               ),
             if (p.appointmentId != null)
               TextButton.icon(
                 onPressed: () => widget.onOpen(p),
-                icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                icon: const AppIcon(AppIcons.openInNew, size: 18),
                 label: Text(t(CopilotStrings.open)),
               ),
           ]),

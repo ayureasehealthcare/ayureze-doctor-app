@@ -1,4 +1,4 @@
-import 'package:doctro/constant/app_icons.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/services/core_auth.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/color_constant.dart';
@@ -44,7 +44,7 @@ class _ChangePasswordState extends State<ChangePassword> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          icon: Icon(
+          icon: AppIcon(
             AppIcons.back,
             color: AyurezeTheme.forestDeep,
             size: 20,
@@ -272,7 +272,7 @@ class _ChangePasswordState extends State<ChangePassword> {
 
   Widget _toggleIcon(bool hidden, VoidCallback onTap) {
     return IconButton(
-      icon: Icon(
+      icon: AppIcon(
         hidden ? AppIcons.visibility : AppIcons.visibilityOff,
         color: AyurezeTheme.textSecondary,
       ),

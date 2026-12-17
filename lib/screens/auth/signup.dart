@@ -1,8 +1,8 @@
 import 'dart:core';
+import 'package:doctro/widgets/app_icon.dart';
 import 'dart:io';
 
 import 'package:country_picker/country_picker.dart';
-import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/common_function.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
@@ -93,7 +93,7 @@ class _CreateAccountState extends State<CreateAccount> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded,
+          icon: AppIcon(AppIcons.arrowBackIosNew,
               color: AyurezeTheme.textPrimary, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
@@ -149,7 +149,7 @@ class _CreateAccountState extends State<CreateAccount> {
                           FilteringTextInputFormatter.allow(RegExp("[a-zA-Z ]"))
                         ],
                         textCapitalization: TextCapitalization.words,
-                        prefixIcon: Icon(Icons.person_outline_rounded,
+                        prefixIcon: AppIcon(AppIcons.personOutline,
                             size: 20, color: AyurezeTheme.healingGreen100),
                         validator: (String? value) {
                           if (value!.isEmpty) {
@@ -168,7 +168,7 @@ class _CreateAccountState extends State<CreateAccount> {
                         hint: "Enter your email",
                         controller: _email,
                         keyboardType: TextInputType.emailAddress,
-                        prefixIcon: Icon(Icons.alternate_email_rounded,
+                        prefixIcon: AppIcon(AppIcons.alternateEmail,
                             size: 20, color: AyurezeTheme.healingGreen100),
                         validator: (String? value) {
                           if (value!.isEmpty) {
@@ -215,7 +215,7 @@ class _CreateAccountState extends State<CreateAccount> {
                                 FilteringTextInputFormatter.digitsOnly,
                                 LengthLimitingTextInputFormatter(10)
                               ],
-                              prefixIcon: Icon(Icons.phone_iphone_rounded,
+                              prefixIcon: AppIcon(AppIcons.phoneIphone,
                                   size: 20,
                                   color: AyurezeTheme.healingGreen100),
                               validator: (String? value) {
@@ -242,7 +242,7 @@ class _CreateAccountState extends State<CreateAccount> {
                         controller: _dob,
                         readOnly: true,
                         onTap: () => _selectDate(context),
-                        prefixIcon: Icon(Icons.calendar_month_rounded,
+                        prefixIcon: AppIcon(AppIcons.calendarMonth,
                             size: 20, color: AyurezeTheme.healingGreen100),
                         validator: (String? value) {
                           if (value!.isEmpty)
@@ -261,7 +261,7 @@ class _CreateAccountState extends State<CreateAccount> {
                         value: _genderSelect,
                         items: gender,
                         itemLabel: (v) => genderLabel(context, v),
-                        prefixIcon: Icons.people_alt_rounded,
+                        prefixIcon: AppIcons.peopleAlt,
                         onChanged: (newValue) =>
                             setState(() => _genderSelect = newValue),
                         validator: (value) => value == null
@@ -278,13 +278,13 @@ class _CreateAccountState extends State<CreateAccount> {
                         hint: "••••••••",
                         controller: _password,
                         isPassword: _isHidden,
-                        prefixIcon: Icon(Icons.lock_outline_rounded,
+                        prefixIcon: AppIcon(AppIcons.lockOutline,
                             size: 20, color: AyurezeTheme.healingGreen100),
                         suffixIcon: IconButton(
-                          icon: Icon(
+                          icon: AppIcon(
                               _isHidden
-                                  ? Icons.visibility_off_rounded
-                                  : Icons.visibility_rounded,
+                                  ? AppIcons.visibilityOff
+                                  : AppIcons.visibility,
                               size: 20,
                               color: AyurezeTheme.healingGreen100),
                           onPressed: () =>

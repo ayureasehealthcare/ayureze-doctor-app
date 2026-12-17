@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:doctro/widgets/app_icon.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:doctro/chat/constants/colors.dart';
@@ -7,7 +8,6 @@ import 'package:doctro/chat/providers/auth_provider.dart';
 import 'package:doctro/chat/providers/home_provider.dart';
 import 'package:doctro/chat/utils/debouncer.dart';
 import 'package:doctro/chat/utils/utilities.dart';
-import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/localization/localization_constant.dart';
 import 'package:doctro/screens/home%20page/login_home.dart';
@@ -94,7 +94,7 @@ class HomePageState extends State<HomePage> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+            icon: const AppIcon(AppIcons.arrowBackIosNew, size: 20),
             onPressed: () {
               Navigator.pushReplacement(
                   context,
@@ -212,7 +212,7 @@ class HomePageState extends State<HomePage> {
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right_rounded, color: Clay.muted),
+              AppIcon(AppIcons.chevronRight, color: Clay.muted),
             ],
           ),
         );

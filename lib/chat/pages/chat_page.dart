@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:doctro/widgets/app_icon.dart';
 import 'dart:io';
 import 'dart:ui';
 
@@ -8,7 +9,6 @@ import 'package:doctro/chat/constants/firestore_constants.dart';
 import 'package:doctro/chat/models/message_chat.dart';
 import 'package:doctro/chat/providers/auth_provider.dart';
 import 'package:doctro/chat/providers/chat_provider.dart';
-import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/color_constant.dart';
 import 'package:doctro/localization/localization_constant.dart';
@@ -409,8 +409,8 @@ class ChatPageState extends State<ChatPage> {
                               );
                             },
                             errorBuilder: (context, object, stackTrace) {
-                              return Icon(
-                                Icons.account_circle_rounded,
+                              return AppIcon(
+                                AppIcons.accountCircle,
                                 size: 35,
                                 color: ColorConstants.greyColor,
                               );
@@ -609,8 +609,8 @@ class ChatPageState extends State<ChatPage> {
                         builder: (context) => LoginHomeScreen(chat: "chat")));
               }
             },
-            child: Icon(
-              Icons.arrow_back_ios_new_rounded,
+            child: AppIcon(
+              AppIcons.arrowBackIosNew,
               color: ColorConstants.black,
             )),
       ),
@@ -646,7 +646,7 @@ class ChatPageState extends State<ChatPage> {
             child: Container(
               margin: const EdgeInsets.symmetric(horizontal: 1),
               child: IconButton(
-                icon: const Icon(Icons.image_rounded),
+                icon: const AppIcon(AppIcons.image),
                 onPressed: _modalBottomSheetMenu,
                 color: ColorConstants.primaryColor,
               ),
@@ -673,7 +673,7 @@ class ChatPageState extends State<ChatPage> {
             child: Container(
               margin: const EdgeInsets.symmetric(horizontal: 8),
               child: IconButton(
-                icon: const Icon(Icons.send_rounded),
+                icon: const AppIcon(AppIcons.send),
                 onPressed: () =>
                     onSendMessage(textEditingController.text, TypeMessage.text),
                 color: ColorConstants.primaryColor,

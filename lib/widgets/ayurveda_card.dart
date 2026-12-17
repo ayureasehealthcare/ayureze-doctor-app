@@ -1,4 +1,5 @@
 import 'package:doctro/constant/ayurveda_strings.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/localization/localization_constant.dart';
 import 'package:doctro/screens/copilot/ayurveda_assessment_screen.dart';
 import 'package:doctro/services/ayurveda_service.dart';
@@ -96,10 +97,10 @@ class _AyurvedaCardState extends State<AyurvedaCard> {
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Row(children: [
-              Icon(Icons.spa_rounded, color: Clay.deep),
+              AppIcon(AppIcons.spa, color: Clay.deep),
               const SizedBox(width: 8),
               Expanded(child: Text(title, style: Clay.heading(18))),
-              Icon(_open ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+              AppIcon(_open ? AppIcons.expandLess : AppIcons.expandMore,
                   color: Clay.deep),
             ]),
           ),
@@ -137,7 +138,7 @@ class _AyurvedaCardState extends State<AyurvedaCard> {
           ClayButton(
             key: const ValueKey('ayurveda-open'),
             label: t(AyurvedaStrings.open),
-            icon: Icons.spa_rounded,
+            icon: AppIcons.spa,
             small: true,
             tone: ClayTone.white,
             onPressed: _openAssessment,

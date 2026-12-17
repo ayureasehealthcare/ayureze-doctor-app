@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:doctro/constant/app_icons.dart';
 
 import 'package:doctro/constant/copilot_strings.dart';
 import 'package:doctro/screens/astra/prescription_screen.dart';
@@ -257,7 +258,7 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
             child: ClayButton(
               key: const Key('dictate'),
               onPressed: _busy && !_recording ? null : _toggleRecording,
-              icon: _recording ? Icons.stop_rounded : Icons.mic_rounded,
+              icon: _recording ? AppIcons.stop : AppIcons.mic,
               label: _recording
                   ? t(CopilotStrings.dnStop)
                   : t(CopilotStrings.dnDictate),
@@ -291,7 +292,7 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
             onPressed: _busy || _recording || _transcript.text.trim().isEmpty
                 ? null
                 : _draftNote,
-            icon: Icons.auto_awesome_rounded,
+            icon: AppIcons.autoAwesome,
             label: draft == null
                 ? t(CopilotStrings.dnDraft)
                 : t(CopilotStrings.dnDraftAgain),
@@ -368,7 +369,7 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
                     SnackBar(content: Text(t(CopilotStrings.dnCopied))));
               }
             },
-            icon: Icons.copy_rounded,
+            icon: AppIcons.copy,
             label: t(CopilotStrings.dnCopy),
             tone: ClayTone.white,
             expand: true,
@@ -379,7 +380,7 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
           child: ClayButton(
             key: const Key('open-prescription'),
             onPressed: _openPrescription,
-            icon: Icons.medication_rounded,
+            icon: AppIcons.medication,
             label: t(CopilotStrings.dnOpenRx),
             expand: true,
           ),

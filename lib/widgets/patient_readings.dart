@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/constant/copilot_strings.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/constant/preferences.dart';
@@ -399,7 +400,7 @@ class _PatientReadingsCardState extends State<PatientReadingsCard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(children: [
-              Icon(Icons.monitor_heart_rounded,
+              AppIcon(AppIcons.monitorHeart,
                   color: AyurezeTheme.forestDeep, size: 20),
               const SizedBox(width: 8),
               Expanded(
@@ -470,7 +471,7 @@ class _WatchBlock extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            Icon(Icons.watch_rounded, size: 18, color: AyurezeTheme.forestDeep),
+            AppIcon(AppIcons.watch, size: 18, color: AyurezeTheme.forestDeep),
             const SizedBox(width: 6),
             Expanded(
               child: Text(t(CopilotStrings.rdWatchTitle),
@@ -521,7 +522,7 @@ class _ManasBlock extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            Icon(Icons.self_improvement_rounded,
+            AppIcon(AppIcons.selfImprovement,
                 size: 18, color: AyurezeTheme.forestDeep),
             const SizedBox(width: 6),
             Expanded(

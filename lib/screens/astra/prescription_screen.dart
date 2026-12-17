@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/theme/app_look.dart';
-import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/services/astra_api_service.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/constant/rx_strings.dart';
@@ -644,7 +644,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                       key: Key('rx-open-send-${e.prescriptionId}'),
                       color: AyurezeTheme.warning.withValues(alpha: 0.1),
                       child: ListTile(
-                        leading: Icon(Icons.hourglass_top_rounded,
+                        leading: AppIcon(AppIcons.hourglassTop,
                             color: AyurezeTheme.warning),
                         title: Text(RxStrings.fill(t(RxStrings.openSendTitle),
                             {'id': e.prescriptionId})),
@@ -668,7 +668,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                     decoration: InputDecoration(
                       labelText: t(RxStrings.diagnosis),
                       border: OutlineInputBorder(),
-                      suffixIcon: Icon(Icons.medical_services_rounded),
+                      suffixIcon: AppIcon(AppIcons.medicalServices),
                       helperText: _aiDiagnosis != null &&
                               _diagnosisController.text.trim() ==
                                   _aiDiagnosis!.trim()
@@ -723,7 +723,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                               if (noShopify)
                                 Tooltip(
                                   message: t(RxStrings.notInShop),
-                                  child: Icon(Icons.warning_amber_rounded,
+                                  child: AppIcon(AppIcons.warningAmber,
                                       color: AyurezeTheme.warning, size: 20),
                                 ),
                             ],
@@ -771,7 +771,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                               Row(
                                 children: [
                                   IconButton(
-                                    icon: Icon(Icons.edit_rounded,
+                                    icon: AppIcon(AppIcons.edit,
                                         size: 18,
                                         color: AyurezeTheme.forestDeep),
                                     tooltip: t(RxStrings.editDosage),
@@ -804,7 +804,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                             ],
                           ),
                           trailing: IconButton(
-                            icon: Icon(AppIcons.delete,
+                            icon: AppIcon(AppIcons.delete,
                                 color: AyurezeTheme.danger),
                             onPressed: () =>
                                 setState(() => _medicines.removeAt(idx)),
@@ -928,7 +928,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                         label: t(RxStrings.clearSignature),
                         tone: ClayTone.white,
                         small: true,
-                        icon: Icons.clear_rounded,
+                        icon: AppIcons.clear,
                         onPressed: () => setState(() => _signatureBytes = null),
                       ),
                     ),
@@ -936,7 +936,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                   SizedBox(height: 20),
                   ClayButton(
                     label: t(RxStrings.submit),
-                    icon: Icons.send_rounded,
+                    icon: AppIcons.send,
                     expand: true,
                     loading: _isLoading,
                     onPressed: _isLoading ? null : () => _submitPrescription(),
@@ -1172,7 +1172,7 @@ class _SearchMedicineSheetState extends State<SearchMedicineSheet> {
             controller: _searchController,
             decoration: InputDecoration(
               hintText: _t(RxStrings.searchHint),
-              prefixIcon: Icon(AppIcons.search),
+              prefixIcon: AppIcon(AppIcons.search),
               border:
                   OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
             ),
@@ -1191,7 +1191,7 @@ class _SearchMedicineSheetState extends State<SearchMedicineSheet> {
                             item['title'] ??
                             _t(RxStrings.unknownMedicine)),
                         subtitle: Text("₹ ${item['price'] ?? '0'}"),
-                        trailing: Icon(Icons.add_circle_rounded,
+                        trailing: AppIcon(AppIcons.addCircle,
                             color: AyurezeTheme.clayGreen),
                         onTap: () => widget.onSelect(item),
                       );

@@ -1,4 +1,5 @@
 import 'package:doctro/constant/ayurveda_strings.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/constant/care_plan_strings.dart';
 import 'package:doctro/constant/copilot_strings.dart';
 import 'package:doctro/screens/astra/prescription_submit.dart';
@@ -644,7 +645,7 @@ class _CarePlanScreenState extends State<CarePlanScreen> {
             box(m.days, t(CarePlanStrings.medDays, 'Days'), w: 80),
             IconButton(
               tooltip: t(CarePlanStrings.remove, 'Remove'),
-              icon: const Icon(Icons.delete_outline_rounded),
+              icon: const AppIcon(AppIcons.deleteOutline),
               onPressed: () => setState(() => _meds.removeAt(i).dispose()),
             ),
           ]),

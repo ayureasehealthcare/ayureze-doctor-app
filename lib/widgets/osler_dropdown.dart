@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 
 /// The item a stored value stands for, or null when there is none.
@@ -64,10 +65,10 @@ class OslerDropdown extends StatelessWidget {
           // Fill and borders come from inputDecorationTheme.
           decoration: InputDecoration(
             prefixIcon: prefixIcon != null
-                ? Icon(prefixIcon, size: 20, color: AyurezeTheme.textSecondary)
+                ? AppIcon(prefixIcon, size: 20, color: AyurezeTheme.textSecondary)
                 : null,
           ),
-          icon: const Icon(Icons.expand_more_rounded, size: 22),
+          icon: const AppIcon(AppIcons.expandMore, size: 22),
           borderRadius: BorderRadius.circular(18),
           dropdownColor: AyurezeTheme.lightSurface,
           items: items

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 
 class OslerCheckbox extends StatelessWidget {
@@ -37,7 +38,7 @@ class OslerCheckbox extends StatelessWidget {
               ),
             ),
             child: value
-                ? Icon(Icons.check_rounded, size: 14, color: Colors.white)
+                ? AppIcon(AppIcons.check, size: 14, color: Colors.white)
                 : null,
           ),
           const SizedBox(width: 12),

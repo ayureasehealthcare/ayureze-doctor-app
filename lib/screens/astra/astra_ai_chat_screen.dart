@@ -1,4 +1,5 @@
 import 'package:doctro/constant/copilot_strings.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/constant/screen_strings.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -295,7 +296,7 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
                 color: AyurezeTheme.forestDeep.withOpacity(0.1),
                 shape: BoxShape.circle,
               ),
-              child: Icon(Icons.psychology_rounded,
+              child: AppIcon(AppIcons.psychology,
                   color: AyurezeTheme.textPrimary, size: 20),
             ),
             const SizedBox(width: 12),
@@ -333,13 +334,13 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
           ],
         ),
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded,
+          icon: AppIcon(AppIcons.arrowBackIosNew,
               color: AyurezeTheme.textPrimary, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
           IconButton(
-            icon: Icon(Icons.more_vert_rounded,
+            icon: AppIcon(AppIcons.moreVert,
                 color: AyurezeTheme.textSecondary),
             onPressed: () {},
           ),
@@ -467,8 +468,8 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
                       : AyurezeTheme.surfaceMuted,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
-                  _isRecording ? Icons.stop_rounded : Icons.mic_rounded,
+                child: AppIcon(
+                  _isRecording ? AppIcons.stop : AppIcons.mic,
                   color: _isRecording ? Colors.white : AyurezeTheme.forestDeep,
                   size: 20,
                 ),
@@ -507,7 +508,7 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
                   color: AyurezeTheme.forestDeepFill,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.send_rounded,
+                child: const AppIcon(AppIcons.send,
                     color: Colors.white, size: 20),
               ),
             ),

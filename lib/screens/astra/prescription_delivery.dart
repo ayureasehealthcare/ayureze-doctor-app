@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/constant/rx_strings.dart';
 import 'package:doctro/screens/astra/prescription_submit.dart';
 import 'package:doctro/services/astra_api_service.dart';
@@ -275,11 +276,11 @@ class _PrescriptionDeliverySheetState extends State<PrescriptionDeliverySheet> {
         delivery: _delivery,
         t: t);
     IconData icon(RxTone t) => switch (t) {
-          RxTone.done => Icons.check_circle_rounded,
-          RxTone.wait => Icons.hourglass_top_rounded,
-          RxTone.warn => Icons.info_rounded,
-          RxTone.bad => Icons.error_rounded,
-          RxTone.none => Icons.radio_button_unchecked_rounded,
+          RxTone.done => AppIcons.checkCircle,
+          RxTone.wait => AppIcons.hourglassTop,
+          RxTone.warn => AppIcons.info,
+          RxTone.bad => AppIcons.error,
+          RxTone.none => AppIcons.radioButtonUnchecked,
         };
     Color color(RxTone t) => switch (t) {
           RxTone.done => AyurezeTheme.forestDeep,
@@ -303,7 +304,7 @@ class _PrescriptionDeliverySheetState extends State<PrescriptionDeliverySheet> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(icon(l.tone), size: 20, color: color(l.tone)),
+                    AppIcon(icon(l.tone), size: 20, color: color(l.tone)),
                     const SizedBox(width: 10),
                     Expanded(child: Text(l.text, style: Clay.text(14))),
                   ],
@@ -325,7 +326,7 @@ class _PrescriptionDeliverySheetState extends State<PrescriptionDeliverySheet> {
                   label: t(RxStrings.sheetCheckAgain),
                   tone: ClayTone.white,
                   small: true,
-                  icon: Icons.refresh_rounded,
+                  icon: AppIcons.refresh,
                   loading: _busy,
                   onPressed: _busy ? null : _refresh,
                 ),
@@ -334,7 +335,7 @@ class _PrescriptionDeliverySheetState extends State<PrescriptionDeliverySheet> {
                     key: const Key('rx-status-retry-whatsapp'),
                     label: t(RxStrings.sheetRetryWa),
                     small: true,
-                    icon: Icons.send_rounded,
+                    icon: AppIcons.send,
                     onPressed: _busy ? null : () => _run(widget.retryWhatsApp),
                   ),
                 ClayButton(

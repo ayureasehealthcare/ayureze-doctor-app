@@ -14,6 +14,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:doctro/widgets/app_icon.dart';
+
+import 'support/find_icon.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'gallery/fake_http.dart';
@@ -102,7 +105,7 @@ void main() {
     await t.pumpWidget(app(const ScheduleTimings()));
     await settle(t);
     t.takeException(); // the day list's own layout is not under test here
-    await t.tap(find.byIcon(Icons.edit_calendar_rounded).first);
+    await t.tap(findIcon(AppIcons.editCalendar).first);
     await t.pump();
     await t.pump(const Duration(milliseconds: 400));
     expect(t.takeException(), isNull);

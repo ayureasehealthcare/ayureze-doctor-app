@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/screens/home%20page/login_home.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/osler_button.dart';
@@ -98,8 +99,8 @@ class ProfileCompleteScreen extends StatelessWidget {
               ),
             ],
           ),
-          child: const Icon(
-            Icons.check_rounded,
+          child: const AppIcon(
+            AppIcons.check,
             color: Colors.white,
             size: 50,
           ),

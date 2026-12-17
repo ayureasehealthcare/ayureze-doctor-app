@@ -1,4 +1,5 @@
 import 'package:doctro/constant/app_string.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/constant/color_constant.dart';
 import 'package:doctro/localization/localization_constant.dart';
 import 'package:doctro/screens/videoCall/video_Call.dart';
@@ -90,7 +91,7 @@ class _PhoneScreenState extends State<PhoneScreen> {
                         },
                         customBorder: const CircleBorder(),
                         child: _CallDisc(
-                            icon: Icons.call_end_rounded,
+                            icon: AppIcons.callEnd,
                             colors: [
                               AppLook.adapt(const Color(0xFFE0645C)),
                               AppLook.adapt(const Color(0xFFC2413A))
@@ -110,7 +111,7 @@ class _PhoneScreenState extends State<PhoneScreen> {
                         },
                         customBorder: const CircleBorder(),
                         child: const _CallDisc(
-                            icon: Icons.videocam_rounded,
+                            icon: AppIcons.videocam,
                             colors: [Clay.green1, Clay.green2],
                             edge: Clay.edge),
                       ),
@@ -153,7 +154,7 @@ class _CallDisc extends StatelessWidget {
               offset: const Offset(0, 8)),
         ],
       ),
-      child: Icon(icon, color: Colors.white, size: 32),
+      child: AppIcon(icon, color: Colors.white, size: 32),
     );
   }
 }

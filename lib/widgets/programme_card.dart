@@ -1,4 +1,5 @@
 import 'package:doctro/constant/copilot_strings.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/constant/screen_strings.dart';
 import 'package:doctro/services/copilot_service.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
@@ -53,7 +54,7 @@ class _ProgrammeCardState extends State<ProgrammeCard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(children: [
-              Icon(Icons.flag_rounded,
+              AppIcon(AppIcons.flag,
                   color: AyurezeTheme.forestDeep, size: 20),
               const SizedBox(width: 8),
               Expanded(
@@ -98,12 +99,12 @@ class _ProgrammeCardState extends State<ProgrammeCard> {
                   Text('${m.baseline ?? '—'} → ${m.latest ?? '—'} ${m.unit}'
                       .trim()),
                   const SizedBox(width: 6),
-                  Icon(
+                  AppIcon(
                       m.trend == 'better'
-                          ? Icons.trending_up_rounded
+                          ? AppIcons.trendingUp
                           : m.trend == 'worse'
-                              ? Icons.trending_down_rounded
-                              : Icons.trending_flat_rounded,
+                              ? AppIcons.trendingDown
+                              : AppIcons.trendingFlat,
                       size: 18,
                       color: m.trend == 'better'
                           ? AyurezeTheme.forestDeep

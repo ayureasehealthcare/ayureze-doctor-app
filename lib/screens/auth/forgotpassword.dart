@@ -1,4 +1,5 @@
 import 'package:doctro/constant/app_string.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/services/core_auth.dart';
 import 'package:doctro/constant/color_constant.dart';
 import 'package:doctro/widgets/osler_button.dart';
@@ -39,7 +40,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded,
+          icon: AppIcon(AppIcons.arrowBackIosNew,
               color: AyurezeTheme.textPrimary, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
@@ -101,7 +102,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                   context, AppString.forgot_email_hint)
                               .toString(),
                         ).copyWith(
-                            prefixIcon: Icon(Icons.alternate_email_rounded,
+                            prefixIcon: AppIcon(AppIcons.alternateEmail,
                                 size: 20, color: AyurezeTheme.forestDeep)),
                         validator: (String? value) {
                           if (value!.trim().isEmpty) {

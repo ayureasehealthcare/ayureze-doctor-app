@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:doctro/widgets/app_icon.dart';
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
@@ -557,7 +558,7 @@ class FirebaseUnavailableScreen extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.cloud_off_rounded,
+                AppIcon(AppIcons.cloudOff,
                     size: 52, color: AyurezeTheme.remoteRed50),
                 SizedBox(height: 12),
                 Text(

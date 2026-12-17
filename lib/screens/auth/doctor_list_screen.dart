@@ -1,4 +1,5 @@
 import 'package:doctro/constant/screen_strings.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:doctro/pdf_creation/pdf_viewer_page.dart';
@@ -73,7 +74,7 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
               onChanged: _filterDoctors,
               decoration: InputDecoration(
                 hintText: t(ScreenStrings.drSearch),
-                prefixIcon: const Icon(Icons.search_rounded, size: 21),
+                prefixIcon: const AppIcon(AppIcons.search, size: 21),
               ),
             ),
           ),
@@ -121,7 +122,7 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
           IconButton(
             tooltip: 'PDF',
             icon:
-                Icon(Icons.picture_as_pdf_rounded, size: 22, color: Clay.deep),
+                AppIcon(AppIcons.pictureAsPdf, size: 22, color: Clay.deep),
             onPressed: () => _downloadPDF(doc.id.toString()),
           ),
         ],

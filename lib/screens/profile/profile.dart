@@ -1,9 +1,9 @@
 import 'package:doctro/constant/screen_strings.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'dart:convert';
 import 'dart:core';
 import 'dart:io';
 
-import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/color_constant.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
@@ -205,7 +205,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       GestureDetector(
-                        child: Icon(
+                        child: AppIcon(
                           AppIcons.back,
                           size: 20,
                           color: Colors.white,
@@ -284,8 +284,8 @@ class _ProfileScreen extends State<ProfileScreen> {
                                     border: Border.all(
                                         color: AppLook.rim(1.0), width: 2),
                                   ),
-                                  child: const Icon(
-                                    Icons.add_rounded,
+                                  child: const AppIcon(
+                                    AppIcons.add,
                                     size: 16,
                                     color: Colors.white,
                                   ),
@@ -621,7 +621,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                     title: const Text('Focus areas and languages'),
                                                     subtitle: const Text(
                                                         'Used when Swastu suggests doctors to a patient'),
-                                                    trailing: const Icon(Icons.chevron_right),
+                                                    trailing: const AppIcon(AppIcons.chevronRight),
                                                     onTap: () => Navigator.push(
                                                         context,
                                                         MaterialPageRoute(
@@ -1075,7 +1075,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                       borderRadius:
                                                           BorderRadius.circular(
                                                               45)),
-                                                  child: Icon(AppIcons.add,
+                                                  child: AppIcon(AppIcons.addCircle,
                                                       size: width! * 0.06,
                                                       color: loginButton),
                                                 ),
@@ -1345,7 +1345,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                       borderRadius:
                                                           BorderRadius.circular(
                                                               45)),
-                                                  child: Icon(AppIcons.add,
+                                                  child: AppIcon(AppIcons.addCircle,
                                                       size: width! * 0.06,
                                                       color: loginButton),
                                                 ),
@@ -2198,7 +2198,7 @@ class _ProfileScreen extends State<ProfileScreen> {
             child: new Wrap(
               children: <Widget>[
                 new ListTile(
-                    leading: new Icon(AppIcons.photo),
+                    leading: AppIcon(AppIcons.photo),
                     title: new Text(
                       getTranslated(context, AppString.choose_image_gallery)
                           .toString(),
@@ -2208,7 +2208,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                       Navigator.of(context).pop();
                     }),
                 new ListTile(
-                  leading: new Icon(AppIcons.camera),
+                  leading: AppIcon(AppIcons.camera),
                   title: new Text(
                     getTranslated(context, AppString.choose_image_camera)
                         .toString(),

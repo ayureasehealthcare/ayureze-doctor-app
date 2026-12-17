@@ -1,4 +1,5 @@
 import 'package:doctro/constant/ayurveda_strings.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/localization/localization_constant.dart';
 import 'package:doctro/services/ayurveda_service.dart';
 import 'package:doctro/services/copilot_service.dart';
@@ -374,13 +375,13 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final (m, key, icon) in [
-            (Modality.inPerson, AyurvedaStrings.inPerson, Icons.person_rounded),
-            (Modality.video, AyurvedaStrings.video, Icons.videocam_rounded),
-            (Modality.phone, AyurvedaStrings.phone, Icons.call_rounded),
+            (Modality.inPerson, AyurvedaStrings.inPerson, AppIcons.person),
+            (Modality.video, AyurvedaStrings.video, AppIcons.videocam),
+            (Modality.phone, AyurvedaStrings.phone, AppIcons.call),
           ])
             ChoiceChip(
               key: ValueKey('ayur-modality-$m'),
-              avatar: Icon(icon, size: 18),
+              avatar: AppIcon(icon, size: 18),
               label: Text(t(key), style: Clay.text(15)),
               selected: _modality == m,
               onSelected: _busy ? null : (_) => _setModality(m),
@@ -392,7 +393,7 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
           child: OutlinedButton.icon(
             key: const ValueKey('ayur-ai-draft'),
             onPressed: _busy ? null : _aiDraft,
-            icon: const Icon(Icons.auto_awesome_rounded, size: 18),
+            icon: const AppIcon(AppIcons.autoAwesome, size: 18),
             label: Text(t(AyurvedaStrings.aiButton), style: Clay.text(15)),
           ),
         ),
@@ -420,7 +421,7 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
             style: Clay.text(14, color: Clay.muted)),
         const SizedBox(height: 6),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(Icons.lock_outline_rounded, size: 16, color: Clay.muted),
+          AppIcon(AppIcons.lockOutline, size: 16, color: Clay.muted),
           const SizedBox(width: 6),
           Expanded(
             child: Text(t(AyurvedaStrings.shareHint),
@@ -499,7 +500,7 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
                         ),
                     ]),
               ),
-              Icon(open ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+              AppIcon(open ? AppIcons.expandLess : AppIcons.expandMore,
                   color: Clay.deep),
             ]),
           ),
@@ -563,7 +564,7 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Row(children: [
-              Icon(Icons.block_rounded, size: 18, color: Clay.muted),
+              AppIcon(AppIcons.block, size: 18, color: Clay.muted),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
@@ -600,7 +601,7 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
                   key: ValueKey('ayur-accept-${f.key}'),
                   label: t(AyurvedaStrings.accept),
                   small: true,
-                  icon: Icons.check_rounded,
+                  icon: AppIcons.check,
                   onPressed: () => _accept(f),
                 ),
                 ClayButton(
@@ -608,7 +609,7 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
                   label: t(AyurvedaStrings.reject),
                   small: true,
                   tone: ClayTone.white,
-                  icon: Icons.close_rounded,
+                  icon: AppIcons.close,
                   onPressed: () => _reject(f),
                 ),
               ]),
@@ -652,7 +653,7 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
               TextButton.icon(
                 key: ValueKey('ayur-add-note-${f.key}'),
                 onPressed: () => setState(() => _noteOpen.add(f.key)),
-                icon: const Icon(Icons.edit_note_rounded, size: 20),
+                icon: const AppIcon(AppIcons.editNote, size: 20),
                 label: Text(t(AyurvedaStrings.addNote)),
               ),
             TextButton(
@@ -754,7 +755,7 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
                 child: ClayButton(
                   key: const ValueKey('ayur-confirm'),
                   label: t(AyurvedaStrings.confirm),
-                  icon: Icons.verified_rounded,
+                  icon: AppIcons.verified,
                   expand: true,
                   loading: _busy,
                   onPressed: _busy ? null : _confirm,

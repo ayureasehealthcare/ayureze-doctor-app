@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/chat/providers/home_provider.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/care_plan_strings.dart';
@@ -200,7 +201,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            Icon(Icons.error_rounded, color: AyurezeTheme.remoteRed100),
+            AppIcon(AppIcons.error, color: AyurezeTheme.remoteRed100),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
@@ -239,7 +240,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded,
+          icon: AppIcon(AppIcons.arrowBackIosNew,
               color: Clay.deep, size: 20),
           tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           onPressed: () => Navigator.pop(context),
@@ -319,7 +320,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                 label: tr(context, CarePlanStrings.button,
                                     'Care plan'),
                                 tone: ClayTone.white,
-                                icon: Icons.assignment_turned_in_rounded,
+                                icon: AppIcons.assignmentTurnedIn,
                                 onPressed: _openCarePlan,
                               ),
                               // Read only: past prescriptions, documents
@@ -330,7 +331,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                   label: HistoryStrings.t(
                                       context, 'hist_button'),
                                   tone: ClayTone.white,
-                                  icon: Icons.history_rounded,
+                                  icon: AppIcons.history,
                                   onPressed: _openHistory,
                                 ),
                             ]),
@@ -480,7 +481,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                               AppString
                                                                   .information_approve_status)
                                                           .toString(),
-                                                      icon: Icons.check_rounded,
+                                                      icon: AppIcons.check,
                                                       expand: true,
                                                       onPressed: () =>
                                                           confirmStatusChange(
@@ -495,7 +496,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                               AppString
                                                                   .information_cancel_status)
                                                           .toString(),
-                                                      icon: Icons.close_rounded,
+                                                      icon: AppIcons.close,
                                                       tone: ClayTone.danger,
                                                       expand: true,
                                                       onPressed: () =>
@@ -1089,7 +1090,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
               ),
               if (appointmentType == 'video')
                 ListTile(
-                  leading: Icon(Icons.videocam_rounded, color: Clay.deep),
+                  leading: AppIcon(AppIcons.videocam, color: Clay.deep),
                   title: Text(getTranslated(context, "video_call").toString()),
                   onTap: () {
                     Navigator.of(bc).pop();
@@ -1211,7 +1212,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                 child: ClayButton(
                   label: tr(context, AppString.info_message, 'Message'),
                   tone: ClayTone.white,
-                  icon: Icons.chat_bubble_outline_rounded,
+                  icon: AppIcons.chatBubbleOutline,
                   expand: true,
                   onPressed: _openChat,
                 ),
@@ -1497,21 +1498,21 @@ class _DataTableWidgetState extends State<DataTableWidget> {
                         .toString())), //Extracting from Map element the value
                     DataCell(Text(element["day"])),
                     DataCell(element["morning"]
-                        ? Icon(Icons.check_rounded, size: 20)
-                        : Icon(Icons.clear_rounded, size: 20)),
+                        ? AppIcon(AppIcons.check, size: 20)
+                        : AppIcon(AppIcons.clear, size: 20)),
                     DataCell(element["afternoon"]
-                        ? Icon(Icons.check_rounded, size: 20)
-                        : Icon(Icons.clear_rounded, size: 20)),
+                        ? AppIcon(AppIcons.check, size: 20)
+                        : AppIcon(AppIcons.clear, size: 20)),
                     DataCell(element["night"]
-                        ? Icon(Icons.check_rounded, size: 20)
-                        : Icon(Icons.clear_rounded, size: 20)),
+                        ? AppIcon(AppIcons.check, size: 20)
+                        : AppIcon(AppIcons.clear, size: 20)),
                     DataCell(GestureDetector(
                         onTap: () {
                           setState(() {
                             listOfMedicine.remove(element);
                           });
                         },
-                        child: Icon(Icons.delete_rounded, size: 20))),
+                        child: AppIcon(AppIcons.delete, size: 20))),
                   ],
                 )),
           )

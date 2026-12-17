@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 
 enum OslerTagStyle { primary, secondary, success, warning, danger, info }
@@ -27,7 +28,7 @@ class OslerTag extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 14, color: _getForegroundColor()),
+            AppIcon(icon, size: 14, color: _getForegroundColor()),
             const SizedBox(width: 4),
           ],
           Text(

@@ -1,4 +1,4 @@
-import 'package:doctro/constant/app_icons.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/date_util.dart';
 import 'package:doctro/localization/localization_constant.dart';
@@ -37,7 +37,7 @@ class _VideoCallHistoryState extends State<VideoCallHistory> {
       appBar: AppBar(
         elevation: 0,
         leading: IconButton(
-          icon: Icon(
+          icon: AppIcon(
             AppIcons.back,
             size: 20,
             color: AyurezeTheme.forestDeep,
@@ -90,7 +90,7 @@ class _VideoCallHistoryState extends State<VideoCallHistory> {
                                               weight: FontWeight.w700)),
                                       const SizedBox(height: 4),
                                       Row(children: [
-                                        Icon(Icons.videocam_rounded,
+                                        AppIcon(AppIcons.videocam,
                                             size: 16, color: Clay.muted),
                                         const SizedBox(width: 5),
                                         Flexible(

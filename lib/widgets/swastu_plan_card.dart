@@ -1,4 +1,5 @@
 import 'package:doctro/constant/copilot_strings.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/services/copilot_service.dart';
 import 'package:doctro/services/swastu_plan_service.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
@@ -311,7 +312,7 @@ class _SwastuPlanCardState extends State<SwastuPlanCard> {
             child: TextButton.icon(
                 key: const ValueKey('sp-start'),
                 onPressed: _busy ? null : _startFromSummary,
-                icon: const Icon(Icons.auto_awesome_rounded, size: 18),
+                icon: const AppIcon(AppIcons.autoAwesome, size: 18),
                 label: Text(t(CopilotStrings.spStart))),
           ),
         if (memory?.consent == false) _small(t(CopilotStrings.spMemoryOff), key: const ValueKey('sp-memory-off')),

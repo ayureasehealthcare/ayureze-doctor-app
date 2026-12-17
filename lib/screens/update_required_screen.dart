@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../localization/localization_constant.dart';
@@ -63,7 +64,7 @@ class _UpdateRequiredScreenState extends State<UpdateRequiredScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Icon(Icons.system_update_rounded,
+                    AppIcon(AppIcons.systemUpdate,
                         size: 56, color: AyurezeTheme.healingGreen100),
                     const SizedBox(height: 16),
                     Semantics(
@@ -92,7 +93,7 @@ class _UpdateRequiredScreenState extends State<UpdateRequiredScreen> {
                     ElevatedButton.icon(
                       key: const Key('update_required_download'),
                       onPressed: _open,
-                      icon: const Icon(Icons.download_rounded),
+                      icon: const AppIcon(AppIcons.download),
                       label: Text(_t('update_required_button', 'Download update')),
                       style: ElevatedButton.styleFrom(
                         minimumSize: const Size.fromHeight(52),

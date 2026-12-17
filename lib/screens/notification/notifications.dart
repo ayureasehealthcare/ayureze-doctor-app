@@ -1,4 +1,4 @@
-import 'package:doctro/constant/app_icons.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/date_util.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
@@ -57,7 +57,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           onPressed: () {
             Navigator.pop(context);
           },
-          icon: Icon(
+          icon: AppIcon(
             AppIcons.back,
             color: AyurezeTheme.forestDeep,
             size: 20,
@@ -297,7 +297,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 ),
               ),
             ),
-            Icon(Icons.arrow_forward_rounded, size: 20, color: Clay.deep),
+            AppIcon(AppIcons.arrowForward, size: 20, color: Clay.deep),
             const SizedBox(width: 10),
             Text(
               "${patientNotification.length}",

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:doctro/widgets/app_icon.dart';
 
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
@@ -76,7 +77,7 @@ class _CancelAppointmentScreen extends State<CancelAppointmentScreen> {
             leading: IconButton(
               tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
               onPressed: () => _scaffoldKey.currentState!.openDrawer(),
-              icon: const Icon(Icons.menu_rounded, size: 22),
+              icon: const AppIcon(AppIcons.menu, size: 22),
             ),
             title: Text(
               getTranslated(context, AppString.cancel_appointment_heading)
@@ -108,7 +109,7 @@ class _CancelAppointmentScreen extends State<CancelAppointmentScreen> {
                                   context, AppString.search_cancel_appointment)
                               .toString(),
                           prefixIcon:
-                              const Icon(Icons.search_rounded, size: 21),
+                              const AppIcon(AppIcons.search, size: 21),
                         ),
                       ),
                       const SizedBox(height: 14),
@@ -182,12 +183,12 @@ class _CancelAppointmentScreen extends State<CancelAppointmentScreen> {
                   IntrinsicWidth(
                     child: ClayChip(
                         DateUtil().formattedDate(DateTime.parse(item.date!)),
-                        icon: Icons.calendar_today_rounded),
+                        icon: AppIcons.calendarToday),
                   ),
                   if (item.time != null)
                     IntrinsicWidth(
                         child:
-                            ClayChip(item.time!, icon: Icons.schedule_rounded)),
+                            ClayChip(item.time!, icon: AppIcons.schedule)),
                 ]),
               ],
             ),

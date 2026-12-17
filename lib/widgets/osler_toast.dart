@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 
 enum OslerToastType { success, error, warning, info }
@@ -18,22 +19,22 @@ class OslerToast {
       case OslerToastType.success:
         backgroundColor = AyurezeTheme.healingGreen100;
         textColor = Colors.white;
-        icon = Icons.check_circle_rounded;
+        icon = AppIcons.checkCircle;
         break;
       case OslerToastType.error:
         backgroundColor = AyurezeTheme.remoteRed100;
         textColor = Colors.white;
-        icon = Icons.error_rounded;
+        icon = AppIcons.error;
         break;
       case OslerToastType.warning:
         backgroundColor = AyurezeTheme.sunshineYellow100;
         textColor = Colors.white;
-        icon = Icons.warning_amber_rounded;
+        icon = AppIcons.warningAmber;
         break;
       case OslerToastType.info:
         backgroundColor = AyurezeTheme.connectivityBlue100;
         textColor = Colors.white;
-        icon = Icons.info_rounded;
+        icon = AppIcons.info;
         break;
     }
 
@@ -42,7 +43,7 @@ class OslerToast {
       SnackBar(
         content: Row(
           children: [
-            Icon(icon, color: textColor, size: 20),
+            AppIcon(icon, color: textColor, size: 20),
             const SizedBox(width: 12),
             Expanded(
               child: Text(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/osler_button.dart';
 
@@ -112,7 +113,7 @@ class OslerModal extends StatelessWidget {
                         color: AyurezeTheme.surfaceMuted,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(Icons.close_rounded,
+                      child: AppIcon(AppIcons.close,
                           color: AyurezeTheme.textSecondary, size: 20),
                     ),
                   ),
@@ -126,7 +127,7 @@ class OslerModal extends StatelessWidget {
                         .withOpacity(0.1),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(icon,
+                  child: AppIcon(icon,
                       color: iconColor ?? AyurezeTheme.healingGreen50,
                       size: 32),
                 ),

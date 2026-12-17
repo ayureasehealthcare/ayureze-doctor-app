@@ -1,9 +1,9 @@
 import 'dart:developer';
+import 'package:doctro/widgets/app_icon.dart';
 
 import 'package:agora_rtc_engine/agora_rtc_engine.dart';
 import 'package:doctro/VideoCall/overlay_handler.dart';
 import 'package:doctro/VideoCall/overlay_service.dart';
-import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/constant/preferences.dart';
@@ -175,7 +175,7 @@ class _VideoCallState extends State<VideoCall> {
                 // Switch Camera
                 _buildControlButton(
                   onPressed: _onSwitchCamera,
-                  icon: Icons.flip_camera_ios_rounded,
+                  icon: AppIcons.flipCameraIos,
                   color: AyurezeTheme.textPrimary,
                   bgColor: AyurezeTheme.surface.withOpacity(0.2),
                 ),
@@ -198,7 +198,7 @@ class _VideoCallState extends State<VideoCall> {
                       ],
                     ),
                     child:
-                        Icon(AppIcons.callEnd, color: Colors.white, size: 28),
+                        AppIcon(AppIcons.callEnd, color: Colors.white, size: 28),
                   ),
                 ),
               ],
@@ -224,7 +224,7 @@ class _VideoCallState extends State<VideoCall> {
           color: bgColor,
           shape: BoxShape.circle,
         ),
-        child: Icon(icon, color: color, size: 22),
+        child: AppIcon(icon, color: color, size: 22),
       ),
     );
   }
@@ -498,7 +498,7 @@ class _VideoCallState extends State<VideoCall> {
                                 ? _localPreview()
                                 : Container(
                                     color: AyurezeTheme.surfaceDark,
-                                    child: Icon(Icons.videocam_off_rounded,
+                                    child: AppIcon(AppIcons.videocamOff,
                                         color: AyurezeTheme.textMuted,
                                         size: 30),
                                   ),
@@ -656,7 +656,7 @@ class _VideoCallState extends State<VideoCall> {
               CircleAvatar(
                 radius: 50,
                 backgroundColor: AyurezeTheme.surface.withOpacity(0.15),
-                child: Icon(Icons.person_rounded,
+                child: AppIcon(AppIcons.person,
                     size: 50, color: AyurezeTheme.textSecondary),
               ),
               const SizedBox(height: 25),

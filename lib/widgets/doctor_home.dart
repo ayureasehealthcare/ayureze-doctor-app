@@ -201,7 +201,7 @@ class DoctorHomeView extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
               child: Row(children: [
                 ClayIconButton(
-                    icon: Icons.menu_rounded,
+                    icon: AppIcons.menu,
                     tooltip: CopilotStrings.of(context)(CopilotStrings.menu),
                     onTap: onMenu),
                 const SizedBox(width: 10),
@@ -215,8 +215,8 @@ class DoctorHomeView extends StatelessWidget {
                           tr(context, AppString.home_tab_patients, 'Patients'),
                         ],
                         icons: const [
-                          Icons.event_available_rounded,
-                          Icons.people_alt_rounded
+                          AppIcons.eventAvailable,
+                          AppIcons.peopleAlt
                         ],
                         index: tab,
                         onChanged: onTab,
@@ -266,9 +266,9 @@ class DoctorHomeView extends StatelessWidget {
           runSpacing: 8,
           children: [
             ClayChip(DateFormat('EEE d MMM').format(now),
-                icon: Icons.calendar_today_rounded),
+                icon: AppIcons.calendarToday),
             ClayChip('${today.length} $visitsLabel',
-                icon: Icons.schedule_rounded),
+                icon: AppIcons.schedule),
           ],
         ),
         const SizedBox(height: 6),
@@ -508,7 +508,7 @@ class _ComingUpRow extends StatelessWidget {
             ),
           ]),
         ),
-        Icon(Icons.chevron_right_rounded, color: Clay.muted),
+        AppIcon(AppIcons.chevronRight, color: Clay.muted),
       ]),
     );
   }
@@ -657,7 +657,7 @@ class VisitRing extends StatelessWidget {
           height: 56,
           decoration: const BoxDecoration(
               shape: BoxShape.circle, gradient: Clay.greenFace),
-          child: const Icon(Icons.check_rounded, color: Colors.white, size: 32),
+          child: const AppIcon(AppIcons.check, color: Colors.white, size: 32),
         ),
         const SizedBox(height: 8),
         Text(tr(context, AppString.home_all_done, 'All done for today'),
@@ -697,7 +697,7 @@ class _RingMarker extends StatelessWidget {
           border: Border.all(color: AppLook.rim(1.0), width: 3),
           boxShadow: Clay.softShadow,
         ),
-        child: const Icon(Icons.check_rounded, color: Colors.white, size: 20),
+        child: const AppIcon(AppIcons.check, color: Colors.white, size: 20),
       );
     }
     return Container(
@@ -833,7 +833,7 @@ class NextVisitCard extends StatelessWidget {
         Wrap(spacing: 10, runSpacing: 10, children: [
           ClayButton(
             label: tr(context, AppString.home_start_visit, 'Start visit'),
-            icon: Icons.play_arrow_rounded,
+            icon: AppIcons.playArrow,
             onPressed: onStart,
           ),
           if (onJoinCall != null)
@@ -1039,7 +1039,7 @@ class _PatientsTabState extends State<PatientsTab> {
           ),
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(children: [
-            AppIcon(Icons.search_rounded, color: Clay.muted),
+            AppIcon(AppIcons.search, color: Clay.muted),
             const SizedBox(width: 10),
             Expanded(
               child: TextField(
@@ -1145,7 +1145,7 @@ class PatientListCard extends StatelessWidget {
                   load: loadProgramme!),
           ]),
         ),
-        Icon(Icons.chevron_right_rounded, color: Clay.muted),
+        AppIcon(AppIcons.chevronRight, color: Clay.muted),
       ]),
     );
   }

@@ -1,6 +1,6 @@
 import 'dart:async';
+import 'package:doctro/widgets/app_icon.dart';
 
-import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/color_constant.dart';
 import 'package:doctro/constant/common_function.dart';
@@ -208,7 +208,7 @@ class _PaymentScreen extends State<PaymentScreen> {
               onChanged: onSearchTextChanged,
             ),
           ),
-          Icon(Icons.search_rounded, size: 21, color: Clay.muted),
+          AppIcon(AppIcons.search, size: 21, color: Clay.muted),
         ],
       ),
     );
@@ -282,8 +282,8 @@ class _PaymentScreen extends State<PaymentScreen> {
               color: AyurezeTheme.surfaceMuted,
               borderRadius: BorderRadius.circular(14),
             ),
-            child: Icon(
-              Icons.payments_rounded,
+            child: AppIcon(
+              AppIcons.payments,
               color: AyurezeTheme.forestDeep,
             ),
           ),
@@ -346,7 +346,7 @@ class _PaymentScreen extends State<PaymentScreen> {
                 ),
               ),
             ),
-            Icon(Icons.arrow_forward_rounded, size: 20, color: Clay.deep),
+            AppIcon(AppIcons.arrowForward, size: 20, color: Clay.deep),
             const SizedBox(width: 10),
             Text(
               "${paymentsRequest.length}",

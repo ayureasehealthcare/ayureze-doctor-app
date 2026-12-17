@@ -25,17 +25,19 @@ void main() {
         'assets/icons/ayureze/home_filled.svg');
   });
 
-  testWidgets('AppIcon uses the AyurEze icon when mapped, else Material',
+  testWidgets('AppIcon uses the AyurEze icon when mapped, else Phosphor',
       (tester) async {
     await tester.pumpWidget(const MaterialApp(
       home: Row(children: [
-        AppIcon(Icons.spa_rounded, filled: true),
-        AppIcon(Icons.text_increase_rounded),
+        AppIcon(AppIcons.spa, filled: true),
+        AppIcon(AppIcons.analytics),
+        AppIcon(AppIcons.block, filled: true),
       ]),
     ));
     expect(find.byKey(const ValueKey('ayur-therapy-filled')), findsOneWidget);
-    expect(find.byIcon(Icons.text_increase_rounded), findsOneWidget);
-    expect(find.byIcon(Icons.spa_rounded), findsNothing);
+    expect(find.byIcon(AppIcons.analytics), findsOneWidget);
+    expect(find.byIcon(AppIcons.block.fill), findsOneWidget);
+    expect(find.byIcon(AppIcons.spa), findsNothing);
   });
 
   testWidgets('AyurIconView follows the IconTheme size', (tester) async {
@@ -52,14 +54,34 @@ void main() {
   });
 
   test('the doctor app icons used on Home and in the drawer are mapped', () {
-    expect(ayurIconFor(Icons.people_alt_rounded), AyurIcon.family);
-    expect(ayurIconFor(Icons.event_available_rounded), AyurIcon.appointment);
-    expect(ayurIconFor(Icons.event_rounded), AyurIcon.appointment);
-    expect(ayurIconFor(Icons.person_rounded), AyurIcon.profile);
-    expect(ayurIconFor(Icons.schedule_rounded), AyurIcon.reminder);
-    expect(ayurIconFor(Icons.settings_rounded), AyurIcon.settings);
-    expect(ayurIconFor(Icons.home_rounded), AyurIcon.home);
-    expect(ayurIconFor(Icons.menu_rounded), isNull);
+    expect(ayurIconFor(AppIcons.peopleAlt), AyurIcon.family);
+    expect(ayurIconFor(AppIcons.eventAvailable), AyurIcon.appointment);
+    expect(ayurIconFor(AppIcons.event), AyurIcon.appointment);
+    expect(ayurIconFor(AppIcons.person), AyurIcon.profile);
+    expect(ayurIconFor(AppIcons.schedule), AyurIcon.clock);
+    expect(ayurIconFor(AppIcons.settings), AyurIcon.settings);
+    expect(ayurIconFor(AppIcons.home), AyurIcon.home);
+    expect(ayurIconFor(AppIcons.menu), isNull);
+  });
+
+  test('doctor-critical icons keep their exact meaning', () {
+    // The Rx glyph, not a generic document.
+    expect(AppIcons.prescription, isNot(AppIcons.description));
+    expect(ayurIconFor(AppIcons.prescription), isNull);
+    // Call controls: on and off from one family, never swapped.
+    for (final (on, off) in [
+      (AppIcons.mic, AppIcons.micOff),
+      (AppIcons.videoCall, AppIcons.videoCallOff),
+    ]) {
+      expect(on, isNot(off));
+      expect(ayurIconFor(on), isNull);
+      expect(ayurIconFor(off), isNull);
+    }
+    expect(AppIcons.callEnd, isNot(AppIcons.call));
+    // Warnings and red flags stay warning shapes.
+    expect(ayurIconFor(AppIcons.warningAmber), AyurIcon.warning);
+    expect(ayurIconFor(AppIcons.reportProblem), AyurIcon.alert);
+    expect(ayurIconFor(AppIcons.error), AyurIcon.alert);
   });
 
   testWidgets(
@@ -69,7 +91,7 @@ void main() {
       home: Center(
         child: SizedBox.square(
           dimension: 50,
-          child: AppIcon(Icons.search_rounded, size: 23),
+          child: AppIcon(AppIcons.search, size: 23),
         ),
       ),
     ));

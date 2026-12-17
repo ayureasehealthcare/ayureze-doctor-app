@@ -14,6 +14,9 @@ import 'package:doctro/widgets/osler_button.dart';
 import 'package:doctro/widgets/osler_modal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:doctro/widgets/app_icon.dart';
+
+import 'support/find_icon.dart';
 
 /// Home -> "Patient page" (pushed) -> button that runs [open].
 Future<void> _pushPage(
@@ -68,7 +71,7 @@ void main() {
       bool? result;
       await _pushPage(t,
           (c) async => result = await confirmAppointmentStatus(c, 'complete'));
-      await t.tap(find.byIcon(Icons.close_rounded));
+      await t.tap(findIcon(AppIcons.close));
       await t.pumpAndSettle();
       expect(result, isFalse);
       expect(find.text('Patient page'), findsOneWidget);

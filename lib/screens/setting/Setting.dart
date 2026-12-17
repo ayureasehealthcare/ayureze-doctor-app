@@ -1,7 +1,7 @@
 import 'package:doctro/constant/screen_strings.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/helpers/account_deletion.dart';
 import 'package:doctro/services/gate_token.dart';
-import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/color_constant.dart';
 import 'package:doctro/theme/theme_provider.dart';
@@ -59,7 +59,7 @@ class _SettingScreenState extends State<SettingScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          icon: Icon(
+          icon: AppIcon(
             AppIcons.back,
             color: AyurezeTheme.forestDeep,
             size: 20,
@@ -187,7 +187,7 @@ class _SettingScreenState extends State<SettingScreen> {
               ).toString(),
               items: [
                 _buildNavigationItem(
-                  icon: Icons.support_agent_rounded,
+                  icon: AppIcons.supportAgent,
                   title: ScreenStrings.of(context)(ScreenStrings.stContact),
                   color: AppLook.adapt(const Color(0xFF7AA6D8)),
                   onTap: () {
@@ -196,7 +196,7 @@ class _SettingScreenState extends State<SettingScreen> {
                   },
                 ),
                 _buildNavigationItem(
-                  icon: Icons.privacy_tip_rounded,
+                  icon: AppIcons.privacyTip,
                   title: getTranslated(
                     context,
                     AppString.settings_privacy_policy,
@@ -205,7 +205,7 @@ class _SettingScreenState extends State<SettingScreen> {
                   onTap: () {},
                 ),
                 _buildNavigationItem(
-                  icon: Icons.description_rounded,
+                  icon: AppIcons.description,
                   title: getTranslated(
                     context,
                     AppString.settings_terms_conditions,
@@ -391,8 +391,8 @@ class _SettingScreenState extends State<SettingScreen> {
           color: AyurezeTheme.textPrimary,
         ),
       ),
-      trailing: Icon(
-        Icons.chevron_right_rounded,
+      trailing: AppIcon(
+        AppIcons.chevronRight,
         size: 21,
         color: AyurezeTheme.textSecondary,
       ),
@@ -407,7 +407,7 @@ class _SettingScreenState extends State<SettingScreen> {
         color: color.withOpacity(0.16),
         borderRadius: BorderRadius.circular(14),
       ),
-      child: Icon(icon, color: color, size: 22),
+      child: AppIcon(icon, color: color, size: 22),
     );
   }
 

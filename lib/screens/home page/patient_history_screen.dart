@@ -1,4 +1,5 @@
 import 'package:doctro/constant/history_strings.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/services/patient_history_service.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
@@ -231,7 +232,7 @@ class _RxCard extends StatelessWidget {
             child: Text(rx.diagnosis ?? t('hist_rx_untitled'),
                 style: Clay.text(15, weight: FontWeight.w700)),
           ),
-          const Icon(Icons.chevron_right_rounded),
+          const AppIcon(AppIcons.chevronRight),
         ]),
         const SizedBox(height: 6),
         RxStateLabel(rx),
@@ -419,7 +420,7 @@ class _DocCardState extends State<_DocCard> {
     return GlassCard(
       key: ValueKey('hist-doc-${d.id}'),
       child: Row(children: [
-        const Icon(Icons.description_rounded),
+        const AppIcon(AppIcons.description),
         const SizedBox(width: 12),
         Expanded(
           child:

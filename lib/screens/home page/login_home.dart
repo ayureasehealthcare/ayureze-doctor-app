@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:doctro/widgets/app_icon.dart';
 
 import 'package:doctro/services/core_flags.dart';
 
@@ -8,7 +9,6 @@ import 'package:doctro/chat/constants/firestore_constants.dart';
 import 'package:doctro/chat/pages/chat_page.dart';
 import 'package:doctro/chat/providers/auth_provider.dart' as provider;
 import 'package:doctro/chat/providers/home_provider.dart';
-import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/constant/preferences.dart';
@@ -250,7 +250,7 @@ class _LoginHomeScreenState extends State<LoginHomeScreen>
             },
           ),
           ListTile(
-            leading: const Icon(Icons.sms_rounded),
+            leading: const AppIcon(AppIcons.sms),
             title: Text(CopilotStrings.fill(
                 ScreenStrings.of(context)(ScreenStrings.messageName),
                 {'name': p.name})),
@@ -377,7 +377,7 @@ class _LoginHomeScreenState extends State<LoginHomeScreen>
             label: const Text("Astra AI",
                 style: TextStyle(
                     fontWeight: FontWeight.bold, color: Colors.white)),
-            icon: Icon(AppIcons.analytics, color: Colors.white),
+            icon: AppIcon(AppIcons.analytics, color: Colors.white),
             backgroundColor: AyurezeTheme.clayGreen,
           ),
         ),

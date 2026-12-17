@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:doctro/theme/app_look.dart';
 import 'package:provider/provider.dart';
 import 'package:doctro/chat/providers/auth_provider.dart' as chat;
-import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/color_constant.dart';
 import 'package:doctro/constant/preferences.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
@@ -161,7 +160,7 @@ class ModernDrawer extends StatelessWidget {
                   ),
                   _drawerItem(
                       context,
-                      Icons.logout_rounded,
+                      AppIcons.logout,
                       getTranslated(context, AppString.drawer_logout)
                           .toString(),
                       () => _showLogoutDialog(context),
@@ -208,8 +207,8 @@ class ModernDrawer extends StatelessWidget {
             fontWeight: FontWeight.w700,
           ),
         ),
-        trailing: Icon(
-          Icons.chevron_right_rounded,
+        trailing: AppIcon(
+          AppIcons.chevronRight,
           size: 21,
           color: isDestructive
               ? AyurezeTheme.remoteRed50.withOpacity(0.7)

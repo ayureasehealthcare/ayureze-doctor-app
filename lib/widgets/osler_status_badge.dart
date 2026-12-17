@@ -1,4 +1,5 @@
 import 'package:doctro/localization/localization_constant.dart';
+import 'package:doctro/constant/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:doctro/widgets/osler_tag.dart';
 
@@ -67,17 +68,17 @@ class OslerStatusBadge extends StatelessWidget {
   IconData _getIcon() {
     switch (status) {
       case AppointmentStatus.pending:
-        return Icons.schedule_rounded;
+        return AppIcons.schedule;
       case AppointmentStatus.approved:
-        return Icons.check_circle_rounded;
+        return AppIcons.checkCircle;
       case AppointmentStatus.complete:
-        return Icons.check_circle_rounded;
+        return AppIcons.checkCircle;
       case AppointmentStatus.cancel:
-        return Icons.cancel_rounded;
+        return AppIcons.cancel;
       case AppointmentStatus.waiting:
-        return Icons.hourglass_top_rounded;
+        return AppIcons.hourglassTop;
       case AppointmentStatus.rejected:
-        return Icons.block_rounded;
+        return AppIcons.block;
     }
   }
 

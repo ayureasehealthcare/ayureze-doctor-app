@@ -1,4 +1,5 @@
 import 'package:doctro/constant/ayurveda_strings.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/constant/copilot_strings.dart';
 import 'package:doctro/localization/localization_constant.dart';
 import 'package:doctro/services/ayurveda_service.dart';
@@ -123,7 +124,7 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Icon(Icons.edit_note_rounded,
+          AppIcon(AppIcons.editNote,
               size: 18, color: AyurezeTheme.forestDeep),
           const SizedBox(width: 6),
           Expanded(
@@ -155,7 +156,7 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
             child: TextButton.icon(
               key: const ValueKey('brief-notes-seen'),
               onPressed: _markingNotes ? null : _markNotesSeen,
-              icon: const Icon(Icons.done_all_rounded, size: 18),
+              icon: const AppIcon(AppIcons.doneAll, size: 18),
               label: Text(_markingNotes
                   ? t(CopilotStrings.briefMarking)
                   : t(CopilotStrings.briefMarkSeen)),
@@ -182,7 +183,7 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Icon(Icons.assignment_rounded, size: 18, color: AyurezeTheme.forestDeep),
+          AppIcon(AppIcons.assignment, size: 18, color: AyurezeTheme.forestDeep),
           const SizedBox(width: 6),
           Expanded(
               child: Text(t(CopilotStrings.briefIntakeTitle),
@@ -279,7 +280,7 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Icon(Icons.medication_rounded,
+          AppIcon(AppIcons.medication,
               size: 18, color: AyurezeTheme.forestDeep),
           const SizedBox(width: 6),
           Expanded(
@@ -336,7 +337,7 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
             alignment: Alignment.centerRight,
             child: TextButton.icon(
               onPressed: _marking ? null : _markReviewed,
-              icon: const Icon(Icons.task_alt_rounded, size: 18),
+              icon: const AppIcon(AppIcons.taskAlt, size: 18),
               label: Text(_marking
                   ? t(CopilotStrings.briefMarking)
                   : t(CopilotStrings.briefMarkReviewed)),
@@ -396,7 +397,7 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
             IconButton(
               tooltip: t(CopilotStrings.refresh),
               visualDensity: VisualDensity.compact,
-              icon: const Icon(Icons.refresh_rounded, size: 20),
+              icon: const AppIcon(AppIcons.refresh, size: 20),
               onPressed: _loading ? null : () => _fetch(refresh: true),
             ),
           ]),
@@ -420,7 +421,7 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
                     children: [
                       Padding(
                         padding: const EdgeInsets.only(top: 6, right: 8),
-                        child: Icon(Icons.circle_rounded,
+                        child: AppIcon(AppIcons.circle,
                             size: 7,
                             color: _alert(b)
                                 ? AyurezeTheme.danger

@@ -1,10 +1,10 @@
 import 'dart:core';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/services/core_auth.dart';
 import 'dart:io' show Platform;
 
 import 'package:dio/dio.dart';
 import 'package:doctro/chat/providers/auth_provider.dart' as chat;
-import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/color_constant.dart';
 import 'package:doctro/constant/common_function.dart';
@@ -209,7 +209,7 @@ class _SignInState extends State<SignIn> {
                           hint: "example@email.com",
                           controller: email,
                           keyboardType: TextInputType.emailAddress,
-                          prefixIcon: Icon(Icons.alternate_email_rounded,
+                          prefixIcon: AppIcon(AppIcons.alternateEmail,
                               size: 20, color: AyurezeTheme.healingGreen100),
                           validator: (String? value) {
                             if (value!.trim().isEmpty) {
@@ -233,13 +233,13 @@ class _SignInState extends State<SignIn> {
                           hint: "••••••••",
                           controller: password,
                           isPassword: _isHidden,
-                          prefixIcon: Icon(Icons.lock_outline_rounded,
+                          prefixIcon: AppIcon(AppIcons.lockOutline,
                               size: 20, color: AyurezeTheme.healingGreen100),
                           suffixIcon: IconButton(
-                            icon: Icon(
+                            icon: AppIcon(
                                 _isHidden
-                                    ? Icons.visibility_off_rounded
-                                    : Icons.visibility_rounded,
+                                    ? AppIcons.visibilityOff
+                                    : AppIcons.visibility,
                                 size: 20,
                                 color: AyurezeTheme.healingGreen100),
                             onPressed: () =>

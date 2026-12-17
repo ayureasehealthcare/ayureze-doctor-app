@@ -1,4 +1,5 @@
 import 'package:doctro/constant/app_string.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/services/core_auth.dart';
 import 'package:doctro/widgets/osler_button.dart';
 import 'package:doctro/localization/localization_constant.dart';
@@ -58,7 +59,7 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
               alignment: AlignmentDirectional.topStart,
               margin: EdgeInsets.only(top: height * 0.025, left: width * 0.05),
               child: GestureDetector(
-                child: Icon(Icons.arrow_back_ios_rounded,
+                child: AppIcon(AppIcons.arrowBackIos,
                     color: AyurezeTheme.forestDeep),
                 onTap: () {
                   Navigator.pushNamed(context, 'SignIn');

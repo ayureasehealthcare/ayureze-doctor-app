@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:doctro/widgets/app_icon.dart';
+
+import 'support/find_icon.dart';
 import 'package:doctro/screens/astra/prescription_delivery.dart';
 import 'package:doctro/screens/astra/prescription_screen.dart';
 import 'package:doctro/screens/astra/prescription_submit.dart';
@@ -197,7 +200,7 @@ void main() {
       await tester.tap(find.byTooltip('Edit dosage'));
       await tester.pumpAndSettle();
       await tester.tap(find.descendant(
-          of: find.byKey(const Key('rx-route')), matching: find.byIcon(Icons.expand_more_rounded)));
+          of: find.byKey(const Key('rx-route')), matching: findIcon(AppIcons.expandMore)));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Oral').last);
       await tester.pumpAndSettle();

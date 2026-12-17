@@ -1,4 +1,5 @@
 import 'package:doctro/constant/copilot_strings.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/services/adherence_service.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/clay_ui.dart';
@@ -67,7 +68,7 @@ class _AdherenceCardState extends State<AdherenceCard> {
       padding: const EdgeInsets.all(14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Icon(Icons.medication_rounded,
+          AppIcon(AppIcons.medication,
               size: 20, color: AyurezeTheme.forestDeep),
           const SizedBox(width: 8),
           Expanded(

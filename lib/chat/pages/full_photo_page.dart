@@ -1,4 +1,5 @@
 import 'package:doctro/constant/app_string.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/localization/localization_constant.dart';
 import 'package:flutter/material.dart';
 import 'package:photo_view/photo_view.dart';
@@ -17,7 +18,7 @@ class FullPhotoPage extends StatelessWidget {
         ),
         leading: IconButton(
           onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+          icon: const AppIcon(AppIcons.arrowBackIosNew, size: 20),
         ),
       ),
       body: PhotoView(

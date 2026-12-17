@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 
 class OslerChatBubble extends StatelessWidget {
@@ -74,10 +75,10 @@ class OslerChatBubble extends StatelessWidget {
                         ),
                         if (isMe) ...[
                           const SizedBox(width: 4),
-                          Icon(
+                          AppIcon(
                             isRead
-                                ? Icons.done_all_rounded
-                                : Icons.done_rounded,
+                                ? AppIcons.doneAll
+                                : AppIcons.done,
                             size: 14,
                             color: isRead
                                 ? AyurezeTheme.connectivityBlue50

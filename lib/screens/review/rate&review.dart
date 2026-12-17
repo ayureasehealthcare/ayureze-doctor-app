@@ -1,6 +1,6 @@
 import 'dart:async';
+import 'package:doctro/widgets/app_icon.dart';
 
-import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/constant/preferences.dart';
@@ -204,7 +204,7 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: Row(
         children: [
-          Icon(AppIcons.search, size: 18, color: AyurezeTheme.textSecondary),
+          AppIcon(AppIcons.search, size: 18, color: AyurezeTheme.textSecondary),
           const SizedBox(width: 10),
           Expanded(
             child: TextField(
@@ -298,8 +298,8 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
                     const SizedBox(height: 4),
                     RatingBarIndicator(
                       rating: rate,
-                      itemBuilder: (context, index) => Icon(
-                        Icons.star_rounded,
+                      itemBuilder: (context, index) => AppIcon(
+                        AppIcons.star,
                         color: Clay.orange,
                       ),
                       itemCount: 5,

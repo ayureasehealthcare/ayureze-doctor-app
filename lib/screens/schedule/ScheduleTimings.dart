@@ -1,6 +1,6 @@
 import 'dart:convert';
+import 'package:doctro/widgets/app_icon.dart';
 
-import 'package:doctro/constant/app_icons.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/color_constant.dart';
 import 'package:doctro/constant/screen_strings.dart';
@@ -72,7 +72,7 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded,
+          icon: AppIcon(AppIcons.arrowBackIosNew,
               color: AyurezeTheme.forestDeep, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
@@ -319,7 +319,7 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                 Expanded(
                                   flex: 2,
                                   child: IconButton(
-                                    icon: Icon(Icons.edit_calendar_rounded,
+                                    icon: AppIcon(AppIcons.editCalendar,
                                         color: AyurezeTheme.forestDeep,
                                         size: 22),
                                     onPressed: () async {
@@ -512,7 +512,7 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                                                               style: const TextStyle(fontWeight: FontWeight.w700)),
                                                                         ),
                                                                       ),
-                                                                      Icon(
+                                                                      AppIcon(
                                                                           Icons
                                                                               .arrow_forward_rounded,
                                                                           size:
@@ -577,8 +577,8 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                                                       if (index !=
                                                                           0)
                                                                         IconButton(
-                                                                          icon: Icon(
-                                                                              Icons.remove_circle_rounded,
+                                                                          icon: AppIcon(
+                                                                              AppIcons.removeCircle,
                                                                               color: AyurezeTheme.danger,
                                                                               size: 20),
                                                                           onPressed:
@@ -641,8 +641,8 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                                                         decodeData);
                                                           });
                                                         },
-                                                        icon: const Icon(
-                                                            Icons.add_rounded,
+                                                        icon: const AppIcon(
+                                                            AppIcons.add,
                                                             size: 18),
                                                         label: Text(getTranslated(
                                                                 context,

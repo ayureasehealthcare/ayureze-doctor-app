@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 
 enum OslerAlertType { success, error, warning, info }
@@ -35,7 +36,7 @@ class OslerAlert extends StatelessWidget {
                   color: _getIconBackgroundColor(),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(_getIcon(), color: _getIconColor(), size: 20),
+                child: AppIcon(_getIcon(), color: _getIconColor(), size: 20),
               ),
               const SizedBox(width: 12),
             ],
@@ -68,7 +69,7 @@ class OslerAlert extends StatelessWidget {
             if (onDismiss != null) ...[
               GestureDetector(
                 onTap: onDismiss,
-                child: Icon(Icons.close_rounded,
+                child: AppIcon(AppIcons.close,
                     color: _getForegroundColor(), size: 18),
               ),
             ],
@@ -133,13 +134,13 @@ class OslerAlert extends StatelessWidget {
   IconData _getIcon() {
     switch (type) {
       case OslerAlertType.success:
-        return Icons.check_circle_rounded;
+        return AppIcons.checkCircle;
       case OslerAlertType.error:
-        return Icons.error_rounded;
+        return AppIcons.error;
       case OslerAlertType.warning:
-        return Icons.warning_amber_rounded;
+        return AppIcons.warningAmber;
       case OslerAlertType.info:
-        return Icons.info_rounded;
+        return AppIcons.info;
     }
   }
 }
