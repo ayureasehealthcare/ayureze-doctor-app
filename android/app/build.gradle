@@ -63,6 +63,11 @@ android {
             // Android's standard rules, kept here: with AGP 9 and Flutter's build
             // folder, getDefaultProguardFile() points at a file that isn't made.
             proguardFiles 'proguard-android-optimize.txt', 'proguard-rules.pro'
+            // Only the ABIs Flutter builds libapp.so for in a release: no
+            // x86_64 (or other) plugin libraries without the app beside them.
+            ndk {
+                abiFilters 'armeabi-v7a', 'arm64-v8a'
+            }
         }
     }
 }
