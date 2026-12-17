@@ -1,4 +1,5 @@
 import 'package:doctro/widgets/app_icon.dart';
+import 'package:doctro/theme/motion.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/date_util.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
@@ -11,7 +12,6 @@ import 'package:doctro/retrofit/server_error.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:doctro/theme/app_look.dart';
 
 class ViewAllNotification extends StatefulWidget {
   @override
@@ -81,7 +81,7 @@ class _ViewAllAppointmentState extends State<ViewAllNotification> {
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: AppLook.card.withOpacity(0.14),
+                          color: const Color(0x29000000),
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: const Text(
@@ -126,7 +126,7 @@ class _ViewAllAppointmentState extends State<ViewAllNotification> {
     final date = DateUtil().formattedDate(DateTime.parse(item.createdAt!));
     return InkWell(
       onTap: () {
-        showDialog(
+        showPolishedDialog(
           context: context,
           builder: (context) => AlertDialog(
             shape: RoundedRectangleBorder(

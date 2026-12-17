@@ -1,4 +1,5 @@
 import 'package:doctro/constant/screen_strings.dart';
+import 'package:doctro/theme/motion.dart';
 import 'package:doctro/widgets/app_icon.dart';
 import 'dart:convert';
 import 'dart:core';
@@ -204,13 +205,20 @@ class _ProfileScreen extends State<ProfileScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      GestureDetector(
-                        child: AppIcon(
+                      // 48 dp to tap; the arrow stays where it was.
+                      IconButton(
+                        tooltip:
+                            MaterialLocalizations.of(context).backButtonTooltip,
+                        padding: EdgeInsets.zero,
+                        alignment: Alignment.centerLeft,
+                        constraints:
+                            const BoxConstraints(minWidth: 48, minHeight: 48),
+                        icon: AppIcon(
                           AppIcons.back,
                           size: 20,
                           color: Colors.white,
                         ),
-                        onTap: () {
+                        onPressed: () {
                           if (_currentStep == 0) Navigator.pop(context);
                           if (_currentStep == 1) cancel();
                           if (_currentStep == 2) cancel();
@@ -222,7 +230,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: AppLook.card.withOpacity(0.14),
+                          color: const Color(0x29000000),
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: const Text(
@@ -239,60 +247,63 @@ class _ProfileScreen extends State<ProfileScreen> {
                   const SizedBox(height: 18),
                   Row(
                     children: [
-                      SizedBox(
-                        height: 90,
-                        width: 90,
-                        child: Stack(
-                          children: [
-                            proImage != null
-                                ? Container(
-                                    width: 82,
-                                    height: 82,
+                      // The whole photo changes it (the + alone is 28 dp).
+                      GestureDetector(
+                        onTap: () => chooseProfileImage(),
+                        child: SizedBox(
+                          height: 90,
+                          width: 90,
+                          child: Stack(
+                            children: [
+                              proImage != null
+                                  ? Container(
+                                      width: 82,
+                                      height: 82,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: AppLook.rim(1.0),
+                                          width: 2,
+                                        ),
+                                      ),
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(50),
+                                        child: Image.file(
+                                          proImage!,
+                                          fit: BoxFit.cover,
+                                        ),
+                                      ),
+                                    )
+                                  : PersonAvatar(
+                                      name: name,
+                                      imageUrl:
+                                          SharedPreferenceHelper.getString(
+                                              Preferences.image),
+                                      size: 82),
+                              Positioned(
+                                top: 56,
+                                left: 58,
+                                // The photo around it is the tap target.
+                                child: ExcludeSemantics(
+                                  child: Container(
+                                    width: 28,
+                                    height: 28,
                                     decoration: BoxDecoration(
+                                      color: Clay.orange,
                                       shape: BoxShape.circle,
                                       border: Border.all(
-                                        color: AppLook.rim(1.0),
-                                        width: 2,
-                                      ),
+                                          color: AppLook.rim(1.0), width: 2),
                                     ),
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(50),
-                                      child: Image.file(
-                                        proImage!,
-                                        fit: BoxFit.cover,
-                                      ),
+                                    child: const AppIcon(
+                                      AppIcons.add,
+                                      size: 16,
+                                      color: Colors.white,
                                     ),
-                                  )
-                                : PersonAvatar(
-                                    name: name,
-                                    imageUrl: SharedPreferenceHelper.getString(
-                                        Preferences.image),
-                                    size: 82),
-                            Positioned(
-                              top: 56,
-                              left: 58,
-                              child: GestureDetector(
-                                onTap: () {
-                                  chooseProfileImage();
-                                },
-                                child: Container(
-                                  width: 28,
-                                  height: 28,
-                                  decoration: BoxDecoration(
-                                    color: Clay.orange,
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                        color: AppLook.rim(1.0), width: 2),
-                                  ),
-                                  child: const AppIcon(
-                                    AppIcons.add,
-                                    size: 16,
-                                    color: Colors.white,
                                   ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                       const SizedBox(width: 16),
@@ -614,14 +625,19 @@ class _ProfileScreen extends State<ProfileScreen> {
                                               children: [
                                                 // Phase C2: focus areas and consult languages
                                                 // for Swastu's doctor suggestion (flag).
-                                                if (RoutingProfileService.enabled)
+                                                if (RoutingProfileService
+                                                    .enabled)
                                                   ListTile(
-                                                    key: const ValueKey('profile-focus-languages'),
-                                                    contentPadding: EdgeInsets.zero,
-                                                    title: const Text('Focus areas and languages'),
+                                                    key: const ValueKey(
+                                                        'profile-focus-languages'),
+                                                    contentPadding:
+                                                        EdgeInsets.zero,
+                                                    title: const Text(
+                                                        'Focus areas and languages'),
                                                     subtitle: const Text(
                                                         'Used when Swastu suggests doctors to a patient'),
-                                                    trailing: const AppIcon(AppIcons.chevronRight),
+                                                    trailing: const AppIcon(
+                                                        AppIcons.chevronRight),
                                                     onTap: () => Navigator.push(
                                                         context,
                                                         MaterialPageRoute(
@@ -901,7 +917,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                         ),
                                         GestureDetector(
                                           onTap: () {
-                                            showDialog(
+                                            showPolishedDialog(
                                                 context: context,
                                                 builder: (context) {
                                                   return AlertDialog(
@@ -1075,7 +1091,8 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                       borderRadius:
                                                           BorderRadius.circular(
                                                               45)),
-                                                  child: AppIcon(AppIcons.addCircle,
+                                                  child: AppIcon(
+                                                      AppIcons.addCircle,
                                                       size: width! * 0.06,
                                                       color: loginButton),
                                                 ),
@@ -1204,7 +1221,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                           width: width! * 0.35,
                                           child: GestureDetector(
                                             onTap: () {
-                                              showDialog(
+                                              showPolishedDialog(
                                                   context: context,
                                                   builder: (context) {
                                                     return AlertDialog(
@@ -1345,7 +1362,8 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                       borderRadius:
                                                           BorderRadius.circular(
                                                               45)),
-                                                  child: AppIcon(AppIcons.addCircle,
+                                                  child: AppIcon(
+                                                      AppIcons.addCircle,
                                                       size: width! * 0.06,
                                                       color: loginButton),
                                                 ),
@@ -2015,7 +2033,9 @@ class _ProfileScreen extends State<ProfileScreen> {
       }
       Navigator.pushNamed(context, "loginHome");
       SharedPreferenceHelper.setInt(Preferences.is_filled, 1);
-      if ((response.msg ?? '').isNotEmpty) OslerToast.success(context, response.msg!);
+      if ((response.msg ?? '').isNotEmpty) {
+        OslerToast.success(context, response.msg!);
+      }
     } catch (error, stacktrace) {
       // print("Exception occur: $error stackTrace: $stacktrace");
       if (mounted) {
@@ -2190,7 +2210,7 @@ class _ProfileScreen extends State<ProfileScreen> {
   }
 
   void chooseProfileImage() {
-    showModalBottomSheet(
+    showPolishedSheet(
       context: context,
       builder: (BuildContext bc) {
         return SafeArea(

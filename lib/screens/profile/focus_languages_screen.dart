@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/motion.dart';
 
 import '../../services/routing_profile_service.dart';
 import '../../widgets/osler_button.dart';
@@ -58,9 +59,9 @@ class _FocusLanguagesScreenState extends State<FocusLanguagesScreen> {
           [for (final c in p.languageChoices) if (_languages.contains(c.key)) c.key]);
       if (!mounted) return;
       setState(() => _profile = saved);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Saved.')));
+      ScaffoldMessenger.of(context).showPolishedSnackBar(const SnackBar(content: Text('Saved.')));
     } on RoutingProfileException catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      if (mounted) ScaffoldMessenger.of(context).showPolishedSnackBar(SnackBar(content: Text(e.message)));
     } finally {
       if (mounted) setState(() => _saving = false);
     }

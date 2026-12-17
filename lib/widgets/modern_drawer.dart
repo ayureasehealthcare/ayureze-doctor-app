@@ -1,4 +1,5 @@
 import 'package:doctro/widgets/clay_ui.dart';
+import 'package:doctro/theme/motion.dart';
 import 'package:flutter/material.dart';
 import 'package:doctro/theme/app_look.dart';
 import 'package:provider/provider.dart';
@@ -42,7 +43,7 @@ class ModernDrawer extends StatelessWidget {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
-                      color: AppLook.card.withOpacity(0.14),
+                      color: const Color(0x29000000),
                       borderRadius: BorderRadius.circular(999),
                       border: Border.all(color: AppLook.rim(0.16)),
                     ),
@@ -221,7 +222,7 @@ class ModernDrawer extends StatelessWidget {
   }
 
   void _showLogoutDialog(BuildContext context) {
-    showDialog(
+    showPolishedDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(getTranslated(context, AppString.drawer_logout).toString()),

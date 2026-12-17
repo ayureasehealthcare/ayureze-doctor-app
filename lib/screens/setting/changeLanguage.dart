@@ -19,7 +19,6 @@ import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/osler_toast.dart';
 import 'package:doctro/main.dart';
 import 'package:flutter/material.dart';
-import 'package:doctro/theme/app_look.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:doctro/helpers/doctor_education.dart';
@@ -218,7 +217,7 @@ class _ChangeLanguageState extends State<ChangeLanguage> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: AppLook.card.withOpacity(0.14),
+              color: const Color(0x29000000),
               borderRadius: BorderRadius.circular(999),
             ),
             child: const Text(
@@ -245,7 +244,7 @@ class _ChangeLanguageState extends State<ChangeLanguage> {
           Text(
             "Pick the language that fits your workflow best. The app will switch as soon as the preference is saved.",
             style: TextStyle(
-              color: Colors.white.withOpacity(0.78),
+              color: Colors.white.withOpacity(0.92),
               fontSize: 14,
               height: 1.4,
             ),

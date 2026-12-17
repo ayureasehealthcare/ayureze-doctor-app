@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:doctro/theme/motion.dart';
 
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/copilot_strings.dart';
@@ -273,9 +274,12 @@ class DoctorHomeView extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         if (loading && today.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 80),
-            child: Center(child: CircularProgressIndicator(color: Clay.green2)),
+          const PolishedLoading(
+            fallback: Padding(
+              padding: EdgeInsets.symmetric(vertical: 80),
+              child:
+                  Center(child: CircularProgressIndicator(color: Clay.green2)),
+            ),
           )
         else
           VisitRing(visits: today, now: now),
@@ -319,8 +323,13 @@ class DoctorHomeView extends StatelessWidget {
             action: tr(context, AppString.home_see_all, 'See all'),
             onAction: onSeeAllVisits,
           ),
-          for (final v in comingUp.take(5))
-            _ComingUpRow(visit: v, onTap: () => onOpenVisit(v)),
+          // First load only (once a run): 50 ms apart; flag off, as is.
+          for (final (i, v) in comingUp.take(5).indexed)
+            StaggerIn(
+              index: i,
+              scope: 'home-coming-up',
+              child: _ComingUpRow(visit: v, onTap: () => onOpenVisit(v)),
+            ),
         ],
       ],
     );
@@ -435,7 +444,7 @@ class _StatTile extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Text(value,
-                      style: Clay.text(21, weight: FontWeight.w700)),
+                      style: Clay.text(21, weight: FontWeight.w700).copyWith(fontFeatures: Clay.tabular)),
                 ),
                 const SizedBox(height: 2),
                 if (!label.trim().contains(' '))
@@ -504,7 +513,7 @@ class _ComingUpRow extends StatelessWidget {
                       ? tr(context, AppString.home_video, 'Video')
                       : tr(context, AppString.home_clinic, 'Clinic'),
               ].where((s) => s.isNotEmpty).join(' · '),
-              style: Clay.text(13, color: Clay.muted),
+              style: Clay.text(13, color: Clay.muted).copyWith(fontFeatures: Clay.tabular),
             ),
           ]),
         ),
@@ -669,7 +678,8 @@ class VisitRing extends StatelessWidget {
     return FittedBox(
       fit: BoxFit.scaleDown,
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Text('$left', style: Clay.heading(64, color: Clay.deep)),
+        Text('$left',
+            style: Clay.heading(64, color: Clay.deep).copyWith(fontFeatures: Clay.tabular)),
         Text(tr(context, AppString.home_left_today, 'left today'),
             style: Clay.text(14, color: Clay.muted, weight: FontWeight.w600)),
         // The day's total is in the chip above the ring; not repeated here.
@@ -816,7 +826,7 @@ class NextVisitCard extends StatelessWidget {
           Expanded(
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(when, style: Clay.label()),
+              Text(when, style: Clay.label().copyWith(fontFeatures: Clay.tabular)),
               const SizedBox(height: 3),
               Text(visit.name,
                   maxLines: 2,
@@ -1064,9 +1074,12 @@ class _PatientsTabState extends State<PatientsTab> {
         ),
         const SizedBox(height: 16),
         if (widget.loading && widget.patients.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 60),
-            child: Center(child: CircularProgressIndicator(color: Clay.green2)),
+          const PolishedLoading(
+            fallback: Padding(
+              padding: EdgeInsets.symmetric(vertical: 60),
+              child:
+                  Center(child: CircularProgressIndicator(color: Clay.green2)),
+            ),
           )
         else if (list.isEmpty)
           GlassCard(

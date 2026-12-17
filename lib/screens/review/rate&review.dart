@@ -17,7 +17,6 @@ import 'package:doctro/widgets/osler_button.dart';
 import 'package:doctro/widgets/osler_card.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:doctro/theme/app_look.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:intl/intl.dart';
 
@@ -146,7 +145,7 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: AppLook.card.withOpacity(0.14),
+              color: const Color(0x29000000),
               borderRadius: BorderRadius.circular(999),
             ),
             child: const Text(
@@ -178,7 +177,7 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
                 child: Text(
                   "/ 5.0",
                   style: TextStyle(
-                    color: Colors.white.withOpacity(0.78),
+                    color: Colors.white.withOpacity(0.92),
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                   ),

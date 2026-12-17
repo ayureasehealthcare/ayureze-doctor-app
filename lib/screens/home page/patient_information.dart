@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:doctro/theme/motion.dart';
 import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/chat/providers/home_provider.dart';
 import 'package:doctro/constant/app_string.dart';
@@ -1070,7 +1071,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
   }
 
   void _showCallSheet() {
-    showModalBottomSheet(
+    showPolishedSheet(
       context: context,
       builder: (BuildContext bc) {
         return SafeArea(
@@ -1135,13 +1136,15 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
           FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(value,
-                  maxLines: 1, style: Clay.text(14.5, weight: FontWeight.w700)))
+                  maxLines: 1,
+                  style: Clay.text(14.5, weight: FontWeight.w700).copyWith(fontFeatures: Clay.tabular)))
         else
           Text(value,
               textAlign: TextAlign.center,
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
-              style: Clay.text(14.5, weight: FontWeight.w700)),
+              style: Clay.text(14.5, weight: FontWeight.w700)
+                  .copyWith(fontFeatures: Clay.tabular)),
       ]),
     );
   }
@@ -1302,6 +1305,9 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
       if (msg != null && msg.isNotEmpty) {
         OslerToast.success(context, msg);
       }
+      if (status == 'complete') {
+        showSuccessMoment(context, color: AyurezeTheme.forestDeep);
+      }
     } catch (error) {
       return BaseModel()..setException(ServerError.withError(error: error));
     }
@@ -1440,7 +1446,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                 )));
     // The call ended: offer to dictate the visit notes while they're fresh.
     if (!mounted || _copilotPatient == null) return;
-    ScaffoldMessenger.of(this.context).showSnackBar(SnackBar(
+    ScaffoldMessenger.of(this.context).showPolishedSnackBar(SnackBar(
       content: Text(ScreenStrings.of(this.context)(ScreenStrings.callEnded)),
       duration: const Duration(seconds: 12),
       action: SnackBarAction(

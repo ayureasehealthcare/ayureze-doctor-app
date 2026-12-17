@@ -1,4 +1,5 @@
 import 'package:doctro/constant/ayurveda_strings.dart';
+import 'package:doctro/theme/motion.dart';
 import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/constant/copilot_strings.dart';
 import 'package:doctro/localization/localization_constant.dart';
@@ -83,7 +84,7 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.maybeOf(context)
-            ?.showSnackBar(SnackBar(content: Text('$e')));
+            ?.showPolishedSnackBar(SnackBar(content: Text('$e')));
       }
     } finally {
       if (mounted) setState(() => _marking = false);
@@ -101,7 +102,7 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.maybeOf(context)
-            ?.showSnackBar(SnackBar(content: Text('$e')));
+            ?.showPolishedSnackBar(SnackBar(content: Text('$e')));
       }
     } finally {
       if (mounted) setState(() => _markingNotes = false);
@@ -396,7 +397,6 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
             ),
             IconButton(
               tooltip: t(CopilotStrings.refresh),
-              visualDensity: VisualDensity.compact,
               icon: const AppIcon(AppIcons.refresh, size: 20),
               onPressed: _loading ? null : () => _fetch(refresh: true),
             ),

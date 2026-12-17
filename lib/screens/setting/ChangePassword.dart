@@ -12,7 +12,6 @@ import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/osler_button.dart';
 import 'package:doctro/widgets/osler_toast.dart';
 import 'package:flutter/material.dart';
-import 'package:doctro/theme/app_look.dart';
 import 'package:flutter/services.dart';
 
 class ChangePassword extends StatefulWidget {
@@ -94,7 +93,7 @@ class _ChangePasswordState extends State<ChangePassword> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: AppLook.card.withOpacity(0.14),
+              color: const Color(0x29000000),
               borderRadius: BorderRadius.circular(999),
             ),
             child: const Text(
@@ -121,7 +120,7 @@ class _ChangePasswordState extends State<ChangePassword> {
           Text(
             "Update your password with a calmer Ayureze-style form that keeps the task focused and clear.",
             style: TextStyle(
-              color: Colors.white.withOpacity(0.78),
+              color: Colors.white.withOpacity(0.92),
               fontSize: 14,
               height: 1.4,
             ),

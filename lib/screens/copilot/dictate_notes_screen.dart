@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:doctro/theme/motion.dart';
 import 'package:doctro/constant/app_icons.dart';
 
 import 'package:doctro/constant/copilot_strings.dart';
@@ -365,7 +366,7 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
             onPressed: () async {
               await Clipboard.setData(ClipboardData(text: _noteText));
               if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
+                ScaffoldMessenger.of(context).showPolishedSnackBar(
                     SnackBar(content: Text(t(CopilotStrings.dnCopied))));
               }
             },

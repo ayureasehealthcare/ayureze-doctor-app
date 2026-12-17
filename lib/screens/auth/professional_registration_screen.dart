@@ -1,4 +1,5 @@
 import 'package:doctro/localization/localization_constant.dart';
+import 'package:doctro/theme/motion.dart';
 import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/services/core_auth.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -510,7 +511,7 @@ class _ProfessionalRegistrationScreenState
   }
 
   Future<bool> _askToVerifyEmail(String email) async =>
-      await showDialog<bool>(
+      await showPolishedDialog<bool>(
         context: context,
         barrierDismissible: false,
         builder: (context) => AlertDialog(

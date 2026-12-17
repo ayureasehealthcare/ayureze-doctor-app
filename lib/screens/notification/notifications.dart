@@ -1,4 +1,5 @@
 import 'package:doctro/widgets/app_icon.dart';
+import 'package:doctro/theme/motion.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/date_util.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
@@ -13,7 +14,6 @@ import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/modern_drawer.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:doctro/theme/app_look.dart';
 
 class NotificationsScreen extends StatefulWidget {
   @override
@@ -150,7 +150,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: AppLook.card.withOpacity(0.14),
+              color: const Color(0x29000000),
               borderRadius: BorderRadius.circular(999),
             ),
             child: const Text(
@@ -177,7 +177,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           Text(
             "Recent appointment and patient notifications stay grouped here in the same Ayureze desk language.",
             style: TextStyle(
-              color: Colors.white.withOpacity(0.78),
+              color: Colors.white.withOpacity(0.92),
               fontSize: 14,
               height: 1.4,
             ),
@@ -191,7 +191,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final date = DateUtil().formattedDate(DateTime.parse(item.createdAt!));
     return InkWell(
       onTap: () {
-        showDialog(
+        showPolishedDialog(
           context: context,
           builder: (context) => AlertDialog(
             shape: RoundedRectangleBorder(

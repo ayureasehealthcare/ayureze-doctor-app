@@ -1,4 +1,5 @@
 import 'package:doctro/constant/ayurveda_strings.dart';
+import 'package:doctro/theme/motion.dart';
 import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/constant/care_plan_strings.dart';
 import 'package:doctro/constant/copilot_strings.dart';
@@ -219,7 +220,7 @@ class _CarePlanScreenState extends State<CarePlanScreen> {
       );
 
   void _say(String message) => ScaffoldMessenger.of(context)
-      .showSnackBar(SnackBar(content: Text(message)));
+      .showPolishedSnackBar(SnackBar(content: Text(message)));
 
   Future<StoredCarePlan?> _save() async {
     final c = _content;
@@ -258,7 +259,7 @@ class _CarePlanScreenState extends State<CarePlanScreen> {
   Future<void> _reviewAndApprove() async {
     final draft = await _save();
     if (draft == null || !mounted) return;
-    final ok = await showDialog<bool>(
+    final ok = await showPolishedDialog<bool>(
       context: context,
       builder: (_) => CarePlanApproveDialog(
           patientName: widget.patientName,
@@ -283,7 +284,7 @@ class _CarePlanScreenState extends State<CarePlanScreen> {
   }
 
   Future<void> _withdraw(StoredCarePlan plan) async {
-    final reason = await showDialog<String>(
+    final reason = await showPolishedDialog<String>(
         context: context, builder: (_) => const CarePlanWithdrawDialog());
     if (reason == null || reason.trim().isEmpty || !mounted) return;
     setState(() => _busy = true);
@@ -461,7 +462,7 @@ class _CarePlanScreenState extends State<CarePlanScreen> {
   /// conflict, and shows the refreshed plan from its answer. The conflicts stay in the history.
   Future<void> _markConflictsReviewed() async {
     final n = _view?.conflicts.length ?? 0;
-    final ok = await showDialog<bool>(
+    final ok = await showPolishedDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
         title: Text(t(CarePlanStrings.conflictsConfirmTitle,
@@ -830,7 +831,7 @@ Future<void> offerCarePlanAfterPrescription(BuildContext context,
     String? appointmentId}) async {
   if (result is! PrescriptionSent || patient == null || patient.isEmpty) return;
   String t(String k, String f) => tr(context, k, f);
-  final go = await showDialog<bool>(
+  final go = await showPolishedDialog<bool>(
     context: context,
     builder: (_) => AlertDialog(
       content: Text(t(CarePlanStrings.afterRx,

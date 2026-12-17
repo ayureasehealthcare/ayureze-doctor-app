@@ -1,4 +1,5 @@
 import 'package:doctro/constant/history_strings.dart';
+import 'package:doctro/theme/motion.dart';
 import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/services/patient_history_service.dart';
 import 'package:doctro/widgets/clay_ui.dart';
@@ -412,7 +413,7 @@ class _DocCardState extends State<_DocCard> {
   }
 
   void _say(String m) =>
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+      ScaffoldMessenger.of(context).showPolishedSnackBar(SnackBar(content: Text(m)));
 
   @override
   Widget build(BuildContext context) {

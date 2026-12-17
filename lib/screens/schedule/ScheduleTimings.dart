@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:doctro/theme/motion.dart';
 import 'package:doctro/widgets/app_icon.dart';
 
 import 'package:doctro/constant/app_string.dart';
@@ -104,7 +105,7 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 10, vertical: 6),
                             decoration: BoxDecoration(
-                              color: AppLook.card.withOpacity(0.14),
+                              color: const Color(0x29000000),
                               borderRadius: BorderRadius.circular(999),
                             ),
                             child: const Text(
@@ -129,7 +130,7 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                           Text(
                             "Define the time slots for each day of the week to let patients know when you're available.",
                             style: TextStyle(
-                                color: Colors.white.withOpacity(0.78),
+                                color: Colors.white.withOpacity(0.92),
                                 fontSize: 14,
                                 height: 1.4),
                           ),
@@ -352,7 +353,7 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                         });
                                       }
 
-                                      showDialog(
+                                      showPolishedDialog(
                                         barrierDismissible: false,
                                         context: context,
                                         builder: (context) {

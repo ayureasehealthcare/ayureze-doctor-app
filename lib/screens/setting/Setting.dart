@@ -248,7 +248,7 @@ class _SettingScreenState extends State<SettingScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: AppLook.card.withOpacity(0.14),
+              color: const Color(0x29000000),
               borderRadius: BorderRadius.circular(999),
             ),
             child: Text(
@@ -275,7 +275,7 @@ class _SettingScreenState extends State<SettingScreen> {
           Text(
             t(ScreenStrings.stLead),
             style: TextStyle(
-              color: Colors.white.withOpacity(0.78),
+              color: Colors.white.withOpacity(0.92),
               fontSize: 14,
               height: 1.4,
             ),

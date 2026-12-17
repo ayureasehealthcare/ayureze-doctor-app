@@ -69,6 +69,10 @@ class AyurezeTheme {
       AppLook.pick(const Color(0xFFF1EEE4), const Color(0xFF24332B));
   static Color get lightBorder =>
       AppLook.pick(const Color(0xFFE9E2D3), const Color(0xFF2F3D35));
+  /// A text field's outline: 3:1 against the field (WCAG 1.4.11), so the
+  /// field reads as one (lightBorder, 1.2:1, did not).
+  static Color get inputBorder =>
+      AppLook.pick(const Color(0xFF8A948D), const Color(0xFF6F7F76));
   static Color get lightTextPrimary =>
       AppLook.pick(const Color(0xFF1D2722), const Color(0xFFE6EFE9));
   static Color get lightTextSecondary =>
@@ -533,7 +537,7 @@ class AyurezeTheme {
         suffixIconColor: lightTextSecondary,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(20),
-          borderSide: BorderSide(color: lightBorder),
+          borderSide: BorderSide(color: inputBorder),
         ),
         disabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(20),
@@ -545,7 +549,7 @@ class AyurezeTheme {
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(20),
-          borderSide: BorderSide(color: lightBorder),
+          borderSide: BorderSide(color: inputBorder),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(20),
@@ -592,7 +596,7 @@ class AyurezeTheme {
     return BoxDecoration(
       borderRadius: BorderRadius.circular(28),
       gradient: const LinearGradient(
-        colors: [Color(0xFF3D9468), Color(0xFF22603F)],
+        colors: [Color(0xFF2E8257), Color(0xFF22603F)],
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
       ),

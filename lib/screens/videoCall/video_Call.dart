@@ -152,7 +152,7 @@ class _VideoCallState extends State<VideoCall> {
                   icon: muted ? AppIcons.micOff : AppIcons.mic,
                   color: muted
                       ? AyurezeTheme.remoteRed100
-                      : AyurezeTheme.textPrimary,
+                      : AyurezeTheme.darkTextPrimary,
                   bgColor: muted
                       ? AyurezeTheme.surface
                       : AyurezeTheme.surface.withOpacity(0.2),
@@ -165,7 +165,7 @@ class _VideoCallState extends State<VideoCall> {
                   icon: mutedVideo ? AppIcons.videoCallOff : AppIcons.videoCall,
                   color: mutedVideo
                       ? AyurezeTheme.remoteRed100
-                      : AyurezeTheme.textPrimary,
+                      : AyurezeTheme.darkTextPrimary,
                   bgColor: mutedVideo
                       ? AyurezeTheme.surface
                       : AyurezeTheme.surface.withOpacity(0.2),
@@ -176,7 +176,7 @@ class _VideoCallState extends State<VideoCall> {
                 _buildControlButton(
                   onPressed: _onSwitchCamera,
                   icon: AppIcons.flipCameraIos,
-                  color: AyurezeTheme.textPrimary,
+                  color: AyurezeTheme.darkTextPrimary,
                   bgColor: AyurezeTheme.surface.withOpacity(0.2),
                 ),
                 const SizedBox(width: 25),
@@ -447,7 +447,7 @@ class _VideoCallState extends State<VideoCall> {
                               Text(
                                 "Live Consultation",
                                 style: TextStyle(
-                                    color: AyurezeTheme.textPrimary,
+                                    color: AyurezeTheme.darkTextPrimary,
                                     fontSize: 13,
                                     fontWeight: FontWeight.w500),
                               ),
@@ -670,7 +670,7 @@ class _VideoCallState extends State<VideoCall> {
                             .toString(),
                 style: TextStyle(
                     fontSize: 18,
-                    color: AyurezeTheme.textPrimary,
+                    color: AyurezeTheme.darkTextPrimary,
                     fontWeight: FontWeight.w400,
                     letterSpacing: 0.5),
               ),

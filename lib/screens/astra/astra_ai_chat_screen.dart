@@ -1,4 +1,5 @@
 import 'package:doctro/constant/copilot_strings.dart';
+import 'package:doctro/theme/motion.dart';
 import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/constant/screen_strings.dart';
 import 'dart:io';
@@ -242,7 +243,7 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
         });
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.of(context).showPolishedSnackBar(
         SnackBar(
             content: Text(CopilotStrings.fill(
                 _t(ScreenStrings.axRecordError), {'error': e}))),
@@ -263,7 +264,7 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
       }
     } catch (e) {
       setState(() => _isRecording = false);
-      ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.of(context).showPolishedSnackBar(
         SnackBar(
             content: Text(CopilotStrings.fill(
                 _t(ScreenStrings.axRecordError), {'error': e}))),

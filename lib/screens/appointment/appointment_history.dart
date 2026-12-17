@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:doctro/theme/motion.dart';
 import 'package:doctro/widgets/app_icon.dart';
 
 import 'package:doctro/constant/app_string.dart';
@@ -19,7 +20,6 @@ import 'package:doctro/widgets/clay_ui.dart';
 import 'package:doctro/helpers/appointment_time.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter/material.dart';
-import 'package:doctro/theme/app_look.dart';
 
 class AppointmentHistoryScreen extends StatefulWidget {
   @override
@@ -141,10 +141,12 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
                   future: appointment,
                   builder: (context, snapshot) {
                     if (snapshot.connectionState != ConnectionState.done) {
-                      return SizedBox(
-                        height: height * 0.4,
-                        child: const Center(
-                          child: CircularProgressIndicator(),
+                      return PolishedLoading(
+                        fallback: SizedBox(
+                          height: height * 0.4,
+                          child: const Center(
+                            child: CircularProgressIndicator(),
+                          ),
                         ),
                       );
                     }
@@ -195,7 +197,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: AppLook.card.withOpacity(0.14),
+              color: const Color(0x29000000),
               borderRadius: BorderRadius.circular(999),
             ),
             child: const Text(
@@ -225,7 +227,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
                 _buildPill(
                     "$upcomingCount upcoming", AyurezeTheme.healingGreen10),
                 const SizedBox(width: 8),
-                _buildPill("$pastCount past", AppLook.glass(0.18)),
+                _buildPill("$pastCount past", const Color(0x2E000000)),
               ],
             ),
         ],
@@ -248,6 +250,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
               : Colors.white,
           fontSize: 12,
           fontWeight: FontWeight.w700,
+          fontFeatures: Clay.tabular,
         ),
       ),
     );
@@ -309,13 +312,20 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
     if (list.isEmpty) {
       return _buildEmptyState("No upcoming appointments");
     }
+    // First load only (once a run): 50 ms apart. Not on the past tab or
+    // on search results after it: tabs and typing stay still.
     return Column(
-      children: list
-          .map((appt) => Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: _buildUpcomingCard(appt),
-              ))
-          .toList(),
+      children: [
+        for (final (i, appt) in list.indexed)
+          StaggerIn(
+            index: i,
+            scope: 'appointments-upcoming',
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: _buildUpcomingCard(appt),
+            ),
+          ),
+      ],
     );
   }
 
@@ -412,6 +422,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
                   child: Text(
                     visitWhenLabel(date, time),
                     style: TextStyle(
+                      fontFeatures: Clay.tabular,
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: AyurezeTheme.textPrimary,
@@ -519,6 +530,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
                   child: Text(
                     visitWhenLabel(date, time),
                     style: TextStyle(
+                      fontFeatures: Clay.tabular,
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: AyurezeTheme.textPrimary,

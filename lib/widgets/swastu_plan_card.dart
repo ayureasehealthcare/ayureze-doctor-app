@@ -1,4 +1,5 @@
 import 'package:doctro/constant/copilot_strings.dart';
+import 'package:doctro/theme/motion.dart';
 import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/services/copilot_service.dart';
 import 'package:doctro/services/swastu_plan_service.dart';
@@ -151,7 +152,7 @@ class _SwastuPlanCardState extends State<SwastuPlanCard> {
       });
 
   Future<bool> _ask(String message, String action) async {
-    final ok = await showDialog<bool>(
+    final ok = await showPolishedDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
         content: Text(message),

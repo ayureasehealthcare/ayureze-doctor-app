@@ -65,15 +65,21 @@ class OslerDropdown extends StatelessWidget {
           // Fill and borders come from inputDecorationTheme.
           decoration: InputDecoration(
             prefixIcon: prefixIcon != null
-                ? AppIcon(prefixIcon, size: 20, color: AyurezeTheme.textSecondary)
+                ? AppIcon(prefixIcon,
+                    size: 20, color: AyurezeTheme.textSecondary)
                 : null,
           ),
+          // Long values (or large text) shorten with an ellipsis instead
+          // of running past the arrow.
+          isExpanded: true,
           icon: const AppIcon(AppIcons.expandMore, size: 22),
           borderRadius: BorderRadius.circular(18),
           dropdownColor: AyurezeTheme.lightSurface,
           items: items
               .map((String item) => DropdownMenuItem(
-                  value: item, child: Text(itemLabel?.call(item) ?? item)))
+                  value: item,
+                  child: Text(itemLabel?.call(item) ?? item,
+                      maxLines: 1, overflow: TextOverflow.ellipsis)))
               .toList(),
           onChanged: onChanged,
           validator: validator,

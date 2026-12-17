@@ -1,3 +1,4 @@
+import 'package:doctro/theme/motion.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 // Flutter 3.50 moved CupertinoPageTransitionsBuilder out of material.dart.
 // ignore: unused_import, unnecessary_import
@@ -26,6 +27,10 @@ class Clay {
   // old 0xFF3D9468 was 3.7:1). Same as the patient app.
   static const Color green1 = Color(0xFF2E8257);
   static const Color green2 = Color(0xFF22603F);
+
+  /// Tabular figures for times, fees and counts, so digits line up and
+  /// don't shift as they change.
+  static const List<FontFeature> tabular = [FontFeature.tabularFigures()];
   static const Color edge = Color(0xFF143B27);
   static Color get muted =>
       AppLook.pick(const Color(0xFF5D6862), const Color(0xFFA5B4AB));
@@ -314,7 +319,9 @@ class _ClayButtonState extends State<ClayButton> {
       final pressed = _down && _enabled;
       return _ClayWidth(
         fill: widget.expand,
-        child: Semantics(
+        // Press feedback (flag on): 0.97 for 120 ms; nothing else moves.
+        child: PressScale(
+            child: Semantics(
           button: true,
           enabled: _enabled,
           label: widget.label,
@@ -373,7 +380,7 @@ class _ClayButtonState extends State<ClayButton> {
               ),
             ),
           ),
-        ),
+        )),
       );
     }
   }
@@ -448,7 +455,7 @@ class ClayIconButton extends StatelessWidget {
     required this.onTap,
     required this.tooltip,
     this.dot = false,
-    this.size = 46,
+    this.size = 48,
   });
 
   @override
@@ -572,27 +579,32 @@ class ClaySegmented extends StatelessWidget {
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () => onChanged(i),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(6, 10, 6, 13),
-                    child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          AppIcon(icons[i],
-                              size: 17,
-                              filled: i == index,
-                              color: i == index ? Colors.white : Clay.muted),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              labels[i],
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Clay.text(14,
-                                  color: i == index ? Colors.white : Clay.muted,
-                                  weight: FontWeight.w700),
+                  // At least 48 dp tall to tap.
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(6, 10, 6, 13),
+                      child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            AppIcon(icons[i],
+                                size: 17,
+                                filled: i == index,
+                                color: i == index ? Colors.white : Clay.muted),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                labels[i],
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Clay.text(14,
+                                    color:
+                                        i == index ? Colors.white : Clay.muted,
+                                    weight: FontWeight.w700),
+                              ),
                             ),
-                          ),
-                        ]),
+                          ]),
+                    ),
                   ),
                 ),
               ),
@@ -813,6 +825,14 @@ class ClayPageTransitionsBuilder extends PageTransitionsBuilder {
       Animation<double> secondaryAnimation,
       Widget child) {
     final platform = Theme.of(context).platform;
+    // Motion polish (flag doctor_motion_polish_enabled, off): a fade with
+    // an 8 % rise on Android; iOS keeps its own push and back swipe.
+    if (MotionPolish.flagOn &&
+        platform != TargetPlatform.iOS &&
+        platform != TargetPlatform.macOS) {
+      return MotionPolishTransition.build(
+          context, animation, ClayBackground(child: child));
+    }
     final base =
         platform == TargetPlatform.iOS || platform == TargetPlatform.macOS
             ? _ios

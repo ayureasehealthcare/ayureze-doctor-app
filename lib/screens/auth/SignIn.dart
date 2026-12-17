@@ -1,4 +1,5 @@
 import 'dart:core';
+import 'package:doctro/theme/motion.dart';
 import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/services/core_auth.dart';
 import 'dart:io' show Platform;
@@ -36,7 +37,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:doctro/theme/app_look.dart';
 import 'package:doctro/helpers/doctor_identity.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
@@ -129,7 +129,7 @@ class _SignInState extends State<SignIn> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 6),
                           decoration: BoxDecoration(
-                            color: AppLook.card.withOpacity(0.14),
+                            color: const Color(0x29000000),
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: const Text(
@@ -164,21 +164,26 @@ class _SignInState extends State<SignIn> {
                                     style: TextStyle(
                                         fontSize: 14,
                                         height: 1.4,
-                                        color: Colors.white.withOpacity(0.78)),
+                                        color: Colors.white.withOpacity(0.92)),
                                   ),
                                 ],
                               ),
                             ),
-                            const SizedBox(width: 16),
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(24),
-                              child: Image.asset(
-                                "assets/images/confident-doctor-half.png",
-                                height: 150,
-                                width: 100,
-                                fit: BoxFit.cover,
+                            // Decorative: with large text the words need
+                            // the width more than the photo does.
+                            if (MediaQuery.textScalerOf(context).scale(1) <=
+                                1.3) ...[
+                              const SizedBox(width: 16),
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(24),
+                                child: Image.asset(
+                                  "assets/images/confident-doctor-half.png",
+                                  height: 150,
+                                  width: 100,
+                                  fit: BoxFit.cover,
+                                ),
                               ),
-                            ),
+                            ],
                           ],
                         ),
                       ],
@@ -330,8 +335,10 @@ class _SignInState extends State<SignIn> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                     decoration: AyurezeTheme.mutedPanelDecoration(),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    // Wraps under large text instead of running off.
+                    child: Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
                           getTranslated(
@@ -412,7 +419,7 @@ class _SignInState extends State<SignIn> {
           // Doctro doesn't know this Google account as a doctor yet.
           openSignUp();
         } else if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          ScaffoldMessenger.of(context).showPolishedSnackBar(SnackBar(
             content: Text(e.message),
             backgroundColor: AyurezeTheme.remoteRed100,
           ));
@@ -422,7 +429,7 @@ class _SignInState extends State<SignIn> {
         await SharedPreferenceHelper.clearDoctroSession();
         await authProvider.handleSignOut();
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          ScaffoldMessenger.of(context).showPolishedSnackBar(SnackBar(
             content: Text(
                 "Couldn't reach AyurEze. Check the internet and try again."),
             backgroundColor: AyurezeTheme.remoteRed100,
@@ -439,7 +446,7 @@ class _SignInState extends State<SignIn> {
       }
       // Show error using OslerAlert in the build context
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        ScaffoldMessenger.of(context).showPolishedSnackBar(
           SnackBar(
             content: Text(errorText),
             backgroundColor: AyurezeTheme.remoteRed100,

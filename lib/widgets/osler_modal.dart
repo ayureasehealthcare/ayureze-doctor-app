@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/motion.dart';
 import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/osler_button.dart';
@@ -48,7 +49,7 @@ class OslerModal extends StatelessWidget {
     Color? iconColor,
     bool isDanger = false,
   }) {
-    return showModalBottomSheet<T>(
+    return showPolishedSheet<T>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

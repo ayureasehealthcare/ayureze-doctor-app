@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/motion.dart';
 import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/theme/app_look.dart';
 import 'package:doctro/services/astra_api_service.dart';
@@ -196,7 +197,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
       });
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        ScaffoldMessenger.of(context).showPolishedSnackBar(
             SnackBar(content: Text(_t(RxStrings.loadPatientFailed))));
       }
     } finally {
@@ -284,7 +285,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
       return null;
     }
 
-    await showDialog(
+    await showPolishedDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
@@ -395,7 +396,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
 
   void _say(String text, {Color? color, int seconds = 4}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+    ScaffoldMessenger.of(context).showPolishedSnackBar(SnackBar(
         content: Text(text),
         backgroundColor: color,
         duration: Duration(seconds: seconds)));
@@ -523,7 +524,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
     if (outcome == null || !mounted) return;
 
     if (outcome.result == RxSendResult.unknown) {
-      final again = await showDialog<bool>(
+      final again = await showPolishedDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
           title: Text(_t(RxStrings.unknownTitle)),
@@ -567,7 +568,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
 
   Future<void> _showDelivery(String id, RxSendResult result,
       {Map<String, dynamic>? initial}) {
-    return showModalBottomSheet<void>(
+    return showPolishedSheet<void>(
       context: context,
       isScrollControlled: true,
       builder: (_) => PrescriptionDeliverySheet(
@@ -598,7 +599,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
   }
 
   void _showSearchSheet() {
-    showModalBottomSheet(
+    showPolishedSheet(
       context: context,
       isScrollControlled: true,
       builder: (context) => SearchMedicineSheet(
@@ -1026,7 +1027,7 @@ Future<bool?> showPrescriptionReview(BuildContext context,
   final t = RxStrings.of(context);
   final lines =
       prescriptionReviewLines(createBody, aiDiagnosis: aiDiagnosis, t: t);
-  return showDialog<bool>(
+  return showPolishedDialog<bool>(
     context: context,
     barrierDismissible: false,
     builder: (context) => StatefulBuilder(
@@ -1118,7 +1119,7 @@ class _SearchMedicineSheetState extends State<SearchMedicineSheet> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        ScaffoldMessenger.of(context).showPolishedSnackBar(
             SnackBar(content: Text(_t(RxStrings.loadMedicinesFailed))));
       }
     } finally {
@@ -1147,7 +1148,7 @@ class _SearchMedicineSheetState extends State<SearchMedicineSheet> {
     } catch (e) {
       if (mounted)
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(_t(RxStrings.searchFailed))));
+            .showPolishedSnackBar(SnackBar(content: Text(_t(RxStrings.searchFailed))));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }

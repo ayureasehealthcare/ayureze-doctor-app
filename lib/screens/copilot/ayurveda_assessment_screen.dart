@@ -1,4 +1,5 @@
 import 'package:doctro/constant/ayurveda_strings.dart';
+import 'package:doctro/theme/motion.dart';
 import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/localization/localization_constant.dart';
 import 'package:doctro/services/ayurveda_service.dart';
@@ -140,7 +141,7 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
 
   void _say(String message) => ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
+    ..showPolishedSnackBar(SnackBar(content: Text(message)));
 
   void _setModality(String m) {
     final cleared = <String>[
@@ -195,7 +196,7 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
   /// findings, added as AI drafts the doctor accepts, edits or rejects.
   /// Nothing is saved, confirmed or shared by this step.
   Future<void> _aiDraft() async {
-    final transcript = await showDialog<String>(
+    final transcript = await showPolishedDialog<String>(
       context: context,
       builder: (_) => _AiDictationDialog(t: t),
     );
@@ -290,7 +291,7 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
     }
     final saved = await _save();
     if (saved == null || !mounted) return;
-    final ok = await showDialog<bool>(
+    final ok = await showPolishedDialog<bool>(
       context: context,
       builder: (_) => AyurvedaConfirmDialog(
           patientName: widget.patientName,

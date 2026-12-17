@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/motion.dart';
 import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/constant/rx_strings.dart';
 import 'package:doctro/screens/astra/prescription_submit.dart';
@@ -296,6 +297,15 @@ class _PrescriptionDeliverySheetState extends State<PrescriptionDeliverySheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // A rare success (flag on): the check draws in once Astra has
+            // run the confirmed prescription; never for checking or failed.
+            if (MotionPolish.flagOn && widget.result == RxSendResult.sent) ...[
+              SuccessMoment(
+                key: const Key('rx-sent-success'),
+                child: SuccessCheck(size: 40, color: AyurezeTheme.forestDeep),
+              ),
+              const SizedBox(height: 10),
+            ],
             Text(t(RxStrings.sheetTitle), style: Clay.heading(20)),
             const SizedBox(height: 12),
             for (final l in lines)

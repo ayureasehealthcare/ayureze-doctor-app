@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:doctro/theme/motion.dart';
 import 'package:doctro/widgets/app_icon.dart';
 import 'dart:io';
 import 'dart:ui';
@@ -145,7 +146,7 @@ class ChatPageState extends State<ChatPage> {
   }
 
   void _modalBottomSheetMenu() {
-    showModalBottomSheet(
+    showPolishedSheet(
       context: context,
       backgroundColor: Colors.transparent,
       builder: (context) => BackdropFilter(

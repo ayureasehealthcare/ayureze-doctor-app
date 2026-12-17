@@ -43,8 +43,15 @@ abstract class CoreFlags {
   /// pre-visit brief (services/adherence_service.dart). A feature switch:
   /// read with [isFeatureOn].
   static const adherenceView = 'doctor_adherence_view_enabled';
+
+  /// The motion polish (theme/motion.dart, docs/MOTION.md): page, dialog,
+  /// sheet and snackbar transitions, press feedback, the appointment list's
+  /// first-load stagger, skeleton loading and the success checks. A feature
+  /// switch: read with [isFeatureOn]. Off unless the gate says on.
+  static const motionPolish = 'doctor_motion_polish_enabled';
   static const known = {
     copilotLoop,
+    motionPolish,
     doctorSuggestion,
     adherenceView,
     master,

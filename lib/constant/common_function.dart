@@ -1,4 +1,5 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:doctro/theme/motion.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/localization/localization_constant.dart';
 import 'package:doctro/widgets/osler_loader.dart';
@@ -10,7 +11,7 @@ import 'color_constant.dart';
 class CommonFunction {
   //Set Loader SignUp & Sign In
   static onLoading(BuildContext context) {
-    showDialog(
+    showPolishedDialog(
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) {

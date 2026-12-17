@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:doctro/theme/motion.dart';
 import 'package:doctro/widgets/app_icon.dart';
 
 import 'package:doctro/constant/app_string.dart';
@@ -17,7 +18,6 @@ import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/modern_drawer.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:doctro/theme/app_look.dart';
 import 'package:provider/provider.dart';
 import 'package:doctro/chat/providers/auth_provider.dart' as chat;
 
@@ -150,7 +150,7 @@ class _PaymentScreen extends State<PaymentScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: AppLook.card.withOpacity(0.14),
+              color: const Color(0x29000000),
               borderRadius: BorderRadius.circular(999),
             ),
             child: const Text(
@@ -177,7 +177,7 @@ class _PaymentScreen extends State<PaymentScreen> {
           Text(
             "Search the ledger, review incoming totals, and keep the financial side of the clinic tidy.",
             style: TextStyle(
-              color: Colors.white.withOpacity(0.78),
+              color: Colors.white.withOpacity(0.92),
               fontSize: 14,
               height: 1.4,
             ),
@@ -491,7 +491,7 @@ class _PaymentScreen extends State<PaymentScreen> {
       ),
       actions: [cancel, okButton],
     );
-    showDialog(
+    showPolishedDialog(
       context: context,
       builder: (BuildContext context) {
         return alert;

@@ -1,4 +1,5 @@
 import 'package:doctro/constant/screen_strings.dart';
+import 'package:doctro/theme/motion.dart';
 import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
@@ -53,7 +54,7 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
           MaterialPageRoute(builder: (_) => PdfViewerPage(path: file)));
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+      ScaffoldMessenger.of(context).showPolishedSnackBar(const SnackBar(
           content: Text("Couldn't open the profile PDF. Try again later.")));
     }
   }

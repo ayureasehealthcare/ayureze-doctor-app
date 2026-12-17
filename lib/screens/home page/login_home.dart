@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:doctro/theme/motion.dart';
 import 'package:doctro/widgets/app_icon.dart';
 
 import 'package:doctro/services/core_flags.dart';
@@ -235,7 +236,7 @@ class _LoginHomeScreenState extends State<LoginHomeScreen>
   }
 
   void _contact(FollowupPatient p) {
-    showModalBottomSheet(
+    showPolishedSheet(
       context: context,
       builder: (sheet) => SafeArea(
         child: Wrap(children: [

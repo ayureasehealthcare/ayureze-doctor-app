@@ -12,6 +12,7 @@ library;
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:doctro/VideoCall/overlay_handler.dart';
 import 'package:doctro/chat/pages/chat_page.dart';
 import 'package:doctro/chat/pages/home_page.dart';
 import 'package:doctro/chat/providers/auth_provider.dart' as chat;
@@ -21,6 +22,8 @@ import 'package:doctro/constant/preferences.dart';
 import 'package:doctro/localization/language_localization.dart';
 import 'package:doctro/localization/localization_constant.dart';
 import 'package:doctro/screens/appointment/appointment_history.dart';
+import 'package:doctro/screens/auth/SignIn.dart';
+import 'package:doctro/screens/videoCall/video_Call.dart';
 import 'package:doctro/screens/appointment/cancel_appointment.dart';
 import 'package:doctro/screens/home%20page/patient_information.dart';
 import 'package:doctro/screens/notification/notifications.dart';
@@ -105,6 +108,12 @@ void main() {
       }
     });
   }
+
+  // --- 10. Sign-in, and the video call (no camera here: the remote view
+  // waits, the controls are the real ones).
+  screen('30-sign-in', const Size(_w, 900), () => SignIn());
+  screen('31-video-call', const Size(_w, 844),
+      () => VideoCall(id: 41, callEnd: false, flag: 'OutGoing'));
 
   // --- 9. Chat list and a conversation (Firestore faked in memory).
   screen('28-chat-list', const Size(_w, 844), () => HomePage());
@@ -254,6 +263,8 @@ void screen(String name, Size s, Widget Function() build,
                 firebaseFirestore: _firestore,
                 firebaseStorage: _NoStorage())),
         ChangeNotifierProvider<ThemeProvider>(create: (_) => ThemeProvider()),
+        ChangeNotifierProvider<OverlayHandlerProvider>(
+            create: (_) => OverlayHandlerProvider()),
       ],
       child: MaterialApp(
         theme: AyurezeTheme.theme(),
@@ -278,6 +289,7 @@ void screen(String name, Size s, Widget Function() build,
     final spinners = find.byType(CircularProgressIndicator).evaluate().length;
     // ignore: avoid_print
     if (spinners > 0) print('GALLERY $name: $spinners spinner(s) on screen');
+    await audit(t, name);
     await shoot(t, name);
     // Unmount so the next test starts clean (and pending timers stop).
     await t.pumpWidget(const SizedBox());
