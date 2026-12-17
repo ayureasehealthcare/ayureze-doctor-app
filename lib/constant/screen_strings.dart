@@ -147,7 +147,7 @@ abstract class ScreenStrings {
     'scr_st_contact': 'Contact Support',
     'scr_st_contact_soon': 'Support ticket system coming soon',
     'scr_st_chip': 'Workspace controls',
-    'scr_st_headline': 'Tune how your Ayureze desk behaves day to day.',
+    'scr_st_headline': 'Tune how your AyurEze desk behaves day to day.',
     'scr_st_lead':
         'Appearance, patient call controls, account security, and support live here.',
     'scr_st_delete_title': 'Delete Account?',

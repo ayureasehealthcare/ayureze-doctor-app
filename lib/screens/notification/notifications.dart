@@ -175,7 +175,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            "Recent appointment and patient notifications stay grouped here in the same Ayureze desk language.",
+            "Recent appointment and patient notifications stay grouped here in the same AyurEze desk language.",
             style: TextStyle(
               color: Colors.white.withOpacity(0.92),
               fontSize: 14,

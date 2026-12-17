@@ -27,7 +27,7 @@
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:usesCleartextTraffic="false"
         tools:replace="android:allowBackup"
-        android:label="Ayureze For Doctor"
+        android:label="AyurEze Doctor"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
