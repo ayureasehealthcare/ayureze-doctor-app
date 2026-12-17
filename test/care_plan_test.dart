@@ -218,13 +218,49 @@ void main() {
       expect(v.history.first.audit.single.action, 'approved');
       expect(v.conflicts.single.prescriptionSays, '2 tablets');
     });
+
+    test('conflict status, reviewer and resolved list come from the gate', () {
+      final v = CarePlanView.fromJson({
+        'current': stored(id: 9, version: 2, status: 'approved'),
+        'history': [],
+        'conflicts': [
+          {'id': 1, 'medicine': 'A', 'status': 'open'},
+          {
+            'id': 2,
+            'medicine': 'B',
+            'status': 'reviewed_unresolved',
+            'reviewed_at': 1700000000,
+            'reviewed_by': 'Dr. Meena Rao'
+          },
+          {'id': 3, 'medicine': 'C'},
+          {'id': 4, 'medicine': 'D', 'status': 'something-new'},
+        ],
+        'resolved_conflicts': [
+          {'id': 5, 'medicine': 'E'}
+        ],
+      });
+      expect(v.openConflicts.map((c) => c.id), [1, 3, 4]);
+      expect(v.reviewedConflicts.single.id, 2);
+      expect(v.reviewedConflicts.single.reviewedBy, 'Dr. Meena Rao');
+      expect(v.reviewedConflicts.single.reviewedAt, isNotNull);
+      expect(v.resolvedConflicts.single.status, PlanConflict.resolved);
+    });
+
+    test('mark reviewed sends the ids it was given', () async {
+      final gate = FakeGate((o) => (200, {'reviewed': 1, 'conflicts': []}));
+      await serviceWith(gate).conflictsReviewed('9876543210', ids: [1, 2]);
+      expect(gate.asked.single.data, {
+        'ids': [1, 2]
+      });
+    });
   });
 
   group('on screen', () {
     Future<FakeGate> open(WidgetTester tester,
         {String aiNote = '',
         Map<String, dynamic>? current,
-        List<Map<String, dynamic>> conflicts = const []}) async {
+        List<Map<String, dynamic>> conflicts = const [],
+        bool oldGate = false}) async {
       tester.view.physicalSize = const Size(1200, 4000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -239,8 +275,26 @@ void main() {
           return (200, {'plan': stored(version: 1, status: 'withdrawn')});
         }
         if (o.path.endsWith('/conflicts/reviewed')) {
-          final n = conflicts.length;
-          conflicts = const [];
+          final ids = ((o.data as Map?)?['ids'] as List?)?.cast<int>();
+          var n = conflicts.length;
+          if (!oldGate) {
+            n = 0;
+            conflicts = [
+              for (final c in conflicts)
+                if (ids == null || ids.contains(c['id']))
+                  {
+                    ...c,
+                    'status': 'reviewed_unresolved',
+                    'reviewed_at': 1,
+                    'reviewed_by': 'Dr. Meena Rao'
+                  }
+                else
+                  c
+            ];
+            n = conflicts
+                .where((c) => c['status'] == 'reviewed_unresolved')
+                .length;
+          }
           return (
             200,
             {
@@ -248,7 +302,7 @@ void main() {
               'current': current,
               'draft': null,
               'history': [],
-              'conflicts': []
+              'conflicts': conflicts
             }
           );
         }
@@ -370,12 +424,32 @@ void main() {
       expect(find.text('Marked 1 difference(s) reviewed.'), findsOneWidget);
       expect(find.textContaining('does not change the patient'), findsOneWidget);
 
-      // Opening the screen again (same plan in effect) still shows it.
+      final sent = gate.asked
+          .where((o) => o.path.endsWith('/conflicts/reviewed'))
+          .single;
+      expect(sent.data, {
+        'ids': [1]
+      });
+
+      // Opening the screen again: the gate's status, not a local note, says
+      // reviewed.
       await tester.pumpWidget(const SizedBox());
       await open(tester,
-          current: stored(id: 9, version: 1, status: 'approved'));
+          current: stored(id: 9, version: 1, status: 'approved'),
+          conflicts: [
+            {
+              'id': 1,
+              'medicine': 'Triphala churna',
+              'plan_says': '1 tsp',
+              'prescription_says': '2 tablets',
+              'status': 'reviewed_unresolved',
+              'reviewed_at': 1,
+              'reviewed_by': 'Dr. Meena Rao'
+            }
+          ]);
       expect(find.byKey(const ValueKey('care-plan-conflicts-reviewed-open')),
           findsOneWidget);
+      expect(mark, findsNothing);
 
       // "Update care plan" opens the plan editor.
       await tester.tap(find.byKey(const ValueKey('care-plan-conflicts-update')));
@@ -387,6 +461,37 @@ void main() {
       await open(tester,
           current: stored(id: 10, version: 2, status: 'approved'));
       expect(find.byKey(const ValueKey('care-plan-conflicts')), findsNothing);
+    });
+
+    testWidgets('an old gate without status shows conflicts as open',
+        (tester) async {
+      final gate = await open(tester,
+          current: stored(id: 9, version: 1, status: 'approved'),
+          oldGate: true,
+          conflicts: [
+            {
+              'medicine': 'Triphala churna',
+              'plan_says': '1 tsp',
+              'prescription_says': '2 tablets'
+            }
+          ]);
+      expect(find.byKey(const ValueKey('care-plan-conflicts-reviewed-open')),
+          findsNothing);
+      final mark = find.byKey(const ValueKey('care-plan-conflicts-reviewed'));
+      expect(mark, findsOneWidget);
+      await tester.tap(mark);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('care-plan-conflicts-confirm')));
+      await tester.pumpAndSettle();
+      // No ids on the conflicts: nothing is sent, which the gate reads as all.
+      expect(
+          gate.asked
+              .where((o) => o.path.endsWith('/conflicts/reviewed'))
+              .single
+              .data,
+          isNull);
+      // The old gate still reports them without status, so they stay open.
+      expect(mark, findsOneWidget);
     });
 
     testWidgets(

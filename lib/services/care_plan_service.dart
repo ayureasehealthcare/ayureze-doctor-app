@@ -237,11 +237,42 @@ class StoredCarePlan {
 
 /// A medicine the patient's app found different between the plan and a
 /// prescription; open until the doctor reviews it.
+/// A difference the patient's app found between the care plan and a
+/// prescription. [status] comes from the gate: "open", or
+/// "reviewed_unresolved" once a doctor has looked (reviewing changes
+/// nothing for the patient); an older gate sends none, read as "open".
+/// Resolved ones come separately ([CarePlanView.resolvedConflicts]).
 class PlanConflict {
+  static const open = 'open';
+  static const reviewedUnresolved = 'reviewed_unresolved';
+  static const resolved = 'resolved';
+
   final String medicine;
   final String planSays;
   final String prescriptionSays;
-  const PlanConflict(this.medicine, this.planSays, this.prescriptionSays);
+  final int? id;
+  final String status;
+  final String? reviewedAt;
+  final String? reviewedBy;
+  const PlanConflict(this.medicine, this.planSays, this.prescriptionSays,
+      {this.id, this.status = open, this.reviewedAt, this.reviewedBy});
+
+  bool get isOpen => status == open;
+  bool get isReviewedUnresolved => status == reviewedUnresolved;
+
+  static PlanConflict? fromJson(Object? c, {String fallback = open}) {
+    if (c is! Map || _s(c['medicine']).isEmpty) return null;
+    final st = _s(c['status']);
+    final at = c['reviewed_at'];
+    return PlanConflict(
+        _s(c['medicine']), _s(c['plan_says']), _s(c['prescription_says']),
+        id: c['id'] is int ? c['id'] as int : null,
+        status: const {open, reviewedUnresolved, resolved}.contains(st)
+            ? st
+            : fallback,
+        reviewedAt: at == null || _s(at).isEmpty ? null : _s(at),
+        reviewedBy: _s(c['reviewed_by']).isEmpty ? null : _s(c['reviewed_by']));
+  }
 }
 
 /// The gate's view for the doctor.
@@ -250,14 +281,24 @@ class CarePlanView {
   final StoredCarePlan? upcoming;
   final StoredCarePlan? draft;
   final List<StoredCarePlan> history;
+  /// Unresolved differences: open, or reviewed but not resolved.
   final List<PlanConflict> conflicts;
+
+  /// Recently resolved ones (a newer gate only), for the record.
+  final List<PlanConflict> resolvedConflicts;
 
   const CarePlanView(
       {this.current,
       this.upcoming,
       this.draft,
       this.history = const [],
-      this.conflicts = const []});
+      this.conflicts = const [],
+      this.resolvedConflicts = const []});
+
+  List<PlanConflict> get openConflicts =>
+      [for (final c in conflicts) if (c.isOpen) c];
+  List<PlanConflict> get reviewedConflicts =>
+      [for (final c in conflicts) if (c.isReviewedUnresolved) c];
 
   static CarePlanView fromJson(Object? data) {
     final j = data is Map ? data : const {};
@@ -273,9 +314,21 @@ class CarePlanView {
       conflicts: [
         for (final c
             in (j['conflicts'] is List ? j['conflicts'] as List : const []))
-          if (c is Map && _s(c['medicine']).isNotEmpty)
-            PlanConflict(_s(c['medicine']), _s(c['plan_says']),
-                _s(c['prescription_says']))
+          if (PlanConflict.fromJson(c) case final PlanConflict x)
+            if (!x.isOpen && !x.isReviewedUnresolved)
+              // Anything else listed as unresolved: treat it as open.
+              PlanConflict(x.medicine, x.planSays, x.prescriptionSays,
+                  id: x.id)
+            else
+              x
+      ],
+      resolvedConflicts: [
+        for (final c in (j['resolved_conflicts'] is List
+            ? j['resolved_conflicts'] as List
+            : const []))
+          if (PlanConflict.fromJson(c, fallback: PlanConflict.resolved)
+              case final PlanConflict x)
+            x
       ],
     );
   }
@@ -425,11 +478,14 @@ class CarePlanService {
 
   /// Marks every open conflict reviewed (they stay in the history). The
   /// gate answers how many it marked with the refreshed view.
+  /// [ids]: the differences the doctor looked at (all open ones when
+  /// none have ids, as from an older gate).
   Future<({int reviewed, CarePlanView view})> conflictsReviewed(
-          String patient) =>
+          String patient,
+          {List<int> ids = const []}) =>
       _call(() async {
         final r = await _dio.post('${_base(patient)}/conflicts/reviewed',
-            options: await _auth());
+            data: ids.isEmpty ? null : {'ids': ids}, options: await _auth());
         final n = r.data is Map ? (r.data as Map)['reviewed'] : null;
         return (reviewed: n is int ? n : 0, view: CarePlanView.fromJson(r.data));
       });

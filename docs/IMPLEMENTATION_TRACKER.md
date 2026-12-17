@@ -33,8 +33,8 @@ Clinical (L1) keys whose existing Tamil and Hindi need a clinician-fluent review
 - The Tamil and Hindi text for `care_plan_conflicts_note`, `care_plan_conflicts_confirm_body`,
   `care_plan_update_plan` and `care_plan_reviewed_not_resolved` was written in engineering and needs
   clinician-fluent review.
-- "Reviewed – not resolved" is kept on the doctor's phone (per patient, for the plan in effect) and
-  clears when a new plan version takes effect. The gate's doctor view lists open conflicts only, so
-  another phone does not see the reviewed ones, and a prescription edit alone does not clear them. A
-  gate change (return reviewed conflicts with a `reviewed` flag; resolve them when either record
-  changes) would make this server-side.
+- "Reviewed – not resolved" now comes from the gate: each conflict carries `status` (`open` /
+  `reviewed_unresolved`), `reviewed_at` and `reviewed_by`, and "Mark reviewed" posts the open
+  conflicts' `ids`. The phone-local store was removed. A gate without `status` is read as all open
+  (and, without ids, the post sends no body). Covered by test/care_plan_test.dart; not yet checked
+  against a live gate.
