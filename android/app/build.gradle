@@ -106,3 +106,12 @@ dependencies {
     implementation 'com.google.firebase:firebase-messaging'
     implementation 'com.google.android.gms:play-services-auth:21.3.0'
 }
+
+// Release APKs ship only the ABIs Flutter builds libapp.so for. Flutter
+// overrides ndk.abiFilters, so plugin x86/x86_64 libraries would otherwise
+// still be packaged without libapp.so and libflutter.so beside them.
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        variant.packaging.jniLibs.excludes.addAll(["lib/x86_64/**", "lib/x86/**"])
+    }
+}

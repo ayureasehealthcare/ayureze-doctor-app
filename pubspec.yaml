@@ -40,6 +40,11 @@ dependencies:
   cupertino_icons: ^1.0.2
   google_fonts: ^6.1.0
   flutter_svg: ^2.0.7
+  # Runtime plugins (camera/mic before a call, notifications; the call's
+  # picture-in-picture view). As dev dependencies, release builds left the
+  # permission plugin out.
+  permission_handler: ^11.0.0
+  pip_view: ^0.9.7
   phosphor_flutter: 2.1.0
   progress_indicators: ^1.0.0
   flutter_rating_bar: ^4.0.1
@@ -111,8 +116,6 @@ dev_dependencies:
   retrofit_generator: ^10.2.5
   build_runner: ^2.3.3
   flutter_native_splash: ^2.2.16
-  pip_view: ^0.9.7
-  permission_handler: ^11.0.0
   change_app_package_name: ^1.1.0
   flutter_lints: ^5.0.0
 
