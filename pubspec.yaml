@@ -113,6 +113,9 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # On-device journeys (USB phone or Firebase Test Lab): see docs/TEST_LAB.md.
+  integration_test:
+    sdk: flutter
   retrofit_generator: ^10.2.5
   build_runner: ^2.3.3
   flutter_native_splash: ^2.2.16

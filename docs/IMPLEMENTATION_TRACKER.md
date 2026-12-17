@@ -38,3 +38,12 @@ Clinical (L1) keys whose existing Tamil and Hindi need a clinician-fluent review
   conflicts' `ids`. The phone-local store was removed. A gate without `status` is read as all open
   (and, without ids, the post sends no body). Covered by test/care_plan_test.dart; not yet checked
   against a live gate.
+
+## On-device journeys (Firebase Test Lab)
+
+- `integration_test/` journeys and `tools/testlab/doctor.sh` (docs/TEST_LAB.md). Verified here:
+  `flutter analyze integration_test` clean, `flutter test` passes, debug APK with the journey entry
+  and `app:assembleAndroidTest` build, release APK carries no test libraries. Not yet run on a phone
+  or on Test Lab (no device or project in the build environment): needs a first run by someone with
+  a Test Lab project, and a test doctor account for the logged-in journeys.
+- Still manual: video call, two-device clinic, prescription PDF.
