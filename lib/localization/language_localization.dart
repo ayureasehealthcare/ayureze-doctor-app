@@ -15,11 +15,24 @@ class LanguageLocalization {
   late Map<String, String> _localizationValue;
 
   Future load() async {
-    String jsonStringValue = await rootBundle.loadString('lib/localization/language/${locale.languageCode.toString()}.json');
+    // English underneath: a key this language lacks shows in English,
+    // never as "null".
+    final english = await _read('en');
+    _localizationValue = locale.languageCode == 'en'
+        ? english
+        : {...english, ...await _read(locale.languageCode)};
+  }
 
-    Map<String, dynamic> mappedJson = json.decode(jsonStringValue);
-
-    _localizationValue = mappedJson.map((key, value) => MapEntry(key, value));
+  static Future<Map<String, String>> _read(String code) async {
+    final raw =
+        await rootBundle.loadString('lib/localization/language/$code.json');
+    final Map<String, dynamic> mapped =
+        json.decode(raw.startsWith('\uFEFF') ? raw.substring(1) : raw);
+    return {
+      for (final e in mapped.entries)
+        if (e.value is String && (e.value as String).trim().isNotEmpty)
+          e.key: e.value as String,
+    };
   }
 
   String? getTranslateValue(String key) {

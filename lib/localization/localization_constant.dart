@@ -19,20 +19,15 @@ const String GUJARATI = "gu";
 const String PUNJABI = "pa";
 const String ODIA = "or";
 
-/// The languages the app has text for (lib/localization/language/*.json),
-/// English first: the fallback.
+/// The languages the app offers, English first: the fallback. Only
+/// languages with every English key translated (test/locale_coverage_test
+/// checks): English, Tamil and Hindi. The other Indic files miss 17 keys
+/// and Arabic most of them; they come back once translated by someone
+/// clinically fluent (docs/IMPLEMENTATION_TRACKER.md).
 const List<Locale> appLocales = [
   Locale(ENGLISH, 'US'),
-  Locale(HINDI, 'IN'),
   Locale(TAMIL, 'IN'),
-  Locale(TELUGU, 'IN'),
-  Locale(KANNADA, 'IN'),
-  Locale(MALAYALAM, 'IN'),
-  Locale(MARATHI, 'IN'),
-  Locale(BENGALI, 'IN'),
-  Locale(GUJARATI, 'IN'),
-  Locale(PUNJABI, 'IN'),
-  Locale(ODIA, 'IN'),
+  Locale(HINDI, 'IN'),
 ];
 
 /// The app's locale for the chosen (or the phone's) [wanted] one: matched

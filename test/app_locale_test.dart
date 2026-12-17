@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('every app language resolves to itself, not to English', () {
-    for (final code in [ENGLISH, HINDI, TAMIL, TELUGU, KANNADA, MALAYALAM, MARATHI, BENGALI, GUJARATI, PUNJABI, ODIA]) {
+    for (final code in [ENGLISH, HINDI, TAMIL]) {
       expect(appLocales.map((l) => l.languageCode), contains(code));
       expect(
           resolveAppLocale(Locale(code, 'IN'), appLocales).languageCode, code);

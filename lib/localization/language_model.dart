@@ -13,14 +13,8 @@ class Language {
       Language(1, 'English', '🇺🇸', 'en'),
       Language(2, 'Tamil', '🇮🇳', 'ta'),
       Language(3, 'Hindi', '🇮🇳', 'hi'),
-      Language(4, 'Malayalam', '🇮🇳', 'ml'),
-      Language(5, 'Telugu', '🇮🇳', 'te'),
-      Language(6, 'Kannada', '🇮🇳', 'kn'),
-      Language(7, 'Marathi', '🇮🇳', 'mr'),
-      Language(8, 'Bengali', '🇮🇳', 'bn'),
-      Language(9, 'Gujarati', '🇮🇳', 'gu'),
-      Language(10, 'Punjabi', '🇮🇳', 'pa'),
-      Language(11, 'Odia', '🇮🇳', 'or'),
+      // Malayalam, Telugu, Kannada, Marathi, Bengali, Gujarati, Punjabi and
+      // Odia return once every key is translated (see appLocales).
     ];
   }
 
