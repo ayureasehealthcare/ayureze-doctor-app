@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:doctro/constant/screen_strings.dart';
+import 'package:doctro/localization/localization_constant.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -9,7 +10,9 @@ void main() {
   List<String> names(String s) =>
       placeholder.allMatches(s).map((m) => m[0]!).toList()..sort();
 
-  for (final lang in ['en', 'hi', 'ta', 'te', 'kn', 'ml', 'mr', 'bn', 'gu', 'pa', 'or']) {
+  // The offered languages (the others fall back to English per key until
+  // translated; test/locale_coverage_test.dart).
+  for (final lang in appLocales.map((l) => l.languageCode)) {
     test('$lang has every ScreenStrings key with the same placeholders', () {
       final raw = File('lib/localization/language/$lang.json')
           .readAsStringSync()

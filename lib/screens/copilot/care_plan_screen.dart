@@ -9,6 +9,7 @@ import 'package:doctro/services/ayurveda_service.dart';
 import 'package:doctro/services/care_plan_service.dart';
 import 'package:doctro/services/copilot_service.dart';
 import 'package:doctro/widgets/clay_ui.dart';
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -159,11 +160,13 @@ class _CarePlanScreenState extends State<CarePlanScreen> {
     });
     try {
       final v = await _service.view(widget.patient);
-      final reviewed = await _readReviewed(v);
       if (!mounted) return;
-      setState(() {
-        _view = v;
-        _reviewedOpen = reviewed;
+      setState(() => _view = v);
+      // The reviewed-but-unresolved list comes after; the plan never waits.
+      _readReviewed(v).then((reviewed) {
+        if (mounted && identical(_view, v)) {
+          setState(() => _reviewedOpen = reviewed);
+        }
       });
       if (prefill) {
         _fill(
@@ -576,7 +579,7 @@ class _CarePlanScreenState extends State<CarePlanScreen> {
       final kept = plan != null && plan == _view?.current?.id
           ? seen
           : const <PlanConflict>[];
-      await _keepReviewed(plan, kept);
+      unawaited(_keepReviewed(plan, kept));
       if (!mounted) return;
       setState(() {
         _view = r.view;
