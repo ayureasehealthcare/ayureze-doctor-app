@@ -27,3 +27,14 @@ Clinical (L1) keys whose existing Tamil and Hindi need a clinician-fluent review
   the doctor saw it and changes nothing. The wording and the rule need clinician sign-off.
 - The success check after a prescription is sent and a consultation is completed (motion polish,
   flag off).
+
+## Care-plan conflict (C1) follow-ups
+
+- The Tamil and Hindi text for `care_plan_conflicts_note`, `care_plan_conflicts_confirm_body`,
+  `care_plan_update_plan` and `care_plan_reviewed_not_resolved` was written in engineering and needs
+  clinician-fluent review.
+- "Reviewed – not resolved" is kept on the doctor's phone (per patient, for the plan in effect) and
+  clears when a new plan version takes effect. The gate's doctor view lists open conflicts only, so
+  another phone does not see the reviewed ones, and a prescription edit alone does not clear them. A
+  gate change (return reviewed conflicts with a `reviewed` flag; resolve them when either record
+  changes) would make this server-side.

@@ -7,6 +7,7 @@ import 'package:doctro/screens/copilot/care_plan_screen.dart';
 import 'package:doctro/services/care_plan_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Answers each request from [reply] and keeps what was asked.
 class FakeGate implements HttpClientAdapter {
@@ -68,6 +69,7 @@ Map<String, dynamic> stored(
 }
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
   group('the plan content', () {
     test(
         'prefilled from the prescription sent, keeping the current plan\'s guidance',
@@ -358,8 +360,33 @@ void main() {
               .single
               .method,
           'POST');
-      expect(find.byKey(const ValueKey('care-plan-conflicts')), findsNothing);
+      // Reviewing fixes nothing: the difference stays, as reviewed but not
+      // resolved, with no second "Mark reviewed".
+      expect(find.byKey(const ValueKey('care-plan-conflicts')), findsOneWidget);
+      expect(find.byKey(const ValueKey('care-plan-conflicts-reviewed-open')),
+          findsOneWidget);
+      expect(find.textContaining('Triphala churna'), findsWidgets);
+      expect(mark, findsNothing);
       expect(find.text('Marked 1 difference(s) reviewed.'), findsOneWidget);
+      expect(find.textContaining('does not change the patient'), findsOneWidget);
+
+      // Opening the screen again (same plan in effect) still shows it.
+      await tester.pumpWidget(const SizedBox());
+      await open(tester,
+          current: stored(id: 9, version: 1, status: 'approved'));
+      expect(find.byKey(const ValueKey('care-plan-conflicts-reviewed-open')),
+          findsOneWidget);
+
+      // "Update care plan" opens the plan editor.
+      await tester.tap(find.byKey(const ValueKey('care-plan-conflicts-update')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('care-plan-editor')), findsOneWidget);
+
+      // A new plan in effect (an edit): the reviewed difference is gone.
+      await tester.pumpWidget(const SizedBox());
+      await open(tester,
+          current: stored(id: 10, version: 2, status: 'approved'));
+      expect(find.byKey(const ValueKey('care-plan-conflicts')), findsNothing);
     });
 
     testWidgets(

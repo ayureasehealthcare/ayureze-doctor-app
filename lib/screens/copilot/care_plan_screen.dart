@@ -9,7 +9,10 @@ import 'package:doctro/services/ayurveda_service.dart';
 import 'package:doctro/services/care_plan_service.dart';
 import 'package:doctro/services/copilot_service.dart';
 import 'package:doctro/widgets/clay_ui.dart';
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// The patient's care plan (spec §25) for the doctor: the current approved
 /// version, the version history with who changed what, conflicts the
@@ -79,6 +82,14 @@ class _MedRow {
 class _CarePlanScreenState extends State<CarePlanScreen> {
   late final CarePlanService _service = widget.service ?? CarePlanService();
   CarePlanView? _view;
+
+  /// Differences the doctor marked reviewed on the plan in effect: still
+  /// shown, as "Reviewed – not resolved", until that plan is replaced by
+  /// an edit (a new version). Reviewing changes nothing for the patient.
+  /// Pending clinician approval of the conflict rule (docs/
+  /// IMPLEMENTATION_TRACKER.md). Kept on this phone: the gate's view lists
+  /// open conflicts only.
+  List<PlanConflict> _reviewedOpen = const [];
   List<String> _ayurvedaHints = const [];
   String? _error;
   bool _busy = false;
@@ -148,8 +159,12 @@ class _CarePlanScreenState extends State<CarePlanScreen> {
     });
     try {
       final v = await _service.view(widget.patient);
+      final reviewed = await _readReviewed(v);
       if (!mounted) return;
-      setState(() => _view = v);
+      setState(() {
+        _view = v;
+        _reviewedOpen = reviewed;
+      });
       if (prefill) {
         _fill(
             carePlanPrefill(
@@ -356,7 +371,9 @@ class _CarePlanScreenState extends State<CarePlanScreen> {
                 if (_error != null)
                   Text(_error!, style: Clay.text(14, color: Clay.red)),
                 if (v != null) ..._current(v),
-                if (v != null && v.conflicts.isNotEmpty) _conflicts(v),
+                if (v != null &&
+                    (v.conflicts.isNotEmpty || _reviewedOpen.isNotEmpty))
+                  _conflicts(v),
                 if (!_editing)
                   Padding(
                     padding: const EdgeInsets.only(top: 12),
@@ -418,6 +435,62 @@ class _CarePlanScreenState extends State<CarePlanScreen> {
     ];
   }
 
+  String get _reviewedKey => 'care_plan_reviewed_open_${widget.patient}';
+
+  /// The reviewed differences kept for the plan now in effect; none once
+  /// that plan has been replaced (or there is none).
+  Future<List<PlanConflict>> _readReviewed(CarePlanView v) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_reviewedKey);
+      if (raw == null) return const [];
+      final j = jsonDecode(raw);
+      final plan = v.current?.id;
+      if (j is! Map || plan == null || j['plan'] != plan) {
+        await prefs.remove(_reviewedKey);
+        return const [];
+      }
+      return [
+        for (final c in (j['conflicts'] as List? ?? const []))
+          if (c is Map)
+            PlanConflict('${c['m'] ?? ''}', '${c['p'] ?? ''}', '${c['r'] ?? ''}')
+      ];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  Future<void> _keepReviewed(int? plan, List<PlanConflict> list) async {
+    if (plan == null) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+          _reviewedKey,
+          jsonEncode({
+            'plan': plan,
+            'conflicts': [
+              for (final c in list)
+                {'m': c.medicine, 'p': c.planSays, 'r': c.prescriptionSays}
+            ],
+          }));
+    } catch (_) {}
+  }
+
+  Widget _conflictLine(PlanConflict c) => Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Text(CopilotStrings.fill(
+            t(CarePlanStrings.conflictLine,
+                '{medicine}: plan "{plan}" / prescription "{rx}"'),
+            {
+              'medicine': c.medicine,
+              'plan': c.planSays,
+              'rx': c.prescriptionSays
+            })),
+      );
+
+  /// The open differences ([CarePlanView.conflicts]) and those already
+  /// reviewed but not resolved. "Update care plan" is the primary action;
+  /// "Mark reviewed" only records that the doctor has looked.
   Widget _conflicts(CarePlanView v) => Padding(
         padding: const EdgeInsets.only(top: 12),
         child: GlassCard(
@@ -429,31 +502,41 @@ class _CarePlanScreenState extends State<CarePlanScreen> {
                     "The patient's app found differences with a prescription"),
                 style:
                     Clay.text(15, weight: FontWeight.w700, color: Clay.accent)),
-            for (final c in v.conflicts)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Text(CopilotStrings.fill(
-                    t(CarePlanStrings.conflictLine,
-                        '{medicine}: plan "{plan}" / prescription "{rx}"'),
-                    {
-                      'medicine': c.medicine,
-                      'plan': c.planSays,
-                      'rx': c.prescriptionSays
-                    })),
-              ),
+            for (final c in v.conflicts) _conflictLine(c),
+            if (_reviewedOpen.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Text(
+                  key: const ValueKey('care-plan-conflicts-reviewed-open'),
+                  t(CarePlanStrings.reviewedNotResolved,
+                      'Reviewed – not resolved'),
+                  style: Clay.label(color: Clay.muted)),
+              for (final c in _reviewedOpen) _conflictLine(c),
+            ],
             const SizedBox(height: 6),
             Text(
                 t(CarePlanStrings.conflictsNote,
-                    'Reminders follow the plan until you decide. Edit the plan or the prescription, then mark reviewed.'),
+                    "Marking as reviewed does not change the patient's instructions. Reminders keep following the current care plan until you update the plan or the prescription."),
                 style: Clay.text(13, color: Clay.muted)),
             const SizedBox(height: 8),
-            ClayButton(
-              key: const ValueKey('care-plan-conflicts-reviewed'),
-              label: t(CarePlanStrings.reviewed, 'Mark reviewed'),
-              small: true,
-              tone: ClayTone.white,
-              onPressed: _busy ? null : _markConflictsReviewed,
-            ),
+            Wrap(spacing: 10, runSpacing: 10, children: [
+              ClayButton(
+                key: const ValueKey('care-plan-conflicts-update'),
+                label: t(CarePlanStrings.updatePlan, 'Update care plan'),
+                small: true,
+                onPressed: _busy || _editing
+                    ? null
+                    : () => _fill(v.current?.content ??
+                        carePlanPrefill(base: null)),
+              ),
+              if (v.conflicts.isNotEmpty)
+                ClayButton(
+                  key: const ValueKey('care-plan-conflicts-reviewed'),
+                  label: t(CarePlanStrings.reviewed, 'Mark reviewed'),
+                  small: true,
+                  tone: ClayTone.white,
+                  onPressed: _busy ? null : _markConflictsReviewed,
+                ),
+            ]),
           ]),
         ),
       );
@@ -469,7 +552,7 @@ class _CarePlanScreenState extends State<CarePlanScreen> {
             'Mark the differences reviewed?')),
         content: Text(CopilotStrings.fill(
             t(CarePlanStrings.conflictsConfirmBody,
-                "You have looked at {n} difference(s) the patient's app found. They stay in the plan's history. Reminders keep following the plan as it is now."),
+                "You have looked at {n} difference(s) the patient's app found. Marking as reviewed does not change the patient's instructions. Reminders keep following the current care plan until you update the plan or the prescription."),
             {'n': '$n'})),
         actions: [
           TextButton(
@@ -486,9 +569,19 @@ class _CarePlanScreenState extends State<CarePlanScreen> {
     if (ok != true || !mounted) return;
     setState(() => _busy = true);
     try {
+      final seen = [..._reviewedOpen, ...?_view?.conflicts];
       final r = await _service.conflictsReviewed(widget.patient);
+      // Still in effect, so still unresolved: keep showing them.
+      final plan = r.view.current?.id;
+      final kept = plan != null && plan == _view?.current?.id
+          ? seen
+          : const <PlanConflict>[];
+      await _keepReviewed(plan, kept);
       if (!mounted) return;
-      setState(() => _view = r.view);
+      setState(() {
+        _view = r.view;
+        _reviewedOpen = kept;
+      });
       _say(CopilotStrings.fill(
           t(CarePlanStrings.conflictsReviewedDone,
               'Marked {n} difference(s) reviewed.'),

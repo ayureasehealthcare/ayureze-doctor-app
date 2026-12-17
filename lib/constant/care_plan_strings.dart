@@ -15,6 +15,9 @@ abstract class CarePlanStrings {
   static const String starts = 'care_plan_starts';
   static const String conflicts = 'care_plan_conflicts';
   static const String conflictsNote = 'care_plan_conflicts_note';
+  static const String updatePlan = 'care_plan_update_plan';
+  static const String reviewedNotResolved =
+      'care_plan_reviewed_not_resolved';
   static const String reviewed = 'care_plan_reviewed';
   static const String conflictsConfirmTitle = 'care_plan_conflicts_confirm_title';
   static const String conflictsConfirmBody = 'care_plan_conflicts_confirm_body';
