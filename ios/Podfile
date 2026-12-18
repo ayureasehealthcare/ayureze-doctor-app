@@ -30,7 +30,6 @@ flutter_ios_podfile_setup
 target 'Runner' do
   use_frameworks!
   use_modular_headers!
-  $FirebaseSDKVersion = '10.22.0'
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
   target 'RunnerTests' do
     inherit! :search_paths
@@ -48,6 +47,7 @@ post_install do |installer|
       build_configuration.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] += [
         'PERMISSION_CAMERA=1',
         'PERMISSION_MICROPHONE=1',
+        'PERMISSION_NOTIFICATIONS=1',
       ]
     end
   end
@@ -55,5 +55,6 @@ end
 
 target 'OneSignalNotificationServiceExtension' do
   use_frameworks!
-  pod 'OneSignalXCFramework', '>= 3.4.3', '< 4.0'
+  # Must match the major version onesignal_flutter 5.x pulls into Runner.
+  pod 'OneSignalXCFramework', '>= 5.0.0', '< 6.0'
 end

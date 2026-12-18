@@ -1,0 +1,160 @@
+# Codemagic CI for the AyurEze Doctor app. Owner setup: docs/CODEMAGIC.md.
+# No secrets here: the App Store Connect key, the Android keystore and every
+# key/credential live in Codemagic (Team settings / app environment groups)
+# and are referenced by NAME only.
+#
+# Builds start by hand (Start new build) or when a tag matching v* is pushed,
+# e.g. `git tag v1.6.3 && git push origin v1.6.3`. Nothing runs on plain pushes.
+
+definitions:
+  triggering: &release_triggering
+    events:
+      - tag
+    tag_patterns:
+      - pattern: 'v*'
+        include: true
+    cancel_previous_builds: true
+  flutter_version: &flutter_version 3.35.0
+  scripts:
+    - &version_from_pubspec
+      name: Read version from pubspec.yaml
+      script: |
+        BUILD_NAME=$(grep -m1 '^version:' pubspec.yaml | awk '{print $2}' | cut -d+ -f1)
+        PUBSPEC_BUILD=$(grep -m1 '^version:' pubspec.yaml | awk '{print $2}' | cut -s -d+ -f2)
+        echo "BUILD_NAME=$BUILD_NAME" >> $CM_ENV
+        echo "PUBSPEC_BUILD=${PUBSPEC_BUILD:-1}" >> $CM_ENV
+        echo "version $BUILD_NAME (pubspec build ${PUBSPEC_BUILD:-1})"
+    - &pub_get
+      name: flutter pub get
+      script: flutter pub get
+
+workflows:
+  ios-testflight:
+    name: iOS → TestFlight (doctor)
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    integrations:
+      # Name of the App Store Connect API key added in
+      # Team settings → Integrations → Developer Portal.
+      app_store_connect: AyurEze App Store Connect
+    environment:
+      flutter: *flutter_version
+      xcode: latest
+      cocoapods: default
+      groups:
+        - ios_appstore   # APP_STORE_APPLE_ID (numeric Apple ID of the app record)
+      ios_signing:
+        distribution_type: app_store
+        # Codemagic also fetches/creates the profile for the notification
+        # extension, whose bundle id starts with this one:
+        #   com.ayureze.ayureze.OneSignalNotificationServiceExtension
+        bundle_identifier: com.ayureze.ayureze
+    triggering: *release_triggering
+    cache:
+      cache_paths:
+        - $HOME/.pub-cache
+        - $HOME/Library/Caches/CocoaPods
+    scripts:
+      - *version_from_pubspec
+      - *pub_get
+      - name: Install pods
+        script: |
+          cd ios
+          # The committed Podfile.lock predates the current plugin versions;
+          # if it no longer resolves, re-resolve once (the new lock is saved
+          # as a build artifact so it can be committed).
+          pod install --repo-update || { echo "Podfile.lock is stale: re-resolving"; rm -f Podfile.lock; pod install --repo-update; }
+      - name: Set up code signing on the Xcode project
+        script: xcode-project use-profiles
+      - name: Pick the build number
+        script: |
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+          [[ "$LATEST" =~ ^[0-9]+$ ]] || LATEST=0
+          N=$(( LATEST + 1 )); [ "$N" -lt "$PUBSPEC_BUILD" ] && N=$PUBSPEC_BUILD
+          echo "BUILD_NUMBER=$N" >> $CM_ENV
+          echo "latest TestFlight build $LATEST → building $BUILD_NAME ($N)"
+      - name: Give the notification extension the app's version
+        script: |
+          # The extension target has fixed 1.0 (1); App Store Connect expects it
+          # to match the app. Only this CI checkout is changed.
+          perl -pi -e "s/CURRENT_PROJECT_VERSION = 1;/CURRENT_PROJECT_VERSION = $BUILD_NUMBER;/g; s/MARKETING_VERSION = 1\.0;/MARKETING_VERSION = $BUILD_NAME;/g" ios/Runner.xcodeproj/project.pbxproj
+      - name: Build IPA
+        script: |
+          flutter build ipa --release \
+            --build-name="$BUILD_NAME" \
+            --build-number="$BUILD_NUMBER" \
+            --no-tree-shake-icons \
+            --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - build/ios/archive/Runner.xcarchive/dSYMs/*.dSYM
+      - ios/Podfile.lock
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        beta_groups:
+          # Placeholder: the name of a TestFlight group made in App Store Connect.
+          - AyurEze Doctor testers
+        submit_to_app_store: false
+      # Email is off. To turn it on, uncomment and add addresses in Codemagic:
+      # email:
+      #   recipients:
+      #     - you@example.com
+      #   notify:
+      #     success: true
+      #     failure: true
+
+  android-release:
+    name: Android → Play internal (doctor)
+    instance_type: linux_x2
+    max_build_duration: 60
+    environment:
+      flutter: *flutter_version
+      java: 17
+      # Keystore uploaded in Team settings → Code signing identities → Android keystores.
+      android_signing:
+        - ayureze_doctor_keystore
+      groups:
+        - google_play    # GCLOUD_SERVICE_ACCOUNT_CREDENTIALS (Play service account JSON)
+      vars:
+        PACKAGE_NAME: com.ayureze.ayureze
+    triggering: *release_triggering
+    cache:
+      cache_paths:
+        - $HOME/.pub-cache
+        - $HOME/.gradle/caches
+    scripts:
+      - *version_from_pubspec
+      - name: Set up local.properties
+        script: echo "flutter.sdk=$HOME/programs/flutter" > "$CM_BUILD_DIR/android/local.properties"
+      - *pub_get
+      - name: Pick the build number
+        script: |
+          LATEST=$(google-play get-latest-build-number --package-name "$PACKAGE_NAME" 2>/dev/null || echo 0)
+          [[ "$LATEST" =~ ^[0-9]+$ ]] || LATEST=0
+          N=$(( LATEST + 1 )); [ "$N" -lt "$PUBSPEC_BUILD" ] && N=$PUBSPEC_BUILD
+          echo "BUILD_NUMBER=$N" >> $CM_ENV
+          echo "latest Play build $LATEST → building $BUILD_NAME ($N)"
+      - name: Build signed AAB and per-ABI APKs
+        script: |
+          # android/app/build.gradle signs with the CM_KEYSTORE_* keystore that
+          # android_signing provides (debug key only when none is given).
+          [ -n "${CM_KEYSTORE_PATH:-}" ] || { echo "No keystore from android_signing"; exit 1; }
+          COMMON=(--release --build-name="$BUILD_NAME" --build-number="$BUILD_NUMBER" --no-tree-shake-icons)
+          # Phone ABIs only (build.gradle also drops plugin x86/x86_64 libraries).
+          flutter build appbundle "${COMMON[@]}" --target-platform android-arm,android-arm64
+          flutter build apk "${COMMON[@]}" --split-per-abi --target-platform android-arm,android-arm64
+    artifacts:
+      - build/app/outputs/bundle/release/*.aab
+      - build/app/outputs/flutter-apk/*-release.apk
+      - build/app/outputs/mapping/release/mapping.txt
+    publishing:
+      google_play:
+        credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+        track: internal
+        submit_as_draft: true
+      # email:
+      #   recipients:
+      #     - you@example.com

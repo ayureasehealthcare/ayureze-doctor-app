@@ -47,3 +47,9 @@ Clinical (L1) keys whose existing Tamil and Hindi need a clinician-fluent review
   or on Test Lab (no device or project in the build environment): needs a first run by someone with
   a Test Lab project, and a test doctor account for the logged-in journeys.
 - Still manual: video call, two-device clinic, prescription PDF.
+
+## 2026-12-18 — Codemagic CI (iOS TestFlight + Android Play) and iOS release audit
+- Added `codemagic.yaml` (`ios-testflight`: Mac mini M2, Flutter 3.35.0 → TestFlight; `android-release`: signed AAB → Play internal as draft + arm/arm64 APKs; manual or `v*` tags only) and `docs/CODEMAGIC.md`. Secrets only by name.
+- Android: `build.gradle` signs release builds with a keystore from the environment (`CM_KEYSTORE_*` / `ANDROID_KEYSTORE_*`), debug key otherwise (unchanged for local / GitHub Actions).
+- iOS fixes: notification extension pod was OneSignal 3.x while `onesignal_flutter` 5 needs 5.x in the same Pods project (pod install would fail) → `>= 5.0, < 6.0` and `NotificationService.m` moved to `OneSignalExtension`; removed the `$FirebaseSDKVersion = '10.22.0'` pin (FlutterFire 3.15 expects Firebase 11); deployment target 13.0 in project/extension (was 11.0 / 16.4); `PERMISSION_NOTIFICATIONS`; `ITSAppUsesNonExemptEncryption` false; `PrivacyInfo.xcprivacy` added to Runner.
+- Verified: YAML/plists parse. Not verified: no macOS here (no pod install / Xcode build); Gradle signing change not built here (no Android SDK). Podfile.lock is stale; CI re-resolves once.
