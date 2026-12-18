@@ -160,7 +160,7 @@ class _SignInState extends State<SignIn> {
                                   ),
                                   const SizedBox(height: 10),
                                   Text(
-                                    "Run your practice with a calmer Ayureze-style workflow for visits, patients, and follow-up.",
+                                    "Run your practice calmly with AyurEze: visits, patients and follow-up in one place.",
                                     style: TextStyle(
                                         fontSize: 14,
                                         height: 1.4,

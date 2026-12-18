@@ -118,7 +118,7 @@ class _ChangePasswordState extends State<ChangePassword> {
           ),
           const SizedBox(height: 8),
           Text(
-            "Update your password with a calmer Ayureze-style form that keeps the task focused and clear.",
+            "Update your password in a few simple steps.",
             style: TextStyle(
               color: Colors.white.withOpacity(0.92),
               fontSize: 14,
