@@ -87,8 +87,12 @@ Future<void> main() async {
 
   // Initialize Firebase but don't let it hang the whole app
   try {
-    await Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform);
+    // A second main() in the same process (device tests, hot restart)
+    // reuses the app instead of failing with duplicate-app.
+    if (Firebase.apps.isEmpty) {
+      await Firebase.initializeApp(
+          options: DefaultFirebaseOptions.currentPlatform);
+    }
     firebaseInitialized = true;
 
     // Show data-only messages (e.g. calls) while in the background/killed.
