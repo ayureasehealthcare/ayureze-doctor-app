@@ -56,6 +56,9 @@ class _SignInState extends State<SignIn> {
   final TextEditingController password = TextEditingController();
 
   bool _isHidden = true;
+  // After the first Sign In tap, errors update as the doctor types, so a
+  // corrected email clears its message at once.
+  AutovalidateMode _autovalidate = AutovalidateMode.disabled;
 
   String? deviceToken;
 
@@ -114,6 +117,7 @@ class _SignInState extends State<SignIn> {
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
           child: Form(
             key: _formkey,
+            autovalidateMode: _autovalidate,
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: height - 52),
               child: Column(
@@ -281,8 +285,14 @@ class _SignInState extends State<SignIn> {
                           text: getTranslated(context, AppString.login_button)
                               .toString(),
                           onPressed: () {
+                            // Close the keyboard so it can't hide the result.
+                            FocusManager.instance.primaryFocus?.unfocus();
                             if (_formkey.currentState!.validate()) {
                               _signIn();
+                            } else if (_autovalidate ==
+                                AutovalidateMode.disabled) {
+                              setState(() => _autovalidate =
+                                  AutovalidateMode.onUserInteraction);
                             }
                           },
                         ),

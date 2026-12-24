@@ -112,6 +112,19 @@ void main() {
   // --- 10. Sign-in, and the video call (no camera here: the remote view
   // waits, the controls are the real ones).
   screen('30-sign-in', const Size(_w, 900), () => SignIn());
+  // TestMu 23 Dec (B6): a corrected email clears its error as you type.
+  screen('30b-sign-in-corrected-email', const Size(_w, 900), () => SignIn(),
+      after: (t) async {
+    final fields = find.byType(TextFormField);
+    await t.enterText(fields.at(0), 'not-an-email');
+    await t.enterText(fields.at(1), 'x');
+    await t.tap(find.text('Sign In').first);
+    await t.pump();
+    expect(find.text('Please Enter Valid Email'), findsOneWidget);
+    await t.enterText(fields.at(0), 'ravi@my-clinic.in');
+    await t.pump();
+    expect(find.text('Please Enter Valid Email'), findsNothing);
+  });
   screen('31-video-call', const Size(_w, 844),
       () => VideoCall(id: 41, callEnd: false, flag: 'OutGoing'));
 
