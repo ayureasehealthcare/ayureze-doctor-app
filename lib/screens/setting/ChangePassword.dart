@@ -144,7 +144,7 @@ class _ChangePasswordState extends State<ChangePassword> {
             controller: _oldPassword,
             keyboardType: TextInputType.name,
             inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp('[a-zA-Z0-9!@#\$.*&~_]'))
+              FilteringTextInputFormatter.deny(RegExp(r'\s'))
             ],
             decoration: InputDecoration(
               hintText:
@@ -178,7 +178,7 @@ class _ChangePasswordState extends State<ChangePassword> {
             controller: _newPassword,
             keyboardType: TextInputType.name,
             inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp('[a-zA-Z0-9!@#\$.*&~_]'))
+              FilteringTextInputFormatter.deny(RegExp(r'\s'))
             ],
             decoration: InputDecoration(
               hintText: getTranslated(
@@ -212,7 +212,7 @@ class _ChangePasswordState extends State<ChangePassword> {
             controller: _confirmPassword,
             keyboardType: TextInputType.name,
             inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp('[a-zA-Z0-9!@#\$.*&~_]'))
+              FilteringTextInputFormatter.deny(RegExp(r'\s'))
             ],
             decoration: InputDecoration(
               hintText: getTranslated(
