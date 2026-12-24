@@ -113,268 +113,273 @@ class _SignInState extends State<SignIn> {
         onTap: () {
           FocusScope.of(context).unfocus();
         },
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
-          child: Form(
-            key: _formkey,
-            autovalidateMode: _autovalidate,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: height - 52),
-              child: Column(
-                children: [
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(22),
-                    decoration: AyurezeTheme.heroDecoration(),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: const Color(0x29000000),
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: const Text(
-                            "Doctor workspace",
-                            style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700),
-                          ),
-                        ),
-                        const SizedBox(height: 18),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    getTranslated(
-                                            context, AppString.login_heading)
-                                        .toString(),
-                                    style: const TextStyle(
-                                        fontFamily: AyurezeTheme.fontSerif,
-                                        fontSize: 32,
-                                        height: 1.1,
-                                        fontWeight: FontWeight.w500,
-                                        color: Colors.white),
-                                  ),
-                                  const SizedBox(height: 10),
-                                  Text(
-                                    "Run your practice calmly with AyurEze: visits, patients and follow-up in one place.",
-                                    style: TextStyle(
-                                        fontSize: 14,
-                                        height: 1.4,
-                                        color: Colors.white.withOpacity(0.92)),
-                                  ),
-                                ],
-                              ),
+        // Scrolled content stops below the status bar (TestMu UI check U3).
+        child: SafeArea(
+          bottom: false,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
+            child: Form(
+              key: _formkey,
+              autovalidateMode: _autovalidate,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: height - 52),
+                child: Column(
+                  children: [
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(22),
+                      decoration: AyurezeTheme.heroDecoration(),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: const Color(0x29000000),
+                              borderRadius: BorderRadius.circular(999),
                             ),
-                            // Decorative: with large text the words need
-                            // the width more than the photo does.
-                            if (MediaQuery.textScalerOf(context).scale(1) <=
-                                1.3) ...[
-                              const SizedBox(width: 16),
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(24),
-                                child: Image.asset(
-                                  "assets/images/confident-doctor-half.png",
-                                  height: 150,
-                                  width: 100,
-                                  fit: BoxFit.cover,
+                            child: const Text(
+                              "Doctor workspace",
+                              style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700),
+                            ),
+                          ),
+                          const SizedBox(height: 18),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      getTranslated(
+                                              context, AppString.login_heading)
+                                          .toString(),
+                                      style: const TextStyle(
+                                          fontFamily: AyurezeTheme.fontSerif,
+                                          fontSize: 32,
+                                          height: 1.1,
+                                          fontWeight: FontWeight.w500,
+                                          color: Colors.white),
+                                    ),
+                                    const SizedBox(height: 10),
+                                    Text(
+                                      "Run your practice calmly with AyurEze: visits, patients and follow-up in one place.",
+                                      style: TextStyle(
+                                          fontSize: 14,
+                                          height: 1.4,
+                                          color:
+                                              Colors.white.withOpacity(0.92)),
+                                    ),
+                                  ],
                                 ),
                               ),
+                              // Decorative: with large text the words need
+                              // the width more than the photo does.
+                              if (MediaQuery.textScalerOf(context).scale(1) <=
+                                  1.3) ...[
+                                const SizedBox(width: 16),
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(24),
+                                  child: Image.asset(
+                                    "assets/images/confident-doctor-half.png",
+                                    height: 150,
+                                    width: 100,
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                              ],
                             ],
-                          ],
-                        ),
-                      ],
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 18),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
-                    decoration: AyurezeTheme.panelDecoration(),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          getTranslated(
-                                  context, AppString.login_to_your_account)
-                              .toString(),
-                          style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              color: AyurezeTheme.textSecondary),
-                        ),
-                        const SizedBox(height: 18),
-                        OslerInput(
-                          label:
-                              getTranslated(context, AppString.login_email_hint)
-                                  .toString(),
-                          hint: "example@email.com",
-                          controller: email,
-                          keyboardType: TextInputType.emailAddress,
-                          prefixIcon: AppIcon(AppIcons.alternateEmail,
-                              size: 20, color: AyurezeTheme.healingGreen100),
-                          validator: (String? value) {
-                            if (value!.trim().isEmpty) {
-                              return getTranslated(
-                                      context, AppString.please_enter_email)
-                                  .toString();
-                            }
-                            if (!isValidEmail(value)) {
-                              return getTranslated(context,
-                                      AppString.please_enter_valid_email)
-                                  .toString();
-                            }
-                            return null;
-                          },
-                        ),
-                        const SizedBox(height: 14),
-                        OslerInput(
-                          label: getTranslated(
-                                  context, AppString.login_password_hint)
-                              .toString(),
-                          hint: "••••••••",
-                          controller: password,
-                          isPassword: _isHidden,
-                          prefixIcon: AppIcon(AppIcons.lockOutline,
-                              size: 20, color: AyurezeTheme.healingGreen100),
-                          suffixIcon: IconButton(
-                            icon: AppIcon(
-                                _isHidden
-                                    ? AppIcons.visibilityOff
-                                    : AppIcons.visibility,
-                                size: 20,
-                                color: AyurezeTheme.healingGreen100),
-                            onPressed: () =>
-                                setState(() => _isHidden = !_isHidden),
+                    const SizedBox(height: 18),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
+                      decoration: AyurezeTheme.panelDecoration(),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            getTranslated(
+                                    context, AppString.login_to_your_account)
+                                .toString(),
+                            style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                color: AyurezeTheme.textSecondary),
                           ),
-                          validator: (String? value) {
-                            if (value!.isEmpty) {
-                              return getTranslated(
-                                      context, AppString.please_enter_password)
-                                  .toString();
-                            }
-                            return null;
-                          },
-                        ),
-                        const SizedBox(height: 8),
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: TextButton(
-                            onPressed: () => Navigator.pushNamed(
-                                context, 'ForgotPasswordScreen'),
-                            child: Text(
-                              getTranslated(
-                                      context, AppString.login_forgot_password)
-                                  .toString(),
-                              style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
+                          const SizedBox(height: 18),
+                          OslerInput(
+                            label: getTranslated(
+                                    context, AppString.login_email_hint)
+                                .toString(),
+                            hint: "example@email.com",
+                            controller: email,
+                            keyboardType: TextInputType.emailAddress,
+                            prefixIcon: AppIcon(AppIcons.alternateEmail,
+                                size: 20, color: AyurezeTheme.healingGreen100),
+                            validator: (String? value) {
+                              if (value!.trim().isEmpty) {
+                                return getTranslated(
+                                        context, AppString.please_enter_email)
+                                    .toString();
+                              }
+                              if (!isValidEmail(value)) {
+                                return getTranslated(context,
+                                        AppString.please_enter_valid_email)
+                                    .toString();
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 14),
+                          OslerInput(
+                            label: getTranslated(
+                                    context, AppString.login_password_hint)
+                                .toString(),
+                            hint: "••••••••",
+                            controller: password,
+                            isPassword: _isHidden,
+                            prefixIcon: AppIcon(AppIcons.lockOutline,
+                                size: 20, color: AyurezeTheme.healingGreen100),
+                            suffixIcon: IconButton(
+                              icon: AppIcon(
+                                  _isHidden
+                                      ? AppIcons.visibilityOff
+                                      : AppIcons.visibility,
+                                  size: 20,
                                   color: AyurezeTheme.healingGreen100),
+                              onPressed: () =>
+                                  setState(() => _isHidden = !_isHidden),
                             ),
+                            validator: (String? value) {
+                              if (value!.isEmpty) {
+                                return getTranslated(context,
+                                        AppString.please_enter_password)
+                                    .toString();
+                              }
+                              return null;
+                            },
                           ),
-                        ),
-                        const SizedBox(height: 20),
-                        OslerButton(
-                          text: getTranslated(context, AppString.login_button)
-                              .toString(),
-                          onPressed: () {
-                            // Close the keyboard so it can't hide the result.
-                            FocusManager.instance.primaryFocus?.unfocus();
-                            if (_formkey.currentState!.validate()) {
-                              _signIn();
-                            } else if (_autovalidate ==
-                                AutovalidateMode.disabled) {
-                              setState(() => _autovalidate =
-                                  AutovalidateMode.onUserInteraction);
-                            }
-                          },
-                        ),
-                        const SizedBox(height: 24),
-                        Row(
-                          children: [
-                            Expanded(
-                                child: Divider(
-                                    color: AyurezeTheme.textSecondary
-                                        .withOpacity(0.1))),
-                            Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 16),
+                          const SizedBox(height: 8),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton(
+                              onPressed: () => Navigator.pushNamed(
+                                  context, 'ForgotPasswordScreen'),
                               child: Text(
-                                "Or continue with",
+                                getTranslated(context,
+                                        AppString.login_forgot_password)
+                                    .toString(),
                                 style: TextStyle(
-                                    fontSize: 12,
+                                    fontSize: 14,
                                     fontWeight: FontWeight.w600,
-                                    color: AyurezeTheme.textSecondary
-                                        .withOpacity(0.5)),
+                                    color: AyurezeTheme.healingGreen100),
                               ),
                             ),
-                            Expanded(
-                                child: Divider(
-                                    color: AyurezeTheme.textSecondary
-                                        .withOpacity(0.1))),
-                          ],
-                        ),
-                        const SizedBox(height: 20),
-                        // The glass (white) raised button; Google's own
-                        // mark stays in its brand colours.
-                        ClayButton(
-                          label:
-                              ScreenStrings.of(context)(ScreenStrings.google),
-                          tone: ClayTone.white,
-                          expand: true,
-                          leading: SvgPicture.string(
-                            '<svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/><path fill="none" d="M0 0h48v48H0z"/></svg>',
-                            height: 18,
-                            width: 18,
                           ),
-                          onPressed: _handleGoogleSignIn,
-                        ),
-                      ],
+                          const SizedBox(height: 20),
+                          OslerButton(
+                            text: getTranslated(context, AppString.login_button)
+                                .toString(),
+                            onPressed: () {
+                              // Close the keyboard so it can't hide the result.
+                              FocusManager.instance.primaryFocus?.unfocus();
+                              if (_formkey.currentState!.validate()) {
+                                _signIn();
+                              } else if (_autovalidate ==
+                                  AutovalidateMode.disabled) {
+                                setState(() => _autovalidate =
+                                    AutovalidateMode.onUserInteraction);
+                              }
+                            },
+                          ),
+                          const SizedBox(height: 24),
+                          Row(
+                            children: [
+                              Expanded(
+                                  child: Divider(
+                                      color: AyurezeTheme.textSecondary
+                                          .withOpacity(0.1))),
+                              Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 16),
+                                child: Text(
+                                  "Or continue with",
+                                  style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: AyurezeTheme.textSecondary
+                                          .withOpacity(0.5)),
+                                ),
+                              ),
+                              Expanded(
+                                  child: Divider(
+                                      color: AyurezeTheme.textSecondary
+                                          .withOpacity(0.1))),
+                            ],
+                          ),
+                          const SizedBox(height: 20),
+                          // The glass (white) raised button; Google's own
+                          // mark stays in its brand colours.
+                          ClayButton(
+                            label:
+                                ScreenStrings.of(context)(ScreenStrings.google),
+                            tone: ClayTone.white,
+                            expand: true,
+                            leading: SvgPicture.string(
+                              '<svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/><path fill="none" d="M0 0h48v48H0z"/></svg>',
+                              height: 18,
+                              width: 18,
+                            ),
+                            onPressed: _handleGoogleSignIn,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 18),
-                  Container(
-                    width: double.infinity,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                    decoration: AyurezeTheme.mutedPanelDecoration(),
-                    // Wraps under large text instead of running off.
-                    child: Wrap(
-                      alignment: WrapAlignment.center,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(
-                          getTranslated(
-                                  context, AppString.login_dont_have_account)
-                              .toString(),
-                          style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                              color: AyurezeTheme.textSecondary),
-                        ),
-                        TextButton(
-                          onPressed: () =>
-                              Navigator.pushNamed(context, 'signup'),
-                          child: Text(
-                            getTranslated(context, AppString.login_sign_up)
+                    const SizedBox(height: 18),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 20, vertical: 8),
+                      decoration: AyurezeTheme.mutedPanelDecoration(),
+                      // Wraps under large text instead of running off.
+                      child: Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            getTranslated(
+                                    context, AppString.login_dont_have_account)
                                 .toString(),
                             style: TextStyle(
                                 fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                                color: AyurezeTheme.forestDeep),
+                                fontWeight: FontWeight.w500,
+                                color: AyurezeTheme.textSecondary),
                           ),
-                        ),
-                      ],
+                          TextButton(
+                            onPressed: () =>
+                                Navigator.pushNamed(context, 'signup'),
+                            child: Text(
+                              getTranslated(context, AppString.login_sign_up)
+                                  .toString(),
+                              style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: AyurezeTheme.forestDeep),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -546,9 +551,11 @@ class _SignInState extends State<SignIn> {
       await CoreAuthService().signInWithEmail(email.text, password.text);
       final idToken = await FirebaseAuth.instance.currentUser?.getIdToken();
       final response = await doctorGoogleSignIn(idToken ?? '',
-          deviceToken: SharedPreferenceHelper.getString(Preferences.messageToken),
+          deviceToken:
+              SharedPreferenceHelper.getString(Preferences.messageToken),
           path: doctorSignInPath);
-      SharedPreferenceHelper.setString(Preferences.user_email, email.text.trim());
+      SharedPreferenceHelper.setString(
+          Preferences.user_email, email.text.trim());
       await _saveUserData(response);
       await SharedPreferenceHelper.setBoolean(Preferences.is_logged_in, true);
       if (!mounted) return;
@@ -575,8 +582,8 @@ class _SignInState extends State<SignIn> {
       await SharedPreferenceHelper.clearDoctroSession();
       await authProvider.handleSignOut();
       if (mounted) {
-        OslerToast.error(
-            context, "Couldn't reach AyurEze. Check the internet and try again.");
+        OslerToast.error(context,
+            "Couldn't reach AyurEze. Check the internet and try again.");
       }
     }
   }

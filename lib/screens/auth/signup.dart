@@ -125,7 +125,7 @@ class _CreateAccountState extends State<CreateAccount> {
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        "Join the world's most advanced Ayurveda platform",
+                        "Join AyurEze to run your Ayurveda practice in one place",
                         style: TextStyle(
                             fontSize: 14, color: Colors.white.withOpacity(0.8)),
                       ),
