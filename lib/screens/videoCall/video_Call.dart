@@ -1,3 +1,5 @@
+import 'package:doctro/widgets/clay_ui.dart';
+import 'package:doctro/constant/desk_strings.dart';
 import 'dart:developer';
 import 'package:doctro/widgets/app_icon.dart';
 
@@ -197,7 +199,7 @@ class _VideoCallState extends State<VideoCall> {
                         height: 55,
                         width: 55,
                         decoration: const BoxDecoration(
-                          color: Colors.red,
+                          color: Clay.red,
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
@@ -441,37 +443,45 @@ class _VideoCallState extends State<VideoCall> {
                   // Top Status Bar (Duration / Name)
                   if (_remoteUid != null)
                     Positioned(
-                      top: 50,
+                      top: 0,
                       left: 0,
                       right: 0,
-                      child: Center(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: AyurezeTheme.surfaceDark.withOpacity(0.7),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                width: 8,
-                                height: 8,
-                                decoration: BoxDecoration(
-                                  color: AyurezeTheme.remoteRed100,
-                                  shape: BoxShape.circle,
-                                ),
+                      // Under the status bar and any notch, not a fixed 50.
+                      child: SafeArea(
+                        bottom: false,
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 12),
+                          child: Center(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 16, vertical: 8),
+                              decoration: BoxDecoration(
+                                color:
+                                    AyurezeTheme.surfaceDark.withOpacity(0.7),
+                                borderRadius: BorderRadius.circular(20),
                               ),
-                              const SizedBox(width: 8),
-                              Text(
-                                "Live Consultation",
-                                style: TextStyle(
-                                    color: AyurezeTheme.darkTextPrimary,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w500),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 8,
+                                    height: 8,
+                                    decoration: BoxDecoration(
+                                      color: AyurezeTheme.remoteRed100,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    DeskStrings.of(context)(DeskStrings.vcLive),
+                                    style: TextStyle(
+                                        color: AyurezeTheme.darkTextPrimary,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w500),
+                                  ),
+                                ],
                               ),
-                            ],
+                            ),
                           ),
                         ),
                       ),
@@ -663,10 +673,8 @@ class _VideoCallState extends State<VideoCall> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              AppLook.adapt(const Color(0xFF0F766E)),
-              AppLook.adapt(const Color(0xFF134E4A))
-            ],
+            // The AyurEze forest, not an off-palette teal.
+            colors: [Clay.green2, Clay.edge],
           ),
         ),
         child: Center(

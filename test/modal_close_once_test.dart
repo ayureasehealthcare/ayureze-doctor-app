@@ -114,7 +114,7 @@ void main() {
   test('Settings no longer pops in its Delete Account actions', () {
     final src = File('lib/screens/setting/Setting.dart').readAsStringSync();
     final dialog = src.substring(src.indexOf('void _showDeleteAccountDialog'),
-        src.indexOf('Future<BaseModel<DoctorProfile>> doctorProfile'));
+        src.indexOf('Future<void> _loadVideoCalls() async'));
     expect(dialog, isNot(contains('Navigator.pop')));
   });
 

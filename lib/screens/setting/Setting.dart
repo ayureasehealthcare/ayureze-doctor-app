@@ -1,3 +1,4 @@
+import 'package:doctro/constant/desk_strings.dart';
 import 'package:doctro/constant/screen_strings.dart';
 import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/helpers/account_deletion.dart';
@@ -18,14 +19,11 @@ import 'package:doctro/widgets/osler_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:doctro/theme/app_look.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 
 import '../../model/UpdateProfile.dart';
 import '../../model/doctor_profile.dart';
 import '../../retrofit/api_header.dart';
-import '../../retrofit/base_model.dart';
 import '../../retrofit/network_api.dart';
-import '../../retrofit/server_error.dart';
 import 'ChangePassword.dart';
 import 'changeLanguage.dart';
 
@@ -35,6 +33,16 @@ import 'changeLanguage.dart';
 const bool kShowLegalLinks = false;
 
 class SettingScreen extends StatefulWidget {
+  /// Sends the patient video-call setting (1 on, 0 off) and says whether
+  /// the server took it. Tests pass a fake; null uses the server.
+  final Future<bool> Function(int value)? videoCallUpdater;
+
+  /// Loads the current setting (null: unknown). Tests pass a fake.
+  final Future<bool?> Function()? videoCallLoader;
+
+  const SettingScreen(
+      {super.key, this.videoCallUpdater, this.videoCallLoader});
+
   @override
   _SettingScreenState createState() => _SettingScreenState();
 }
@@ -48,7 +56,7 @@ class _SettingScreenState extends State<SettingScreen> {
   void initState() {
     super.initState();
     _loadSettings();
-    doctorProfile();
+    _loadVideoCalls();
   }
 
   void _loadSettings() {
@@ -96,7 +104,7 @@ class _SettingScreenState extends State<SettingScreen> {
                     AppString.settings_dark_mode,
                   ).toString(),
                   value: isDarkMode,
-                  color: AppLook.adapt(const Color(0xFF7E8D9B)),
+                  color: AyurezeTheme.moss,
                   onChanged: (val) async {
                     setState(() => isDarkMode = val);
                     // Use ThemeProvider for instant theme change
@@ -115,7 +123,7 @@ class _SettingScreenState extends State<SettingScreen> {
                     context,
                     AppString.drawer_change_language,
                   ).toString(),
-                  color: AppLook.adapt(const Color(0xFFE0B65A)),
+                  color: AyurezeTheme.caringViolet50,
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(builder: (context) => ChangeLanguage()),
@@ -137,7 +145,7 @@ class _SettingScreenState extends State<SettingScreen> {
                     AppString.settings_push_notifications,
                   ).toString(),
                   value: isNotificationEnabled,
-                  color: AppLook.adapt(const Color(0xFFE37C61)),
+                  color: AyurezeTheme.warning,
                   onChanged: (val) {
                     setState(() => isNotificationEnabled = val);
                     SharedPreferenceHelper.setBoolean(
@@ -155,11 +163,9 @@ class _SettingScreenState extends State<SettingScreen> {
                     AppString.settings_video_call_desc,
                   ).toString(),
                   value: isCallEnable,
-                  color: AppLook.adapt(const Color(0xFF84A98C)),
-                  onChanged: (val) {
-                    setState(() => isCallEnable = val);
-                    updateVCall(val ? 1 : 0);
-                  },
+                  color: AyurezeTheme.forest,
+                  switchKey: const ValueKey('settings-video-call'),
+                  onChanged: _setVideoCalls,
                 ),
               ],
             ),
@@ -176,7 +182,7 @@ class _SettingScreenState extends State<SettingScreen> {
                     context,
                     AppString.drawer_change_password,
                   ).toString(),
-                  color: AppLook.adapt(const Color(0xFF5B7F6A)),
+                  color: AyurezeTheme.forestDeep,
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(builder: (context) => ChangePassword()),
@@ -194,7 +200,7 @@ class _SettingScreenState extends State<SettingScreen> {
                 _buildNavigationItem(
                   icon: AppIcons.supportAgent,
                   title: ScreenStrings.of(context)(ScreenStrings.stContact),
-                  color: AppLook.adapt(const Color(0xFF7AA6D8)),
+                  color: AyurezeTheme.healingGreen50,
                   onTap: _contactSupport,
                 ),
                 // Hidden until real policy pages exist (see
@@ -206,7 +212,7 @@ class _SettingScreenState extends State<SettingScreen> {
                       context,
                       AppString.settings_privacy_policy,
                     ).toString(),
-                    color: AppLook.adapt(const Color(0xFF84A98C)),
+                    color: AyurezeTheme.forest,
                     onTap: () {},
                   ),
                 if (kShowLegalLinks)
@@ -216,7 +222,7 @@ class _SettingScreenState extends State<SettingScreen> {
                       context,
                       AppString.settings_terms_conditions,
                     ).toString(),
-                    color: AppLook.adapt(const Color(0xFF9A8F6A)),
+                    color: AyurezeTheme.moss,
                     onTap: () {},
                   ),
               ],
@@ -340,6 +346,7 @@ class _SettingScreenState extends State<SettingScreen> {
     required bool value,
     required Color color,
     required ValueChanged<bool> onChanged,
+    Key? switchKey,
   }) {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -368,6 +375,7 @@ class _SettingScreenState extends State<SettingScreen> {
             )
           : null,
       trailing: Switch.adaptive(
+        key: switchKey,
         value: value,
         activeColor: AyurezeTheme.forestDeep,
         activeTrackColor: AyurezeTheme.healingGreen50,
@@ -482,33 +490,58 @@ class _SettingScreenState extends State<SettingScreen> {
         context, ScreenStrings.of(context)(ScreenStrings.stContactNoMail));
   }
 
-  Future<BaseModel<DoctorProfile>> doctorProfile() async {
-    DoctorProfile response;
-    try {
-      response =
-          await RestClient(await RetroApi().dioData(context)).doctorProfile();
-      if (response.data?.patientVCall != null) {
-        setState(() => isCallEnable = response.data?.patientVCall == 1);
-      }
-    } catch (error) {
-      return BaseModel()..setException(ServerError.withError(error: error));
-    }
-    return BaseModel()..data = response;
+  Future<void> _loadVideoCalls() async {
+    final on = await (widget.videoCallLoader ?? _fetchVideoCalls)();
+    if (on != null && mounted) setState(() => isCallEnable = on);
   }
 
-  Future<BaseModel<UpdateProfile>> updateVCall(vCallData) async {
-    UpdateProfile response;
-    Map<String, dynamic> body = {"patient_vcall": vCallData};
+  /// Flips the switch at once, then puts it back with an error when the
+  /// server didn't take the change, so it never shows a setting that
+  /// isn't saved.
+  bool _videoCallBusy = false;
+  Future<void> _setVideoCalls(bool val) async {
+    if (_videoCallBusy) return;
+    final before = isCallEnable;
+    setState(() {
+      isCallEnable = val;
+      _videoCallBusy = true;
+    });
+    final ok = await (widget.videoCallUpdater ?? _sendVideoCalls)(val ? 1 : 0);
+    if (!mounted) return;
+    setState(() {
+      _videoCallBusy = false;
+      if (!ok) isCallEnable = before;
+    });
+    if (!ok) {
+      OslerToast.error(
+          context, DeskStrings.of(context)(DeskStrings.stVideoFailed));
+    }
+  }
+
+  Future<bool?> _fetchVideoCalls() async {
     try {
-      response = await RestClient(await RetroApi().dioData(context))
-          .updatePatientVcallRequest(body);
-      if (response.success == true) {
+      final DoctorProfile response =
+          await RestClient(await RetroApi().dioData(context)).doctorProfile();
+      final v = response.data?.patientVCall;
+      return v == null ? null : v == 1;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<bool> _sendVideoCalls(int value) async {
+    try {
+      final UpdateProfile response =
+          await RestClient(await RetroApi().dioData(context))
+              .updatePatientVcallRequest({"patient_vcall": value});
+      if (response.success != true) return false;
+      if (mounted && (response.msg ?? '').isNotEmpty) {
         OslerToast.success(context, response.msg!);
       }
-    } catch (error) {
-      return BaseModel()..setException(ServerError.withError(error: error));
+      return true;
+    } catch (_) {
+      return false;
     }
-    return BaseModel()..data = response;
   }
 }
 

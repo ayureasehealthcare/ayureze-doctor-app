@@ -459,7 +459,7 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
     final (key, color) = switch (provenance) {
       Provenance.selfAssessed => (
           AyurvedaStrings.provSelf,
-          AppLook.adapt(const Color(0xFF2F6FA3))
+          Clay.muted
         ),
       Provenance.aiDraft => (AyurvedaStrings.provAi, Clay.accent),
       Provenance.confirmed => (AyurvedaStrings.provConfirmed, Clay.deep),
