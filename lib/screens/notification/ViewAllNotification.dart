@@ -39,6 +39,7 @@ class _ViewAllAppointmentState extends State<ViewAllNotification> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           icon: AppIcon(
             AppIcons.back,
             color: AyurezeTheme.forestDeep,
@@ -59,6 +60,25 @@ class _ViewAllAppointmentState extends State<ViewAllNotification> {
           if (snapshot.connectionState != ConnectionState.done) {
             return Center(
               child: CircularProgressIndicator(color: AyurezeTheme.forestDeep),
+            );
+          }
+          final result = snapshot.data;
+          if (result is BaseModel && result.data == null) {
+            // A failed load is not "no notifications".
+            return Center(
+              child: Padding(
+                padding: AyurezeTheme.screenPadding,
+                child: ClayEmptyState(
+                  key: const ValueKey('notifications-load-failed'),
+                  icon: 'bell',
+                  message: tr(context, 'load_failed',
+                      "Couldn't load. Check your internet and try again."),
+                  actionLabel: tr(context, 'load_retry', 'Try again'),
+                  onAction: () => setState(() {
+                    loadData = bookNotifications();
+                  }),
+                ),
+              ),
             );
           }
 

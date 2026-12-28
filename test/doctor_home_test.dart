@@ -38,7 +38,10 @@ Future<void> pumpHome(WidgetTester tester,
     {int tab = 0,
     double scale = 1,
     Size size = const Size(390, 844),
-    VoidCallback? onProfile}) async {
+    VoidCallback? onProfile,
+    bool loadFailed = false,
+    VoidCallback? onRetry,
+    int? reviewCount = 18}) async {
   tester.view.physicalSize = size * 2;
   tester.view.devicePixelRatio = 2;
   addTearDown(tester.view.reset);
@@ -58,7 +61,9 @@ Future<void> pumpHome(WidgetTester tester,
           patients: patientsFromVisits([...today, ...coming], now),
           earnings: '₹12,400',
           patientCount: 6,
-          reviewCount: 18,
+          reviewCount: reviewCount,
+          loadFailed: loadFailed,
+          onRetry: onRetry,
           swastuNoticed: SwastuNoticedCard(
             load: () async => const [
               FollowupPatient(
@@ -256,5 +261,23 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.tap(find.text('Approve'));
     expect(taps, 1);
+  });
+
+  testWidgets('a failed load shows an error with retry, not empty stats',
+      (tester) async {
+    var retried = 0;
+    await pumpHome(tester, loadFailed: true, onRetry: () => retried++);
+    expect(find.byKey(const ValueKey('home-load-failed')), findsOneWidget);
+    // No "0 visits" chip nor stat tiles that would read as real numbers.
+    expect(find.text('₹12,400'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('empty-state-action')));
+    expect(retried, 1);
+  });
+
+  testWidgets('reviews that could not load read "—", not 0', (tester) async {
+    await pumpHome(tester, reviewCount: null);
+    await tester.scrollUntilVisible(find.text('—'), 200,
+        scrollable: find.byType(Scrollable).first);
+    expect(find.text('—'), findsOneWidget);
   });
 }

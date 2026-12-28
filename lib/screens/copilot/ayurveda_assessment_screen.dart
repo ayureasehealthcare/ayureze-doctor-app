@@ -128,6 +128,11 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
       });
     } on CopilotException catch (e) {
       if (mounted) setState(() => _error = e.message);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _error = tr(context, 'load_failed',
+            "Couldn't load. Check your internet and try again."));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -339,7 +344,21 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
               style: Clay.heading(20))),
       body: _busy && v == null
           ? const Center(child: CircularProgressIndicator())
-          : ListView(
+          // Not loaded: an error and retry, not a blank assessment.
+          : v == null && _error != null
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: ClayEmptyState(
+                      key: const ValueKey('ayur-load-failed'),
+                      icon: 'records',
+                      message: _error!,
+                      actionLabel: tr(context, 'load_retry', 'Try again'),
+                      onAction: _load,
+                    ),
+                  ),
+                )
+              : ListView(
               key: const ValueKey('ayur-list'),
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
               children: [
@@ -355,7 +374,9 @@ class _AyurvedaAssessmentScreenState extends State<AyurvedaAssessmentScreen> {
               ],
             ),
       // Save and Confirm stay in reach at the bottom: the groups run long.
-      bottomNavigationBar: _busy && v == null ? null : _actions(),
+      bottomNavigationBar: v == null && (_busy || _error != null)
+          ? null
+          : _actions(),
     );
   }
 

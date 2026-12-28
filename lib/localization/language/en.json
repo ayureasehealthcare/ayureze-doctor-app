@@ -985,5 +985,12 @@
   "vc_camera_off": "Turn camera off",
   "vc_camera_on": "Turn camera on",
   "vc_flip": "Switch camera",
-  "vc_end": "End call"
+  "vc_end": "End call",
+  "schedule_saved": "Your hours are saved.",
+  "schedule_save_failed": "Couldn't save your hours. Please try again.",
+  "a11y_show_password": "Show password",
+  "a11y_hide_password": "Hide password",
+  "a11y_send": "Send",
+  "a11y_send_photo": "Send a photo",
+  "a11y_edit_hours": "Edit hours"
 }

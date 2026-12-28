@@ -51,7 +51,13 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
       dName = SharedPreferenceHelper.getString(Preferences.name);
       dFullImage = SharedPreferenceHelper.getString(Preferences.image);
       phone = SharedPreferenceHelper.getString(Preferences.phone_no);
-      reviewDatas = reviewRequest();
+      // setState: the FutureBuilder must see the new future, or a failed
+      // load leaves the spinner up for good.
+      if (mounted) {
+        setState(() {
+          reviewDatas = reviewRequest();
+        });
+      }
     });
   }
 
@@ -100,6 +106,25 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
                     height: height * 0.7,
                     child: const Center(
                       child: CircularProgressIndicator(),
+                    ),
+                  );
+                }
+                final result = snapshot.data;
+                if (result is BaseModel && result.data == null) {
+                  // A failed load is not "no reviews" (nor a rating of 0).
+                  return SizedBox(
+                    height: height * 0.6,
+                    child: Center(
+                      child: ClayEmptyState(
+                        key: const ValueKey('reviews-load-failed'),
+                        icon: 'star',
+                        message: tr(context, 'load_failed',
+                            "Couldn't load. Check your internet and try again."),
+                        actionLabel: tr(context, 'load_retry', 'Try again'),
+                        onAction: () => setState(() {
+                          reviewDatas = reviewRequest();
+                        }),
+                      ),
                     ),
                   );
                 }

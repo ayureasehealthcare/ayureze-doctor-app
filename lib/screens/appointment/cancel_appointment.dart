@@ -44,7 +44,13 @@ class _CancelAppointmentScreen extends State<CancelAppointmentScreen> {
   void initState() {
     super.initState();
     Future.delayed(Duration.zero, () {
-      cancelAppointment = cancelAppointmentRequest();
+      // setState: the FutureBuilder must see the new future, or a failed
+      // load leaves the spinner up for good.
+      if (mounted) {
+        setState(() {
+          cancelAppointment = cancelAppointmentRequest();
+        });
+      }
       dName = SharedPreferenceHelper.getString(Preferences.name);
       dFullImage = SharedPreferenceHelper.getString(Preferences.image);
       phone = SharedPreferenceHelper.getString(Preferences.phone_no);
@@ -89,6 +95,26 @@ class _CancelAppointmentScreen extends State<CancelAppointmentScreen> {
               builder: (context, snapshot) {
                 if (snapshot.connectionState != ConnectionState.done) {
                   return const Center(child: CircularProgressIndicator());
+                }
+                final result = snapshot.data;
+                if (result is BaseModel && result.data == null) {
+                  // A failed load is not "no cancelled appointments".
+                  return ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+                    children: [
+                      ClayEmptyState(
+                        key: const ValueKey('cancelled-load-failed'),
+                        icon: 'calendar',
+                        message: tr(context, 'load_failed',
+                            "Couldn't load. Check your internet and try again."),
+                        actionLabel: tr(context, 'load_retry', 'Try again'),
+                        onAction: () => setState(() {
+                          cancelAppointment = cancelAppointmentRequest();
+                        }),
+                      ),
+                    ],
+                  );
                 }
                 final searching = _search.text.isNotEmpty;
                 final list = searching

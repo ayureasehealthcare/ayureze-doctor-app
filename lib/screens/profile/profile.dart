@@ -166,6 +166,20 @@ class _ProfileScreen extends State<ProfileScreen> {
     ];
   }
 
+  /// The saved profile (and the clinic list it selects from) is loaded: the
+  /// form is shown, and can be saved, only then, so a save can't overwrite
+  /// the profile with empty fields.
+  bool _profileLoaded = false;
+  bool _profileFailed = false;
+
+  void _retryProfile() {
+    setState(() {
+      _profileFailed = false;
+      _profileLoaded = false;
+    });
+    hospital();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -344,7 +358,23 @@ class _ProfileScreen extends State<ProfileScreen> {
       body: FutureBuilder(
           future: doctorLoader,
           builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.done) {
+            if (_profileFailed) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: ClayEmptyState(
+                    key: const ValueKey('profile-load-failed'),
+                    icon: 'doctor',
+                    message: tr(context, 'load_failed',
+                        "Couldn't load. Check your internet and try again."),
+                    actionLabel: tr(context, 'load_retry', 'Try again'),
+                    onAction: _retryProfile,
+                  ),
+                ),
+              );
+            }
+            if (snapshot.connectionState == ConnectionState.done &&
+                _profileLoaded) {
               return Theme(
                 data: Theme.of(context).copyWith(
                   // The step header sits on the page mesh, not a white band.
@@ -2054,7 +2084,7 @@ class _ProfileScreen extends State<ProfileScreen> {
       response =
           await RestClient(await RetroApi().dioData(context)).doctorProfile();
 
-      _pName.text = response.data!.name!;
+      _pName.text = response.data!.name ?? '';
       showFormat = response.data!.dob;
 
       _genderSelect = response.data!.gender?.toLowerCase();
@@ -2110,9 +2140,9 @@ class _ProfileScreen extends State<ProfileScreen> {
         }
       }
 
-      _pTimeSlot.text = response.data!.timeslot!;
-      _pStartTime.text = response.data!.startTime!;
-      _pEndTime.text = response.data!.endTime!;
+      _pTimeSlot.text = response.data!.timeslot ?? '';
+      _pStartTime.text = response.data!.startTime ?? '';
+      _pEndTime.text = response.data!.endTime ?? '';
 
       _selectedPopular = response.data!.isPopular.toString();
 
@@ -2133,9 +2163,10 @@ class _ProfileScreen extends State<ProfileScreen> {
 
       // Removed treatment settings as it is removed from UI
 
-      setState(() {});
+      if (mounted) setState(() => _profileLoaded = true);
     } catch (error, stacktrace) {
       // print("Exception occur: $error stackTrace: $stacktrace");
+      if (mounted && !_profileLoaded) setState(() => _profileFailed = true);
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;
@@ -2155,6 +2186,8 @@ class _ProfileScreen extends State<ProfileScreen> {
       });
     } catch (error, stacktrace) {
       // print("Exception occur: $error stackTrace: $stacktrace");
+      // Without the clinic list a save would drop the doctor's clinics.
+      if (mounted) setState(() => _profileFailed = true);
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;

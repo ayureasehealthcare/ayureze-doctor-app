@@ -151,7 +151,14 @@ class DoctorHomeView extends StatelessWidget {
   final List<HomePatient> patients;
   final String earnings;
   final int patientCount;
-  final int reviewCount;
+
+  /// Null when the reviews couldn't be loaded (shown as "—", not 0).
+  final int? reviewCount;
+
+  /// Today's visits couldn't be loaded: an error with [onRetry] shows in
+  /// place of the visit ring and stats, not "no visits".
+  final bool loadFailed;
+  final VoidCallback? onRetry;
   final Widget swastuNoticed;
   final Future<void> Function() onRefresh;
   final VoidCallback onMenu;
@@ -178,6 +185,8 @@ class DoctorHomeView extends StatelessWidget {
     required this.patientCount,
     required this.reviewCount,
     required this.swastuNoticed,
+    this.loadFailed = false,
+    this.onRetry,
     required this.onRefresh,
     required this.onMenu,
     required this.onProfile,
@@ -268,12 +277,25 @@ class DoctorHomeView extends StatelessWidget {
           children: [
             ClayChip(DateFormat('EEE d MMM').format(now),
                 icon: AppIcons.calendarToday),
-            ClayChip('${today.length} $visitsLabel',
-                icon: AppIcons.schedule),
+            if (!loadFailed)
+              ClayChip('${today.length} $visitsLabel',
+                  icon: AppIcons.schedule),
           ],
         ),
         const SizedBox(height: 6),
-        if (loading && today.isEmpty)
+        if (loadFailed && !loading)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 24),
+            child: ClayEmptyState(
+              key: const ValueKey('home-load-failed'),
+              icon: 'calendar',
+              message: tr(context, 'load_failed',
+                  "Couldn't load. Check your internet and try again."),
+              actionLabel: tr(context, 'load_retry', 'Try again'),
+              onAction: onRetry,
+            ),
+          )
+        else if (loading && today.isEmpty)
           const PolishedLoading(
             fallback: Padding(
               padding: EdgeInsets.symmetric(vertical: 80),
@@ -303,7 +325,7 @@ class DoctorHomeView extends StatelessWidget {
         const SizedBox(height: 14),
         swastuNoticed,
         const SizedBox(height: 14),
-        _stats(context),
+        if (!loadFailed) _stats(context),
         if (quickActions.isNotEmpty) ...[
           const SizedBox(height: 14),
           IntrinsicHeight(
@@ -353,7 +375,7 @@ class DoctorHomeView extends StatelessWidget {
               context, AppString.dashboard_active_patients, 'Active patients')),
       _StatTile(
           icon: 'star',
-          value: '$reviewCount',
+          value: reviewCount == null ? '—' : '$reviewCount',
           label: tr(context, AppString.dashboard_feedbacks, 'Reviews')),
     ];
     Widget pair(Widget a, Widget b) => IntrinsicHeight(
@@ -375,6 +397,8 @@ class DoctorHomeView extends StatelessWidget {
       patients: patients,
       now: now,
       loading: loading,
+      loadFailed: loadFailed,
+      onRetry: onRetry,
       onOpen: onOpenPatient,
       loadProgramme: loadProgramme,
     );
@@ -997,6 +1021,11 @@ class PatientsTab extends StatefulWidget {
   final List<HomePatient> patients;
   final DateTime now;
   final bool loading;
+
+  /// The visits couldn't be loaded: an error with [onRetry], not "no
+  /// patients".
+  final bool loadFailed;
+  final VoidCallback? onRetry;
   final void Function(HomePatient patient) onOpen;
   final Future<PatientProgramme?> Function(String patientRef)? loadProgramme;
 
@@ -1005,6 +1034,8 @@ class PatientsTab extends StatefulWidget {
     required this.patients,
     required this.now,
     required this.loading,
+    this.loadFailed = false,
+    this.onRetry,
     required this.onOpen,
     this.loadProgramme,
   });
@@ -1080,6 +1111,15 @@ class _PatientsTabState extends State<PatientsTab> {
               child:
                   Center(child: CircularProgressIndicator(color: Clay.green2)),
             ),
+          )
+        else if (widget.loadFailed && widget.patients.isEmpty)
+          ClayEmptyState(
+            key: const ValueKey('patients-load-failed'),
+            icon: 'records',
+            message: tr(context, 'load_failed',
+                "Couldn't load. Check your internet and try again."),
+            actionLabel: tr(context, 'load_retry', 'Try again'),
+            onAction: widget.onRetry,
           )
         else if (list.isEmpty)
           GlassCard(

@@ -164,6 +164,11 @@ class _CarePlanScreenState extends State<CarePlanScreen> {
       }
     } on CopilotException catch (e) {
       if (mounted) setState(() => _error = e.message);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _error = t('load_failed',
+            "Couldn't load. Check your internet and try again."));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -351,7 +356,24 @@ class _CarePlanScreenState extends State<CarePlanScreen> {
               style: Clay.heading(20))),
       body: _busy && v == null
           ? const Center(child: CircularProgressIndicator())
-          : ListView(
+          // Not loaded: an error and retry, not "Write a care plan" (the
+          // patient may already have one).
+          : v == null && _error != null
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: ClayEmptyState(
+                      key: const ValueKey('care-plan-load-failed'),
+                      icon: 'records',
+                      message: _error!,
+                      actionLabel: t('load_retry', 'Try again'),
+                      onAction: () => _load(
+                          prefill: widget.prescription.isNotEmpty ||
+                              widget.aiNote.trim().isNotEmpty),
+                    ),
+                  ),
+                )
+              : ListView(
               padding: const EdgeInsets.all(16),
               children: [
                 if (_error != null)

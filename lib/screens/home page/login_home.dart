@@ -95,16 +95,26 @@ class _LoginHomeScreenState extends State<LoginHomeScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // The Astra button's pulse stops when the system asks for less motion.
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _pulseController
+        ..stop()
+        ..value = 0;
+    } else if (!_pulseController.isAnimating) {
+      _pulseController.repeat(reverse: true);
+    }
   }
 
   @override
   void initState() {
     super.initState();
 
+    // Started (or not) in didChangeDependencies, which can read the
+    // system's reduce-motion setting.
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1500),
-    )..repeat(reverse: true);
+    );
 
     _pulseAnimation = Tween<double>(begin: 1.0, end: 1.15).animate(
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
@@ -192,6 +202,12 @@ class _LoginHomeScreenState extends State<LoginHomeScreen>
   List<Upcoming> upcomingAppointments = [];
   double totalEarnings = 0;
   int reviewCount = 0;
+
+  // A failed load shows an error with retry, never "₹0", "0 reviews" or
+  // "no visits today".
+  bool _loadFailed = false;
+  bool _earningsFailed = false;
+  bool _reviewsFailed = false;
   int patientCount = 0;
 
   Future<void> _refreshHome() async {
@@ -323,9 +339,19 @@ class _LoginHomeScreenState extends State<LoginHomeScreen>
           today: today,
           comingUp: comingUp,
           patients: patients,
-          earnings: "$currency${totalEarnings.toInt()}",
+          earnings: _earningsFailed
+              ? '—'
+              : "$currency${totalEarnings.toInt()}",
           patientCount: patientCount,
-          reviewCount: reviewCount,
+          reviewCount: _reviewsFailed ? null : reviewCount,
+          loadFailed: _loadFailed,
+          onRetry: () {
+            setState(() {
+              _loadFailed = false;
+              _loading = true;
+            });
+            todayAppointment = todayAppointmentsFunction();
+          },
           swastuNoticed: SwastuNoticedCard(
             key: ValueKey('noticed-$_noticedRefresh'),
             onOpen: (p) => _openVisit(p.appointmentId),
@@ -396,10 +422,12 @@ class _LoginHomeScreenState extends State<LoginHomeScreen>
         client.todayAppointments(),
         client
             .paymentRequest()
-            .catchError((_) => Payment(success: false, paymentData: [])),
+            .then<Payment?>((p) => p)
+            .catchError((_) => null),
         client
             .reviewRequest()
-            .catchError((_) => Review(success: false, data: [])),
+            .then<Review?>((r) => r)
+            .catchError((_) => null),
         // Carries each visit's status (the list above doesn't), so cancelled
         // visits can be dropped; and the past visits for the Patients tab.
         client
@@ -409,22 +437,25 @@ class _LoginHomeScreenState extends State<LoginHomeScreen>
       ]);
 
       response = futures[0] as TodayAppointment;
-      final payments = futures[1] as Payment;
-      final reviews = futures[2] as Review;
+      final payments = futures[1] as Payment?;
+      final reviews = futures[2] as Review?;
       final history = futures[3] as AppointmentHistory?;
 
       double earnings = 0;
-      if (payments.paymentData != null) {
-        for (var p in payments.paymentData!) {
+      if (payments?.paymentData != null) {
+        for (var p in payments!.paymentData!) {
           earnings += double.tryParse(p.amount.toString()) ?? 0;
         }
       }
 
       if (!mounted) return BaseModel()..data = response;
       setState(() {
+        _loadFailed = false;
+        _earningsFailed = payments == null;
+        _reviewsFailed = reviews == null;
         totalEarnings = earnings;
-        if (reviews.data != null) {
-          reviewCount = reviews.data!.length;
+        if (reviews?.data != null) {
+          reviewCount = reviews!.data!.length;
         }
         _cancelledIds = cancelledAppointmentIds(history);
         _pastVisits = [
@@ -490,7 +521,12 @@ class _LoginHomeScreenState extends State<LoginHomeScreen>
         _loading = false;
       });
     } catch (error) {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _loadFailed = true;
+        });
+      }
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;

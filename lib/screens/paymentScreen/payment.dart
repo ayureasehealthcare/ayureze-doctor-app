@@ -48,7 +48,13 @@ class _PaymentScreen extends State<PaymentScreen> {
     super.initState();
 
     Future.delayed(Duration.zero, () {
-      payments = paymentsFunction();
+      // setState: the FutureBuilder must see the new future, or a failed
+      // load leaves the spinner up for good.
+      if (mounted) {
+        setState(() {
+          payments = paymentsFunction();
+        });
+      }
       dName = SharedPreferenceHelper.getString(Preferences.name);
       dFullImage = SharedPreferenceHelper.getString(Preferences.image);
       phone = SharedPreferenceHelper.getString(Preferences.phone_no);
@@ -95,6 +101,26 @@ class _PaymentScreen extends State<PaymentScreen> {
                   child: CircularProgressIndicator(
                     color: AyurezeTheme.forestDeep,
                   ),
+                );
+              }
+              final result = snapshot.data;
+              if (result is BaseModel && result.data == null) {
+                // A failed load is not "no payments" (nor a total of 0).
+                return ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: AyurezeTheme.screenPadding,
+                  children: [
+                    ClayEmptyState(
+                      key: const ValueKey('payments-load-failed'),
+                      icon: 'wallet',
+                      message: tr(context, 'load_failed',
+                          "Couldn't load. Check your internet and try again."),
+                      actionLabel: tr(context, 'load_retry', 'Try again'),
+                      onAction: () => setState(() {
+                        payments = paymentsFunction();
+                      }),
+                    ),
+                  ],
                 );
               }
 

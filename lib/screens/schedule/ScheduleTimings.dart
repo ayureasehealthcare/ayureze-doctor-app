@@ -73,6 +73,7 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           icon: AppIcon(AppIcons.arrowBackIosNew,
               color: AyurezeTheme.forestDeep, size: 20),
           onPressed: () => Navigator.pop(context),
@@ -92,6 +93,23 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
             builder: (context, snapshot) {
               if (snapshot.connectionState != ConnectionState.done) {
                 return Center(child: CircularProgressIndicator());
+              }
+              final result = snapshot.data;
+              if (result is BaseModel && result.data == null) {
+                // A failed load is not an empty week.
+                return Padding(
+                  padding: const EdgeInsets.only(top: 48),
+                  child: ClayEmptyState(
+                    key: const ValueKey('schedule-load-failed'),
+                    icon: 'calendar',
+                    message: tr(context, 'load_failed',
+                        "Couldn't load. Check your internet and try again."),
+                    actionLabel: tr(context, 'load_retry', 'Try again'),
+                    onAction: () => setState(() {
+                      workingHours = doctorWorkingHoursFunction();
+                    }),
+                  ),
+                );
               } else {
                 return Column(
                   children: [
@@ -320,6 +338,7 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                 Expanded(
                                   flex: 2,
                                   child: IconButton(
+                                    tooltip: tr(context, 'a11y_edit_hours', 'Edit hours'),
                                     icon: AppIcon(AppIcons.editCalendar,
                                         color: AyurezeTheme.forestDeep,
                                         size: 22),
@@ -578,6 +597,7 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                                                       if (index !=
                                                                           0)
                                                                         IconButton(
+                                                                          tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
                                                                           icon: AppIcon(
                                                                               AppIcons.removeCircle,
                                                                               color: AyurezeTheme.danger,
@@ -758,15 +778,22 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
       workingReq.clear();
       response =
           await RestClient(await RetroApi().dioData(context)).workinghours();
-      setState(() {
-        workingReq.addAll(response.data!);
-      });
+      if (mounted) {
+        setState(() {
+          workingReq.addAll(response.data!);
+        });
+      }
     } catch (error, stacktrace) {
       // print("Exception occur: $error stackTrace: $stacktrace");
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;
   }
+
+  void _saveFailed() => OslerToast.error(
+      context,
+      tr(context, 'schedule_save_failed',
+          "Couldn't save your hours. Please try again."));
 
   Future<BaseModel<UpdateTiming>> updateHours() async {
     List hours = [];
@@ -788,10 +815,22 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
     try {
       response = await RestClient(await RetroApi().dioData(context))
           .updateTimingRequest(body);
+      if (!mounted) return BaseModel()..data = response;
+      // A refusal is a failure, not a save; a missing message is no crash.
+      if (response.success == false) {
+        _saveFailed();
+        return BaseModel()..data = response;
+      }
       doctorWorkingHoursFunction();
-      OslerToast.success(context, response.msg!);
+      final msg = response.msg ?? '';
+      OslerToast.success(
+          context,
+          msg.isNotEmpty
+              ? msg
+              : tr(context, 'schedule_saved', 'Your hours are saved.'));
     } catch (error, stacktrace) {
       // print("Exception occur: $error stackTrace: $stacktrace");
+      if (mounted) _saveFailed();
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;
