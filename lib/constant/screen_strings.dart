@@ -76,6 +76,10 @@ abstract class ScreenStrings {
   static const String axTitle = 'scr_ax_title';
   static const String axThinking = 'scr_ax_thinking';
   static const String axHint = 'scr_ax_hint';
+  static const String axDraftBanner = 'scr_ax_draft_banner';
+  static const String axDraftLabel = 'scr_ax_draft_label';
+  static const String axFailed = 'scr_ax_failed';
+  static const String axNoHear = 'scr_ax_no_hear';
 
   // Clinical Profile (sign-up and edit)
   static const String rgFillAll = 'scr_rg_fill_all';
@@ -187,7 +191,7 @@ abstract class ScreenStrings {
     'scr_ax_active': 'Always Active',
     'scr_ax_offline': 'Brain Offline',
     'scr_ax_hello':
-        "Hello Doctor! I'm Astra, your AI clinical assistant. How can I help you today?",
+        "Hello Doctor! I'm Astra, your clinical drafting assistant. How can I help you today?",
     'scr_ax_processing_voice': 'Processing voice recording...',
     'scr_ax_no_reply': "I apologize, I couldn't process that request.",
     'scr_ax_connection': 'Connection failed: {error}. Please check internet.',
@@ -198,6 +202,10 @@ abstract class ScreenStrings {
     'scr_ax_title': 'Astra AI Assistant',
     'scr_ax_thinking': 'Astra is thinking...',
     'scr_ax_hint': 'Type or hold mic to dictate...',
+    'scr_ax_draft_banner': 'AI draft — verify before clinical use',
+    'scr_ax_draft_label': 'AI draft',
+    'scr_ax_failed': "Couldn't reach Astra. Check your connection and try again.",
+    'scr_ax_no_hear': "Couldn't hear that, try again",
     'scr_rg_fill_all': 'Please fill all required fields',
     'scr_rg_both_docs': 'Both Medical Certificate and ID Proof are required',
     'scr_rg_dob': 'DOB must be in dd-MM-yyyy or yyyy-MM-dd format',

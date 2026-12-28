@@ -153,8 +153,24 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
 
         final voiceResponse =
             await _apiService.processVoice(File(voicePath), effectiveUserId);
-        String extractedText =
-            voiceResponse['text'] ?? "Voice processed successfully.";
+        final String extractedText =
+            (voiceResponse['text'] ?? '').toString().trim();
+        // Nothing was heard: say so rather than send a placeholder.
+        if (extractedText.isEmpty) {
+          if (mounted) {
+            setState(() {
+              _messages.add(ChatMessage(
+                text: _t(ScreenStrings.axNoHear),
+                isMe: false,
+                time: DateTime.now(),
+                isSystem: true,
+              ));
+              _isLoading = false;
+            });
+            _scrollToBottom();
+          }
+          return;
+        }
 
         response = await _apiService.brainChat({
           'q': extractedText,
@@ -194,6 +210,7 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
             text: aiResponse.response ?? _t(ScreenStrings.axNoReply),
             isMe: false,
             time: DateTime.now(),
+            isAiReply: aiResponse.response != null,
           ));
           _isLoading = false;
         });
@@ -202,8 +219,8 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
       final String errorText = e.toString();
       // Improved error reporting
       if (!mounted) return;
-      String friendlyMessage = CopilotStrings.fill(
-          _t(ScreenStrings.axConnection), {'error': errorText});
+      // A plain message: the raw exception is not for the doctor.
+      String friendlyMessage = _t(ScreenStrings.axFailed);
 
       if (errorText.contains('401') || errorText.contains('Unauthorized')) {
         friendlyMessage = _t(ScreenStrings.axSession);
@@ -341,14 +358,41 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
         ),
         actions: [
           IconButton(
-            icon: AppIcon(AppIcons.moreVert,
-                color: AyurezeTheme.textSecondary),
+            icon: AppIcon(AppIcons.moreVert, color: AyurezeTheme.textSecondary),
             onPressed: () {},
           ),
         ],
       ),
       body: Column(
         children: [
+          // Always on screen: Astra's replies are drafts for the doctor.
+          Semantics(
+            container: true,
+            label: _t(ScreenStrings.axDraftBanner),
+            excludeSemantics: true,
+            child: Container(
+              key: const ValueKey('astra-draft-banner'),
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              color: AyurezeTheme.warning.withValues(alpha: 0.12),
+              child: Row(
+                children: [
+                  AppIcon(AppIcons.info,
+                      color: AyurezeTheme.textPrimary, size: 18),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      _t(ScreenStrings.axDraftBanner),
+                      style: TextStyle(
+                          color: AyurezeTheme.textPrimary,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
           Expanded(
             child: ListView.builder(
               controller: _scrollController,
@@ -415,6 +459,18 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (message.isAiReply)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text(
+                  _t(ScreenStrings.axDraftLabel),
+                  style: TextStyle(
+                    color: AyurezeTheme.textSecondary,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
             Text(
               message.text,
               style: TextStyle(
@@ -509,8 +565,8 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
                   color: AyurezeTheme.forestDeepFill,
                   shape: BoxShape.circle,
                 ),
-                child: const AppIcon(AppIcons.send,
-                    color: Colors.white, size: 20),
+                child:
+                    const AppIcon(AppIcons.send, color: Colors.white, size: 20),
               ),
             ),
           ],
@@ -527,11 +583,15 @@ class ChatMessage {
   final bool isError;
   final bool isSystem;
 
+  /// A reply Astra generated (labelled as an AI draft).
+  final bool isAiReply;
+
   ChatMessage({
     required this.text,
     required this.isMe,
     required this.time,
     this.isError = false,
     this.isSystem = false,
+    this.isAiReply = false,
   });
 }
