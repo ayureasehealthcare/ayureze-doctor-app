@@ -121,6 +121,10 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
   Map<String, dynamic>? _patientData;
   Uint8List? _signatureBytes;
 
+  /// Bumped by "Clear signature": a new key gives the pad a fresh state,
+  /// so the drawn strokes go too, not only the captured image.
+  int _signaturePadVersion = 0;
+
   /// Cancels the profile request when the screen closes, so it (and its
   /// timeout timers) doesn't outlive the screen.
   final CancelToken _profileCancel = CancelToken();
@@ -913,6 +917,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(28),
                       child: DoctorSignaturePad(
+                        key: ValueKey('signature-pad-$_signaturePadVersion'),
                         onChanged: (bytes) {
                           setState(() {
                             _signatureBytes = bytes;
@@ -930,7 +935,10 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                         tone: ClayTone.white,
                         small: true,
                         icon: AppIcons.clear,
-                        onPressed: () => setState(() => _signatureBytes = null),
+                        onPressed: () => setState(() {
+                          _signatureBytes = null;
+                          _signaturePadVersion++;
+                        }),
                       ),
                     ),
                   ),
@@ -1147,8 +1155,8 @@ class _SearchMedicineSheetState extends State<SearchMedicineSheet> {
       }
     } catch (e) {
       if (mounted)
-        ScaffoldMessenger.of(context)
-            .showPolishedSnackBar(SnackBar(content: Text(_t(RxStrings.searchFailed))));
+        ScaffoldMessenger.of(context).showPolishedSnackBar(
+            SnackBar(content: Text(_t(RxStrings.searchFailed))));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -1229,7 +1237,8 @@ class _DoctorSignaturePadState extends State<DoctorSignaturePad> {
       onPanEnd: (details) async {
         _points.add(null);
         final bytes = await _captureSignature();
-        if (bytes != null) {
+        // A pad cleared meanwhile (disposed) must not bring its image back.
+        if (bytes != null && mounted) {
           widget.onChanged(bytes);
         }
       },

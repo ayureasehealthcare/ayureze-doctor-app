@@ -49,7 +49,6 @@ import 'package:doctro/widgets/programme_card.dart';
 import 'package:doctro/screens/copilot/dictate_notes_screen.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:doctro/widgets/ayurveda_card.dart';
-import 'package:doctro/helpers/appointment_filters.dart';
 
 class patientDetailsScreen extends StatefulWidget {
   final int? id;
@@ -434,9 +433,13 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                             icon: Icons
                                                                 .check_rounded,
                                                             small: true,
-                                                            onPressed: () =>
-                                                                confirmStatusChange(
-                                                                    "complete"),
+                                                            loading:
+                                                                _statusBusy,
+                                                            onPressed: _statusBusy
+                                                                ? null
+                                                                : () =>
+                                                                    confirmStatusChange(
+                                                                        "complete"),
                                                           ),
                                                         ),
                                                       )
@@ -484,9 +487,12 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                           .toString(),
                                                       icon: AppIcons.check,
                                                       expand: true,
-                                                      onPressed: () =>
-                                                          confirmStatusChange(
-                                                              "approve"),
+                                                      loading: _statusBusy,
+                                                      onPressed: _statusBusy
+                                                          ? null
+                                                          : () =>
+                                                              confirmStatusChange(
+                                                                  "approve"),
                                                     ),
                                                   ),
                                                   const SizedBox(width: 12),
@@ -500,9 +506,12 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                       icon: AppIcons.close,
                                                       tone: ClayTone.danger,
                                                       expand: true,
-                                                      onPressed: () =>
-                                                          confirmStatusChange(
-                                                              "cancel"),
+                                                      loading: _statusBusy,
+                                                      onPressed: _statusBusy
+                                                          ? null
+                                                          : () =>
+                                                              confirmStatusChange(
+                                                                  "cancel"),
                                                     ),
                                                   ),
                                                 ],
@@ -1042,17 +1051,6 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                       },
                                     ),
                                   ),
-                                  Padding(
-                                    padding: EdgeInsets.symmetric(
-                                        horizontal: width! * 0.06),
-                                    child: Text(
-                                      "Manual PDF generation removed. Use Smart Prescribe for AI-assisted prescription workflow.",
-                                      style: TextStyle(
-                                        color: AyurezeTheme.textSecondary,
-                                        fontSize: 13,
-                                      ),
-                                    ),
-                                  ),
                                   SizedBox(height: 14),
                                 ],
                               ),
@@ -1179,12 +1177,13 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // The localized status badge, not the server's word.
                       if (status.isNotEmpty)
-                        Text(status.toUpperCase(),
-                            style: Clay.label(
-                                color: isCancelledStatus(status)
-                                    ? Clay.red
-                                    : Clay.accent)),
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
+                          child: OslerStatusBadge(
+                              status: OslerStatusBadge.fromString(status)),
+                        ),
                       Text('${name ?? ''}',
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -1274,7 +1273,12 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
     );
   }
 
+  /// A status change is on its way: the status buttons wait for it, so a
+  /// second tap can't send it twice.
+  bool _statusBusy = false;
+
   Future<void> confirmStatusChange(String status) async {
+    if (_statusBusy) return;
     if (await confirmAppointmentStatus(context, status) && mounted) {
       await statusChangeRequest(status);
     }
@@ -1282,15 +1286,25 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
 
   Future<BaseModel<DoctorStatusChange>> statusChangeRequest(
       String status) async {
+    if (_statusBusy) return BaseModel();
     Map<String, dynamic> body = {"id": id, "status": status};
 
     DoctorStatusChange response;
 
+    setState(() => _statusBusy = true);
     try {
       response = await RestClient(await RetroApi().dioData(context))
           .doctorStatusChangeRequest(body);
       if (!mounted) return BaseModel()..data = response;
+      // Only a change the server confirmed is shown; a refusal leaves the
+      // status as it was.
+      if (response.success != true) {
+        setState(() => _statusBusy = false);
+        _statusChangeFailed();
+        return BaseModel()..data = response;
+      }
       setState(() {
+        _statusBusy = false;
         if (status == 'approve') {
           appointmentStatus = 'approve';
         } else if (status == 'complete') {
@@ -1309,10 +1323,19 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
         showSuccessMoment(context, color: AyurezeTheme.forestDeep);
       }
     } catch (error) {
+      if (mounted) {
+        setState(() => _statusBusy = false);
+        _statusChangeFailed();
+      }
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;
   }
+
+  void _statusChangeFailed() => OslerToast.error(
+      context,
+      tr(context, 'info_status_change_failed',
+          "Couldn't update the appointment. Please try again."));
 
   Future<BaseModel<AllMedicines>> allMedicinesRequest() async {
     AllMedicines response;

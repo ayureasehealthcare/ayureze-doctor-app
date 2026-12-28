@@ -827,7 +827,7 @@
   "scr_dw_profile_todo": "Profile incomplete",
   "scr_ax_active": "Always Active",
   "scr_ax_offline": "Brain Offline",
-  "scr_ax_hello": "Hello Doctor! I'm Astra, your AI clinical assistant. How can I help you today?",
+  "scr_ax_hello": "Hello Doctor! I'm Astra, your clinical drafting assistant. How can I help you today?",
   "scr_ax_processing_voice": "Processing voice recording...",
   "scr_ax_no_reply": "I apologize, I couldn't process that request.",
   "scr_ax_connection": "Connection failed: {error}. Please check internet.",
@@ -972,5 +972,18 @@
   "copilot_adh_checked_in": "checked in",
   "copilot_adh_recent": "Last 14 days",
   "copilot_adh_note": "Numbers the patient's app recorded. A day with no record is not a missed day. For your review with the patient; not a diagnosis.",
-  "copilot_adh_doses_hidden": "Dose numbers are not shown: the patient has not turned on sharing their doses with you."
+  "copilot_adh_doses_hidden": "Dose numbers are not shown: the patient has not turned on sharing their doses with you.",
+  "scr_ax_draft_banner": "AI draft — verify before clinical use",
+  "scr_ax_draft_label": "AI draft",
+  "scr_ax_failed": "Couldn't reach Astra. Check your connection and try again.",
+  "scr_ax_no_hear": "Couldn't hear that, try again",
+  "info_status_change_failed": "Couldn't update the appointment. Please try again.",
+  "vc_accept": "Accept call",
+  "vc_decline": "Decline call",
+  "vc_mute": "Mute microphone",
+  "vc_unmute": "Unmute microphone",
+  "vc_camera_off": "Turn camera off",
+  "vc_camera_on": "Turn camera on",
+  "vc_flip": "Switch camera",
+  "vc_end": "End call"
 }
