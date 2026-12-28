@@ -49,10 +49,19 @@ class _MicRecorder implements NoteRecorder {
 
 /// The medicine list the prescription screen already loads (the Shopify
 /// catalogue's available medicines).
-Future<List<dynamic>> loadFormulary() => AstraApiService().getAvailableMedicines();
+Future<List<dynamic>> loadFormulary() =>
+    AstraApiService().getAvailableMedicines();
 
 typedef OpenPrescription = void Function(
     BuildContext context, List<Map<String, dynamic>> items, String diagnosis);
+
+/// The speech-to-text language code for a dictation language ("en", "hi",
+/// "ta"); the same codes the patient app sends to the transcriber.
+String dictationLanguageCode(String language) => switch (language) {
+      'hi' => 'hi-IN',
+      'ta' => 'ta-IN',
+      _ => 'en-IN',
+    };
 
 /// "Dictate notes": the doctor speaks (or types) the visit notes; Swastu
 /// drafts a SOAP note and prescription items from those words only, matched
@@ -135,7 +144,7 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
         throw CopilotException(_t(CopilotStrings.dnNothingRecorded));
       }
       final text = await _service.transcribe(file,
-          languageCode: _language == 'hi' ? 'hi-IN' : 'en-IN',
+          languageCode: dictationLanguageCode(_language),
           userId: 'doctor-${widget.patientId}');
       try {
         await file.delete();
@@ -237,23 +246,35 @@ class _DictateNotesScreenState extends State<DictateNotesScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Row(children: [
-            Text(t(CopilotStrings.dnSpeakingIn)),
-            const SizedBox(width: 8),
-            ChoiceChip(
-                label: Text(t(CopilotStrings.dnEnglish)),
-                selected: _language == 'en',
-                onSelected: _recording
-                    ? null
-                    : (_) => setState(() => _language = 'en')),
-            const SizedBox(width: 6),
-            ChoiceChip(
-                label: const Text('हिन्दी'),
-                selected: _language == 'hi',
-                onSelected: _recording
-                    ? null
-                    : (_) => setState(() => _language = 'hi')),
-          ]),
+          // Wraps on a narrow phone: three languages don't fit one row.
+          Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Padding(
+                    padding: const EdgeInsets.only(right: 2),
+                    child: Text(t(CopilotStrings.dnSpeakingIn))),
+                ChoiceChip(
+                    label: Text(t(CopilotStrings.dnEnglish)),
+                    selected: _language == 'en',
+                    onSelected: _recording
+                        ? null
+                        : (_) => setState(() => _language = 'en')),
+                ChoiceChip(
+                    label: const Text('हिन्दी'),
+                    selected: _language == 'hi',
+                    onSelected: _recording
+                        ? null
+                        : (_) => setState(() => _language = 'hi')),
+                ChoiceChip(
+                    key: const ValueKey('dictate-lang-ta'),
+                    label: const Text('தமிழ்'),
+                    selected: _language == 'ta',
+                    onSelected: _recording
+                        ? null
+                        : (_) => setState(() => _language = 'ta')),
+              ]),
           const SizedBox(height: 12),
           Center(
             child: ClayButton(
