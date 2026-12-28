@@ -93,6 +93,7 @@ class _CreateAccountState extends State<CreateAccount> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           icon: AppIcon(AppIcons.arrowBackIosNew,
               color: AyurezeTheme.textPrimary, size: 20),
           onPressed: () => Navigator.pop(context),
@@ -281,6 +282,9 @@ class _CreateAccountState extends State<CreateAccount> {
                         prefixIcon: AppIcon(AppIcons.lockOutline,
                             size: 20, color: AyurezeTheme.healingGreen100),
                         suffixIcon: IconButton(
+                          tooltip: _isHidden
+                              ? tr(context, 'a11y_show_password', 'Show password')
+                              : tr(context, 'a11y_hide_password', 'Hide password'),
                           icon: AppIcon(
                               _isHidden
                                   ? AppIcons.visibilityOff

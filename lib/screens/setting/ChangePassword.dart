@@ -43,6 +43,7 @@ class _ChangePasswordState extends State<ChangePassword> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           icon: AppIcon(
             AppIcons.back,
             color: AyurezeTheme.forestDeep,
@@ -271,6 +272,9 @@ class _ChangePasswordState extends State<ChangePassword> {
 
   Widget _toggleIcon(bool hidden, VoidCallback onTap) {
     return IconButton(
+      tooltip: hidden
+          ? tr(context, 'a11y_show_password', 'Show password')
+          : tr(context, 'a11y_hide_password', 'Hide password'),
       icon: AppIcon(
         hidden ? AppIcons.visibility : AppIcons.visibilityOff,
         color: AyurezeTheme.textSecondary,

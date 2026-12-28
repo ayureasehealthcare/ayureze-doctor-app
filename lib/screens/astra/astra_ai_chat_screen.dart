@@ -352,16 +352,11 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
           ],
         ),
         leading: IconButton(
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           icon: AppIcon(AppIcons.arrowBackIosNew,
               color: AyurezeTheme.textPrimary, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
-        actions: [
-          IconButton(
-            icon: AppIcon(AppIcons.moreVert, color: AyurezeTheme.textSecondary),
-            onPressed: () {},
-          ),
-        ],
       ),
       body: Column(
         children: [

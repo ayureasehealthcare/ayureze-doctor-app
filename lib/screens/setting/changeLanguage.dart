@@ -104,6 +104,7 @@ class _ChangeLanguageState extends State<ChangeLanguage> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           icon: AppIcon(
             AppIcons.back,
             color: AyurezeTheme.forestDeep,

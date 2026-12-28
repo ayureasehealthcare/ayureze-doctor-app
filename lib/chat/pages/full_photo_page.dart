@@ -17,6 +17,7 @@ class FullPhotoPage extends StatelessWidget {
           getTranslated(context, AppString.full_photo).toString(),
         ),
         leading: IconButton(
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           onPressed: () => Navigator.pop(context),
           icon: const AppIcon(AppIcons.arrowBackIosNew, size: 20),
         ),

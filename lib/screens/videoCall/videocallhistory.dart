@@ -37,6 +37,7 @@ class _VideoCallHistoryState extends State<VideoCallHistory> {
       appBar: AppBar(
         elevation: 0,
         leading: IconButton(
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           icon: AppIcon(
             AppIcons.back,
             size: 20,

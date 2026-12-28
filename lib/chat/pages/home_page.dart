@@ -94,6 +94,7 @@ class HomePageState extends State<HomePage> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
+            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
             icon: const AppIcon(AppIcons.arrowBackIosNew, size: 20),
             onPressed: () {
               Navigator.pushReplacement(

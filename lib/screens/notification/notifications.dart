@@ -54,6 +54,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       drawer: const ModernDrawer(),
       appBar: AppBar(
         leading: IconButton(
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           onPressed: () {
             Navigator.pop(context);
           },

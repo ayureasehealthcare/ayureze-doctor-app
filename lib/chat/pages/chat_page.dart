@@ -647,6 +647,7 @@ class ChatPageState extends State<ChatPage> {
             child: Container(
               margin: const EdgeInsets.symmetric(horizontal: 1),
               child: IconButton(
+                tooltip: tr(context, 'a11y_send_photo', 'Send a photo'),
                 icon: const AppIcon(AppIcons.image),
                 onPressed: _modalBottomSheetMenu,
                 color: ColorConstants.primaryColor,
@@ -674,6 +675,7 @@ class ChatPageState extends State<ChatPage> {
             child: Container(
               margin: const EdgeInsets.symmetric(horizontal: 8),
               child: IconButton(
+                tooltip: tr(context, 'a11y_send', 'Send'),
                 icon: const AppIcon(AppIcons.send),
                 onPressed: () =>
                     onSendMessage(textEditingController.text, TypeMessage.text),

@@ -249,6 +249,9 @@ class _SignInState extends State<SignIn> {
                             prefixIcon: AppIcon(AppIcons.lockOutline,
                                 size: 20, color: AyurezeTheme.healingGreen100),
                             suffixIcon: IconButton(
+                              tooltip: _isHidden
+                                  ? tr(context, 'a11y_show_password', 'Show password')
+                                  : tr(context, 'a11y_hide_password', 'Hide password'),
                               icon: AppIcon(
                                   _isHidden
                                       ? AppIcons.visibilityOff

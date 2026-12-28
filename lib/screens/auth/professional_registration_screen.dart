@@ -611,6 +611,7 @@ class _ProfessionalRegistrationScreenState
       appBar: AppBar(
         title: Text(_t(ScreenStrings.rgTitle)),
         leading: IconButton(
+            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
             icon: AppIcon(AppIcons.arrowBackIosNew,
                 color: AyurezeTheme.textPrimary, size: 20),
             onPressed: () => Navigator.pop(context)),

@@ -809,6 +809,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                             ],
                           ),
                           trailing: IconButton(
+                            tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
                             icon: AppIcon(AppIcons.delete,
                                 color: AyurezeTheme.danger),
                             onPressed: () =>
