@@ -61,7 +61,6 @@ class patientDetailsScreen extends StatefulWidget {
 
 //Pass Medicine list in pdf
 List medicineData = [];
-List<Map<String, dynamic>> listOfMedicine = [];
 
 //Add Medicine List
 List<String> medicineReq = [];
@@ -158,8 +157,6 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
         text: getTranslated(context, AppString.doctor_prescription).toString(),
       ));
       _tabController = new TabController(vsync: this, length: tabList.length);
-
-      listOfMedicine.clear();
 
       // allMedicinesRequest();
     });
@@ -1484,69 +1481,6 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
     //     flag: "OutGoing",
     //   ),
     // );
-  }
-}
-
-class DataTableWidget extends StatefulWidget {
-  @override
-  _DataTableWidgetState createState() => _DataTableWidgetState();
-}
-
-class _DataTableWidgetState extends State<DataTableWidget> {
-  @override
-  Widget build(BuildContext context) {
-    return DataTable(
-      horizontalMargin: 15,
-      columnSpacing: 20,
-      columns: [
-        DataColumn(
-            label: Text(getTranslated(context, AppString.pdf_medicine_name)
-                .toString())),
-        DataColumn(
-            label: Text(
-                getTranslated(context, AppString.information_medicine_days)
-                    .toString())),
-        DataColumn(
-            label: Text(getTranslated(context, AppString.pdf_medicine_morning)
-                .toString())),
-        DataColumn(
-            label: Text(getTranslated(context, AppString.pdf_medicine_afternoon)
-                .toString())),
-        DataColumn(
-            label: Text(getTranslated(context, AppString.pdf_medicine_night)
-                .toString())),
-        DataColumn(
-            label: Text(getTranslated(context, AppString.pdf_medicine_status)
-                .toString())),
-      ],
-      rows: listOfMedicine
-          .map(
-            ((element) => DataRow(
-                  cells: <DataCell>[
-                    DataCell(Text(element["name"]
-                        .toString())), //Extracting from Map element the value
-                    DataCell(Text(element["day"])),
-                    DataCell(element["morning"]
-                        ? AppIcon(AppIcons.check, size: 20)
-                        : AppIcon(AppIcons.clear, size: 20)),
-                    DataCell(element["afternoon"]
-                        ? AppIcon(AppIcons.check, size: 20)
-                        : AppIcon(AppIcons.clear, size: 20)),
-                    DataCell(element["night"]
-                        ? AppIcon(AppIcons.check, size: 20)
-                        : AppIcon(AppIcons.clear, size: 20)),
-                    DataCell(GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            listOfMedicine.remove(element);
-                          });
-                        },
-                        child: AppIcon(AppIcons.delete, size: 20))),
-                  ],
-                )),
-          )
-          .toList(),
-    );
   }
 }
 

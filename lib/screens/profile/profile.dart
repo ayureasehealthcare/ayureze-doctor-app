@@ -1,3 +1,5 @@
+import 'package:doctro/helpers/home_route.dart';
+import 'package:doctro/constant/desk_strings.dart';
 import 'package:doctro/constant/screen_strings.dart';
 import 'package:doctro/theme/motion.dart';
 import 'package:doctro/widgets/app_icon.dart';
@@ -662,10 +664,14 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                         'profile-focus-languages'),
                                                     contentPadding:
                                                         EdgeInsets.zero,
-                                                    title: const Text(
-                                                        'Focus areas and languages'),
-                                                    subtitle: const Text(
-                                                        'Used when Swastu suggests doctors to a patient'),
+                                                    title: Text(
+                                                        DeskStrings.of(context)(
+                                                            DeskStrings
+                                                                .flTitle)),
+                                                    subtitle: Text(
+                                                        DeskStrings.of(context)(
+                                                            DeskStrings
+                                                                .flRowSubtitle)),
                                                     trailing: const AppIcon(
                                                         AppIcons.chevronRight),
                                                     onTap: () => Navigator.push(
@@ -1499,7 +1505,8 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                 CrossAxisAlignment.start,
                                             children: [
                                               Text(
-                                                "Video call fee",
+                                                DeskStrings.of(context)(
+                                                    DeskStrings.pfVideoFee),
                                                 style: TextStyle(
                                                     fontSize: 15,
                                                     color: hintColor),
@@ -1553,7 +1560,8 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                 CrossAxisAlignment.start,
                                             children: [
                                               Text(
-                                                "Audio call fee",
+                                                DeskStrings.of(context)(
+                                                    DeskStrings.pfAudioFee),
                                                 style: TextStyle(
                                                     fontSize: 15,
                                                     color: hintColor),
@@ -2061,11 +2069,12 @@ class _ProfileScreen extends State<ProfileScreen> {
                 : ScreenStrings.of(context)(ScreenStrings.profileNotSaved));
         return BaseModel()..data = response;
       }
-      Navigator.pushNamed(context, "loginHome");
       SharedPreferenceHelper.setInt(Preferences.is_filled, 1);
       if ((response.msg ?? '').isNotEmpty) {
         OslerToast.success(context, response.msg!);
       }
+      // Back to the home underneath, not a second home on top of it.
+      popToHome(context);
     } catch (error, stacktrace) {
       // print("Exception occur: $error stackTrace: $stacktrace");
       if (mounted) {

@@ -1,3 +1,5 @@
+import 'package:doctro/constant/desk_strings.dart';
+import 'package:doctro/helpers/home_route.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:doctro/theme/motion.dart';
 import 'package:flutter/material.dart';
@@ -47,9 +49,9 @@ class ModernDrawer extends StatelessWidget {
                       borderRadius: BorderRadius.circular(999),
                       border: Border.all(color: AppLook.rim(0.16)),
                     ),
-                    child: const Text(
-                      "Ayureze Doctor Desk",
-                      style: TextStyle(
+                    child: Text(
+                      DeskStrings.of(context)(DeskStrings.dwDesk),
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -61,7 +63,8 @@ class ModernDrawer extends StatelessWidget {
                   PersonAvatar(name: dName, imageUrl: dFullImage, size: 76),
                   const SizedBox(height: 16),
                   Text(
-                    "Dr. ${dName ?? "Doctor"}",
+                    DeskStrings.doctorDisplayName(
+                        dName, DeskStrings.of(context)),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -95,8 +98,7 @@ class ModernDrawer extends StatelessWidget {
                       context,
                       AppIcons.home,
                       getTranslated(context, AppString.drawer_home).toString(),
-                      () => Navigator.popUntil(
-                          context, ModalRoute.withName('loginHome'))),
+                      () => popToHome(context)),
                   _drawerItem(
                       context,
                       AppIcons.appointment,
@@ -133,7 +135,22 @@ class ModernDrawer extends StatelessWidget {
                       () =>
                           Navigator.popAndPushNamed(context, 'notifications')),
                   _drawerItem(
-                      context, AppIcons.verified, "Profile & Registration", () {
+                      context,
+                      AppIcons.chatBubble,
+                      tr(context, AppString.chats, 'Chats'),
+                      () => Navigator.popAndPushNamed(context, 'ChatHome'),
+                      key: const ValueKey('drawer-messages')),
+                  _drawerItem(
+                      context,
+                      AppIcons.history,
+                      tr(context, AppString.drawer_callHistory, 'Call History'),
+                      () => Navigator.popAndPushNamed(
+                          context, 'VideoCallHistory'),
+                      key: const ValueKey('drawer-call-history')),
+                  _drawerItem(
+                      context,
+                      AppIcons.verified,
+                      DeskStrings.of(context)(DeskStrings.dwProfileReg), () {
                     Navigator.pop(context);
                     Navigator.push(
                         context,
@@ -177,8 +194,9 @@ class ModernDrawer extends StatelessWidget {
 
   Widget _drawerItem(
       BuildContext context, IconData icon, String label, VoidCallback onTap,
-      {bool isDestructive = false}) {
+      {bool isDestructive = false, Key? key}) {
     return Container(
+      key: key,
       margin: const EdgeInsets.only(bottom: 8),
       decoration: AyurezeTheme.panelDecoration(),
       child: ListTile(

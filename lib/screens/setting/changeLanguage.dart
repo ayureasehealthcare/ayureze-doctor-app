@@ -1,29 +1,15 @@
-import 'dart:convert';
+import 'package:doctro/helpers/home_route.dart';
+import 'package:doctro/constant/desk_strings.dart';
 import 'package:doctro/widgets/app_icon.dart';
 
 import 'package:doctro/constant/app_string.dart';
-import 'package:doctro/constant/color_constant.dart';
-import 'package:doctro/constant/common_function.dart';
-import 'package:doctro/constant/date_util.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/constant/preferences.dart';
 import 'package:doctro/localization/localization_constant.dart';
 import 'package:doctro/localization/language_model.dart';
-import 'package:doctro/model/doctor_profile.dart';
-import 'package:doctro/model/UpdateProfile.dart';
-import 'package:doctro/retrofit/api_header.dart';
-import 'package:doctro/retrofit/base_model.dart';
-import 'package:doctro/retrofit/network_api.dart';
-import 'package:doctro/retrofit/server_error.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
-import 'package:doctro/widgets/osler_toast.dart';
 import 'package:doctro/main.dart';
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:intl/intl.dart';
-import 'package:doctro/helpers/doctor_education.dart';
-import 'package:doctro/helpers/doctor_certificate.dart';
-import 'package:doctro/helpers/profile_rows.dart';
 
 class ChangeLanguage extends StatefulWidget {
   const ChangeLanguage({Key? key}) : super(key: key);
@@ -33,69 +19,7 @@ class ChangeLanguage extends StatefulWidget {
 }
 
 class _ChangeLanguageState extends State<ChangeLanguage> {
-  Future? languageLoader;
-  String? name;
   List<Language> _languages = Language.languageList();
-
-  var convertDegree;
-  // Server value of `education` as loaded; this screen does not edit it,
-  // so it is sent back unchanged.
-  String? _educationRaw;
-  String? _certificateRaw;
-  var eduCertificate;
-
-  final TextEditingController _pDegree = TextEditingController();
-  final TextEditingController _pExperience = TextEditingController();
-  final TextEditingController _pStartTime = TextEditingController();
-  final TextEditingController _pEndTime = TextEditingController();
-  final TextEditingController _pTimeSlot = TextEditingController();
-  final TextEditingController _pAppointmentFees = TextEditingController();
-  final TextEditingController _pName = TextEditingController();
-  final TextEditingController _pDob = TextEditingController();
-  final TextEditingController _pDesc = TextEditingController();
-  final TextEditingController _pCollege = TextEditingController();
-  final TextEditingController _pCollegeYear = TextEditingController();
-  final TextEditingController _pCertificate = TextEditingController();
-  final TextEditingController _pCertificateYear = TextEditingController();
-
-  final picker = ImagePicker();
-
-  List<String> popular = [];
-  String? _selectedPopular;
-
-  List<String> gender = [];
-  String? _genderSelect;
-
-  int? isFilled;
-  int? treatmentId;
-  int? categoryId;
-  int? expertiseId;
-  String? hospitalId;
-  String? image;
-  String? videoAppointmentFees;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    gender = [
-      getTranslated(context, AppString.gender_male).toString(),
-      getTranslated(context, AppString.gender_female).toString(),
-    ];
-
-    popular = [
-      getTranslated(context, AppString.popular_yes).toString(),
-      getTranslated(context, AppString.popular_no).toString(),
-    ];
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    languageLoader = doctorProfile();
-    name = SharedPreferenceHelper.getString(Preferences.name);
-    isFilled = SharedPreferenceHelper.getInt(Preferences.is_filled);
-    image = SharedPreferenceHelper.getString(Preferences.image);
-  }
 
   int? value;
 
@@ -119,15 +43,8 @@ class _ChangeLanguageState extends State<ChangeLanguage> {
           ),
         ),
       ),
-      body: FutureBuilder(
-        future: languageLoader,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return Center(
-              child: CircularProgressIndicator(color: AyurezeTheme.forestDeep),
-            );
-          }
-
+      body: Builder(
+        builder: (context) {
           return GestureDetector(
             onTap: () {
               FocusScope.of(context).requestFocus(FocusNode());
@@ -183,8 +100,9 @@ class _ChangeLanguageState extends State<ChangeLanguage> {
                               selectedLanguage.name,
                             );
                             if (!mounted) return;
-                            Navigator.pushReplacementNamed(
-                                context, "loginHome");
+                            // The new locale rebuilds the whole app; go
+                            // back to the home that is already open.
+                            popToHome(context);
                           },
                           title: Text(
                             _languages[index].name,
@@ -208,6 +126,7 @@ class _ChangeLanguageState extends State<ChangeLanguage> {
   }
 
   Widget _buildHero() {
+    final t = DeskStrings.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(22),
@@ -221,9 +140,9 @@ class _ChangeLanguageState extends State<ChangeLanguage> {
               color: const Color(0x29000000),
               borderRadius: BorderRadius.circular(999),
             ),
-            child: const Text(
-              "Language preferences",
-              style: TextStyle(
+            child: Text(
+              t(DeskStrings.clChip),
+              style: const TextStyle(
                 color: Colors.white,
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
@@ -231,9 +150,9 @@ class _ChangeLanguageState extends State<ChangeLanguage> {
             ),
           ),
           const SizedBox(height: 14),
-          const Text(
-            "Choose how your Ayureze workspace speaks to you.",
-            style: TextStyle(
+          Text(
+            t(DeskStrings.clHeadline),
+            style: const TextStyle(
               fontFamily: AyurezeTheme.fontSerif,
               color: Colors.white,
               fontSize: 26,
@@ -243,7 +162,7 @@ class _ChangeLanguageState extends State<ChangeLanguage> {
           ),
           const SizedBox(height: 8),
           Text(
-            "Pick the language that fits your workflow best. The app will switch as soon as the preference is saved.",
+            t(DeskStrings.clLead),
             style: TextStyle(
               color: Colors.white.withOpacity(0.92),
               fontSize: 14,
@@ -253,97 +172,5 @@ class _ChangeLanguageState extends State<ChangeLanguage> {
         ],
       ),
     );
-  }
-
-  Future<BaseModel<DoctorProfile>> doctorProfile() async {
-    DoctorProfile response;
-
-    try {
-      response =
-          await RestClient(await RetroApi().dioData(context)).doctorProfile();
-      setState(() {
-        _educationRaw = response.data!.education;
-        if (response.data!.education != null) {
-          convertDegree = parseEducation(response.data!.education);
-        }
-
-        _certificateRaw = response.data!.certificate;
-        if (response.data!.certificate != null) {
-          eduCertificate = parseCertificates(response.data!.certificate);
-        }
-
-        _pName.text = response.data!.name!;
-        final showFormat = response.data!.dob;
-        final newDateApiPass =
-            DateUtil().formattedDate(DateTime.parse('$showFormat'));
-        _pDob.text = newDateApiPass;
-
-        _genderSelect = response.data!.gender!;
-
-        final educationColumns =
-            rowsToColumns(parseEducation(_educationRaw), educationKeys);
-        _pDegree.text = educationColumns[0];
-        _pCollege.text = educationColumns[1];
-        _pCollegeYear.text = educationColumns[2];
-
-        final certificateColumns =
-            rowsToColumns(parseCertificates(_certificateRaw), certificateKeys);
-        _pCertificate.text = certificateColumns[0];
-        _pCertificateYear.text = certificateColumns[1];
-
-        _pExperience.text = response.data!.experience!;
-        _pAppointmentFees.text = response.data!.appointmentFees!;
-        _pTimeSlot.text = response.data!.timeslot!;
-        _pStartTime.text = response.data!.startTime!;
-        _pEndTime.text = response.data!.endTime!;
-        _pDesc.text = response.data!.desc!;
-
-        _selectedPopular = response.data!.isPopular.toString();
-
-        treatmentId = response.data!.treatmentId!;
-        categoryId = response.data!.categoryId;
-        expertiseId = response.data!.expertiseId;
-        hospitalId = response.data!.hospitalId;
-        videoAppointmentFees = response.data!.videoAppointmentFees;
-      });
-    } catch (error, stacktrace) {
-      return BaseModel()..setException(ServerError.withError(error: error));
-    }
-    return BaseModel()..data = response;
-  }
-
-  Future<BaseModel<UpdateProfile>> updateProfile() async {
-    UpdateProfile response;
-    Map<String, dynamic> body = {
-      "name": _pName.text,
-      "dob": _pDob.text,
-      "gender": _genderSelect,
-      "education": _educationRaw ??
-          (convertDegree != null ? json.encode(convertDegree) : _pDegree.text),
-      // Not edited here: sent back exactly as loaded.
-      "certificate": _certificateRaw ??
-          (eduCertificate != null ? json.encode(eduCertificate) : null),
-      "video_appointment_fees": videoAppointmentFees,
-      "experience": _pExperience.text,
-      "appointment_fees": _pAppointmentFees.text,
-      "timeslot": _pTimeSlot.text,
-      "start_time": _pStartTime.text,
-      "end_time": _pEndTime.text,
-      "desc": _pDesc.text,
-      "treatment_id": treatmentId,
-      "category_id": categoryId,
-      "expertise_id": expertiseId,
-      "hospital_id": hospitalId,
-      "is_popular": _selectedPopular,
-      "language": SharedPreferenceHelper.getString(Preferences.language_name),
-    };
-    try {
-      response = await RestClient(await RetroApi().dioData(context))
-          .updateProfile(body);
-      OslerToast.success(context, response.msg!);
-    } catch (error, stacktrace) {
-      return BaseModel()..setException(ServerError.withError(error: error));
-    }
-    return BaseModel()..data = response;
   }
 }
