@@ -73,48 +73,52 @@ class _PhoneScreenState extends State<PhoneScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      InkWell(
-                        onTap: () {
-                          setState(() {
-                            Navigator.pushReplacement(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => VideoCall(
-                                  callEnd: true,
-                                  id: additionalData!["id"],
-                                ),
-                              ),
-                            );
-
-                            setState(() {});
-                          });
-                        },
-                        customBorder: const CircleBorder(),
-                        child: _CallDisc(
-                            icon: AppIcons.callEnd,
-                            colors: [
-                              AppLook.adapt(const Color(0xFFE0645C)),
-                              AppLook.adapt(const Color(0xFFC2413A))
-                            ],
-                            edge: AppLook.adapt(const Color(0xFF8A2C26))),
-                      ),
-                      InkWell(
-                        onTap: () {
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(
-                                builder: (context) => VideoCall(
-                                      callEnd: false,
+                      _callAction(
+                          label: tr(context, 'vc_decline', 'Decline call'),
+                          child: InkWell(
+                            onTap: () {
+                              setState(() {
+                                Navigator.pushReplacement(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => VideoCall(
+                                      callEnd: true,
                                       id: additionalData!["id"],
-                                    )),
-                          );
-                        },
-                        customBorder: const CircleBorder(),
-                        child: const _CallDisc(
-                            icon: AppIcons.videocam,
-                            colors: [Clay.green1, Clay.green2],
-                            edge: Clay.edge),
-                      ),
+                                    ),
+                                  ),
+                                );
+
+                                setState(() {});
+                              });
+                            },
+                            customBorder: const CircleBorder(),
+                            child: _CallDisc(
+                                icon: AppIcons.callEnd,
+                                colors: [
+                                  AppLook.adapt(const Color(0xFFE0645C)),
+                                  AppLook.adapt(const Color(0xFFC2413A))
+                                ],
+                                edge: AppLook.adapt(const Color(0xFF8A2C26))),
+                          )),
+                      _callAction(
+                          label: tr(context, 'vc_accept', 'Accept call'),
+                          child: InkWell(
+                            onTap: () {
+                              Navigator.pushReplacement(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (context) => VideoCall(
+                                          callEnd: false,
+                                          id: additionalData!["id"],
+                                        )),
+                              );
+                            },
+                            customBorder: const CircleBorder(),
+                            child: const _CallDisc(
+                                icon: AppIcons.videocam,
+                                colors: [Clay.green1, Clay.green2],
+                                edge: Clay.edge),
+                          )),
                     ],
                   ),
                 ),
@@ -126,6 +130,15 @@ class _PhoneScreenState extends State<PhoneScreen> {
     );
   }
 }
+
+/// A call button as one labelled control for screen readers, with a
+/// tooltip on long press.
+Widget _callAction({required String label, required Widget child}) => Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: Tooltip(message: label, child: child),
+    );
 
 /// A round raised call button (decline red, answer green).
 class _CallDisc extends StatelessWidget {

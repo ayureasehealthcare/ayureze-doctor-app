@@ -148,6 +148,9 @@ class _VideoCallState extends State<VideoCall> {
               children: <Widget>[
                 // Mute Audio
                 _buildControlButton(
+                  label: muted
+                      ? tr(context, 'vc_unmute', 'Unmute microphone')
+                      : tr(context, 'vc_mute', 'Mute microphone'),
                   onPressed: _onToggleMute,
                   icon: muted ? AppIcons.micOff : AppIcons.mic,
                   color: muted
@@ -161,6 +164,9 @@ class _VideoCallState extends State<VideoCall> {
 
                 // Mute Video
                 _buildControlButton(
+                  label: mutedVideo
+                      ? tr(context, 'vc_camera_on', 'Turn camera on')
+                      : tr(context, 'vc_camera_off', 'Turn camera off'),
                   onPressed: _onToggleVideo,
                   icon: mutedVideo ? AppIcons.videoCallOff : AppIcons.videoCall,
                   color: mutedVideo
@@ -174,6 +180,7 @@ class _VideoCallState extends State<VideoCall> {
 
                 // Switch Camera
                 _buildControlButton(
+                  label: tr(context, 'vc_flip', 'Switch camera'),
                   onPressed: _onSwitchCamera,
                   icon: AppIcons.flipCameraIos,
                   color: AyurezeTheme.darkTextPrimary,
@@ -182,25 +189,27 @@ class _VideoCallState extends State<VideoCall> {
                 const SizedBox(width: 25),
 
                 // End Call
-                GestureDetector(
-                  onTap: () => _onCallEnd(context),
-                  child: Container(
-                    height: 55,
-                    width: 55,
-                    decoration: const BoxDecoration(
-                      color: Colors.red,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                            color: Colors.black26,
-                            blurRadius: 10,
-                            offset: Offset(0, 4))
-                      ],
-                    ),
-                    child:
-                        AppIcon(AppIcons.callEnd, color: Colors.white, size: 28),
-                  ),
-                ),
+                _labelled(
+                    tr(context, 'vc_end', 'End call'),
+                    GestureDetector(
+                      onTap: () => _onCallEnd(context),
+                      child: Container(
+                        height: 55,
+                        width: 55,
+                        decoration: const BoxDecoration(
+                          color: Colors.red,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                                color: Colors.black26,
+                                blurRadius: 10,
+                                offset: Offset(0, 4))
+                          ],
+                        ),
+                        child: AppIcon(AppIcons.callEnd,
+                            color: Colors.white, size: 28),
+                      ),
+                    )),
               ],
             ),
           ),
@@ -209,24 +218,35 @@ class _VideoCallState extends State<VideoCall> {
     );
   }
 
+  /// One labelled control for screen readers, with a tooltip.
+  Widget _labelled(String label, Widget child) => Semantics(
+        button: true,
+        label: label,
+        excludeSemantics: true,
+        child: Tooltip(message: label, child: child),
+      );
+
   Widget _buildControlButton({
+    required String label,
     required VoidCallback onPressed,
     required IconData icon,
     required Color color,
     required Color bgColor,
   }) {
-    return GestureDetector(
-      onTap: onPressed,
-      child: Container(
-        height: 48,
-        width: 48,
-        decoration: BoxDecoration(
-          color: bgColor,
-          shape: BoxShape.circle,
-        ),
-        child: AppIcon(icon, color: color, size: 22),
-      ),
-    );
+    return _labelled(
+        label,
+        GestureDetector(
+          onTap: onPressed,
+          child: Container(
+            height: 48,
+            width: 48,
+            decoration: BoxDecoration(
+              color: bgColor,
+              shape: BoxShape.circle,
+            ),
+            child: AppIcon(icon, color: color, size: 22),
+          ),
+        ));
   }
 
   void _onToggleVideo() {
