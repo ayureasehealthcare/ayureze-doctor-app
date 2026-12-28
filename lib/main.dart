@@ -254,6 +254,11 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       final data = message.data;
 
       logger.i(data);
+      // Push notifications switched off in Settings: only calls show.
+      if (!shouldShowNotification(data,
+          enabled: SharedPreferenceHelper.notificationsEnabled())) {
+        return;
+      }
       showDataNotification(
         flutterLocalNotificationsPlugin,
         data,

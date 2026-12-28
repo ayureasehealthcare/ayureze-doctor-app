@@ -35,4 +35,13 @@ void main() {
         NotificationKind.unknown);
     expect(classifyNotification({}), NotificationKind.unknown);
   });
+
+  test('the Settings switch silences all but calls', () {
+    const call = {'action_type': 'call_notification', 'id': '5'};
+    const appointment = {'appointment_id': '12'};
+    expect(shouldShowNotification(appointment, enabled: true), isTrue);
+    expect(shouldShowNotification(appointment, enabled: false), isFalse);
+    expect(shouldShowNotification({'title': 'News'}, enabled: false), isFalse);
+    expect(shouldShowNotification(call, enabled: false), isTrue);
+  });
 }

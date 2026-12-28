@@ -29,6 +29,11 @@ import '../../retrofit/server_error.dart';
 import 'ChangePassword.dart';
 import 'changeLanguage.dart';
 
+/// Show the Privacy policy and Terms rows. Off: no published policy or
+/// terms URL is known to the app yet. Turn on once the pages exist and the
+/// rows open them.
+const bool kShowLegalLinks = false;
+
 class SettingScreen extends StatefulWidget {
   @override
   _SettingScreenState createState() => _SettingScreenState();
@@ -49,8 +54,7 @@ class _SettingScreenState extends State<SettingScreen> {
   void _loadSettings() {
     setState(() {
       isDarkMode = AppLook.dark;
-      isNotificationEnabled = SharedPreferenceHelper.getBoolean(
-          Preferences.is_notification_enabled);
+      isNotificationEnabled = SharedPreferenceHelper.notificationsEnabled();
     });
   }
 
@@ -192,24 +196,28 @@ class _SettingScreenState extends State<SettingScreen> {
                   color: AppLook.adapt(const Color(0xFF7AA6D8)),
                   onTap: _contactSupport,
                 ),
-                _buildNavigationItem(
-                  icon: AppIcons.privacyTip,
-                  title: getTranslated(
-                    context,
-                    AppString.settings_privacy_policy,
-                  ).toString(),
-                  color: AppLook.adapt(const Color(0xFF84A98C)),
-                  onTap: () {},
-                ),
-                _buildNavigationItem(
-                  icon: AppIcons.description,
-                  title: getTranslated(
-                    context,
-                    AppString.settings_terms_conditions,
-                  ).toString(),
-                  color: AppLook.adapt(const Color(0xFF9A8F6A)),
-                  onTap: () {},
-                ),
+                // Hidden until real policy pages exist (see
+                // [kShowLegalLinks]): a row that opens nothing misleads.
+                if (kShowLegalLinks)
+                  _buildNavigationItem(
+                    icon: AppIcons.privacyTip,
+                    title: getTranslated(
+                      context,
+                      AppString.settings_privacy_policy,
+                    ).toString(),
+                    color: AppLook.adapt(const Color(0xFF84A98C)),
+                    onTap: () {},
+                  ),
+                if (kShowLegalLinks)
+                  _buildNavigationItem(
+                    icon: AppIcons.description,
+                    title: getTranslated(
+                      context,
+                      AppString.settings_terms_conditions,
+                    ).toString(),
+                    color: AppLook.adapt(const Color(0xFF9A8F6A)),
+                    onTap: () {},
+                  ),
               ],
             ),
             const SizedBox(height: 22),

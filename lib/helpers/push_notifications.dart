@@ -55,6 +55,12 @@ NotificationKind classifyNotification(Map<String, dynamic> data,
   return NotificationKind.unknown;
 }
 
+/// Whether to show a message as a local notification. Calls always show
+/// (a missed call can't wait); the rest follow the Settings switch.
+bool shouldShowNotification(Map<String, dynamic> data,
+        {required bool enabled}) =>
+    enabled || classifyNotification(data) == NotificationKind.call;
+
 /// Opens the screen a tapped notification is about, using the root
 /// navigator (works from anywhere, including above MaterialApp).
 void openNotification(Map<String, dynamic> data, {String? actionId}) {

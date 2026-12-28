@@ -33,6 +33,11 @@ class SharedPreferenceHelper {
 
   static String getString(String key) => _preferences?.getString(key) ?? 'N_A';
 
+  /// The Settings "Push notifications" switch. On until the doctor turns
+  /// it off (an unset value is on: notifications always showed before).
+  static bool notificationsEnabled() =>
+      _preferences?.getBool(Preferences.is_notification_enabled) ?? true;
+
   /// Signed in to Doctro: marked signed in *and* holding the session token
   /// Doctro returned. A Google sign-in that Doctro refused has no token.
   static bool hasDoctroSession() {
