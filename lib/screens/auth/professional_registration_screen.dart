@@ -1,3 +1,4 @@
+import 'package:doctro/constant/desk_strings.dart';
 import 'package:doctro/localization/localization_constant.dart';
 import 'package:doctro/theme/motion.dart';
 import 'package:doctro/widgets/app_icon.dart';
@@ -409,11 +410,9 @@ class _ProfessionalRegistrationScreenState
           OslerToast.error(
               context,
               switch (e.code) {
-                'email-already-in-use' =>
-                  'This email already has an account. Please sign in instead.',
-                'weak-password' =>
-                  'Choose a stronger password (at least 6 characters).',
-                'invalid-email' => "That email address doesn't look right.",
+                'email-already-in-use' => _d(DeskStrings.prEmailUsed),
+                'weak-password' => _d(DeskStrings.prWeakPassword),
+                'invalid-email' => _d(DeskStrings.prBadEmail),
                 _ => _t(ScreenStrings.rgFailed),
               });
           return;
@@ -457,8 +456,7 @@ class _ProfessionalRegistrationScreenState
             doctorName: combinedData['name'] ?? '',
             doctorId: uniqueId,
             email: email,
-            subtitle:
-                'Your doctor account waits for approval. Sign in once it is approved.',
+            subtitle: DeskStrings.of(context)(DeskStrings.rsAwaiting),
           ),
         ),
         (route) => false,
@@ -515,16 +513,16 @@ class _ProfessionalRegistrationScreenState
         context: context,
         barrierDismissible: false,
         builder: (context) => AlertDialog(
-          title: const Text('Verify your email'),
-          content:
-              Text('We sent a link to $email. Open it, then tap Continue.'),
+          title: Text(_d(DeskStrings.prVerifyTitle)),
+          content: Text(CopilotStrings.fill(
+              _d(DeskStrings.prVerifyBody), {'email': email})),
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('Cancel')),
+                child: Text(_d(DeskStrings.cancel))),
             TextButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('Continue')),
+                child: Text(_d(DeskStrings.continueLabel))),
           ],
         ),
       ) ==
@@ -832,6 +830,7 @@ class _ProfessionalRegistrationScreenState
   }
 
   String _t(String key) => ScreenStrings.of(context)(key);
+  String _d(String key) => DeskStrings.of(context)(key);
 
   /// The label of a dropdown value; the value itself ("Male") is what the
   /// server gets.

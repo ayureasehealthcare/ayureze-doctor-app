@@ -1,3 +1,4 @@
+import 'package:doctro/constant/desk_strings.dart';
 import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/theme/motion.dart';
 import 'package:doctro/constant/app_string.dart';
@@ -104,9 +105,9 @@ class _ViewAllAppointmentState extends State<ViewAllNotification> {
                           color: const Color(0x29000000),
                           borderRadius: BorderRadius.circular(999),
                         ),
-                        child: const Text(
-                          "Full inbox",
-                          style: TextStyle(
+                        child: Text(
+                          DeskStrings.of(context)(DeskStrings.vaChip),
+                          style: const TextStyle(
                             color: Colors.white,
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
@@ -114,9 +115,9 @@ class _ViewAllAppointmentState extends State<ViewAllNotification> {
                         ),
                       ),
                       const SizedBox(height: 14),
-                      const Text(
-                        "Every patient notification, in one scroll.",
-                        style: TextStyle(
+                      Text(
+                        DeskStrings.of(context)(DeskStrings.vaHeadline),
+                        style: const TextStyle(
                           fontFamily: AyurezeTheme.fontSerif,
                           color: Colors.white,
                           fontSize: 26,
@@ -129,8 +130,9 @@ class _ViewAllAppointmentState extends State<ViewAllNotification> {
                 ),
                 const SizedBox(height: 18),
                 if (patientNotification.isEmpty)
-                  const ClayEmptyState(
-                      icon: 'bell', message: "No notifications yet.")
+                  ClayEmptyState(
+                      icon: 'bell',
+                      message: DeskStrings.of(context)(DeskStrings.ntEmpty))
                 else
                   ...patientNotification
                       .map((item) => _buildNotificationCard(item)),

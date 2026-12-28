@@ -1,8 +1,11 @@
+import 'package:doctro/constant/app_icons.dart';
+import 'package:doctro/constant/copilot_strings.dart';
+import 'package:doctro/constant/desk_strings.dart';
+import 'package:doctro/widgets/clay_ui.dart';
+import 'package:doctro/widgets/osler_toast.dart';
 import 'package:flutter/material.dart';
-import 'package:doctro/theme/motion.dart';
 
 import '../../services/routing_profile_service.dart';
-import '../../widgets/osler_button.dart';
 import '../../widgets/osler_checkbox.dart';
 
 /// Phase C2: the doctor picks their focus areas (one fixed list) and the
@@ -52,6 +55,7 @@ class _FocusLanguagesScreenState extends State<FocusLanguagesScreen> {
   Future<void> _save() async {
     final p = _profile;
     if (p == null) return;
+    final t = DeskStrings.of(context);
     setState(() => _saving = true);
     try {
       final saved = await _service.save(
@@ -59,9 +63,9 @@ class _FocusLanguagesScreenState extends State<FocusLanguagesScreen> {
           [for (final c in p.languageChoices) if (_languages.contains(c.key)) c.key]);
       if (!mounted) return;
       setState(() => _profile = saved);
-      ScaffoldMessenger.of(context).showPolishedSnackBar(const SnackBar(content: Text('Saved.')));
+      OslerToast.success(context, t(DeskStrings.flSaved));
     } on RoutingProfileException catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showPolishedSnackBar(SnackBar(content: Text(e.message)));
+      if (mounted) OslerToast.error(context, e.message);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -69,51 +73,70 @@ class _FocusLanguagesScreenState extends State<FocusLanguagesScreen> {
 
   String _label(RoutingChoice c) => c.ta.isEmpty ? c.en : '${c.en} · ${c.ta}';
 
+  Widget _choice(String key, String label, bool on, ValueChanged<bool> onChanged) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: OslerCheckbox(key: ValueKey(key), label: label, value: on, onChanged: onChanged),
+      );
+
   @override
   Widget build(BuildContext context) {
+    final t = DeskStrings.of(context);
     final p = _profile;
     return Scaffold(
-      appBar: AppBar(title: const Text('Focus areas and languages')),
+      appBar: AppBar(title: Text(t(DeskStrings.flTitle))),
       body: p == null
           ? Center(
               child: _error == null
-                  ? const CircularProgressIndicator()
+                  ? CircularProgressIndicator(color: Clay.deep)
                   : Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        Text(_error!, textAlign: TextAlign.center),
-                        const SizedBox(height: 12),
-                        OslerButton(text: 'Try again', onPressed: _load),
-                      ])))
-          : ListView(padding: const EdgeInsets.all(16), children: [
-              const Text(
-                  'Swastu suggests two or three doctors to a patient after their intake: by the focus areas '
-                  'you pick here, then the languages you consult in, then the earliest free time. '
-                  'The patient always chooses.'),
-              const SizedBox(height: 16),
-              Text('Focus areas (up to ${p.maxFocus})', style: Theme.of(context).textTheme.titleMedium),
-              for (final c in p.focusChoices)
-                OslerCheckbox(
-                    key: ValueKey('focus-${c.key}'),
-                    label: _label(c),
-                    value: _focus.contains(c.key),
-                    onChanged: (on) => setState(() {
-                          if (!on) {
-                            _focus.remove(c.key);
-                          } else if (_focus.length < p.maxFocus) {
-                            _focus.add(c.key);
-                          }
-                        })),
-              const SizedBox(height: 16),
-              Text('I consult in', style: Theme.of(context).textTheme.titleMedium),
-              for (final c in p.languageChoices)
-                OslerCheckbox(
-                    key: ValueKey('lang-${c.key}'),
-                    label: _label(c),
-                    value: _languages.contains(c.key),
-                    onChanged: (on) => setState(() => on ? _languages.add(c.key) : _languages.remove(c.key))),
+                      padding: const EdgeInsets.all(20),
+                      child: ClayEmptyState(
+                          key: const ValueKey('routing-load-failed'),
+                          icon: 'doctor',
+                          message: _error!,
+                          actionLabel: t(DeskStrings.retry),
+                          onAction: _load)))
+          : ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 32), children: [
+              GlassCard(
+                child: Text(t(DeskStrings.flIntro), style: Clay.text(14.5, color: Clay.muted, height: 1.45)),
+              ),
+              const SizedBox(height: 12),
+              ClaySectionTitle(CopilotStrings.fill(t(DeskStrings.flFocus), {'max': p.maxFocus})),
+              GlassCard(
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                child: Column(children: [
+                  for (final c in p.focusChoices)
+                    _choice(
+                        'focus-${c.key}',
+                        _label(c),
+                        _focus.contains(c.key),
+                        (on) => setState(() {
+                              if (!on) {
+                                _focus.remove(c.key);
+                              } else if (_focus.length < p.maxFocus) {
+                                _focus.add(c.key);
+                              }
+                            })),
+                ]),
+              ),
+              const SizedBox(height: 12),
+              ClaySectionTitle(t(DeskStrings.flConsultIn)),
+              GlassCard(
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                child: Column(children: [
+                  for (final c in p.languageChoices)
+                    _choice('lang-${c.key}', _label(c), _languages.contains(c.key),
+                        (on) => setState(() => on ? _languages.add(c.key) : _languages.remove(c.key))),
+                ]),
+              ),
               const SizedBox(height: 24),
-              OslerButton(key: const ValueKey('routing-save'), text: 'Save', isLoading: _saving, onPressed: _save),
+              ClayButton(
+                  key: const ValueKey('routing-save'),
+                  label: t(DeskStrings.flSave),
+                  icon: AppIcons.check,
+                  expand: true,
+                  loading: _saving,
+                  onPressed: _save),
             ]),
     );
   }

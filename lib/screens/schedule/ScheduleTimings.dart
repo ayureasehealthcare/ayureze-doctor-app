@@ -1,3 +1,4 @@
+import 'package:doctro/constant/desk_strings.dart';
 import 'dart:convert';
 import 'package:doctro/theme/motion.dart';
 import 'package:doctro/widgets/app_icon.dart';
@@ -126,18 +127,18 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                               color: const Color(0x29000000),
                               borderRadius: BorderRadius.circular(999),
                             ),
-                            child: const Text(
-                              "Weekly availability",
-                              style: TextStyle(
+                            child: Text(
+                              DeskStrings.of(context)(DeskStrings.scChip),
+                              style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700),
                             ),
                           ),
                           const SizedBox(height: 14),
-                          const Text(
-                            "Set your desk hours.",
-                            style: TextStyle(
+                          Text(
+                            DeskStrings.of(context)(DeskStrings.scHeadline),
+                            style: const TextStyle(
                                 fontFamily: AyurezeTheme.fontSerif,
                                 color: Colors.white,
                                 fontSize: 26,
@@ -146,7 +147,7 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            "Define the time slots for each day of the week to let patients know when you're available.",
+                            DeskStrings.of(context)(DeskStrings.scLead),
                             style: TextStyle(
                                 color: Colors.white.withOpacity(0.92),
                                 fontSize: 14,

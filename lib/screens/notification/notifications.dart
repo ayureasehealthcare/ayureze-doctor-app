@@ -1,3 +1,4 @@
+import 'package:doctro/constant/desk_strings.dart';
 import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/theme/motion.dart';
 import 'package:doctro/constant/app_string.dart';
@@ -141,6 +142,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   Widget _buildHero() {
+    final t = DeskStrings.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(22),
@@ -154,9 +156,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               color: const Color(0x29000000),
               borderRadius: BorderRadius.circular(999),
             ),
-            child: const Text(
-              "Inbox",
-              style: TextStyle(
+            child: Text(
+              t(DeskStrings.ntChip),
+              style: const TextStyle(
                 color: Colors.white,
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
@@ -164,9 +166,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             ),
           ),
           const SizedBox(height: 14),
-          const Text(
-            "Keep patient alerts visible and calm.",
-            style: TextStyle(
+          Text(
+            t(DeskStrings.ntHeadline),
+            style: const TextStyle(
               fontFamily: AyurezeTheme.fontSerif,
               color: Colors.white,
               fontSize: 26,
@@ -176,7 +178,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            "Recent appointment and patient notifications stay grouped here in the same AyurEze desk language.",
+            t(DeskStrings.ntLead),
             style: TextStyle(
               color: Colors.white.withOpacity(0.92),
               fontSize: 14,
@@ -315,7 +317,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   Widget _buildEmptyState() {
-    return const ClayEmptyState(icon: 'bell', message: "No notifications yet.");
+    return ClayEmptyState(
+        icon: 'bell',
+        message: DeskStrings.of(context)(DeskStrings.ntEmpty));
   }
 
   Future<BaseModel<Notifications>> bookNotifications() async {

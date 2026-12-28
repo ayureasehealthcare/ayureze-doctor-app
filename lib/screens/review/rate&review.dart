@@ -1,3 +1,4 @@
+import 'package:doctro/constant/desk_strings.dart';
 import 'dart:async';
 import 'package:doctro/widgets/app_icon.dart';
 
@@ -152,6 +153,7 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
   }
 
   Widget _buildHeroSummary() {
+    final t = DeskStrings.of(context);
     final int total = reviewData.length;
     final double average = reviewData.isEmpty
         ? 0
@@ -173,9 +175,9 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
               color: const Color(0x29000000),
               borderRadius: BorderRadius.circular(999),
             ),
-            child: const Text(
-              "Patient feedback",
-              style: TextStyle(
+            child: Text(
+              t(DeskStrings.rrChip),
+              style: const TextStyle(
                 color: Colors.white,
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
@@ -212,7 +214,8 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            "Across $total patient reviews",
+            DeskStrings.count(
+                total, DeskStrings.rrFromOne, DeskStrings.rrFrom, t),
             style: TextStyle(
               color: Colors.white.withOpacity(0.82),
               fontSize: 14,
@@ -257,7 +260,9 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
     return SizedBox(
       height: height * 0.45,
       child: Center(
-        child: const ClayEmptyState(icon: 'star', message: "No reviews yet"),
+        child: ClayEmptyState(
+            icon: 'star',
+            message: DeskStrings.of(context)(DeskStrings.rrEmpty)),
       ),
     );
   }
@@ -287,7 +292,8 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
   }
 
   Widget _buildReviewCard(ReviewData review) {
-    final String name = review.user?.name ?? "Patient";
+    final String name =
+        review.user?.name ?? DeskStrings.of(context)(DeskStrings.rrPatient);
     final String? image = review.user?.fullImage;
     final double rate = (review.rate ?? 0).toDouble();
     final String text = review.review ?? "";

@@ -1,3 +1,4 @@
+import 'package:doctro/constant/desk_strings.dart';
 import 'dart:math' as math;
 import 'package:doctro/theme/motion.dart';
 
@@ -962,7 +963,9 @@ class _SwastuNoticedCardState extends State<SwastuNoticedCard> {
         ),
         if (rows.length > 1) ...[
           const SizedBox(height: 4),
-          Text('+${rows.length - 1} more',
+          Text(
+              DeskStrings.count(rows.length - 1, DeskStrings.moreOne,
+                  DeskStrings.more, DeskStrings.of(context)),
               style:
                   Clay.text(13.5, color: Clay.muted, weight: FontWeight.w600)),
         ],

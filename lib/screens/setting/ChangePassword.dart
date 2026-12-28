@@ -1,3 +1,4 @@
+import 'package:doctro/constant/desk_strings.dart';
 import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/services/core_auth.dart';
 import 'package:doctro/constant/app_string.dart';
@@ -84,6 +85,7 @@ class _ChangePasswordState extends State<ChangePassword> {
   }
 
   Widget _buildHero() {
+    final t = DeskStrings.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(22),
@@ -97,9 +99,9 @@ class _ChangePasswordState extends State<ChangePassword> {
               color: const Color(0x29000000),
               borderRadius: BorderRadius.circular(999),
             ),
-            child: const Text(
-              "Security update",
-              style: TextStyle(
+            child: Text(
+              t(DeskStrings.cpChip),
+              style: const TextStyle(
                 color: Colors.white,
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
@@ -107,9 +109,9 @@ class _ChangePasswordState extends State<ChangePassword> {
             ),
           ),
           const SizedBox(height: 14),
-          const Text(
-            "Keep your doctor workspace protected.",
-            style: TextStyle(
+          Text(
+            t(DeskStrings.cpHeadline),
+            style: const TextStyle(
               fontFamily: AyurezeTheme.fontSerif,
               color: Colors.white,
               fontSize: 26,
@@ -119,7 +121,7 @@ class _ChangePasswordState extends State<ChangePassword> {
           ),
           const SizedBox(height: 8),
           Text(
-            "Update your password in a few simple steps.",
+            t(DeskStrings.cpLead),
             style: TextStyle(
               color: Colors.white.withOpacity(0.92),
               fontSize: 14,
@@ -290,7 +292,8 @@ class _ChangePasswordState extends State<ChangePassword> {
         await CoreAuthService()
             .changePassword(_oldPassword.text, _newPassword.text);
         if (!mounted) return BaseModel();
-        OslerToast.success(context, 'Your password has been changed');
+        OslerToast.success(
+            context, DeskStrings.of(context)(DeskStrings.cpChanged));
         Navigator.pop(context);
       } on CoreAuthException catch (e) {
         if (mounted) OslerToast.error(context, e.message);

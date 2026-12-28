@@ -1,3 +1,4 @@
+import 'package:doctro/constant/desk_strings.dart';
 import 'dart:core';
 import 'package:doctro/widgets/app_icon.dart';
 import 'dart:io';
@@ -126,7 +127,7 @@ class _CreateAccountState extends State<CreateAccount> {
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        "Join AyurEze to run your Ayurveda practice in one place",
+                        DeskStrings.of(context)(DeskStrings.suSubtitle),
                         style: TextStyle(
                             fontSize: 14, color: Colors.white.withOpacity(0.8)),
                       ),
@@ -435,8 +436,7 @@ class _CreateAccountState extends State<CreateAccount> {
             doctorName: _name.text,
             doctorId: doctorId,
             email: _email.text,
-            subtitle:
-                "Step 1 complete! Now verify your phone number to activate your account.",
+            subtitle: DeskStrings.of(context)(DeskStrings.rsStep1),
             onContinue: () {
               Navigator.pushReplacement(
                 context,

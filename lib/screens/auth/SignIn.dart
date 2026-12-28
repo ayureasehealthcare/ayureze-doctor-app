@@ -1,3 +1,4 @@
+import 'package:doctro/constant/desk_strings.dart';
 import 'dart:core';
 import 'package:doctro/theme/motion.dart';
 import 'package:doctro/widgets/app_icon.dart';
@@ -139,9 +140,9 @@ class _SignInState extends State<SignIn> {
                               color: const Color(0x29000000),
                               borderRadius: BorderRadius.circular(999),
                             ),
-                            child: const Text(
-                              "Doctor workspace",
-                              style: TextStyle(
+                            child: Text(
+                              DeskStrings.of(context)(DeskStrings.siChip),
+                              style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700),
@@ -167,7 +168,8 @@ class _SignInState extends State<SignIn> {
                                     ),
                                     const SizedBox(height: 10),
                                     Text(
-                                      "Run your practice calmly with AyurEze: visits, patients and follow-up in one place.",
+                                      DeskStrings.of(context)(
+                                          DeskStrings.siLead),
                                       style: TextStyle(
                                           fontSize: 14,
                                           height: 1.4,
@@ -314,7 +316,7 @@ class _SignInState extends State<SignIn> {
                                 padding:
                                     const EdgeInsets.symmetric(horizontal: 16),
                                 child: Text(
-                                  "Or continue with",
+                                  DeskStrings.of(context)(DeskStrings.siOr),
                                   style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
@@ -449,18 +451,19 @@ class _SignInState extends State<SignIn> {
         if (mounted) {
           ScaffoldMessenger.of(context).showPolishedSnackBar(SnackBar(
             content: Text(
-                "Couldn't reach AyurEze. Check the internet and try again."),
+                DeskStrings.of(context)(DeskStrings.siOffline)),
             backgroundColor: AyurezeTheme.remoteRed100,
           ));
         }
       }
     } else {
-      String errorText = "Google Sign In Failed or Canceled";
+      if (!mounted) return;
+      final t = DeskStrings.of(context);
+      String errorText = t(DeskStrings.siGoogleFailed);
       if (authProvider.status == chat.Status.authenticateError) {
-        errorText =
-            "Google Sign In Error: Please ensure:\n1. Internet connection is active\n2. Google Play Services are installed\n3. Your Google account is properly configured";
+        errorText = t(DeskStrings.siGoogleError);
       } else if (authProvider.status == chat.Status.authenticateCanceled) {
-        errorText = "Google Sign In was canceled";
+        errorText = t(DeskStrings.siGoogleCancelled);
       }
       // Show error using OslerAlert in the build context
       if (mounted) {
@@ -577,7 +580,7 @@ class _SignInState extends State<SignIn> {
         OslerToast.error(
             context,
             e.reason == DoctorGoogleRefusal.noAccount || e.message.isEmpty
-                ? 'No AyurEze doctor account uses this sign-in yet. Create one first.'
+                ? DeskStrings.of(context)(DeskStrings.siNoAccount)
                 : e.message);
       }
     } catch (e) {
@@ -585,8 +588,8 @@ class _SignInState extends State<SignIn> {
       await SharedPreferenceHelper.clearDoctroSession();
       await authProvider.handleSignOut();
       if (mounted) {
-        OslerToast.error(context,
-            "Couldn't reach AyurEze. Check the internet and try again.");
+        OslerToast.error(
+            context, DeskStrings.of(context)(DeskStrings.siOffline));
       }
     }
   }

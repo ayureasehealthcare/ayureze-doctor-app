@@ -1,3 +1,4 @@
+import 'package:doctro/constant/desk_strings.dart';
 import 'dart:async';
 import 'package:doctro/theme/motion.dart';
 import 'package:doctro/widgets/app_icon.dart';
@@ -166,6 +167,7 @@ class _PaymentScreen extends State<PaymentScreen> {
   }
 
   Widget _buildHero() {
+    final t = DeskStrings.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(22),
@@ -179,9 +181,9 @@ class _PaymentScreen extends State<PaymentScreen> {
               color: const Color(0x29000000),
               borderRadius: BorderRadius.circular(999),
             ),
-            child: const Text(
-              "Billing overview",
-              style: TextStyle(
+            child: Text(
+              t(DeskStrings.payChip),
+              style: const TextStyle(
                 color: Colors.white,
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
@@ -189,9 +191,9 @@ class _PaymentScreen extends State<PaymentScreen> {
             ),
           ),
           const SizedBox(height: 14),
-          const Text(
-            "Track patient payments in one calm ledger.",
-            style: TextStyle(
+          Text(
+            t(DeskStrings.payHeadline),
+            style: const TextStyle(
               fontFamily: AyurezeTheme.fontSerif,
               color: Colors.white,
               fontSize: 26,
@@ -201,7 +203,7 @@ class _PaymentScreen extends State<PaymentScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            "Search the ledger, review incoming totals, and keep the financial side of the clinic tidy.",
+            t(DeskStrings.payLead),
             style: TextStyle(
               color: Colors.white.withOpacity(0.92),
               fontSize: 14,
@@ -328,7 +330,7 @@ class _PaymentScreen extends State<PaymentScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  "Completed payment",
+                  DeskStrings.of(context)(DeskStrings.payCompleted),
                   style: TextStyle(
                     fontSize: 12,
                     color: AyurezeTheme.textSecondary,

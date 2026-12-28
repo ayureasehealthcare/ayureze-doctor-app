@@ -1,3 +1,5 @@
+import 'package:doctro/constant/copilot_strings.dart';
+import 'package:doctro/constant/desk_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/screens/home%20page/login_home.dart';
@@ -22,6 +24,7 @@ class RegistrationSuccessScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = DeskStrings.of(context);
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -32,7 +35,8 @@ class RegistrationSuccessScreen extends StatelessWidget {
               _buildSuccessIcon(),
               const SizedBox(height: 40),
               Text(
-                "Welcome, Dr. $doctorName!",
+                CopilotStrings.fill(t(DeskStrings.rsWelcome),
+                    {'name': DeskStrings.doctorDisplayName(doctorName, t)}),
                 style: TextStyle(
                   fontFamily: AyurezeTheme.fontSerif,
                   fontSize: 32,
@@ -44,8 +48,7 @@ class RegistrationSuccessScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                subtitle ??
-                    "Your professional account has been successfully created and secured.",
+                subtitle ?? t(DeskStrings.rsCreated),
                 style: TextStyle(
                   fontSize: 16,
                   color: AyurezeTheme.textSecondary,
@@ -54,7 +57,7 @@ class RegistrationSuccessScreen extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 40),
-              _buildDetailCard(),
+              _buildDetailCard(t),
               const Spacer(flex: 3),
               _buildContinueButton(context),
               const SizedBox(height: 30),
@@ -98,7 +101,7 @@ class RegistrationSuccessScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildDetailCard() {
+  Widget _buildDetailCard(CopilotTr t) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
@@ -109,16 +112,17 @@ class RegistrationSuccessScreen extends StatelessWidget {
       ),
       child: Column(
         children: [
-          _buildDetailRow("YOUR DOCTOR ID", doctorId, isPrimary: true),
+          _buildDetailRow(t(DeskStrings.rsDoctorId), doctorId, isPrimary: true),
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 16),
             child: Divider(height: 1),
           ),
-          _buildDetailRow("FULL NAME", doctorName),
+          _buildDetailRow(t(DeskStrings.rsFullName), doctorName),
           const SizedBox(height: 12),
-          _buildDetailRow("EMAIL ADDRESS", email),
+          _buildDetailRow(t(DeskStrings.rsEmail), email),
           const SizedBox(height: 12),
-          _buildDetailRow("STATUS", "Verification Pending", isStatus: true),
+          _buildDetailRow(t(DeskStrings.rsStatus), t(DeskStrings.rsPending),
+              isStatus: true),
         ],
       ),
     );
@@ -130,7 +134,7 @@ class RegistrationSuccessScreen extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
-          label,
+          label.toUpperCase(),
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w700,
@@ -165,7 +169,7 @@ class RegistrationSuccessScreen extends StatelessWidget {
       width: double.infinity,
       height: 60,
       child: OslerButton(
-        text: "Continue",
+        text: DeskStrings.of(context)(DeskStrings.continueLabel),
         customColor: AyurezeTheme.healingGreen100,
         onPressed: onContinue ??
             () {

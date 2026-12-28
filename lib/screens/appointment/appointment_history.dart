@@ -1,3 +1,4 @@
+import 'package:doctro/constant/desk_strings.dart';
 import 'dart:async';
 import 'package:doctro/theme/motion.dart';
 import 'package:doctro/widgets/app_icon.dart';
@@ -186,6 +187,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
     final int upcomingCount = upcomingAppointmentReq.length;
     final int pastCount = pastAppointmentReq.length;
     final int total = upcomingCount + pastCount;
+    final t = DeskStrings.of(context);
 
     return Container(
       width: double.infinity,
@@ -200,9 +202,9 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
               color: const Color(0x29000000),
               borderRadius: BorderRadius.circular(999),
             ),
-            child: const Text(
-              "Appointment ledger",
-              style: TextStyle(
+            child: Text(
+              t(DeskStrings.ahChip),
+              style: const TextStyle(
                 color: Colors.white,
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
@@ -211,7 +213,10 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
           ),
           const SizedBox(height: 14),
           Text(
-            _loaded ? "$total total appointments" : "Your appointments",
+            _loaded
+                ? DeskStrings.count(
+                    total, DeskStrings.ahTotalOne, DeskStrings.ahTotal, t)
+                : t(DeskStrings.ahYours),
             style: const TextStyle(
               fontFamily: AyurezeTheme.fontSerif,
               color: Colors.white,
@@ -225,9 +230,14 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
             Row(
               children: [
                 _buildPill(
-                    "$upcomingCount upcoming", AyurezeTheme.healingGreen10),
+                    DeskStrings.count(upcomingCount, DeskStrings.ahUpcomingOne,
+                        DeskStrings.ahUpcoming, t),
+                    AyurezeTheme.healingGreen10),
                 const SizedBox(width: 8),
-                _buildPill("$pastCount past", const Color(0x2E000000)),
+                _buildPill(
+                    DeskStrings.count(
+                        pastCount, DeskStrings.ahPastOne, DeskStrings.ahPast, t),
+                    const Color(0x2E000000)),
               ],
             ),
         ],
@@ -310,7 +320,8 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
     final list =
         _search.text.isNotEmpty ? _searchResult : upcomingAppointmentReq;
     if (list.isEmpty) {
-      return _buildEmptyState("No upcoming appointments");
+      return _buildEmptyState(
+          DeskStrings.of(context)(DeskStrings.ahNoUpcoming));
     }
     // First load only (once a run): 50 ms apart. Not on the past tab or
     // on search results after it: tabs and typing stay still.
@@ -332,7 +343,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
   Widget _buildPastList() {
     final list = _search.text.isNotEmpty ? _pastSearch : pastAppointmentReq;
     if (list.isEmpty) {
-      return _buildEmptyState("No past appointments");
+      return _buildEmptyState(DeskStrings.of(context)(DeskStrings.ahNoPast));
     }
     return Column(
       children: list
