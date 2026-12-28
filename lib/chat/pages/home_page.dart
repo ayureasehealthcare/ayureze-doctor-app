@@ -1,8 +1,8 @@
+import 'package:doctro/constant/desk_strings.dart';
 import 'dart:async';
 import 'package:doctro/widgets/app_icon.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:doctro/chat/constants/colors.dart';
 import 'package:doctro/chat/constants/firestore_constants.dart';
 import 'package:doctro/chat/providers/auth_provider.dart';
 import 'package:doctro/chat/providers/home_provider.dart';
@@ -81,8 +81,32 @@ class HomePageState extends State<HomePage> {
 
   void onBackPress(bool didPop, dynamic result) {
     if (didPop) return;
-    Navigator.pushReplacement(context,
-        MaterialPageRoute(builder: (context) => LoginHomeScreen(chat: "")));
+    _back();
+  }
+
+  /// Back to the screen underneath (the drawer opens this over the home);
+  /// a fresh home only when there is none.
+  void _back() {
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      navigator.pop();
+    } else {
+      navigator.pushReplacement(
+          MaterialPageRoute(builder: (context) => LoginHomeScreen(chat: "")));
+    }
+  }
+
+  /// One stream per page size, so a rebuild doesn't resubscribe and Try
+  /// again starts a fresh one.
+  Stream<QuerySnapshot>? _usersStream;
+  int _usersStreamLimit = 0;
+  Stream<QuerySnapshot> _stream() {
+    if (_usersStream == null || _usersStreamLimit != _limit) {
+      _usersStreamLimit = _limit;
+      _usersStream = homeProvider.getStreamFireStore(
+          FirestoreConstants.pathUserCollection, _limit);
+    }
+    return _usersStream!;
   }
 
   Future<void> handleSignOut() async {
@@ -95,15 +119,12 @@ class HomePageState extends State<HomePage> {
       appBar: AppBar(
         leading: IconButton(
             tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-            icon: const AppIcon(AppIcons.arrowBackIosNew, size: 20),
-            onPressed: () {
-              Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) => LoginHomeScreen(chat: "")));
-            }),
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            icon: AppIcon(AppIcons.arrowBackIosNew, size: 20, color: Clay.ink),
+            onPressed: _back),
         title: Text(
-          getTranslated(context, AppString.chats).toString(),
+          tr(context, AppString.chats, 'Chats'),
+          style: Clay.text(17, color: Clay.ink, weight: FontWeight.w700),
         ),
       ),
       body: Container(
@@ -116,10 +137,26 @@ class HomePageState extends State<HomePage> {
                 children: [
                   Expanded(
                     child: StreamBuilder<QuerySnapshot>(
-                      stream: homeProvider.getStreamFireStore(
-                          FirestoreConstants.pathUserCollection, _limit),
+                      stream: _stream(),
                       builder: (BuildContext context,
                           AsyncSnapshot<QuerySnapshot> snapshot) {
+                        if (snapshot.hasError) {
+                          return Center(
+                            child: SingleChildScrollView(
+                              padding: const EdgeInsets.all(20),
+                              child: ClayEmptyState(
+                                key: const ValueKey('chat-list-failed'),
+                                icon: 'chat',
+                                message: DeskStrings.of(context)(
+                                    DeskStrings.chListFailed),
+                                actionLabel: DeskStrings.of(context)(
+                                    DeskStrings.retry),
+                                onAction: () =>
+                                    setState(() => _usersStream = null),
+                              ),
+                            ),
+                          );
+                        }
                         if (snapshot.hasData) {
                           if ((snapshot.data?.docs.length ?? 0) > 0) {
                             return ListView.builder(
@@ -131,16 +168,18 @@ class HomePageState extends State<HomePage> {
                             );
                           } else {
                             return Center(
-                              child: Text(
-                                  getTranslated(context, AppString.no_user)
-                                      .toString()),
+                              child: Padding(
+                                padding: const EdgeInsets.all(20),
+                                child: ClayEmptyState(
+                                    icon: 'chat',
+                                    message: tr(context, AppString.no_user,
+                                        'No users')),
+                              ),
                             );
                           }
                         } else {
                           return Center(
-                            child: CircularProgressIndicator(
-                              color: ColorConstants.themeColor,
-                            ),
+                            child: CircularProgressIndicator(color: Clay.deep),
                           );
                         }
                       },

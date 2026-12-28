@@ -49,24 +49,28 @@ class ChatProvider {
         .snapshots();
   }
 
-  /// Completes once the message is in Firestore.
+  /// Completes once the message is in Firestore. [timestamp] (ms since
+  /// epoch) is the message's id and time: a retry passes the first try's,
+  /// so a message whose first write did land is written over, never twice.
   Future<void> sendMessage(String content, int type, String groupChatId,
-      String currentUserId, String peerId) {
+      String currentUserId, String peerId,
+      {String? timestamp}) {
+    final ts = timestamp ?? DateTime.now().millisecondsSinceEpoch.toString();
     DocumentReference documentReference = firebaseFirestore
         .collection(FirestoreConstants.pathMessageCollection)
         .doc(groupChatId)
         .collection(groupChatId)
-        .doc(DateTime.now().millisecondsSinceEpoch.toString());
+        .doc(ts);
 
     MessageChat messageChat = MessageChat(
       idFrom: currentUserId,
       idTo: peerId,
-      timestamp: DateTime.now().millisecondsSinceEpoch.toString(),
+      timestamp: ts,
       content: content,
       type: type,
     );
 
-    return FirebaseFirestore.instance.runTransaction((transaction) async {
+    return firebaseFirestore.runTransaction((transaction) async {
       transaction.set(
         documentReference,
         messageChat.toJson(),

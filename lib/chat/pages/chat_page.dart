@@ -5,20 +5,21 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:doctro/chat/constants/colors.dart';
 import 'package:doctro/chat/constants/firestore_constants.dart';
 import 'package:doctro/chat/models/message_chat.dart';
 import 'package:doctro/chat/providers/auth_provider.dart';
 import 'package:doctro/chat/providers/chat_provider.dart';
 import 'package:doctro/constant/app_string.dart';
-import 'package:doctro/constant/color_constant.dart';
 import 'package:doctro/localization/localization_constant.dart';
 import 'package:doctro/screens/home%20page/login_home.dart';
 import 'package:firebase_auth/firebase_auth.dart' as FA;
 import 'package:firebase_storage/firebase_storage.dart';
+import 'package:doctro/constant/desk_strings.dart';
+import 'package:doctro/theme/ayureze_theme.dart';
+import 'package:doctro/widgets/clay_ui.dart';
+import 'package:doctro/widgets/osler_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:doctro/theme/app_look.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -157,7 +158,7 @@ class ChatPageState extends State<ChatPage> {
             height: 150,
             width: 200,
             decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20), color: colorWhite),
+                borderRadius: BorderRadius.circular(20), color: AyurezeTheme.surface),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 5, 0, 0),
               child: Column(
@@ -171,7 +172,7 @@ class ChatPageState extends State<ChatPage> {
                     },
                     child: Container(
                       height: MediaQuery.of(context).size.height * 0.06,
-                      color: colorWhite,
+                      color: AyurezeTheme.surface,
                       child: Padding(
                         padding: EdgeInsets.fromLTRB(20, 0, 0, 0),
                         child: Align(
@@ -180,7 +181,7 @@ class ChatPageState extends State<ChatPage> {
                             getTranslated(
                                     context, AppString.choose_image_camera)
                                 .toString(),
-                            style: TextStyle(color: colorBlack, fontSize: 18),
+                            style: Clay.text(17, color: Clay.ink),
                           ),
                         ),
                       ),
@@ -193,7 +194,7 @@ class ChatPageState extends State<ChatPage> {
                     },
                     child: Container(
                       height: MediaQuery.of(context).size.height * 0.06,
-                      color: colorWhite,
+                      color: AyurezeTheme.surface,
                       child: Padding(
                         padding: EdgeInsets.fromLTRB(20, 0, 0, 0),
                         child: Align(
@@ -202,7 +203,7 @@ class ChatPageState extends State<ChatPage> {
                             getTranslated(
                                     context, AppString.choose_image_gallery)
                                 .toString(),
-                            style: TextStyle(color: colorBlack, fontSize: 18),
+                            style: Clay.text(17, color: Clay.ink),
                           ),
                         ),
                       ),
@@ -217,22 +218,100 @@ class ChatPageState extends State<ChatPage> {
     );
   }
 
+  /// Messages written here and not yet confirmed in Firestore, newest
+  /// first: shown at the bottom of the conversation as "Sending…", or as
+  /// "Not sent — tap to retry" when the write failed. Local only; the
+  /// Firestore message is the same as before.
+  final List<_PendingMessage> _pending = [];
+
   void onSendMessage(String content, int type) {
     if (content.trim().isNotEmpty) {
       textEditingController.clear();
-      // The push goes once the message is in Firestore (the server checks
-      // it is there); a failed write or push never interrupts the chat.
-      unawaited(chatProvider
-          .sendMessage(content, type, groupChatId, currentUserId, peerId)
-          .then((_) => chatProvider.sendNotification(peerId, type))
-          .catchError((Object _) => false));
-      listScrollController.animateTo(0,
-          duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+      final message = _PendingMessage(
+          content: content,
+          type: type,
+          timestamp: DateTime.now().millisecondsSinceEpoch.toString());
+      setState(() => _pending.insert(0, message));
+      _deliver(message);
+      if (listScrollController.hasClients) {
+        listScrollController.animateTo(0,
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeOut);
+      }
     } else {
-      Fluttertoast.showToast(
-          msg: getTranslated(context, AppString.nothing_send).toString(),
-          backgroundColor: ColorConstants.greyColor);
+      OslerToast.info(
+          context, tr(context, AppString.nothing_send, 'Nothing to send'));
     }
+  }
+
+  /// Writes [message] (again, after a failure: same id, so never twice).
+  /// The push goes once the message is in Firestore (the server checks it
+  /// is there); a failed push never interrupts the chat.
+  Future<void> _deliver(_PendingMessage message) async {
+    if (message.failed) setState(() => message.failed = false);
+    try {
+      await chatProvider.sendMessage(message.content, message.type,
+          groupChatId, currentUserId, peerId,
+          timestamp: message.timestamp);
+    } catch (_) {
+      if (mounted) setState(() => message.failed = true);
+      return;
+    }
+    if (mounted) setState(() => _pending.remove(message));
+    unawaited(chatProvider
+        .sendNotification(peerId, message.type)
+        .catchError((Object _) => false));
+  }
+
+  Widget _buildPending(_PendingMessage message) {
+    final t = DeskStrings.of(context);
+    final bubble = Container(
+      padding: const EdgeInsets.fromLTRB(15, 10, 15, 10),
+      constraints: BoxConstraints(maxWidth: _bubbleMaxWidth),
+      decoration: BoxDecoration(
+          color: AyurezeTheme.healingGreen10,
+          border: Border.all(
+              color: message.failed ? AyurezeTheme.danger : Clay.mint),
+          borderRadius: BorderRadius.circular(18)),
+      child: message.type == TypeMessage.image
+          ? AppIcon(AppIcons.image, color: Clay.deep)
+          : Text(message.content, style: Clay.text(15, color: Clay.ink)),
+    );
+    final status = Padding(
+      padding: const EdgeInsets.only(top: 4, right: 4),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        if (message.failed) ...[
+          AppIcon(AppIcons.error, size: 14, color: AyurezeTheme.danger),
+          const SizedBox(width: 4),
+        ],
+        Text(
+          t(message.failed ? DeskStrings.chNotSent : DeskStrings.chSending),
+          style: Clay.text(12,
+              color: message.failed ? AyurezeTheme.danger : Clay.muted,
+              weight: message.failed ? FontWeight.w700 : FontWeight.w500),
+        ),
+      ]),
+    );
+    final column = Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [bubble, status]);
+    return Padding(
+      key: ValueKey('chat-pending-${message.timestamp}'),
+      padding: const EdgeInsets.only(right: 10, bottom: 10),
+      child: Align(
+        alignment: Alignment.centerRight,
+        child: message.failed
+            ? Semantics(
+                button: true,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(18),
+                  onTap: () => _deliver(message),
+                  child: column,
+                ),
+              )
+            : column,
+      ),
+    );
   }
 
   double get _bubbleMaxWidth => MediaQuery.of(context).size.width * 0.72;
@@ -256,8 +335,7 @@ class ChatPageState extends State<ChatPage> {
                     key: ValueKey('chat-own-$index'),
                     child: Text(
                       messageChat.content,
-                      style: TextStyle(
-                          color: ColorConstants.primaryColor, fontSize: 15),
+                      style: Clay.text(15, color: Clay.ink),
                     ),
                     padding: const EdgeInsets.fromLTRB(15, 10, 15, 10),
                     // Fits the text, up to most of the screen width.
@@ -265,9 +343,8 @@ class ChatPageState extends State<ChatPage> {
                     // The doctor's own messages: a clear mint, not a beige
                     // that disappears into the background.
                     decoration: BoxDecoration(
-                        color: AppLook.adapt(const Color(0xFFDDF0E4)),
-                        border: Border.all(
-                            color: AppLook.adapt(const Color(0xFFB9DCC6))),
+                        color: AyurezeTheme.healingGreen10,
+                        border: Border.all(color: Clay.mint),
                         borderRadius: BorderRadius.circular(18)),
                     margin: EdgeInsets.only(
                         bottom: isLastMessageRight(index) ? 20 : 10, right: 10),
@@ -284,7 +361,7 @@ class ChatPageState extends State<ChatPage> {
                                 if (loadingProgress == null) return child;
                                 return Container(
                                   decoration: BoxDecoration(
-                                    color: ColorConstants.greyColor2,
+                                    color: AyurezeTheme.surfaceMuted,
                                     borderRadius: BorderRadius.all(
                                       Radius.circular(16),
                                     ),
@@ -293,7 +370,7 @@ class ChatPageState extends State<ChatPage> {
                                   height: 200,
                                   child: Center(
                                     child: CircularProgressIndicator(
-                                      color: ColorConstants.themeColor,
+                                      color: Clay.deep,
                                       value:
                                           loadingProgress.expectedTotalBytes !=
                                                       null &&
@@ -376,7 +453,7 @@ class ChatPageState extends State<ChatPage> {
               child: Text(
                 _messageTime(messageChat.timestamp),
                 style: TextStyle(
-                    color: ColorConstants.greyColor,
+                    color: Clay.muted,
                     fontSize: 12,
                     fontStyle: FontStyle.italic),
               ),
@@ -398,7 +475,7 @@ class ChatPageState extends State<ChatPage> {
                               if (loadingProgress == null) return child;
                               return Center(
                                 child: CircularProgressIndicator(
-                                  color: ColorConstants.themeColor,
+                                  color: Clay.deep,
                                   value: loadingProgress.expectedTotalBytes !=
                                               null &&
                                           loadingProgress.expectedTotalBytes !=
@@ -413,7 +490,7 @@ class ChatPageState extends State<ChatPage> {
                               return AppIcon(
                                 AppIcons.accountCircle,
                                 size: 35,
-                                color: ColorConstants.greyColor,
+                                color: Clay.muted,
                               );
                             },
                             width: 35,
@@ -430,14 +507,13 @@ class ChatPageState extends State<ChatPage> {
                       ? Container(
                           child: Text(
                             messageChat.content,
-                            style: const TextStyle(color: colorWhite),
+                            style: Clay.text(15, color: Colors.white),
                           ),
                           padding: const EdgeInsets.fromLTRB(15, 10, 15, 10),
                           constraints:
                               BoxConstraints(maxWidth: _bubbleMaxWidth),
                           decoration: BoxDecoration(
-                              color: AppLook.pick(const Color(0xFF1D4A36),
-                                  const Color(0xFF22603F)),
+                              color: Clay.deepFill,
                               borderRadius: BorderRadius.circular(18)),
                           margin: const EdgeInsets.only(left: 10),
                         )
@@ -453,7 +529,7 @@ class ChatPageState extends State<ChatPage> {
                                       if (loadingProgress == null) return child;
                                       return Container(
                                         decoration: BoxDecoration(
-                                          color: ColorConstants.greyColor2,
+                                          color: AyurezeTheme.surfaceMuted,
                                           borderRadius: BorderRadius.all(
                                             Radius.circular(16),
                                           ),
@@ -462,7 +538,7 @@ class ChatPageState extends State<ChatPage> {
                                         height: 200,
                                         child: Center(
                                           child: CircularProgressIndicator(
-                                            color: ColorConstants.themeColor,
+                                            color: Clay.deep,
                                             value: loadingProgress
                                                             .expectedTotalBytes !=
                                                         null &&
@@ -534,7 +610,7 @@ class ChatPageState extends State<ChatPage> {
                       child: Text(
                         _messageTime(messageChat.timestamp),
                         style: TextStyle(
-                            color: ColorConstants.greyColor,
+                            color: Clay.muted,
                             fontSize: 12,
                             fontStyle: FontStyle.italic),
                       ),
@@ -577,15 +653,15 @@ class ChatPageState extends State<ChatPage> {
 
   void _handlePop(bool didPop, dynamic result) {
     if (didPop) return;
+    _back();
+  }
+
+  void _back() {
     if (widget.isNavigate == 'chatHome') {
       Navigator.pop(context);
     } else {
-      Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-              builder: (context) => LoginHomeScreen(
-                    chat: "chat",
-                  )));
+      Navigator.pushReplacement(context,
+          MaterialPageRoute(builder: (context) => LoginHomeScreen(chat: "chat")));
     }
   }
 
@@ -595,39 +671,36 @@ class ChatPageState extends State<ChatPage> {
       appBar: AppBar(
         elevation: 0,
         title: Text(
-          this.peerNickname ?? '',
-          style: TextStyle(color: ColorConstants.primaryColor),
+          peerNickname,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: Clay.text(17, color: Clay.ink, weight: FontWeight.w700),
         ),
         centerTitle: true,
-        leading: InkWell(
-            onTap: () {
-              if (widget.isNavigate == 'chatHome') {
-                Navigator.pop(context);
-              } else {
-                Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) => LoginHomeScreen(chat: "chat")));
-              }
-            },
-            child: AppIcon(
-              AppIcons.arrowBackIosNew,
-              color: ColorConstants.black,
-            )),
+        leading: IconButton(
+          key: const ValueKey('chat-back'),
+          tooltip: DeskStrings.of(context)(DeskStrings.chBack),
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          onPressed: _back,
+          icon: AppIcon(AppIcons.arrowBackIosNew, color: Clay.ink, size: 20),
+        ),
       ),
       body: PopScope(
         canPop: false,
         onPopInvokedWithResult: _handlePop,
-        child: Stack(
-          children: <Widget>[
-            Column(
-              children: <Widget>[
-                buildListMessage(),
-                buildInput(),
-              ],
-            ),
-            buildLoading()
-          ],
+        child: SafeArea(
+          top: false,
+          child: Stack(
+            children: <Widget>[
+              Column(
+                children: <Widget>[
+                  buildListMessage(),
+                  buildInput(),
+                ],
+              ),
+              buildLoading()
+            ],
+          ),
         ),
       ),
     );
@@ -639,99 +712,135 @@ class ChatPageState extends State<ChatPage> {
     );
   }
 
+  /// The photo button, a text field that grows to five lines, and send. No
+  /// fixed height, so large text and long messages fit.
   Widget buildInput() {
     return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(6, 6, 6, 6),
+      decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: AyurezeTheme.border)),
+          color: AppLook.card),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: <Widget>[
-          Material(
-            child: Container(
-              margin: const EdgeInsets.symmetric(horizontal: 1),
-              child: IconButton(
-                tooltip: tr(context, 'a11y_send_photo', 'Send a photo'),
-                icon: const AppIcon(AppIcons.image),
-                onPressed: _modalBottomSheetMenu,
-                color: ColorConstants.primaryColor,
-              ),
-            ),
-            color: AppLook.card,
+          IconButton(
+            tooltip: tr(context, 'a11y_send_photo', 'Send a photo'),
+            icon: const AppIcon(AppIcons.image),
+            onPressed: _modalBottomSheetMenu,
+            color: Clay.deep,
           ),
-          Flexible(
+          Expanded(
             child: TextField(
+              key: const ValueKey('chat-input'),
               onSubmitted: (value) {
                 onSendMessage(textEditingController.text, TypeMessage.text);
               },
-              style:
-                  TextStyle(color: ColorConstants.primaryColor, fontSize: 15),
+              minLines: 1,
+              maxLines: 5,
+              textInputAction: TextInputAction.send,
+              textCapitalization: TextCapitalization.sentences,
+              style: Clay.text(15, color: Clay.ink),
               controller: textEditingController,
-              decoration: InputDecoration.collapsed(
-                hintText:
-                    getTranslated(context, AppString.type_message).toString(),
-                hintStyle: TextStyle(color: ColorConstants.greyColor),
+              decoration: InputDecoration(
+                isDense: true,
+                filled: true,
+                fillColor: AyurezeTheme.surfaceMuted,
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(22),
+                    borderSide: BorderSide.none),
+                enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(22),
+                    borderSide: BorderSide.none),
+                focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(22),
+                    borderSide: BorderSide(color: Clay.deep)),
+                hintText: tr(context, AppString.type_message,
+                    'Type your message...'),
+                hintStyle: Clay.text(15, color: Clay.muted),
               ),
               focusNode: focusNode,
             ),
           ),
-          Material(
-            child: Container(
-              margin: const EdgeInsets.symmetric(horizontal: 8),
-              child: IconButton(
-                tooltip: tr(context, 'a11y_send', 'Send'),
-                icon: const AppIcon(AppIcons.send),
-                onPressed: () =>
-                    onSendMessage(textEditingController.text, TypeMessage.text),
-                color: ColorConstants.primaryColor,
-              ),
-            ),
-            color: AppLook.card,
+          IconButton(
+            key: const ValueKey('chat-send'),
+            tooltip: tr(context, 'a11y_send', 'Send'),
+            icon: const AppIcon(AppIcons.send),
+            onPressed: () =>
+                onSendMessage(textEditingController.text, TypeMessage.text),
+            color: Clay.deep,
           ),
         ],
       ),
-      width: double.infinity,
-      height: 50,
-      decoration: BoxDecoration(
-          border: Border(
-              top: BorderSide(color: ColorConstants.greyColor2, width: 0.5)),
-          color: AppLook.card),
     );
+  }
+
+  /// One stream per page size: a rebuild doesn't resubscribe, and Try
+  /// again after an error starts a fresh one.
+  Stream<QuerySnapshot>? _chatStream;
+  int _chatStreamLimit = 0;
+  Stream<QuerySnapshot> _stream() {
+    if (_chatStream == null || _chatStreamLimit != _limit) {
+      _chatStreamLimit = _limit;
+      _chatStream = chatProvider.getChatStream(groupChatId, _limit);
+    }
+    return _chatStream!;
   }
 
   Widget buildListMessage() {
     return Flexible(
       child: groupChatId.isNotEmpty
           ? StreamBuilder<QuerySnapshot>(
-              stream: chatProvider.getChatStream(groupChatId, _limit),
+              stream: _stream(),
               builder: (BuildContext context,
                   AsyncSnapshot<QuerySnapshot> snapshot) {
+                if (snapshot.hasError) {
+                  return Center(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(20),
+                      child: ClayEmptyState(
+                        key: const ValueKey('chat-load-failed'),
+                        icon: 'chat',
+                        message: DeskStrings.of(context)(
+                            DeskStrings.chLoadFailed),
+                        actionLabel: DeskStrings.of(context)(DeskStrings.retry),
+                        onAction: () => setState(() => _chatStream = null),
+                      ),
+                    ),
+                  );
+                }
                 if (snapshot.hasData) {
                   listMessage = snapshot.data!.docs;
-
-                  if (listMessage.length > 0) {
+                  final pending = _pending.length;
+                  if (listMessage.isNotEmpty || pending > 0) {
                     return ListView.builder(
                       padding: const EdgeInsets.all(10),
-                      itemBuilder: (context, index) =>
-                          buildItem(index, snapshot.data?.docs[index]),
-                      itemCount: snapshot.data?.docs.length,
+                      itemBuilder: (context, index) => index < pending
+                          ? _buildPending(_pending[index])
+                          : buildItem(index - pending,
+                              snapshot.data?.docs[index - pending]),
+                      itemCount: pending + listMessage.length,
                       reverse: true,
                       controller: listScrollController,
                     );
                   } else {
                     return Center(
-                        child: Text(getTranslated(context, AppString.no_message)
-                            .toString()));
+                        child: Text(
+                            tr(context, AppString.no_message,
+                                'No message here yet...'),
+                            style: Clay.text(14.5, color: Clay.muted)));
                   }
                 } else {
                   return Center(
-                    child: CircularProgressIndicator(
-                      color: ColorConstants.themeColor,
-                    ),
+                    child: CircularProgressIndicator(color: Clay.deep),
                   );
                 }
               },
             )
           : Center(
-              child: CircularProgressIndicator(
-                color: ColorConstants.themeColor,
-              ),
+              child: CircularProgressIndicator(color: Clay.deep),
             ),
     );
   }
@@ -782,11 +891,14 @@ class ChatPageState extends State<ChatPage> {
         isLoading = false;
         onSendMessage(imageUrlGallery, TypeMessage.image);
       });
-    } on FirebaseException catch (e) {
+    } on FirebaseException {
       setState(() {
         isLoading = false;
       });
-      Fluttertoast.showToast(msg: e.message ?? e.toString());
+      if (mounted) {
+        OslerToast.error(
+            context, DeskStrings.of(context)(DeskStrings.chPhotoFailed));
+      }
     }
   }
 
@@ -800,11 +912,26 @@ class ChatPageState extends State<ChatPage> {
         isLoading = false;
         onSendMessage(imageUrlCamera, TypeMessage.image);
       });
-    } on FirebaseException catch (e) {
+    } on FirebaseException {
       setState(() {
         isLoading = false;
       });
-      Fluttertoast.showToast(msg: e.message ?? e.toString());
+      if (mounted) {
+        OslerToast.error(
+            context, DeskStrings.of(context)(DeskStrings.chPhotoFailed));
+      }
     }
   }
+}
+
+/// A message written in this chat that Firestore hasn't confirmed yet.
+class _PendingMessage {
+  _PendingMessage(
+      {required this.content, required this.type, required this.timestamp});
+  final String content;
+  final int type;
+
+  /// Its Firestore id and time, kept for a retry.
+  final String timestamp;
+  bool failed = false;
 }
