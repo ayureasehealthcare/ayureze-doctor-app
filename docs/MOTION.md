@@ -28,6 +28,7 @@ Same as the patient app: `easeOutStrong` `Cubic(0.23, 1, 0.32, 1)` for enter and
 | Skeleton loading | home today, patients tab, appointments (`PolishedLoading`) | while loading |
 | First-load stagger, 50 ms | home "Coming up", upcoming appointments; once per app run | once |
 | Success check | prescription sent (Astra ran it); consultation completed (server confirmed) | rare |
+| Icon bounce 1 → 1.12 → 1, 260 ms; outline → two-tone cross-fade 120 ms | `AnimatedAppIcon` (selected icon of the Today/Patients switch), `IconTile` on tap | tens a day (press feedback) |
 
 ## Reduced motion
 

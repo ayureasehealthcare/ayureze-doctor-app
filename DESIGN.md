@@ -25,6 +25,22 @@ graphics, never text.
 Fonts: Manrope (UI) and Lora (titles, 18 px and up), bundled, as in the
 patient app. Indian scripts fall back to the phone's Noto Sans families.
 
+## Icons
+
+One family: every icon is an AyurEze icon (`assets/icons/ayureze`, made by
+`tools/ayureze_icons/gen_icons.py`, shared with the patient app): 24 px grid,
+2 px padding, 1.75 px round strokes. Each has an outline, a `_filled` file
+(selected: strokes over a 30 % body) and a `_body` file for two-tone
+drawing (`AppIcon(icon, duotone: true, accent: ...)`). Draw `AppIcons` with
+`AppIcon`, never `Icon` (no font is behind them).
+
+Icons in boxes use `IconTile`: a soft squircle in the icon's tone, the icon
+two-tone. Tones (`AyurezeTheme.tone*`, light and dark): patients and
+appointments blue, prescriptions and medicines green, therapy saffron,
+records and reports lavender, chat and calls teal, alerts red, everything
+else forest. `IconTone.of` picks one from the icon's meaning. Ink on tile
+4.5:1 or more, ink on body 3:1 or more (`test/icon_tile_test.dart`).
+
 ## Doctor-specific rules
 
 - Clinical density is higher than the patient app, but the type floor is the
