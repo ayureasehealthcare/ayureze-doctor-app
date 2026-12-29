@@ -1107,17 +1107,36 @@ class ClaySectionTitle extends StatelessWidget {
       );
     }
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 8, 4, 10),
+      // With an action the row is the action's 48 dp tall.
+      padding: action == null
+          ? const EdgeInsets.fromLTRB(4, 8, 4, 10)
+          : const EdgeInsets.fromLTRB(4, 0, 0, 0),
       child: Row(children: [
         Expanded(
             child: Text(text.toUpperCase(),
                 style: Clay.label(color: Clay.muted, size: 12.5))),
         if (action != null)
-          GestureDetector(
-            onTap: onAction,
-            child: Text(action!,
-                style:
-                    Clay.text(14, color: Clay.deep, weight: FontWeight.w700)),
+          // A 48 dp target around the same small text (it was the text's
+          // own height).
+          Semantics(
+            button: true,
+            child: InkWell(
+              onTap: onAction,
+              borderRadius: BorderRadius.circular(14),
+              child: ConstrainedBox(
+                constraints:
+                    const BoxConstraints(minHeight: 48, minWidth: 48),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Center(
+                    widthFactor: 1,
+                    child: Text(action!,
+                        style: Clay.text(14,
+                            color: Clay.deep, weight: FontWeight.w700)),
+                  ),
+                ),
+              ),
+            ),
           ),
       ]),
     );
