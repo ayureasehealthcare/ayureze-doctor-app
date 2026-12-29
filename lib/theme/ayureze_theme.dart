@@ -1,6 +1,8 @@
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
 import 'app_look.dart';
+import 'lively.dart';
+import 'lively_theme.dart';
 
 class AyurezeTheme {
   // Osler UI Kit Colors
@@ -14,8 +16,10 @@ class AyurezeTheme {
   static Color get oslerGray10 =>
       AppLook.pick(const Color(0xFFF1EEE4), const Color(0xFF24332B));
 
-  static Color get healingGreen100 => AppLook.pick(
-      const Color(0xFF1D4A36), const Color(0xFF9AD3B6)); // forest deep
+  static Color get healingGreen100 => LivelyUi.on && !AppLook.dark
+      ? Lively.pine
+      : AppLook.pick(
+          const Color(0xFF1D4A36), const Color(0xFF9AD3B6)); // forest deep
   static Color get healingGreen50 => AppLook.pick(
       const Color(0xFF2F7A53), const Color(0xFF7CC4A0)); // clay green
   static Color get healingGreen10 =>
@@ -61,26 +65,31 @@ class AyurezeTheme {
 
   // Semantic Colors - Light Definitions
   // The warm AyurEze base shared with the patient app (see widgets/clay_ui.dart).
-  static Color get lightCanvas =>
-      AppLook.pick(const Color(0xFFF7F2E9), const Color(0xFF121915));
+  static Color get lightCanvas => LivelyUi.on
+      ? Lively.cream
+      : AppLook.pick(const Color(0xFFF7F2E9), const Color(0xFF121915));
   static Color get lightSurface =>
       AppLook.pick(const Color(0xFFFFFCF7), const Color(0xFF1C2721));
-  static Color get lightSurfaceMuted =>
-      AppLook.pick(const Color(0xFFF1EEE4), const Color(0xFF24332B));
+  static Color get lightSurfaceMuted => LivelyUi.on
+      ? Lively.soft
+      : AppLook.pick(const Color(0xFFF1EEE4), const Color(0xFF24332B));
   static Color get lightBorder =>
       AppLook.pick(const Color(0xFFE9E2D3), const Color(0xFF2F3D35));
   /// A text field's outline: 3:1 against the field (WCAG 1.4.11), so the
   /// field reads as one (lightBorder, 1.2:1, did not).
   static Color get inputBorder =>
       AppLook.pick(const Color(0xFF8A948D), const Color(0xFF6F7F76));
-  static Color get lightTextPrimary =>
-      AppLook.pick(const Color(0xFF1D2722), const Color(0xFFE6EFE9));
-  static Color get lightTextSecondary =>
-      AppLook.pick(const Color(0xFF5F6B63), const Color(0xFFA5B4AB));
+  static Color get lightTextPrimary => LivelyUi.on
+      ? Lively.ink
+      : AppLook.pick(const Color(0xFF1D2722), const Color(0xFFE6EFE9));
+  static Color get lightTextSecondary => LivelyUi.on
+      ? Lively.muted
+      : AppLook.pick(const Color(0xFF5F6B63), const Color(0xFFA5B4AB));
 
   /// Text in Manrope, headings in Lora (bundled in assets/fonts).
   static const String fontSans = 'Manrope';
-  static const String fontSerif = 'Lora';
+  /// Headings: Lora, or the Lively grotesque when that look is on.
+  static String get fontSerif => LivelyUi.on ? Lively.display : 'Lora';
 
   /// The raised green of the primary buttons and the edge under them.
   static const Color clayGreen = Color(0xFF2F7A53);
@@ -96,6 +105,7 @@ class AyurezeTheme {
 
   // Dynamic Getters
   static Color get canvas => _isDark ? darkCanvas : lightCanvas;
+  // (Lively: lightCanvas is the cream page.)
   static Color get surface => _isDark ? darkSurface : lightSurface;
   static Color get surfaceMuted =>
       _isDark ? darkSurfaceMuted : lightSurfaceMuted;
@@ -129,8 +139,9 @@ class AyurezeTheme {
   static Color get logoColor => _isDark ? Colors.white : Colors.white;
 
   /// Greens and red as fills under white text: deep in both looks.
-  static Color get forestDeepFill =>
-      AppLook.pick(const Color(0xFF1D4A36), const Color(0xFF22603F));
+  static Color get forestDeepFill => LivelyUi.on
+      ? Lively.pine
+      : AppLook.pick(const Color(0xFF1D4A36), const Color(0xFF22603F));
   static Color get forestFill =>
       AppLook.pick(const Color(0xFF2F7A53), const Color(0xFF2E8257));
   static Color get dangerFill =>
@@ -239,7 +250,7 @@ class AyurezeTheme {
     );
 
     final round = BorderRadius.circular(24);
-    return ThemeData(
+    final base = ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
       // Pages are transparent: every page route paints the warm mesh behind
@@ -385,7 +396,7 @@ class AyurezeTheme {
         shape: RoundedRectangleBorder(borderRadius: round),
         headerBackgroundColor: healingGreen100,
         headerForegroundColor: Colors.white,
-        headerHeadlineStyle: const TextStyle(
+        headerHeadlineStyle: TextStyle(
             fontFamily: fontSerif, fontSize: 28, fontWeight: FontWeight.w500),
         dayStyle: const TextStyle(fontFamily: fontSans, fontSize: 14),
         todayBorder: const BorderSide(color: clayGreen),
@@ -645,9 +656,19 @@ class AyurezeTheme {
         ),
       ),
     );
+    return LivelyUi.on ? LivelyTheme.apply(base) : base;
   }
 
-  static BoxDecoration heroDecoration() {
+  /// The green hero panel at the top of a screen. Lively: a flat dark
+  /// colour block, [lively] (white text stays AA on each dark block).
+  static BoxDecoration heroDecoration(
+      {LivelyBlock lively = LivelyBlock.deepGreen}) {
+    if (LivelyUi.on) {
+      assert(lively.isDark || AppLook.dark, 'hero text is white');
+      return BoxDecoration(
+          color: lively.fill,
+          borderRadius: BorderRadius.circular(Lively.radiusCard));
+    }
     return BoxDecoration(
       borderRadius: BorderRadius.circular(28),
       gradient: const LinearGradient(
@@ -666,6 +687,14 @@ class AyurezeTheme {
   }
 
   static BoxDecoration panelDecoration() {
+    if (LivelyUi.on) {
+      return BoxDecoration(
+        color: Lively.card,
+        borderRadius: BorderRadius.circular(Lively.radiusCard),
+        border: Border.all(color: Lively.card, width: 1.2),
+        boxShadow: Lively.lift,
+      );
+    }
     return BoxDecoration(
       color: _isDark ? surface : AppLook.adapt(const Color(0xE6FFFFFF)),
       borderRadius: BorderRadius.circular(24),
@@ -682,6 +711,13 @@ class AyurezeTheme {
 
   /// A quieter glass panel (switch tracks, inset rows).
   static BoxDecoration mutedPanelDecoration() {
+    if (LivelyUi.on) {
+      return BoxDecoration(
+        color: Lively.soft,
+        borderRadius: BorderRadius.circular(Lively.radiusTile),
+        border: Border.all(color: Lively.soft),
+      );
+    }
     if (_isDark) {
       return BoxDecoration(
         color: surfaceMuted,

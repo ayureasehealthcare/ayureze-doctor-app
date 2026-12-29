@@ -6,6 +6,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:doctro/theme/app_look.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
+import 'package:doctro/theme/lively.dart';
 import 'package:doctro/widgets/app_icon.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -20,10 +21,14 @@ import 'package:flutter_svg/flutter_svg.dart';
 class Clay {
   Clay._();
 
-  static Color get ink =>
-      AppLook.pick(const Color(0xFF1D2722), const Color(0xFFE6EFE9));
-  static Color get deep =>
-      AppLook.pick(const Color(0xFF1D4A36), const Color(0xFF9AD3B6));
+  // Lively (theme/lively.dart, flag off by default): its ink, pine and
+  // muted text in place of these.
+  static Color get ink => LivelyUi.on
+      ? Lively.ink
+      : AppLook.pick(const Color(0xFF1D2722), const Color(0xFFE6EFE9));
+  static Color get deep => LivelyUi.on && !AppLook.dark
+      ? Lively.pine
+      : AppLook.pick(const Color(0xFF1D4A36), const Color(0xFF9AD3B6));
   // Top of the raised green face: white text on it passes AA, 4.7:1 (the
   // old 0xFF3D9468 was 3.7:1). Same as the patient app.
   static const Color green1 = Color(0xFF2E8257);
@@ -33,28 +38,32 @@ class Clay {
   /// don't shift as they change.
   static const List<FontFeature> tabular = [FontFeature.tabularFigures()];
   static const Color edge = Color(0xFF143B27);
-  static Color get muted =>
-      AppLook.pick(const Color(0xFF5D6862), const Color(0xFFA5B4AB));
-  static Color get accent => AppLook.pick(
+  static Color get muted => LivelyUi.on
+      ? Lively.muted
+      : AppLook.pick(const Color(0xFF5D6862), const Color(0xFFA5B4AB));
+  static Color get accent => LivelyUi.on ? Lively.eyebrow : AppLook.pick(
       const Color(0xFFA3531B), const Color(0xFFE9A86A)); // AA (was B4602B)
   static const Color orange = Color(0xFFF08A4B);
   static const Color red = Color(0xFFC2413A);
-  static Color get mint =>
-      AppLook.pick(const Color(0xFFEAF3EC), const Color(0xFF213A2E));
-  static Color get base =>
-      AppLook.pick(const Color(0xFFF7F2E9), const Color(0xFF121915));
+  static Color get mint => LivelyUi.on
+      ? LivelyBlock.mint.fill
+      : AppLook.pick(const Color(0xFFEAF3EC), const Color(0xFF213A2E));
+  static Color get base => LivelyUi.on
+      ? Lively.cream
+      : AppLook.pick(const Color(0xFFF7F2E9), const Color(0xFF121915));
 
   /// [deep] as a fill under white text: deep in both looks.
-  static Color get deepFill =>
-      AppLook.pick(const Color(0xFF1D4A36), const Color(0xFF22603F));
+  static Color get deepFill => LivelyUi.on
+      ? Lively.pine
+      : AppLook.pick(const Color(0xFF1D4A36), const Color(0xFF22603F));
 
   static const String sans = 'Manrope';
-  static const String serif = 'Lora';
+  static String get serif => LivelyUi.on ? Lively.display : 'Lora';
 
-  /// A Lora heading.
+  /// A Lora heading (Lively: the heavy grotesque).
   static TextStyle heading(double size,
           {Color? color, FontWeight weight = FontWeight.w500}) =>
-      TextStyle(
+      LivelyUi.on ? Lively.heading(size, color: color ?? ink) : TextStyle(
           fontFamily: serif,
           fontSize: size,
           height: 1.15,
@@ -77,10 +86,10 @@ class Clay {
   /// Small spaced capitals ("NEXT · 7:45 PM").
   static TextStyle label({Color? color, double size = 12}) => TextStyle(
       fontFamily: sans,
-      fontSize: size,
+      fontSize: LivelyUi.on ? size + 0.5 : size,
       color: (color ?? accent),
-      fontWeight: FontWeight.w700,
-      letterSpacing: 1.3);
+      fontWeight: LivelyUi.on ? FontWeight.w800 : FontWeight.w700,
+      letterSpacing: LivelyUi.on ? 0.6 : 1.3);
 
   static const LinearGradient greenFace = LinearGradient(
       begin: Alignment.topCenter,
@@ -95,10 +104,16 @@ class Clay {
 /// The warm mesh behind every main screen.
 class ClayBackground extends StatelessWidget {
   final Widget child;
-  const ClayBackground({super.key, required this.child});
+
+  /// The Lively sky (only with the Lively look): sunny on the home page,
+  /// a day sky elsewhere.
+  final LivelySky sky;
+  const ClayBackground(
+      {super.key, required this.child, this.sky = LivelySky.day});
 
   @override
   Widget build(BuildContext context) {
+    if (LivelyUi.on) return LivelyBackdrop(sky: sky, child: child);
     Widget blob(Alignment at, Color c, double r) => Positioned.fill(
           child: DecoratedBox(
             decoration: BoxDecoration(
@@ -133,6 +148,10 @@ class GlassCard extends StatelessWidget {
   final Gradient? tint;
   final double radius;
 
+  /// Lively only: draw the card as this colour block (lists cycle calm
+  /// blocks, [Lively.cycle]). Ignored with the look off.
+  final LivelyBlock? livelyBlock;
+
   const GlassCard({
     super.key,
     required this.child,
@@ -141,11 +160,31 @@ class GlassCard extends StatelessWidget {
     this.onTap,
     this.tint,
     this.radius = 26,
+    this.livelyBlock,
   });
 
   @override
   Widget build(BuildContext context) {
     final r = BorderRadius.circular(radius);
+    if (LivelyUi.on) {
+      // A flat white card with a soft lift (tints become the white card;
+      // colour blocks are LivelyBlockCard).
+      return Container(
+        margin: margin,
+        decoration: BoxDecoration(
+            color: livelyBlock?.fill ?? Lively.card,
+            borderRadius: BorderRadius.circular(radius < 22 ? radius : 26),
+            boxShadow: livelyBlock == null ? Lively.lift : null),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: r,
+            child: Padding(padding: padding, child: child),
+          ),
+        ),
+      );
+    }
     return Container(
       margin: margin,
       decoration: BoxDecoration(
@@ -249,8 +288,103 @@ class _ClayButtonState extends State<ClayButton> {
     }
   }
 
+  /// Lively: flat pills. Dark green primary, a soft secondary, red text
+  /// and ring for danger, orange with a dark ink.
+  ({Color fill, Color fg, Color? ring}) get _lively {
+    switch (widget.tone) {
+      case ClayTone.green:
+        return (fill: Lively.pine, fg: Colors.white, ring: null);
+      case ClayTone.orange:
+        return (
+          fill: LivelyBlock.orange.fill,
+          fg: LivelyBlock.orange.ink,
+          ring: null
+        );
+      case ClayTone.white:
+        return (fill: Lively.soft, fg: Lively.pine, ring: null);
+      case ClayTone.danger:
+        return (fill: Lively.card, fg: Lively.urgent, ring: Lively.urgent);
+    }
+  }
+
+  Widget _livelyBuild(BuildContext context) {
+    final look = _lively;
+    final small = widget.small;
+    final hasLead =
+        widget.leading != null || widget.icon != null || widget.loading;
+    final style = Clay.text(small ? 14 : 15.5,
+        color: look.fg, weight: FontWeight.w800);
+    final oneWord = !widget.label.trim().contains(' ');
+    final Widget text = oneWord
+        ? FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(widget.label, maxLines: 1, style: style))
+        : Text(widget.label,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: style);
+    Widget lead() {
+      final s = small ? 18.0 : 20.0;
+      if (widget.loading) {
+        return SizedBox(
+            width: s,
+            height: s,
+            child: CircularProgressIndicator(strokeWidth: 2, color: look.fg));
+      }
+      return widget.leading != null
+          ? SizedBox(width: s + 4, height: s + 4, child: widget.leading)
+          : AppIcon(widget.icon!, size: s, color: look.fg);
+    }
+
+    final row = Row(
+      mainAxisSize: MainAxisSize.max,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if (hasLead) ...[lead(), const SizedBox(width: 8)],
+        Flexible(child: text),
+      ],
+    );
+    return _ClayWidth(
+      fill: widget.expand,
+      child: PressScale(
+        child: Semantics(
+          button: true,
+          enabled: _enabled,
+          label: widget.label,
+          excludeSemantics: true,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _enabled ? widget.onPressed : null,
+            child: Opacity(
+              opacity: widget.onPressed == null ? 0.5 : 1,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: small ? 48 : 52),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: look.fill,
+                    borderRadius: BorderRadius.circular(999),
+                    border: look.ring == null
+                        ? null
+                        : Border.all(color: look.ring!, width: 1.4),
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                        horizontal: small ? 18 : 24, vertical: small ? 10 : 13),
+                    child: Center(widthFactor: 1, heightFactor: 1, child: row),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (LivelyUi.on) return _livelyBuild(context);
     final look = _look;
     final small = widget.small;
     final edgeH = small ? 3.0 : 4.0;
@@ -475,7 +609,13 @@ class ClayIconButton extends StatelessWidget {
           child: Container(
             width: size,
             height: size,
-            decoration: BoxDecoration(
+            decoration: LivelyUi.on
+                // Lively: a plain white circle with a soft lift.
+                ? BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Lively.card,
+                    boxShadow: Lively.lift)
+                : BoxDecoration(
               shape: BoxShape.circle,
               gradient: LinearGradient(
                   begin: Alignment.topLeft,
@@ -505,7 +645,7 @@ class ClayIconButton extends StatelessWidget {
                     width: 9,
                     height: 9,
                     decoration: BoxDecoration(
-                        color: Clay.orange,
+                        color: LivelyUi.on ? Lively.urgent : Clay.orange,
                         shape: BoxShape.circle,
                         border: Border.all(color: AppLook.rim(1.0), width: 2)),
                   ),
@@ -535,6 +675,7 @@ class ClaySegmented extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (LivelyUi.on) return _lively(context);
     return Container(
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
@@ -644,6 +785,71 @@ class ClaySegmented extends StatelessWidget {
   }
 }
 
+extension on ClaySegmented {
+  /// Lively: a white pill track with a dark-green pill thumb, bold labels.
+  Widget _lively(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: Lively.card,
+        borderRadius: BorderRadius.circular(999),
+        boxShadow: Lively.lift,
+      ),
+      child: Stack(children: [
+        Positioned.fill(
+          child: AnimatedAlign(
+            duration: MotionPolish.moves(context)
+                ? const Duration(milliseconds: 220)
+                : Duration.zero,
+            curve: MotionTokens.standard,
+            alignment:
+                index == 0 ? Alignment.centerLeft : Alignment.centerRight,
+            child: FractionallySizedBox(
+              widthFactor: 0.5,
+              heightFactor: 1,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                    color: Lively.pine,
+                    borderRadius: BorderRadius.circular(999)),
+              ),
+            ),
+          ),
+        ),
+        Row(children: [
+          for (var i = 0; i < 2; i++)
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: i == index,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => onChanged(i),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 10),
+                      child: Center(
+                        child: Text(
+                          labels[i],
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Clay.text(15,
+                              color: i == index ? Colors.white : Lively.ink,
+                              weight: FontWeight.w800),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ]),
+      ]),
+    );
+  }
+}
+
 /// One of the clay object icons in assets/clay/ (doctor, capsule, records,
 /// call, coins, star, mortar, lotus, moon, bowl, move, calendar, bell,
 /// wallet, chat, video, clinic, settings).
@@ -670,7 +876,17 @@ class SwastuAvatar extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(
+      decoration: LivelyUi.on
+          // Lively: Swastu on a sunny circle with a white ring.
+          ? BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(colors: [
+                AppLook.adapt(const Color(0xFFFFF0B8)),
+                AppLook.adapt(const Color(0xFFFFD76A)),
+              ]),
+              border: Border.all(color: Lively.card, width: 2.5),
+            )
+          : BoxDecoration(
         // A circle, like every icon holder (IconCircle).
         shape: BoxShape.circle,
         gradient: LinearGradient(
@@ -747,6 +963,39 @@ class PersonAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final initials = initialsOf(name);
+    if (LivelyUi.on) {
+      // Lively: initials on a bold scalloped badge.
+      final block = Lively.forName(name);
+      final badge = Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: ShapeDecoration(color: block.fill, shape: livelyFlower),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Padding(
+            padding: const EdgeInsets.all(4),
+            child: Text(initials,
+                style: Clay.text(size * 0.36,
+                    color: block.ink, weight: FontWeight.w800)),
+          ),
+        ),
+      );
+      if (!isRealPhoto(imageUrl)) return Semantics(label: name, child: badge);
+      return Semantics(
+        label: name,
+        child: ClipOval(
+          child: CachedNetworkImage(
+            imageUrl: imageUrl!,
+            width: size,
+            height: size,
+            fit: BoxFit.cover,
+            placeholder: (_, __) => badge,
+            errorWidget: (_, __, ___) => badge,
+          ),
+        ),
+      );
+    }
     final colors = _palette[
         (name ?? '').codeUnits.fold<int>(0, (a, b) => a + b) % _palette.length];
     final fallback = Container(
@@ -801,8 +1050,15 @@ class ClayChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-      decoration: BoxDecoration(
+      padding: LivelyUi.on
+          ? const EdgeInsets.symmetric(horizontal: 16, vertical: 9)
+          : const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+      decoration: LivelyUi.on
+          ? BoxDecoration(
+              color: Lively.card,
+              borderRadius: BorderRadius.circular(999),
+              boxShadow: Lively.lift)
+          : BoxDecoration(
         color: AppLook.card.withValues(alpha: 0.75),
         borderRadius: BorderRadius.circular(999),
         border: Border.all(color: AppLook.rim(1.0)),
@@ -830,6 +1086,26 @@ class ClaySectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (LivelyUi.on) {
+      // Lively: a bold heading in sentence case; the action as a 48 dp
+      // text button.
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(4, 8, 0, 6),
+        child: Row(children: [
+          Expanded(
+              child: Semantics(
+                  header: true,
+                  child: Text(text, style: Lively.heading(21)))),
+          if (action != null)
+            TextButton(
+              onPressed: onAction,
+              child: Text(action!,
+                  style: Clay.text(15,
+                      color: Lively.pine, weight: FontWeight.w800)),
+            ),
+        ]),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 8, 4, 10),
       child: Row(children: [

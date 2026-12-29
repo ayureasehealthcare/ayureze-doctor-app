@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:doctro/theme/app_look.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
+import 'package:doctro/theme/lively.dart';
 import 'package:doctro/theme/motion.dart';
 import 'package:doctro/widgets/app_icon.dart';
 
@@ -19,8 +20,21 @@ enum IconTone {
   alerts,
   neutral;
 
+  /// The Lively block for this tone (alerts keep the red tile: red means
+  /// urgent).
+  LivelyBlock? get _block => switch (this) {
+        patients || appointments => LivelyBlock.paleBlue,
+        prescriptions => LivelyBlock.mint,
+        therapy => LivelyBlock.yellow,
+        records => LivelyBlock.lavender,
+        chat => LivelyBlock.lime,
+        alerts => null,
+        neutral => LivelyBlock.mint,
+      };
+
   /// The tile behind the icon.
-  Color get tile => switch (this) {
+  Color get tile => LivelyUi.on && _block != null ? _block!.fill : _tile;
+  Color get _tile => switch (this) {
         patients || appointments => AyurezeTheme.toneBlueTile,
         prescriptions => AyurezeTheme.toneGreenTile,
         therapy => AyurezeTheme.toneSaffronTile,
@@ -31,7 +45,8 @@ enum IconTone {
       };
 
   /// The icon's outline: 4.5:1 or more on [tile].
-  Color get ink => switch (this) {
+  Color get ink => LivelyUi.on && _block != null ? _block!.ink : _ink;
+  Color get _ink => switch (this) {
         patients || appointments => AyurezeTheme.toneBlueInk,
         prescriptions => AyurezeTheme.toneGreenInk,
         therapy => AyurezeTheme.toneSaffronInk,
@@ -42,7 +57,10 @@ enum IconTone {
       };
 
   /// The two-tone body under the outline: the outline stays 3:1 on it.
-  Color get body => switch (this) {
+  Color get body => LivelyUi.on && _block != null
+      ? Color.lerp(_block!.fill, Colors.white, AppLook.dark ? 0.15 : 0.55)!
+      : _body;
+  Color get _body => switch (this) {
         patients || appointments => AyurezeTheme.toneBlueBody,
         prescriptions => AyurezeTheme.toneGreenBody,
         therapy => AyurezeTheme.toneSaffronBody,
@@ -289,6 +307,15 @@ class IconCircle {
     bool raised = false,
     Color? sheenTo,
   }) {
+    if (LivelyUi.on) {
+      // Lively: a flat block circle; a solid ring only when selected.
+      return BoxDecoration(
+        shape: BoxShape.circle,
+        color: tint,
+        border: selected ? Border.all(color: ink, width: selectedRing) : null,
+        boxShadow: raised ? Lively.lift : null,
+      );
+    }
     // A see-through tint stays as see-through: only its colour lightens.
     final top = Color.lerp(tint,
         (sheenTo ?? AyurezeTheme.surface).withValues(alpha: tint.a), sheen)!;

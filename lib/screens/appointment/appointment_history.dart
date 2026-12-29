@@ -14,6 +14,7 @@ import 'package:doctro/retrofit/network_api.dart';
 import 'package:doctro/retrofit/server_error.dart';
 import 'package:doctro/helpers/appointment_filters.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
+import 'package:doctro/theme/lively.dart';
 import 'package:doctro/widgets/modern_drawer.dart';
 import 'package:doctro/widgets/osler_card.dart';
 import 'package:doctro/widgets/osler_status_badge.dart';
@@ -192,7 +193,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(22),
-      decoration: AyurezeTheme.heroDecoration(),
+      decoration: AyurezeTheme.heroDecoration(lively: LivelyBlock.blue),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -217,7 +218,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
                 ? DeskStrings.count(
                     total, DeskStrings.ahTotalOne, DeskStrings.ahTotal, t)
                 : t(DeskStrings.ahYours),
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: AyurezeTheme.fontSerif,
               color: Colors.white,
               fontSize: 26,
@@ -333,7 +334,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
             scope: 'appointments-upcoming',
             child: Padding(
               padding: const EdgeInsets.only(bottom: 12),
-              child: _buildUpcomingCard(appt),
+              child: _buildUpcomingCard(appt, i),
             ),
           ),
       ],
@@ -346,12 +347,13 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
       return _buildEmptyState(DeskStrings.of(context)(DeskStrings.ahNoPast));
     }
     return Column(
-      children: list
-          .map((appt) => Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: _buildPastCard(appt),
-              ))
-          .toList(),
+      children: [
+        for (final (i, appt) in list.indexed)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: _buildPastCard(appt, i),
+          ),
+      ],
     );
   }
 
@@ -364,7 +366,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
     );
   }
 
-  Widget _buildUpcomingCard(UpcomingAppointment appt) {
+  Widget _buildUpcomingCard(UpcomingAppointment appt, [int index = 0]) {
     final String name = appt.patientName ?? "Patient";
     final String? image = appt.user?.fullImage;
     final String treatment = appt.treatment ?? "";
@@ -374,6 +376,9 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
 
     return OslerCard(
       onTap: () {},
+      // Lively: calm colour blocks down the list.
+      backgroundColor: LivelyUi.on ? Lively.cycle(index).fill : null,
+      showBorder: !LivelyUi.on,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -420,7 +425,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: AyurezeTheme.surfaceMuted,
+              color: LivelyUi.on ? Lively.card : AyurezeTheme.surfaceMuted,
               borderRadius: BorderRadius.circular(14),
             ),
             child: Row(
@@ -472,7 +477,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
     );
   }
 
-  Widget _buildPastCard(PastAppointment appt) {
+  Widget _buildPastCard(PastAppointment appt, [int index = 0]) {
     final String name = appt.patientName ?? "Patient";
     final String? image = appt.user?.fullImage;
     final String treatment = appt.treatment ?? "";
@@ -482,6 +487,9 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
 
     return OslerCard(
       onTap: () {},
+      // Lively: calm colour blocks down the list.
+      backgroundColor: LivelyUi.on ? Lively.cycle(index).fill : null,
+      showBorder: !LivelyUi.on,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -528,7 +536,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: AyurezeTheme.surfaceMuted,
+              color: LivelyUi.on ? Lively.card : AyurezeTheme.surfaceMuted,
               borderRadius: BorderRadius.circular(14),
             ),
             child: Row(

@@ -152,7 +152,7 @@ class _ChangeLanguageState extends State<ChangeLanguage> {
           const SizedBox(height: 14),
           Text(
             t(DeskStrings.clHeadline),
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: AyurezeTheme.fontSerif,
               color: Colors.white,
               fontSize: 26,

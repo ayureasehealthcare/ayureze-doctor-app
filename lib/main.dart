@@ -42,6 +42,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'screens/update_required_screen.dart';
 import 'services/app_update.dart';
 import 'theme/ayureze_theme.dart';
+import 'theme/lively.dart';
 import 'theme/theme_provider.dart';
 import 'VideoCall/overlay_handler.dart';
 import 'chat/pages/home_page.dart';
@@ -134,6 +135,9 @@ Future<void> main() async {
     debugPrint("Core switches not loaded: $e");
   }
   unawaited(CoreFlags.refresh());
+  // The Lively look (flag doctor_lively_ui_enabled) is fixed for this run
+  // from the kept answer: a new answer applies from the next start.
+  LivelyUi.lock();
 
   await AppLookChoice.load().catchError((_) {});
   runApp(MyApp(prefs: _prefs!, firebaseInitialized: firebaseInitialized));

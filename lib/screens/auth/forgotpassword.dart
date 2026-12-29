@@ -10,6 +10,7 @@ import 'package:doctro/retrofit/base_model.dart';
 import 'package:doctro/retrofit/network_api.dart';
 import 'package:doctro/retrofit/server_error.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
+import 'package:doctro/theme/lively.dart';
 import 'package:flutter/material.dart';
 import 'package:doctro/widgets/osler_toast.dart';
 import 'package:doctro/utils/email_check.dart';
@@ -58,14 +59,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(22),
-                  decoration: AyurezeTheme.heroDecoration(),
+                  decoration: AyurezeTheme.heroDecoration(lively: LivelyBlock.indigo),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         getTranslated(context, AppString.forgot_password_title)
                             .toString(),
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontFamily: AyurezeTheme.fontSerif,
                             fontSize: 32,
                             fontWeight: FontWeight.w500,

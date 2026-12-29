@@ -67,7 +67,7 @@ class ModernDrawer extends StatelessWidget {
                         dName, DeskStrings.of(context)),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontFamily: AyurezeTheme.fontSerif,
                         color: Colors.white,
                         fontSize: 22,

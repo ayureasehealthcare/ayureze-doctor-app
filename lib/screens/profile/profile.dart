@@ -327,7 +327,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               "Doctor profile",
                               style: TextStyle(
                                 fontFamily: AyurezeTheme.fontSerif,

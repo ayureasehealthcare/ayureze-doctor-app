@@ -49,9 +49,16 @@ abstract class CoreFlags {
   /// first-load stagger, skeleton loading and the success checks. A feature
   /// switch: read with [isFeatureOn]. Off unless the gate says on.
   static const motionPolish = 'doctor_motion_polish_enabled';
+
+  /// The Lively look (theme/lively.dart): colour-block cards, the sunny
+  /// sky and hills behind each page, bold headings and dark-green pill
+  /// buttons. Look only. A feature switch: read with [isFeatureOn]. Off
+  /// unless the gate says on (or a test build forces it, [testBuildFlags]).
+  static const livelyUi = 'doctor_lively_ui_enabled';
   static const known = {
     copilotLoop,
     motionPolish,
+    livelyUi,
     doctorSuggestion,
     adherenceView,
     master,
@@ -83,9 +90,20 @@ abstract class CoreFlags {
     return _values[master] == true && _values[name] == true;
   }
 
+  /// Feature switches a phone-test build turns on by itself, without the
+  /// gate: `--dart-define=TEST_BUILD_FLAGS=doctor_lively_ui_enabled`. Only
+  /// the switches in [testForcible] can be forced; store builds never set
+  /// it. The same mechanism as the patient app's.
+  static const testBuildFlags = String.fromEnvironment('TEST_BUILD_FLAGS');
+  static const testForcible = {livelyUi};
+  static bool forcedByTestBuild(String name, [String spec = testBuildFlags]) =>
+      testForcible.contains(name) &&
+      spec.split(',').map((e) => e.trim()).contains(name);
+
   /// Whether the feature switch [name] is on now (no master switch; off
-  /// without a fresh answer from the gate).
+  /// without a fresh answer from the gate, unless a test build forces it).
   static bool isFeatureOn(String name, {DateTime? now}) {
+    if (forcedByTestBuild(name)) return true;
     final at = _at;
     if (at == null) return false;
     final t = now ?? DateTime.now();

@@ -15,6 +15,7 @@ import 'package:doctro/retrofit/base_model.dart';
 import 'package:doctro/retrofit/network_api.dart';
 import 'package:doctro/retrofit/server_error.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
+import 'package:doctro/theme/lively.dart';
 import 'package:doctro/widgets/osler_button.dart';
 import 'package:doctro/widgets/osler_loader.dart';
 import 'package:doctro/widgets/osler_toast.dart';
@@ -116,7 +117,7 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                   children: [
                     Container(
                       padding: const EdgeInsets.all(18),
-                      decoration: AyurezeTheme.heroDecoration(),
+                      decoration: AyurezeTheme.heroDecoration(lively: LivelyBlock.blue),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -138,7 +139,7 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                           const SizedBox(height: 14),
                           Text(
                             DeskStrings.of(context)(DeskStrings.scHeadline),
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontFamily: AyurezeTheme.fontSerif,
                                 color: Colors.white,
                                 fontSize: 26,

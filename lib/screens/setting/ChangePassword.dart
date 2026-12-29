@@ -111,7 +111,7 @@ class _ChangePasswordState extends State<ChangePassword> {
           const SizedBox(height: 14),
           Text(
             t(DeskStrings.cpHeadline),
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: AyurezeTheme.fontSerif,
               color: Colors.white,
               fontSize: 26,

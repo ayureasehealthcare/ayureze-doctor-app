@@ -10,6 +10,7 @@ import 'package:doctro/retrofit/server_error.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/lively.dart';
 
 
 class VideoCallHistory extends StatefulWidget {
@@ -71,6 +72,7 @@ class _VideoCallHistoryState extends State<VideoCallHistory> {
                           padding: const EdgeInsets.fromLTRB(20, 6, 20, 6),
                           child: GlassCard(
                             radius: 22,
+                            livelyBlock: Lively.cycle(index),
                             padding: const EdgeInsets.all(14),
                             child: Row(
                               children: [

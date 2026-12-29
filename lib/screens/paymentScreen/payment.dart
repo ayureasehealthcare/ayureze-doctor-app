@@ -16,6 +16,7 @@ import 'package:doctro/retrofit/network_api.dart';
 import 'package:doctro/retrofit/server_error.dart';
 import 'package:doctro/screens/auth/SignIn.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
+import 'package:doctro/theme/lively.dart';
 import 'package:doctro/widgets/modern_drawer.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
@@ -171,7 +172,7 @@ class _PaymentScreen extends State<PaymentScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(22),
-      decoration: AyurezeTheme.heroDecoration(),
+      decoration: AyurezeTheme.heroDecoration(lively: LivelyBlock.indigo),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -193,7 +194,7 @@ class _PaymentScreen extends State<PaymentScreen> {
           const SizedBox(height: 14),
           Text(
             t(DeskStrings.payHeadline),
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: AyurezeTheme.fontSerif,
               color: Colors.white,
               fontSize: 26,

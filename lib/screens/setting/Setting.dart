@@ -274,7 +274,7 @@ class _SettingScreenState extends State<SettingScreen> {
           const SizedBox(height: 14),
           Text(
             t(ScreenStrings.stHeadline),
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: AyurezeTheme.fontSerif,
               color: Colors.white,
               fontSize: 26,

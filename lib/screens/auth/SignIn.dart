@@ -28,6 +28,7 @@ import 'package:doctro/model/setting.dart';
 import 'package:doctro/services/doctor_google_sign_in.dart';
 import 'package:doctro/services/supabase_service.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
+import 'package:doctro/theme/lively.dart';
 import 'package:doctro/widgets/osler_button.dart';
 import 'package:doctro/widgets/osler_input.dart';
 import 'package:doctro/widgets/osler_alert.dart';
@@ -129,7 +130,7 @@ class _SignInState extends State<SignIn> {
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(22),
-                      decoration: AyurezeTheme.heroDecoration(),
+                      decoration: AyurezeTheme.heroDecoration(lively: LivelyBlock.indigo),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -159,7 +160,7 @@ class _SignInState extends State<SignIn> {
                                       getTranslated(
                                               context, AppString.login_heading)
                                           .toString(),
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                           fontFamily: AyurezeTheme.fontSerif,
                                           fontSize: 32,
                                           height: 1.1,

@@ -190,7 +190,7 @@ class _RateAndReviewRoutesScreenState extends State<RateAndReviewRoutesScreen> {
             children: [
               Text(
                 average.toStringAsFixed(1),
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: AyurezeTheme.fontSerif,
                   color: Colors.white,
                   fontSize: 42,

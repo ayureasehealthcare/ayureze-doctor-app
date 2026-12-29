@@ -23,6 +23,7 @@ import 'package:doctro/screens/videoCall/model/doctorAgoraTokenGenerateModel.dar
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/osler_toast.dart';
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/lively.dart';
 import 'package:doctro/theme/app_look.dart';
 import 'package:intl/intl.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -674,7 +675,10 @@ class _VideoCallState extends State<VideoCall> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             // The AyurEze forest, not an off-palette teal.
-            colors: [Clay.green2, Clay.edge],
+            // Lively: an evening sky, indigo into pine.
+            colors: LivelyUi.on
+                ? [const Color(0xFF2A2560), const Color(0xFF0F3D2E)]
+                : [Clay.green2, Clay.edge],
           ),
         ),
         child: Center(
@@ -685,7 +689,10 @@ class _VideoCallState extends State<VideoCall> {
                 radius: 50,
                 backgroundColor: AyurezeTheme.surface.withOpacity(0.15),
                 child: AppIcon(AppIcons.person,
-                    size: 50, color: AyurezeTheme.textSecondary),
+                    size: 50,
+                    color: LivelyUi.on
+                        ? Colors.white
+                        : AyurezeTheme.textSecondary),
               ),
               const SizedBox(height: 25),
               ScalingText(

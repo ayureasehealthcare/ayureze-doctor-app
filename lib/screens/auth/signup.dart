@@ -22,6 +22,7 @@ import 'package:doctro/screens/auth/professional_registration_screen.dart';
 import 'package:doctro/screens/auth/registration_success_screen.dart';
 import 'package:doctro/services/supabase_service.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
+import 'package:doctro/theme/lively.dart';
 import 'package:doctro/widgets/osler_button.dart';
 import 'package:doctro/widgets/osler_input.dart';
 import 'package:doctro/widgets/osler_dropdown.dart';
@@ -111,14 +112,14 @@ class _CreateAccountState extends State<CreateAccount> {
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(22),
-                  decoration: AyurezeTheme.heroDecoration(),
+                  decoration: AyurezeTheme.heroDecoration(lively: LivelyBlock.indigo),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         getTranslated(context, AppString.register_heading)
                             .toString(),
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontFamily: AyurezeTheme.fontSerif,
                             fontSize: 32,
                             fontWeight: FontWeight.w500,
