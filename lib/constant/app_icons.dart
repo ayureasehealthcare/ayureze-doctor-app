@@ -82,6 +82,7 @@ abstract final class AppIcons {
   static const editNote = AppIconData(0xe34c, AyurIcon.edit);
   static const email = AppIconData(0xe218, AyurIcon.mail);
   static const error = AppIconData(0xe4e2, AyurIcon.alert);
+  static const eventBusy = AppIconData(0xe646, AyurIcon.calendarOff);
   static const event = AppIconData(0xe7b4, AyurIcon.appointment);
   static const eventAvailable = AppIconData(0xe712, AyurIcon.appointment);
   static const expandLess = AppIconData(0xe13c, AyurIcon.chevronUp);

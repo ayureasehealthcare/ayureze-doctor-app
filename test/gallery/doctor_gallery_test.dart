@@ -22,6 +22,9 @@ void main() {
   shot('01-home-today', (t) => home.pumpHome(t));
   shot('02-home-today-360-big-text',
       (t) => home.pumpHome(t, size: const Size(360, 780), scale: 1.3));
+  // The whole Today page: stats and the quick-action tiles below the fold.
+  shot('01b-home-today-full',
+      (t) => home.pumpHome(t, size: const Size(390, 2200)));
   shot('03-home-patients', (t) => home.pumpHome(t, tab: 1));
   shot('04-ayurveda', (t) => ayurveda(t, const Size(390, 2600)));
   shot('05-ayurveda-360-big-text',

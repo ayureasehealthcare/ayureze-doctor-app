@@ -364,7 +364,7 @@ class _AstraFillDisplayWidgetState extends State<AstraFillDisplayWidget> {
               color: iconColor.withOpacity(0.1),
               borderRadius: BorderRadius.circular(6),
             ),
-            child: AppIcon(icon, color: iconColor, size: 18),
+            child: AppIcon(icon, color: iconColor, size: 18, duotone: true),
           ),
           SizedBox(width: 12),
           Expanded(

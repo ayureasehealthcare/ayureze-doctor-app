@@ -1,4 +1,5 @@
 import 'package:doctro/services/copilot_service.dart';
+import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:doctro/widgets/doctor_home.dart';
 import 'package:doctro/widgets/osler_button.dart';
@@ -84,9 +85,9 @@ Future<void> pumpHome(WidgetTester tester,
           onOpenPatient: (_) {},
           onSeeAllVisits: () {},
           quickActions: [
-            HomeQuickAction('Schedule', Icons.schedule, () {}),
-            HomeQuickAction('Profile', Icons.person_outline, () {}),
-            HomeQuickAction('Settings', Icons.settings_outlined, () {}),
+            HomeQuickAction('Schedule', AppIcons.clock, () {}),
+            HomeQuickAction('Profile', AppIcons.profile, () {}),
+            HomeQuickAction('Settings', AppIcons.settings, () {}),
           ],
           loadProgramme: (ref) async => ref == '101'
               ? const PatientProgramme(name: 'Joint ease', week: 3)

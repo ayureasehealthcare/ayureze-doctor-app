@@ -427,13 +427,7 @@ class _QuickActionTile extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                  color: Clay.mint, borderRadius: BorderRadius.circular(14)),
-              child: AppIcon(action.icon, size: 20, color: Clay.deep),
-            ),
+            IconTile(action.icon, size: 40, iconSize: 21),
             const SizedBox(height: 8),
             Text(action.label,
                 textAlign: TextAlign.center,

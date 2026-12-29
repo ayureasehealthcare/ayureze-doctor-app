@@ -34,6 +34,7 @@ import 'package:doctro/screens/setting/changeLanguage.dart';
 import 'package:doctro/screens/videoCall/videocallhistory.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/theme/theme_provider.dart';
+import 'package:doctro/widgets/modern_drawer.dart';
 import 'package:doctro/widgets/osler_button.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
@@ -127,6 +128,14 @@ void main() {
   });
   screen('31-video-call', const Size(_w, 844),
       () => VideoCall(id: 41, callEnd: false, flag: 'OutGoing'));
+
+  // --- 11. The drawer, open over a blank page.
+  screen('32-drawer', const Size(_w, 1100),
+      () => const Scaffold(drawer: ModernDrawer(), body: SizedBox.expand()),
+      after: (t) async {
+    t.state<ScaffoldState>(find.byType(Scaffold).first).openDrawer();
+    await pumpFor(t, rounds: 6);
+  });
 
   // --- 9. Chat list and a conversation (Firestore faked in memory).
   screen('28-chat-list', const Size(_w, 844), () => HomePage());

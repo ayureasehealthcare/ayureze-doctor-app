@@ -491,7 +491,11 @@ class ClayIconButton extends StatelessWidget {
               child ??
                   (icon == null
                       ? const SizedBox.shrink()
-                      : AppIcon(icon!, size: 21, color: Clay.deep)),
+                      : AppIcon(icon!,
+                          size: 21,
+                          color: Clay.deep,
+                          duotone: true,
+                          accent: IconTone.neutral.body)),
               if (dot)
                 Positioned(
                   top: 8,
@@ -587,9 +591,10 @@ class ClaySegmented extends StatelessWidget {
                       child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            AppIcon(icons[i],
+                            AnimatedAppIcon(icons[i],
                                 size: 17,
-                                filled: i == index,
+                                selected: i == index,
+                                accent: Colors.white.withValues(alpha: 0.35),
                                 color: i == index ? Colors.white : Clay.muted),
                             const SizedBox(width: 6),
                             Flexible(

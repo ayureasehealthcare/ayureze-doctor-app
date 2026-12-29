@@ -40,8 +40,7 @@ class SettingScreen extends StatefulWidget {
   /// Loads the current setting (null: unknown). Tests pass a fake.
   final Future<bool?> Function()? videoCallLoader;
 
-  const SettingScreen(
-      {super.key, this.videoCallUpdater, this.videoCallLoader});
+  const SettingScreen({super.key, this.videoCallUpdater, this.videoCallLoader});
 
   @override
   _SettingScreenState createState() => _SettingScreenState();
@@ -98,13 +97,13 @@ class _SettingScreenState extends State<SettingScreen> {
                   .toString(),
               items: [
                 _buildToggleItem(
-                  icon: AppIcons.settings,
+                  icon: AppIcons.darkMode,
                   title: getTranslated(
                     context,
                     AppString.settings_dark_mode,
                   ).toString(),
                   value: isDarkMode,
-                  color: AyurezeTheme.moss,
+                  tone: IconTone.neutral,
                   onChanged: (val) async {
                     setState(() => isDarkMode = val);
                     // Use ThemeProvider for instant theme change
@@ -123,7 +122,7 @@ class _SettingScreenState extends State<SettingScreen> {
                     context,
                     AppString.drawer_change_language,
                   ).toString(),
-                  color: AyurezeTheme.caringViolet50,
+                  tone: IconTone.chat,
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(builder: (context) => ChangeLanguage()),
@@ -145,7 +144,7 @@ class _SettingScreenState extends State<SettingScreen> {
                     AppString.settings_push_notifications,
                   ).toString(),
                   value: isNotificationEnabled,
-                  color: AyurezeTheme.warning,
+                  tone: IconTone.therapy,
                   onChanged: (val) {
                     setState(() => isNotificationEnabled = val);
                     SharedPreferenceHelper.setBoolean(
@@ -163,7 +162,7 @@ class _SettingScreenState extends State<SettingScreen> {
                     AppString.settings_video_call_desc,
                   ).toString(),
                   value: isCallEnable,
-                  color: AyurezeTheme.forest,
+                  tone: IconTone.chat,
                   switchKey: const ValueKey('settings-video-call'),
                   onChanged: _setVideoCalls,
                 ),
@@ -182,7 +181,7 @@ class _SettingScreenState extends State<SettingScreen> {
                     context,
                     AppString.drawer_change_password,
                   ).toString(),
-                  color: AyurezeTheme.forestDeep,
+                  tone: IconTone.neutral,
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(builder: (context) => ChangePassword()),
@@ -200,7 +199,7 @@ class _SettingScreenState extends State<SettingScreen> {
                 _buildNavigationItem(
                   icon: AppIcons.supportAgent,
                   title: ScreenStrings.of(context)(ScreenStrings.stContact),
-                  color: AyurezeTheme.healingGreen50,
+                  tone: IconTone.chat,
                   onTap: _contactSupport,
                 ),
                 // Hidden until real policy pages exist (see
@@ -212,7 +211,7 @@ class _SettingScreenState extends State<SettingScreen> {
                       context,
                       AppString.settings_privacy_policy,
                     ).toString(),
-                    color: AyurezeTheme.forest,
+                    tone: IconTone.neutral,
                     onTap: () {},
                   ),
                 if (kShowLegalLinks)
@@ -222,7 +221,7 @@ class _SettingScreenState extends State<SettingScreen> {
                       context,
                       AppString.settings_terms_conditions,
                     ).toString(),
-                    color: AyurezeTheme.moss,
+                    tone: IconTone.records,
                     onTap: () {},
                   ),
               ],
@@ -344,7 +343,7 @@ class _SettingScreenState extends State<SettingScreen> {
     required String title,
     String? subtitle,
     required bool value,
-    required Color color,
+    required IconTone tone,
     required ValueChanged<bool> onChanged,
     Key? switchKey,
   }) {
@@ -352,7 +351,7 @@ class _SettingScreenState extends State<SettingScreen> {
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       leading: OslerTooltip(
         message: title,
-        child: _iconBadge(icon, color),
+        child: IconTile(icon, tone: tone),
       ),
       title: Text(
         title,
@@ -387,7 +386,7 @@ class _SettingScreenState extends State<SettingScreen> {
   Widget _buildNavigationItem({
     required IconData icon,
     required String title,
-    required Color color,
+    required IconTone tone,
     required VoidCallback onTap,
   }) {
     return ListTile(
@@ -395,7 +394,7 @@ class _SettingScreenState extends State<SettingScreen> {
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       leading: OslerTooltip(
         message: title,
-        child: _iconBadge(icon, color),
+        child: IconTile(icon, tone: tone),
       ),
       title: Text(
         title,
@@ -410,18 +409,6 @@ class _SettingScreenState extends State<SettingScreen> {
         size: 21,
         color: AyurezeTheme.textSecondary,
       ),
-    );
-  }
-
-  Widget _iconBadge(IconData icon, Color color) {
-    return Container(
-      width: 42,
-      height: 42,
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.16),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: AppIcon(icon, color: color, size: 22),
     );
   }
 

@@ -108,7 +108,7 @@ class ModernDrawer extends StatelessWidget {
                           context, 'AppointmentHistoryScreen')),
                   _drawerItem(
                       context,
-                      AppIcons.close,
+                      AppIcons.eventBusy,
                       getTranslated(
                               context, AppString.drawer_canceled_appointment)
                           .toString(),
@@ -132,8 +132,8 @@ class ModernDrawer extends StatelessWidget {
                       AppIcons.notifications,
                       getTranslated(context, AppString.drawer_notification)
                           .toString(),
-                      () =>
-                          Navigator.popAndPushNamed(context, 'notifications')),
+                      () => Navigator.popAndPushNamed(context, 'notifications'),
+                      tone: IconTone.therapy),
                   _drawerItem(
                       context,
                       AppIcons.chatBubble,
@@ -146,10 +146,9 @@ class ModernDrawer extends StatelessWidget {
                       tr(context, AppString.drawer_callHistory, 'Call History'),
                       () => Navigator.popAndPushNamed(
                           context, 'VideoCallHistory'),
-                      key: const ValueKey('drawer-call-history')),
-                  _drawerItem(
-                      context,
-                      AppIcons.verified,
+                      key: const ValueKey('drawer-call-history'),
+                      tone: IconTone.chat),
+                  _drawerItem(context, AppIcons.badge,
                       DeskStrings.of(context)(DeskStrings.dwProfileReg), () {
                     Navigator.pop(context);
                     Navigator.push(
@@ -194,28 +193,16 @@ class ModernDrawer extends StatelessWidget {
 
   Widget _drawerItem(
       BuildContext context, IconData icon, String label, VoidCallback onTap,
-      {bool isDestructive = false, Key? key}) {
+      {bool isDestructive = false, Key? key, IconTone? tone}) {
     return Container(
       key: key,
       margin: const EdgeInsets.only(bottom: 8),
       decoration: AyurezeTheme.panelDecoration(),
       child: ListTile(
-        leading: Container(
-          width: 38,
-          height: 38,
-          decoration: BoxDecoration(
-            color: isDestructive
-                ? AyurezeTheme.remoteRed50.withOpacity(0.1)
-                : AyurezeTheme.surfaceMuted,
-            borderRadius: BorderRadius.circular(14),
-          ),
-          alignment: Alignment.center,
-          child: AppIcon(icon,
-              color: isDestructive
-                  ? AyurezeTheme.remoteRed50
-                  : AyurezeTheme.textPrimary,
-              size: 20),
-        ),
+        leading: IconTile(icon,
+            size: 38,
+            iconSize: 20,
+            tone: isDestructive ? IconTone.alerts : tone),
         title: Text(
           label,
           style: TextStyle(

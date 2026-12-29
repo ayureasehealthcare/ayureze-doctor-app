@@ -308,15 +308,8 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
         elevation: 0,
         title: Row(
           children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: AyurezeTheme.forestDeep.withOpacity(0.1),
-                shape: BoxShape.circle,
-              ),
-              child: AppIcon(AppIcons.psychology,
-                  color: AyurezeTheme.textPrimary, size: 20),
-            ),
+            const IconTile(AppIcons.psychology,
+                size: 36, iconSize: 20, circle: true),
             const SizedBox(width: 12),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,

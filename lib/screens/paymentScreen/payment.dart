@@ -303,18 +303,7 @@ class _PaymentScreen extends State<PaymentScreen> {
       decoration: AyurezeTheme.panelDecoration(),
       child: Row(
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: AyurezeTheme.surfaceMuted,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: AppIcon(
-              AppIcons.payments,
-              color: AyurezeTheme.forestDeep,
-            ),
-          ),
+          const IconTile(AppIcons.payments, size: 44, iconSize: 24),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
