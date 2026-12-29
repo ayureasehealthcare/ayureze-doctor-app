@@ -6,6 +6,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../ayurveda_test.dart' as ayur;
@@ -35,6 +36,16 @@ void main() {
 
 Future<void> prescription(WidgetTester t, {bool hindi = false}) async {
   size(t, const Size(390, 1700));
+  // The translation files are read with rootBundle.loadString, which
+  // decodes big files (hi.json) on a background isolate. That can't finish
+  // inside the test's fake async, so the localizations never loaded and
+  // the shot was blank (black). Read them for real first; the bundle keeps
+  // the finished answer for the app to use.
+  await t.runAsync(() async {
+    for (final code in ['en', if (hindi) 'hi']) {
+      await rootBundle.loadString('lib/localization/language/$code.json');
+    }
+  });
   await t.pumpWidget(MaterialApp(
       theme: AyurezeTheme.theme(),
       debugShowCheckedModeBanner: false,
