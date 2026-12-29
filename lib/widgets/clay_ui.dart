@@ -5,6 +5,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:doctro/theme/app_look.dart';
+import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/app_icon.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -272,9 +273,12 @@ class _ClayButtonState extends State<ClayButton> {
       return Container(
         width: discSize,
         height: discSize,
+        // A circle, like every icon holder (IconCircle).
         decoration: BoxDecoration(
             color: look.disc,
-            borderRadius: BorderRadius.circular(small ? 9 : 11)),
+            shape: BoxShape.circle,
+            border: Border.all(
+                color: look.fg.withValues(alpha: IconCircle.ringAlpha))),
         alignment: Alignment.center,
         child: widget.leading ??
             (widget.icon == null
@@ -439,7 +443,8 @@ class _RenderClayWidth extends RenderProxyBox {
   }
 }
 
-/// A square raised icon button (menu, bell, profile).
+/// A raised round icon button (menu, bell, profile): a soft circle with a
+/// thin ring and a soft shadow ([IconCircle]).
 class ClayIconButton extends StatelessWidget {
   final IconData? icon;
   final Widget? child;
@@ -471,20 +476,16 @@ class ClayIconButton extends StatelessWidget {
             width: size,
             height: size,
             decoration: BoxDecoration(
+              shape: BoxShape.circle,
               gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                   colors: AppLook.dark
-                      ? const [Color(0xFF2A3A31), Color(0xFF24322A)]
-                      : const [Colors.white, Color(0xFFF2F4EF)]),
-              borderRadius: BorderRadius.circular(size * 0.35),
-              boxShadow: const [
-                BoxShadow(color: Color(0xFFDDE3D9), offset: Offset(0, 3)),
-                BoxShadow(
-                    color: Color(0x141D4A36),
-                    blurRadius: 12,
-                    offset: Offset(0, 6)),
-              ],
+                      ? const [Color(0xFF2E4036), Color(0xFF22302A)]
+                      : const [Colors.white, Color(0xFFEFF3EC)]),
+              border: Border.all(
+                  color: Clay.deep.withValues(alpha: IconCircle.ringAlpha)),
+              boxShadow: IconCircle.raisedShadow,
             ),
             clipBehavior: Clip.antiAlias,
             child: Stack(alignment: Alignment.center, children: [
@@ -498,8 +499,8 @@ class ClayIconButton extends StatelessWidget {
                           accent: IconTone.neutral.body)),
               if (dot)
                 Positioned(
-                  top: 8,
-                  right: 9,
+                  top: size * 0.16,
+                  right: size * 0.18,
                   child: Container(
                     width: 9,
                     height: 9,
@@ -587,15 +588,38 @@ class ClaySegmented extends StatelessWidget {
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(minHeight: 48),
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(6, 10, 6, 13),
+                      padding: const EdgeInsets.fromLTRB(6, 7, 6, 10),
                       child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            AnimatedAppIcon(icons[i],
-                                size: 17,
-                                selected: i == index,
-                                accent: Colors.white.withValues(alpha: 0.35),
-                                color: i == index ? Colors.white : Clay.muted),
+                            // Selected: two-tone on a soft light circle
+                            // with a solid ring (IconCircle on green).
+                            AnimatedContainer(
+                              duration: MotionPolish.moves(context)
+                                  ? MotionTokens.press
+                                  : Duration.zero,
+                              width: 26,
+                              height: 26,
+                              alignment: Alignment.center,
+                              decoration: i == index
+                                  ? BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: Colors.white
+                                          .withValues(alpha: 0.16),
+                                      border: Border.all(
+                                          color: Colors.white
+                                              .withValues(alpha: 0.55),
+                                          width: 1.2))
+                                  : const BoxDecoration(
+                                      shape: BoxShape.circle),
+                              child: AnimatedAppIcon(icons[i],
+                                  size: 16,
+                                  selected: i == index,
+                                  accent:
+                                      Colors.white.withValues(alpha: 0.35),
+                                  color:
+                                      i == index ? Colors.white : Clay.muted),
+                            ),
                             const SizedBox(width: 6),
                             Flexible(
                               child: Text(
@@ -647,10 +671,20 @@ class SwastuAvatar extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: AppLook.adapt(const Color(0xFFE3F1E6)),
-        borderRadius: BorderRadius.circular(size * 0.32),
+        // A circle, like every icon holder (IconCircle).
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color.lerp(AppLook.adapt(const Color(0xFFE3F1E6)),
+                  AyurezeTheme.surface, IconCircle.sheen)!,
+              AppLook.adapt(const Color(0xFFE3F1E6)),
+            ]),
+        border: Border.all(
+            color: Clay.deep.withValues(alpha: IconCircle.ringAlpha)),
       ),
-      padding: EdgeInsets.all(size * 0.08),
+      padding: EdgeInsets.all(size * 0.1),
       child: Image.asset('assets/swastu/swastu_$mood.png',
           fit: BoxFit.contain, semanticLabel: 'Swastu'),
     );
@@ -875,11 +909,8 @@ class ClayEmptyState extends StatelessWidget {
         width: 84,
         height: 84,
         alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: Clay.mint,
-          borderRadius: BorderRadius.circular(28),
-        ),
-        child: ClayIcon(icon, size: 54),
+        decoration: IconCircle.decoration(tint: Clay.mint, ink: Clay.deep),
+        child: ClayIcon(icon, size: 50),
       ),
       const SizedBox(height: 14),
       Text(message,
