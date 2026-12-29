@@ -34,12 +34,26 @@ One family: every icon is an AyurEze icon (`assets/icons/ayureze`, made by
 drawing (`AppIcon(icon, duotone: true, accent: ...)`). Draw `AppIcons` with
 `AppIcon`, never `Icon` (no font is behind them).
 
-Icons in boxes use `IconTile`: a soft squircle in the icon's tone, the icon
-two-tone. Tones (`AyurezeTheme.tone*`, light and dark): patients and
+Icon holders are circles, never squares or squircles. `IconTile` is the
+icon on a soft circle in its tone (`IconCircle` in
+`lib/widgets/icon_tile.dart`): a light diagonal gradient of the tint
+(lighter top left), a thin 1 px ring in the ink at 14 %, the icon
+two-tone. Selected: the ring turns solid in the ink (1.6 px). Only raised
+buttons (`ClayIconButton`: menu, profile; the modal close) get a soft
+shadow (`IconCircle.raisedShadow`). The same circle is used for button
+icon discs, Swastu's avatar, empty states, Astra's mic and info icons,
+alerts and the profile "add more" button. Use `IconCircle.decoration` for
+a custom tint; don't draw a rounded rectangle around an icon. Big cards
+keep their rounded rectangles. Bare inline icons (in text rows, banners,
+panels) stay bare. In a segmented switch the selected icon is two-tone on
+a light circle with a solid ring. Tap targets stay 48 dp.
+
+Tones (`AyurezeTheme.tone*`, light and dark): patients and
 appointments blue, prescriptions and medicines green, therapy saffron,
 records and reports lavender, chat and calls teal, alerts red, everything
 else forest. `IconTone.of` picks one from the icon's meaning. Ink on tile
-4.5:1 or more, ink on body 3:1 or more (`test/icon_tile_test.dart`).
+4.5:1 or more (also on the circle's lighter top left), ink on body 3:1 or
+more (`test/icon_tile_test.dart`).
 
 ## Doctor-specific rules
 
