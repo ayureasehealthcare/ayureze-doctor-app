@@ -301,7 +301,7 @@ class _ClayButtonState extends State<ClayButton> {
           ring: null
         );
       case ClayTone.white:
-        return (fill: Lively.soft, fg: Lively.pine, ring: null);
+        return (fill: Lively.soft, fg: Lively.pineInk, ring: null);
       case ClayTone.danger:
         return (fill: Lively.card, fg: Lively.urgent, ring: Lively.urgent);
     }
@@ -1101,7 +1101,7 @@ class ClaySectionTitle extends StatelessWidget {
               onPressed: onAction,
               child: Text(action!,
                   style: Clay.text(15,
-                      color: Lively.pine, weight: FontWeight.w800)),
+                      color: Lively.pineInk, weight: FontWeight.w800)),
             ),
         ]),
       );

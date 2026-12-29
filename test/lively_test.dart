@@ -91,6 +91,7 @@ void main() {
   for (final dark in [false, true]) {
     test('every block passes AA, ${dark ? 'dark' : 'light'}', () {
       AppLook.dark = dark;
+      LivelyUi.debugOverride = true;
       for (final b in LivelyBlock.values) {
         expect(contrast(b.ink, b.fill), greaterThanOrEqualTo(4.5),
             reason: '$b ink');
@@ -106,6 +107,18 @@ void main() {
       expect(contrast(Lively.muted, Lively.cream), greaterThanOrEqualTo(4.5));
       expect(contrast(Lively.muted, Lively.card), greaterThanOrEqualTo(4.5));
       expect(contrast(Colors.white, Lively.pine), greaterThanOrEqualTo(4.5));
+      // Dark green as text or icon on white cards and soft pills.
+      expect(contrast(Lively.pineInk, Lively.card), greaterThanOrEqualTo(4.5));
+      expect(contrast(Lively.pineInk, Lively.soft), greaterThanOrEqualTo(4.5));
+      expect(contrast(Lively.ink, Lively.soft), greaterThanOrEqualTo(4.5));
+      // Chips: ink labels on the unselected (card) and selected (mint)
+      // fills (the Ayurveda screen draws chip labels in the ink colour).
+      final chips = AyurezeTheme.theme().chipTheme;
+      for (final fill in [chips.backgroundColor!, chips.selectedColor!]) {
+        expect(contrast(Lively.ink, fill), greaterThanOrEqualTo(4.5));
+      }
+      expect(contrast(chips.checkmarkColor!, chips.selectedColor!),
+          greaterThanOrEqualTo(3));
       expect(contrast(Lively.urgent, Lively.card), greaterThanOrEqualTo(4.5));
       expect(contrast(Lively.eyebrow, Lively.card), greaterThanOrEqualTo(4.5));
       // Hero panels with white text.

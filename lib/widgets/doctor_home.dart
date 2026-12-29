@@ -445,7 +445,7 @@ class DoctorHomeView extends StatelessWidget {
             fallback: Padding(
               padding: const EdgeInsets.symmetric(vertical: 80),
               child: Center(
-                  child: CircularProgressIndicator(color: Lively.pine)),
+                  child: CircularProgressIndicator(color: Lively.pineInk)),
             ),
           )
         else
@@ -928,7 +928,7 @@ class _RingMarker extends StatelessWidget {
                 ? AppIcons.check
                 : (visit.isVideo ? AppIcons.videocam : AppIcons.doctor),
             size: size * 0.46,
-            color: visit.done ? Colors.white : Lively.pine),
+            color: visit.done ? Colors.white : Lively.pineInk),
       );
     }
     if (visit.done) {

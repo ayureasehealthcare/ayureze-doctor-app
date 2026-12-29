@@ -62,6 +62,12 @@ abstract class Lively {
   static Color get pine =>
       AppLook.pick(const Color(0xFF0F3D2E), const Color(0xFF1F6B47));
 
+  /// Dark green as text or an icon on the page or a white card: the pine
+  /// in the light look, a light green on dark cards (pine itself is only
+  /// 2:1 there).
+  static Color get pineInk =>
+      AppLook.pick(const Color(0xFF0F3D2E), const Color(0xFF9AD3B6));
+
   /// Text.
   static Color get ink =>
       AppLook.pick(const Color(0xFF10291F), const Color(0xFFE6F2EA));

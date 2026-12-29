@@ -180,7 +180,7 @@ class LivelyNextVisitCard extends StatelessWidget {
               label: tr(context, AppString.home_join_call, 'Join call'),
               icon: AppIcons.videocam,
               fill: Lively.card,
-              ink: Lively.pine,
+              ink: Lively.pineInk,
               onTap: onJoinCall!,
             ),
         ]),
@@ -389,7 +389,7 @@ class LivelyPatientCard extends StatelessWidget {
               decoration:
                   BoxDecoration(color: Lively.card, shape: BoxShape.circle),
               child: AppIcon(AppIcons.arrowForward,
-                  size: 20, color: Lively.pine),
+                  size: 20, color: Lively.pineInk),
             ),
           ),
         ]),

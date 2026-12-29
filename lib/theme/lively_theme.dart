@@ -12,6 +12,7 @@ abstract class LivelyTheme {
 
   static ThemeData apply(ThemeData base) {
     final pine = Lively.pine;
+    final pineInk = Lively.pineInk;
     final ink = Lively.ink;
     final muted = Lively.muted;
     final card = Lively.card;
@@ -56,11 +57,11 @@ abstract class LivelyTheme {
       textTheme: text,
       canvasColor: card,
       cardColor: card,
-      iconTheme: IconThemeData(color: pine, size: 22),
+      iconTheme: IconThemeData(color: pineInk, size: 22),
       appBarTheme: base.appBarTheme.copyWith(
         foregroundColor: ink,
-        iconTheme: IconThemeData(color: pine, size: 22),
-        actionsIconTheme: IconThemeData(color: pine, size: 22),
+        iconTheme: IconThemeData(color: pineInk, size: 22),
+        actionsIconTheme: IconThemeData(color: pineInk, size: 22),
         titleTextStyle: head(24),
       ),
       cardTheme: base.cardTheme.copyWith(
@@ -145,9 +146,9 @@ abstract class LivelyTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           backgroundColor: card,
-          foregroundColor: pine,
+          foregroundColor: pineInk,
           minimumSize: const Size(64, 52),
-          side: BorderSide(color: pine, width: 1.4),
+          side: BorderSide(color: pineInk, width: 1.4),
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
           shape: pill,
@@ -156,7 +157,7 @@ abstract class LivelyTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: pine,
+          foregroundColor: pineInk,
           minimumSize: const Size(48, 48),
           shape: pill,
           textStyle: buttonText.copyWith(fontSize: 15),
@@ -177,12 +178,12 @@ abstract class LivelyTheme {
       inputDecorationTheme: base.inputDecorationTheme.copyWith(
         fillColor: card,
         floatingLabelStyle:
-            TextStyle(fontFamily: 'Manrope', color: pine, fontSize: 15),
+            TextStyle(fontFamily: 'Manrope', color: pineInk, fontSize: 15),
         border: _field(AppLook.pick(
             const Color(0xFF7C8C83), const Color(0xFF6F7F76))),
         enabledBorder: _field(AppLook.pick(
             const Color(0xFF7C8C83), const Color(0xFF6F7F76))),
-        focusedBorder: _field(pine, 2),
+        focusedBorder: _field(pineInk, 2),
         disabledBorder: _field(Lively.line),
         errorBorder: _field(Lively.urgent),
         focusedErrorBorder: _field(Lively.urgent, 2),
@@ -193,7 +194,7 @@ abstract class LivelyTheme {
         // labels in the ink colour, so a dark fill would hide them).
         selectedColor: LivelyBlock.mint.fill,
         secondarySelectedColor: LivelyBlock.mint.fill,
-        checkmarkColor: pine,
+        checkmarkColor: LivelyBlock.mint.ink,
         labelStyle: TextStyle(
             fontFamily: 'Manrope', color: ink, fontWeight: FontWeight.w700),
         secondaryLabelStyle: TextStyle(
@@ -205,7 +206,7 @@ abstract class LivelyTheme {
       datePickerTheme: base.datePickerTheme.copyWith(
         headerBackgroundColor: pine,
         headerHeadlineStyle: head(28),
-        todayBorder: BorderSide(color: pine),
+        todayBorder: BorderSide(color: pineInk),
         dayBackgroundColor: WidgetStateProperty.resolveWith(
             (s) => s.contains(WidgetState.selected) ? pine : null),
       ),
