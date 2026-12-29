@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:doctro/constant/app_icons.dart';
 
 export 'package:doctro/constant/app_icons.dart';
+export 'package:doctro/widgets/icon_tile.dart';
 
 /// The AyurEze icon set (assets/icons/ayureze, made by
 /// tools/ayureze_icons/gen_icons.py, shared with the patient app): 24 px

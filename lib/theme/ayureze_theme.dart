@@ -136,6 +136,61 @@ class AyurezeTheme {
   static Color get dangerFill =>
       AppLook.pick(const Color(0xFFC2413A), const Color(0xFFB3261E));
 
+  // Icon tile tones (IconTile, lib/widgets/icon_tile.dart): a soft tile,
+  // the icon's ink on it and the two-tone body colour, per kind of thing.
+  // Muted, earthy versions of each hue so they sit with the forest and
+  // brass palette. Ink on tile is 5.2:1 or more and ink on body 3.3:1 or
+  // more in both looks (test/icon_tile_test.dart checks 4.5 and 3).
+  // Patients and appointments: dusty blue.
+  static Color get toneBlueTile =>
+      AppLook.pick(const Color(0xFFE4EDF8), const Color(0xFF24374D));
+  static Color get toneBlueInk =>
+      AppLook.pick(const Color(0xFF2F5F96), const Color(0xFFA8C8F0));
+  static Color get toneBlueBody =>
+      AppLook.pick(const Color(0xFFA9C6EC), const Color(0xFF3B5E86));
+  // Prescriptions and medicines: sage green.
+  static Color get toneGreenTile =>
+      AppLook.pick(const Color(0xFFE2F1E6), const Color(0xFF1F3E2E));
+  static Color get toneGreenInk =>
+      AppLook.pick(const Color(0xFF2A6E4A), const Color(0xFF93D4B0));
+  static Color get toneGreenBody =>
+      AppLook.pick(const Color(0xFFA8D8B8), const Color(0xFF2F6A4B));
+  // Therapy and programmes: saffron.
+  static Color get toneSaffronTile =>
+      AppLook.pick(const Color(0xFFFCEBD9), const Color(0xFF45311C));
+  static Color get toneSaffronInk =>
+      AppLook.pick(const Color(0xFF9A4A16), const Color(0xFFF2B57C));
+  static Color get toneSaffronBody =>
+      AppLook.pick(const Color(0xFFF5BE86), const Color(0xFF7A4E26));
+  // Records and reports: lavender.
+  static Color get toneLavenderTile =>
+      AppLook.pick(const Color(0xFFEEE8F8), const Color(0xFF332B50));
+  static Color get toneLavenderInk =>
+      AppLook.pick(const Color(0xFF5E45A6), const Color(0xFFC6B6F2));
+  static Color get toneLavenderBody =>
+      AppLook.pick(const Color(0xFFCBBDF0), const Color(0xFF56478A));
+  // Chat and calls: teal.
+  static Color get toneTealTile =>
+      AppLook.pick(const Color(0xFFDDF1EF), const Color(0xFF1A3D3A));
+  static Color get toneTealInk =>
+      AppLook.pick(const Color(0xFF1F6B66), const Color(0xFF86D3CB));
+  static Color get toneTealBody =>
+      AppLook.pick(const Color(0xFF97D6CF), const Color(0xFF2A6763));
+  // Alerts and destructive actions: warm red.
+  static Color get toneRedTile =>
+      AppLook.pick(const Color(0xFFFBE6E3), const Color(0xFF47251F));
+  static Color get toneRedInk =>
+      AppLook.pick(const Color(0xFFA93A32), const Color(0xFFFFA79D));
+  static Color get toneRedBody =>
+      AppLook.pick(const Color(0xFFF2ABA3), const Color(0xFF7E3A33));
+  // Everything else (settings, account, security): the forest.
+  static Color get toneNeutralTile =>
+      AppLook.pick(const Color(0xFFF1EEE4), const Color(0xFF2B3B32));
+  static Color get toneNeutralInk =>
+      AppLook.pick(const Color(0xFF1D4A36), const Color(0xFF9AD3B6));
+  static Color get toneNeutralBody =>
+      AppLook.pick(const Color(0xFFB9D7C4), const Color(0xFF3E5A4B));
+
   // Action button colors for dark/light mode
   static Color get actionButtonPrimary =>
       _isDark ? healingGreen50 : healingGreen100;
