@@ -45,7 +45,6 @@ dependencies:
   # permission plugin out.
   permission_handler: ^11.0.0
   pip_view: ^0.9.7
-  phosphor_flutter: 2.1.0
   progress_indicators: ^1.0.0
   flutter_rating_bar: ^4.0.1
   retrofit: ^4.0.1

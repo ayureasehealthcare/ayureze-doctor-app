@@ -1,7 +1,6 @@
 // Shared by the screen gallery files (test/gallery/*_gallery_test.dart):
 // real fonts, a PNG of the test screen, and a gallery test per shot.
 import 'dart:io';
-import 'dart:convert';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
@@ -61,23 +60,6 @@ Future<void> loadFonts() async {
       pick('Roboto-$w.ttf', '$material/Roboto-$w.ttf'),
   ]);
   await family('MaterialIcons', ['$material/MaterialIcons-Regular.otf']);
-  // Phosphor (the app's icons): Regular, and Fill for selected states.
-  final config = File('.dart_tool/package_config.json');
-  final ph = config.existsSync()
-      ? [
-          for (final p in (jsonDecode(config.readAsStringSync())
-              as Map)['packages'] as List)
-            if (p['name'] == 'phosphor_flutter')
-              config.parent.uri.resolve('${p['rootUri']}/')
-        ].firstOrNull
-      : null;
-  if (ph != null) {
-    final fonts = File.fromUri(ph.resolve('lib/x')).parent.path;
-    await family('packages/phosphor_flutter/PhosphorRegular',
-        ['$fonts/fonts/Phosphor.ttf']);
-    await family('packages/phosphor_flutter/PhosphorFill',
-        ['$fonts/fonts/Phosphor-Fill.ttf']);
-  }
 }
 
 /// GALLERY_AUDIT=1: each shot also reports tap targets under 48 dp and
