@@ -511,7 +511,8 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
               onLongPress: _startRecording,
               onLongPressEnd: (_) => _stopRecording(),
               child: Container(
-                padding: const EdgeInsets.all(12),
+                // 14 + 20 + 14 = 48 dp target (was 44).
+                padding: const EdgeInsets.all(14),
                 decoration: _isRecording
                     ? BoxDecoration(
                         color: AyurezeTheme.remoteRed50,
@@ -555,7 +556,8 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
             GestureDetector(
               onTap: () => _sendMessage(),
               child: Container(
-                padding: const EdgeInsets.all(12),
+                // 14 + 20 + 14 = 48 dp target (was 44).
+                padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: AyurezeTheme.forestDeepFill,
                   shape: BoxShape.circle,

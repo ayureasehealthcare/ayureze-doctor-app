@@ -337,9 +337,13 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                           },
                                         ),
                                 ),
-                                Expanded(
-                                  flex: 2,
+                                // 48 dp wide: as a flex-2 column it was 44.
+                                SizedBox(
+                                  width: 48,
                                   child: IconButton(
+                                    padding: EdgeInsets.zero,
+                                    constraints: const BoxConstraints(
+                                        minWidth: 48, minHeight: 48),
                                     tooltip: tr(context, 'a11y_edit_hours', 'Edit hours'),
                                     icon: AppIcon(AppIcons.editCalendar,
                                         color: AyurezeTheme.forestDeep,

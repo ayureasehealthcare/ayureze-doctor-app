@@ -746,8 +746,9 @@ class ChatPageState extends State<ChatPage> {
                 isDense: true,
                 filled: true,
                 fillColor: AyurezeTheme.surfaceMuted,
+                // vertical 14 keeps the field at 48 dp tall (was 45).
                 contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
                 border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(22),
                     borderSide: BorderSide.none),
