@@ -120,6 +120,10 @@ void main() {
     final fields = find.byType(TextFormField);
     await t.enterText(fields.at(0), 'not-an-email');
     await t.enterText(fields.at(1), 'x');
+    // At 2.0x text the button is below the fold: scroll to it as a person
+    // would (the page scrolls; nothing overflows).
+    await t.ensureVisible(find.text('Sign In').first);
+    await t.pump();
     await t.tap(find.text('Sign In').first);
     await t.pump();
     expect(find.text('Please Enter Valid Email'), findsOneWidget);
