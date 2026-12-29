@@ -10,6 +10,8 @@ import 'package:doctro/localization/localization_constant.dart';
 import 'package:doctro/services/copilot_service.dart';
 import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/widgets/clay_ui.dart';
+import 'package:doctro/widgets/doctor_home_lively.dart';
+import 'package:doctro/theme/lively.dart';
 import 'package:flutter/material.dart';
 import 'package:doctro/theme/app_look.dart';
 import 'package:intl/intl.dart';
@@ -202,6 +204,7 @@ class DoctorHomeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ClayBackground(
+      sky: LivelySky.sunny,
       child: SafeArea(
         bottom: false,
         child: Column(children: [
@@ -249,7 +252,9 @@ class DoctorHomeView extends StatelessWidget {
             child: RefreshIndicator(
               onRefresh: onRefresh,
               color: Clay.green2,
-              child: tab == 0 ? _today(context) : _patients(context),
+              child: tab == 0
+                  ? (LivelyUi.on ? _livelyToday(context) : _today(context))
+                  : _patients(context),
             ),
           ),
         ]),
@@ -353,6 +358,164 @@ class DoctorHomeView extends StatelessWidget {
               scope: 'home-coming-up',
               child: _ComingUpRow(visit: v, onTap: () => onOpenVisit(v)),
             ),
+        ],
+      ],
+    );
+  }
+
+  /// The Today page in the Lively look: the same pieces as [_today], as
+  /// colour blocks on the sunny sky.
+  Widget _livelyToday(BuildContext context) {
+    final visitsLabel =
+        tr(context, AppString.home_visits_today, 'visits today');
+    final next = nextVisitOf(today, now);
+    final nextVisit = next ?? (comingUp.isNotEmpty ? comingUp.first : null);
+    const actionBlocks = [
+      LivelyBlock.coral,
+      LivelyBlock.lavender,
+      LivelyBlock.mint,
+      LivelyBlock.paleBlue,
+    ];
+    const upBlocks = [
+      LivelyBlock.orange,
+      null,
+      LivelyBlock.lavender,
+      null,
+      LivelyBlock.mint,
+    ];
+    Widget grid(List<Widget> cells) {
+      final rows = <Widget>[];
+      for (var i = 0; i < cells.length; i += 2) {
+        if (i > 0) rows.add(const SizedBox(height: 12));
+        rows.add(IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Expanded(child: cells[i]),
+            const SizedBox(width: 12),
+            Expanded(
+                child: i + 1 < cells.length
+                    ? cells[i + 1]
+                    : const SizedBox.shrink()),
+          ]),
+        ));
+      }
+      return Column(children: rows);
+    }
+
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 110),
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Semantics(
+            header: true,
+            child: Text(
+              '${greetingFor(context, now)}, ${doctorShortName(doctorName).replaceFirst(' ', '\u00A0')}',
+              style: Lively.heading(34),
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Text(
+            [
+              DateFormat('EEE d MMM').format(now),
+              if (!loadFailed) '${today.length} $visitsLabel',
+            ].join(' · '),
+            style: Clay.text(15.5, color: Lively.ink, weight: FontWeight.w700)
+                .copyWith(fontFeatures: Clay.tabular),
+          ),
+        ),
+        const SizedBox(height: 8),
+        if (loadFailed && !loading)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 24),
+            child: ClayEmptyState(
+              key: const ValueKey('home-load-failed'),
+              icon: 'calendar',
+              message: tr(context, 'load_failed',
+                  "Couldn't load. Check your internet and try again."),
+              actionLabel: tr(context, 'load_retry', 'Try again'),
+              onAction: onRetry,
+            ),
+          )
+        else if (loading && today.isEmpty)
+          PolishedLoading(
+            fallback: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 80),
+              child: Center(
+                  child: CircularProgressIndicator(color: Lively.pine)),
+            ),
+          )
+        else
+          VisitRing(visits: today, now: now),
+        const SizedBox(height: 6),
+        if (nextVisit != null)
+          LivelyNextVisitCard(
+            visit: nextVisit,
+            now: now,
+            onStart: () => onOpenVisit(nextVisit),
+            onJoinCall:
+                nextVisit.isVideo ? () => onJoinCall(nextVisit) : null,
+          ),
+        const SizedBox(height: 14),
+        swastuNoticed,
+        const SizedBox(height: 14),
+        if (!loadFailed)
+          grid([
+            LivelyStatBlock(
+                block: LivelyBlock.lime,
+                icon: AppIcons.appointment,
+                value: '${today.length}',
+                label: tr(context, AppString.dashboard_today_appointments,
+                    "Today's visits")),
+            LivelyStatBlock(
+                block: LivelyBlock.indigo,
+                icon: AppIcons.wallet,
+                value: earnings,
+                label: tr(
+                    context, AppString.dashboard_total_revenue, 'Earnings')),
+            LivelyStatBlock(
+                block: LivelyBlock.blue,
+                icon: AppIcons.peopleAlt,
+                value: '$patientCount',
+                label: tr(context, AppString.dashboard_active_patients,
+                    'Active patients')),
+            LivelyStatBlock(
+                block: LivelyBlock.yellow,
+                icon: AppIcons.star,
+                value: reviewCount == null ? '—' : '$reviewCount',
+                label: tr(context, AppString.dashboard_feedbacks, 'Reviews')),
+          ]),
+        if (quickActions.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          grid([
+            for (final (i, a) in quickActions.indexed)
+              LivelyActionTile(
+                  block: actionBlocks[i % actionBlocks.length], action: a),
+          ]),
+        ],
+        if (comingUp.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          ClaySectionTitle(
+            tr(context, AppString.home_coming_up, 'Coming up'),
+            action: tr(context, AppString.home_see_all, 'See all'),
+            onAction: onSeeAllVisits,
+          ),
+          const SizedBox(height: 4),
+          grid([
+            for (final (i, v) in comingUp.take(5).indexed)
+              StaggerIn(
+                index: i,
+                scope: 'home-coming-up',
+                child: LivelyComingUpBlock(
+                    visit: v,
+                    now: now,
+                    block: upBlocks[i % upBlocks.length],
+                    onTap: () => onOpenVisit(v)),
+              ),
+          ]),
         ],
       ],
     );
@@ -549,8 +712,10 @@ class VisitRing extends StatelessWidget {
   final DateTime now;
   const VisitRing({super.key, required this.visits, required this.now});
 
-  static const double _start = 135; // degrees, 0 = 3 o'clock, clockwise
-  static const double _sweep = 270;
+  // Degrees, 0 = 3 o'clock, clockwise. Lively: the sun's path, a half
+  // arch from morning (left) to evening (right).
+  static double get _start => LivelyUi.on ? 180 : 135;
+  static double get _sweep => LivelyUi.on ? 180 : 270;
 
   @override
   Widget build(BuildContext context) {
@@ -576,7 +741,8 @@ class VisitRing extends StatelessWidget {
     final left = visits.where((v) => !v.done).length;
     return LayoutBuilder(builder: (context, c) {
       final size = math.min(c.maxWidth, 330.0);
-      final radius = size / 2 - 58;
+      final arch = LivelyUi.on;
+      final radius = size / 2 - (arch ? 64 : 58);
       final center = Offset(size / 2, size / 2);
       Offset at(double f) {
         final a = (_start + _sweep * f) * math.pi / 180;
@@ -601,8 +767,12 @@ class VisitRing extends StatelessWidget {
         if (sorted.length <= 8 && (angleGap > 16 || isNext)) {
           lastLabelled = f;
           final a = (_start + _sweep * f) * math.pi / 180;
-          final lp =
-              center + Offset(math.cos(a), math.sin(a)) * (radius + m / 2 + 24);
+          final lp = center +
+              Offset(math.cos(a), math.sin(a)) *
+                  (radius + m / 2 + (arch ? 16 : 24)) +
+              (arch && math.sin(a).abs() < 0.5
+                  ? Offset(0, 22 + m / 2 - 8)
+                  : Offset.zero);
           labels.add(Positioned(
             left: lp.dx - 34,
             top: lp.dy - 11,
@@ -623,14 +793,36 @@ class VisitRing extends StatelessWidget {
       return Center(
         child: SizedBox(
           width: size,
-          height: size * 0.86,
+          height: size * (arch ? 0.68 : 0.86),
           child: Stack(clipBehavior: Clip.none, children: [
             Positioned.fill(
               child: CustomPaint(
                   painter: _RingPainter(
                       center: center, radius: radius, progress: nowF)),
             ),
-            if (nowF > 0 && nowF < 1)
+            if (nowF > 0 && nowF < 1 && arch)
+              Positioned(
+                left: nowP.dx - 15,
+                top: nowP.dy - 15,
+                child: ExcludeSemantics(
+                  child: Container(
+                    width: 30,
+                    height: 30,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: const Color(0xFFF2703C),
+                      border: Border.all(color: Lively.card, width: 3),
+                      boxShadow: const [
+                        BoxShadow(
+                            color: Color(0x88FFD76A),
+                            blurRadius: 16,
+                            spreadRadius: 6)
+                      ],
+                    ),
+                  ),
+                ),
+              )
+            else if (nowF > 0 && nowF < 1)
               Positioned(
                 left: nowP.dx - 9,
                 top: nowP.dy - 9,
@@ -655,8 +847,8 @@ class VisitRing extends StatelessWidget {
             Positioned(
               left: center.dx - radius + 30,
               width: (radius - 30) * 2,
-              top: center.dy - radius + 30,
-              height: (radius - 30) * 2,
+              top: center.dy - radius + (arch ? 36 : 30),
+              height: arch ? radius + 4 : (radius - 30) * 2,
               child: Center(child: _ringCenter(context, left)),
             ),
           ]),
@@ -716,6 +908,29 @@ class _RingMarker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (LivelyUi.on) {
+      // Lively: done is a dark-green disc with a tick; the next one a white
+      // disc with a thick dark-green ring; the rest plain white discs.
+      return Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: visit.done ? Lively.pine : Lively.card,
+          border: Border.all(
+              color: visit.done || isNext ? Lively.pine : Lively.card,
+              width: isNext ? 3.5 : 2.5),
+          boxShadow: Lively.lift,
+        ),
+        alignment: Alignment.center,
+        child: AppIcon(
+            visit.done
+                ? AppIcons.check
+                : (visit.isVideo ? AppIcons.videocam : AppIcons.doctor),
+            size: size * 0.46,
+            color: visit.done ? Colors.white : Lively.pine),
+      );
+    }
     if (visit.done) {
       return Container(
         width: size,
@@ -761,8 +976,26 @@ class _RingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Rect.fromCircle(center: center, radius: radius);
-    const start = VisitRing._start * math.pi / 180;
-    const sweep = VisitRing._sweep * math.pi / 180;
+    final start = VisitRing._start * math.pi / 180;
+    final sweep = VisitRing._sweep * math.pi / 180;
+    if (LivelyUi.on) {
+      // Lively: a white path, the day so far in orange.
+      final track = Paint()
+        ..color = Colors.white.withValues(alpha: AppLook.dark ? 0.25 : 0.8)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 10
+        ..strokeCap = StrokeCap.round;
+      canvas.drawArc(rect, start, sweep, false, track);
+      if (progress > 0) {
+        final fill = Paint()
+          ..color = const Color(0xFFF2703C)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 10
+          ..strokeCap = StrokeCap.round;
+        canvas.drawArc(rect, start, sweep * progress, false, fill);
+      }
+      return;
+    }
     final glow = Paint()
       ..color = AppLook.adapt(const Color(0x141D4A36))
       ..style = PaintingStyle.stroke
@@ -1069,13 +1302,18 @@ class _PatientsTabState extends State<PatientsTab> {
             style: Clay.heading(32)),
         const SizedBox(height: 14),
         Container(
-          decoration: BoxDecoration(
+          decoration: LivelyUi.on
+              ? BoxDecoration(
+                  color: Lively.card,
+                  borderRadius: BorderRadius.circular(999),
+                  boxShadow: Lively.lift)
+              : BoxDecoration(
             color: AppLook.card.withValues(alpha: 0.85),
             borderRadius: BorderRadius.circular(24),
             border: Border.all(color: AppLook.rim(1.0), width: 1.4),
             boxShadow: Clay.softShadow,
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 18),
           child: Row(children: [
             AppIcon(AppIcons.search, color: Clay.muted),
             const SizedBox(width: 10),
@@ -1131,6 +1369,21 @@ class _PatientsTabState extends State<PatientsTab> {
               ),
             ]),
           )
+        else if (LivelyUi.on)
+          for (final (i, p) in list.indexed)
+            LivelyPatientCard(
+              key: ValueKey('patient-${p.userId ?? p.name}'),
+              patient: p,
+              block: Lively.cycle(i),
+              now: widget.now,
+              onTap: () => widget.onOpen(p),
+              badge: p.copilotRef != null && widget.loadProgramme != null
+                  ? ProgrammeBadge(
+                      key: ValueKey('prog-${p.copilotRef}'),
+                      patientRef: p.copilotRef!,
+                      load: widget.loadProgramme!)
+                  : null,
+            )
         else
           for (final p in list)
             PatientListCard(
@@ -1247,7 +1500,9 @@ class _ProgrammeBadgeState extends State<ProgrammeBadge> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
-                  color: Clay.mint, borderRadius: BorderRadius.circular(999)),
+                  // Lively: white, as it sits on a mint or other block.
+                  color: LivelyUi.on ? Lively.card : Clay.mint,
+                  borderRadius: BorderRadius.circular(999)),
               child: Text('${p.name} · ${p.progress}',
                   style: Clay.text(12.5,
                       color: Clay.deep, weight: FontWeight.w700)),
