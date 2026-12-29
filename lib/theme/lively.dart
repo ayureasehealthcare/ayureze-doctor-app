@@ -274,8 +274,11 @@ class LivelySceneryPainter extends CustomPainter {
           ).createShader(skyRect));
 
     // Sun (or moon) with a soft glow, top right.
-    final sunC = Offset(w * 0.84, h * 0.2);
-    final sunR = math.min(26.0, w * 0.065);
+    // Sunny (home): a big sun beside the greeting. Day (other pages): a
+    // small one in the corner, clear of app bar titles and actions.
+    final sunny = sky == LivelySky.sunny;
+    final sunC = sunny ? Offset(w * 0.84, h * 0.2) : Offset(w * 0.93, 14);
+    final sunR = sunny ? math.min(26.0, w * 0.065) : 16.0;
     if (dark) {
       canvas.drawCircle(sunC, sunR * 0.8,
           Paint()..color = const Color(0xFFF6E7B0).withValues(alpha: 0.9));
@@ -311,8 +314,8 @@ class LivelySceneryPainter extends CustomPainter {
           canvas.drawCircle(Offset(x + s * 0.25, y - s * 0.4), s * 0.6, cloud);
         }
 
-        puff(w * 0.62, h * 0.16, 26);
-        puff(w * 0.14, h * 0.34, 18);
+        puff(w * 0.6, h * 0.05, 20);
+        puff(w * 0.12, h * 0.5, 16);
       }
     }
 

@@ -189,15 +189,15 @@ abstract class LivelyTheme {
       ),
       chipTheme: base.chipTheme.copyWith(
         backgroundColor: card,
-        selectedColor: pine,
-        secondarySelectedColor: pine,
-        checkmarkColor: Colors.white,
+        // Selected: the mint block with a dark tick (screens draw chip
+        // labels in the ink colour, so a dark fill would hide them).
+        selectedColor: LivelyBlock.mint.fill,
+        secondarySelectedColor: LivelyBlock.mint.fill,
+        checkmarkColor: pine,
         labelStyle: TextStyle(
             fontFamily: 'Manrope', color: ink, fontWeight: FontWeight.w700),
-        secondaryLabelStyle: const TextStyle(
-            fontFamily: 'Manrope',
-            color: Colors.white,
-            fontWeight: FontWeight.w800),
+        secondaryLabelStyle: TextStyle(
+            fontFamily: 'Manrope', color: ink, fontWeight: FontWeight.w800),
         side: BorderSide(color: Lively.line),
         shape: pill,
       ),

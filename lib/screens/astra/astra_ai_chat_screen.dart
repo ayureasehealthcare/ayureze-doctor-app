@@ -4,6 +4,7 @@ import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/constant/screen_strings.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/lively.dart';
 import 'package:record/record.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:doctro/services/astra_api_service.dart';
@@ -362,7 +363,11 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
               key: const ValueKey('astra-draft-banner'),
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-              color: AyurezeTheme.warning.withValues(alpha: 0.12),
+              // Lively: a solid yellow block, so the label never sits
+              // on the sky.
+              color: LivelyUi.on
+                  ? LivelyBlock.yellow.fill
+                  : AyurezeTheme.warning.withValues(alpha: 0.12),
               child: Row(
                 children: [
                   AppIcon(AppIcons.info,

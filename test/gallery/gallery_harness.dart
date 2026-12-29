@@ -6,10 +6,13 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:doctro/theme/app_look.dart';
+import 'package:doctro/theme/lively.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Render variant, from GALLERY_VARIANT (comma separated): large (text
-/// 1.5x), huge (text 2.0x), small (360 dp wide), dark (dark look). Variant
+/// Render variant, from GALLERY_VARIANT (comma separated): mid (text
+/// 1.3x), large (text 1.5x), huge (text 2.0x), small (360 dp wide), dark
+/// (dark look), lively (the Lively look, flag doctor_lively_ui_enabled).
+/// Variant
 /// shots go to
 /// build/gallery-<variant>/.
 final galleryVariant = (Platform.environment['GALLERY_VARIANT'] ?? '')
@@ -55,6 +58,9 @@ Future<void> loadFonts() async {
         pick('$fam-$w.ttf', 'assets/fonts/$fam-$w.ttf'),
     ]);
   }
+  await family('BricolageGrotesque', [
+    for (final w in ['700', '800']) 'assets/fonts/BricolageGrotesque-$w.ttf',
+  ]);
   await family('Roboto', [
     for (final w in ['Regular', 'Medium', 'Bold'])
       pick('Roboto-$w.ttf', '$material/Roboto-$w.ttf'),
@@ -102,6 +108,7 @@ void shot(String name, Future<void> Function(WidgetTester) open) {
       AppLook.dark = true;
       addTearDown(() => AppLook.dark = false);
     }
+    livelyForGallery();
     await open(tester);
     await tester.pumpAndSettle();
     await audit(tester, name);
@@ -119,7 +126,9 @@ void size(WidgetTester t, Size s) {
       ? 2.0
       : galleryVariant.contains('large')
           ? 1.5
-          : null;
+          : galleryVariant.contains('mid')
+              ? 1.3
+              : null;
   if (scale != null) {
     t.platformDispatcher.textScaleFactorTestValue = scale;
     addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
@@ -128,4 +137,12 @@ void size(WidgetTester t, Size s) {
     AppLook.dark = true;
     addTearDown(() => AppLook.dark = false);
   }
+  livelyForGallery();
+}
+
+/// The `lively` variant turns the Lively look on for the shot.
+void livelyForGallery() {
+  if (!galleryVariant.contains('lively')) return;
+  LivelyUi.debugOverride = true;
+  addTearDown(() => LivelyUi.debugOverride = null);
 }
