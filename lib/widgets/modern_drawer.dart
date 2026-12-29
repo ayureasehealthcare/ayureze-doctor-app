@@ -79,7 +79,8 @@ class ModernDrawer extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                        color: Colors.white.withOpacity(0.74), fontSize: 13),
+                        // 0.74 white was 4.1-4.4:1 on the header.
+                        color: Colors.white.withOpacity(0.92), fontSize: 13),
                   ),
                   const SizedBox(height: 14),
                   ProfileStatusBadge(

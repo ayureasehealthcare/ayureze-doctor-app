@@ -395,6 +395,27 @@ class _ProfileScreen extends State<ProfileScreen> {
                       Expanded(
                         child: Stepper(
                           elevation: 0,
+                          // Step circles: the default grey for steps not
+                          // reached put the white number at about 3:1, and
+                          // dark mode drew a black number on the active
+                          // circle. Same states, AA colours.
+                          connectorColor: WidgetStateProperty.resolveWith(
+                              (states) => states
+                                      .contains(WidgetState.selected)
+                                  ? AyurezeTheme.forestDeepFill
+                                  : const Color(0xFF5F6B63)),
+                          stepIconBuilder: (index, state) => switch (state) {
+                            StepState.complete => const Icon(Icons.check,
+                                color: Colors.white, size: 18),
+                            StepState.editing => const Icon(Icons.edit,
+                                color: Colors.white, size: 18),
+                            StepState.error => const Text('!',
+                                style: TextStyle(
+                                    fontSize: 12, color: Colors.white)),
+                            _ => Text('${index + 1}',
+                                style: const TextStyle(
+                                    fontSize: 12, color: Colors.white)),
+                          },
                           type: stepType,
                           physics: ScrollPhysics(),
                           onStepCancel: null,
@@ -408,7 +429,11 @@ class _ProfileScreen extends State<ProfileScreen> {
                                 getTranslated(context,
                                         AppString.profile_personal_information)
                                     .toString(),
-                                style: TextStyle(fontSize: 12),
+                                // Step titles in the secondary text colour: the stepper's own
+                                // grey for steps not reached was 3.5:1.
+                                style: TextStyle(
+                                    fontSize: 12,
+                                    color: AyurezeTheme.textSecondary),
                               ),
                               content: GestureDetector(
                                 onTap: () {
@@ -452,8 +477,9 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                   ],
                                                   style: TextStyle(
                                                       fontSize: 14,
-                                                      color:
-                                                          passwordVisibility),
+                                                      // Typed values in the ink colour (the muted grey was
+                                                      // under AA on the field).
+                                                      color: AyurezeTheme.textPrimary),
                                                   decoration: InputDecoration(
                                                     hintText: getTranslated(
                                                             context,
@@ -709,8 +735,9 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                   ],
                                                   style: TextStyle(
                                                       fontSize: 14,
-                                                      color:
-                                                          passwordVisibility),
+                                                      // Typed values in the ink colour (the muted grey was
+                                                      // under AA on the field).
+                                                      color: AyurezeTheme.textPrimary),
                                                   decoration: InputDecoration(
                                                     hintText: getTranslated(
                                                             context,
@@ -764,7 +791,11 @@ class _ProfileScreen extends State<ProfileScreen> {
                                 getTranslated(context,
                                         AppString.profile_education_information)
                                     .toString(),
-                                style: TextStyle(fontSize: 12),
+                                // Step titles in the secondary text colour: the stepper's own
+                                // grey for steps not reached was 3.5:1.
+                                style: TextStyle(
+                                    fontSize: 12,
+                                    color: AyurezeTheme.textSecondary),
                                 textAlign: TextAlign.start,
                               ),
                               content: Form(
@@ -798,8 +829,10 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                 keyboardType:
                                                     TextInputType.text,
                                                 style: TextStyle(
-                                                    fontSize: 14,
-                                                    color: passwordVisibility),
+                                                      fontSize: 14,
+                                                      // Typed values in the ink colour (the muted grey was
+                                                      // under AA on the field).
+                                                      color: AyurezeTheme.textPrimary),
                                                 decoration: InputDecoration(
                                                   hintText: getTranslated(
                                                           context,
@@ -858,8 +891,10 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                 keyboardType:
                                                     TextInputType.text,
                                                 style: TextStyle(
-                                                    fontSize: 14,
-                                                    color: passwordVisibility),
+                                                      fontSize: 14,
+                                                      // Typed values in the ink colour (the muted grey was
+                                                      // under AA on the field).
+                                                      color: AyurezeTheme.textPrimary),
                                                 decoration: InputDecoration(
                                                   hintText: getTranslated(
                                                           context,
@@ -923,8 +958,10 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                       .allow(RegExp("[0-9]"))
                                                 ],
                                                 style: TextStyle(
-                                                    fontSize: 14,
-                                                    color: passwordVisibility),
+                                                      fontSize: 14,
+                                                      // Typed values in the ink colour (the muted grey was
+                                                      // under AA on the field).
+                                                      color: AyurezeTheme.textPrimary),
                                                 decoration: InputDecoration(
                                                   hintText: getTranslated(
                                                           context,
@@ -1168,8 +1205,10 @@ class _ProfileScreen extends State<ProfileScreen> {
                                           controller: _pCertificate,
                                           keyboardType: TextInputType.text,
                                           style: TextStyle(
-                                              fontSize: 14,
-                                              color: passwordVisibility),
+                                                      fontSize: 14,
+                                                      // Typed values in the ink colour (the muted grey was
+                                                      // under AA on the field).
+                                                      color: AyurezeTheme.textPrimary),
                                           decoration: InputDecoration(
                                             hintText: getTranslated(
                                                     context,
@@ -1228,8 +1267,10 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                 .allow(RegExp("[0-9]"))
                                           ],
                                           style: TextStyle(
-                                              fontSize: 14,
-                                              color: passwordVisibility),
+                                                      fontSize: 14,
+                                                      // Typed values in the ink colour (the muted grey was
+                                                      // under AA on the field).
+                                                      color: AyurezeTheme.textPrimary),
                                           decoration: InputDecoration(
                                             hintText: getTranslated(
                                                     context,
@@ -1434,7 +1475,11 @@ class _ProfileScreen extends State<ProfileScreen> {
                                 getTranslated(context,
                                         AppString.profile_other_information)
                                     .toString(),
-                                style: TextStyle(fontSize: 12),
+                                // Step titles in the secondary text colour: the stepper's own
+                                // grey for steps not reached was 3.5:1.
+                                style: TextStyle(
+                                    fontSize: 12,
+                                    color: AyurezeTheme.textSecondary),
                               ),
                               content: Form(
                                 key: _formkey,
@@ -1472,8 +1517,10 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                       .allow(RegExp("[0-9]")),
                                                 ],
                                                 style: TextStyle(
-                                                    fontSize: 14,
-                                                    color: passwordVisibility),
+                                                      fontSize: 14,
+                                                      // Typed values in the ink colour (the muted grey was
+                                                      // under AA on the field).
+                                                      color: AyurezeTheme.textPrimary),
                                                 decoration: InputDecoration(
                                                   hintText: getTranslated(
                                                           context,
@@ -1527,8 +1574,10 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                       .allow(RegExp("[0-9]")),
                                                 ],
                                                 style: TextStyle(
-                                                    fontSize: 14,
-                                                    color: passwordVisibility),
+                                                      fontSize: 14,
+                                                      // Typed values in the ink colour (the muted grey was
+                                                      // under AA on the field).
+                                                      color: AyurezeTheme.textPrimary),
                                                 decoration: InputDecoration(
                                                   hintText: getTranslated(
                                                           context,
@@ -1582,8 +1631,10 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                       .allow(RegExp("[0-9]")),
                                                 ],
                                                 style: TextStyle(
-                                                    fontSize: 14,
-                                                    color: passwordVisibility),
+                                                      fontSize: 14,
+                                                      // Typed values in the ink colour (the muted grey was
+                                                      // under AA on the field).
+                                                      color: AyurezeTheme.textPrimary),
                                                 decoration: InputDecoration(
                                                   hintText: getTranslated(
                                                           context,
@@ -1640,8 +1691,10 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                       .allow(RegExp("[0-9]")),
                                                 ],
                                                 style: TextStyle(
-                                                    fontSize: 14,
-                                                    color: passwordVisibility),
+                                                      fontSize: 14,
+                                                      // Typed values in the ink colour (the muted grey was
+                                                      // under AA on the field).
+                                                      color: AyurezeTheme.textPrimary),
                                                 decoration: InputDecoration(
                                                   hintText: getTranslated(
                                                           context,
@@ -1692,8 +1745,10 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                 controller: _pStartTime,
                                                 readOnly: true,
                                                 style: TextStyle(
-                                                    fontSize: 14,
-                                                    color: passwordVisibility),
+                                                      fontSize: 14,
+                                                      // Typed values in the ink colour (the muted grey was
+                                                      // under AA on the field).
+                                                      color: AyurezeTheme.textPrimary),
                                                 decoration: InputDecoration(
                                                   hintText: getTranslated(
                                                           context,
@@ -1793,8 +1848,10 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                 controller: _pEndTime,
                                                 readOnly: true,
                                                 style: TextStyle(
-                                                    fontSize: 14,
-                                                    color: passwordVisibility),
+                                                      fontSize: 14,
+                                                      // Typed values in the ink colour (the muted grey was
+                                                      // under AA on the field).
+                                                      color: AyurezeTheme.textPrimary),
                                                 decoration: InputDecoration(
                                                   hintText: getTranslated(
                                                           context,

@@ -321,8 +321,8 @@ class _SignInState extends State<SignIn> {
                                   style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
-                                      color: AyurezeTheme.textSecondary
-                                          .withOpacity(0.5)),
+                                      // Solid: at half opacity it was 2-3:1.
+                                      color: AyurezeTheme.textSecondary),
                                 ),
                               ),
                               Expanded(
