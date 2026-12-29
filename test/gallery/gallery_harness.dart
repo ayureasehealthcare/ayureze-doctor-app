@@ -4,7 +4,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart' show ChipAttributes, Element, Text;
+import 'package:flutter/material.dart' show ChipAttributes, EditableText, Element, Text;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:doctro/theme/app_look.dart';
@@ -109,15 +109,25 @@ Future<void> audit(WidgetTester tester, String name) async {
       // if the drawn text is under 4.5:1 too.
       final kept = <String>[];
       for (final block in reason.split(RegExp(r'(?=SemanticsNode#)'))) {
-        final m = RegExp(r'label: "([^"]*)"').firstMatch(block);
+        // A text field's node covers its border and label too, so its
+        // typed value is measured on the field's own text box.
+        final field = block.contains('isTextField')
+            ? RegExp(r'value: "([^"]*)"').firstMatch(block)
+            : null;
+        final m = field ?? RegExp(r'label: "([^"]*)"').firstMatch(block);
         if (m == null) {
           if (block.contains('SemanticsNode#')) kept.add(block);
           continue;
         }
-        final text = m.group(1)!;
+        // The report escapes line breaks ("Personal\\nInformation").
+        final text = m.group(1)!.replaceAll(r'\n', '\n');
         if (chipLabels.contains(text)) continue;
+        final shown = field != null
+            ? find.byWidgetPredicate(
+                (w) => w is EditableText && w.controller.text == text)
+            : find.text(text, findRichText: true);
         final ratios = [
-          for (final e in find.text(text, findRichText: true).evaluate())
+          for (final e in shown.evaluate())
             if (drawn.of(e) case final v?) v,
         ];
         if (ratios.isEmpty) {
