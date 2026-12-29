@@ -27,7 +27,10 @@ void main() {
   shot('01b-home-today-full',
       (t) => home.pumpHome(t, size: const Size(390, 2200)));
   shot('03-home-patients', (t) => home.pumpHome(t, tab: 1));
-  shot('04-ayurveda', (t) => ayurveda(t, const Size(390, 2600)));
+  // Tall enough for the whole page: the contrast audit samples the
+  // screenshot, so a chip scrolled past the bottom (Agni's "Mild" was at
+  // y 2858 on a 2600 screen) was measured against the wrong pixels.
+  shot('04-ayurveda', (t) => ayurveda(t, const Size(390, 3600)));
   shot('05-ayurveda-360-big-text',
       (t) => ayurveda(t, const Size(360, 2400), scale: 1.3));
   shot('06-prescription', (t) => prescription(t));
