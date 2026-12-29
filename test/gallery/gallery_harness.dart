@@ -4,7 +4,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart' show ChipAttributes, Text;
+import 'package:flutter/material.dart' show ChipAttributes, Element, Text;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:doctro/theme/app_look.dart';
@@ -76,7 +76,24 @@ final galleryAudit = Platform.environment['GALLERY_AUDIT'] == '1';
 
 Future<void> audit(WidgetTester tester, String name) async {
   if (!galleryAudit) return;
-  final chipLabels = await _auditDrawnChips(tester, name);
+  final drawn = _DrawnContrast(tester);
+  await drawn.capture();
+  // Chips: always measured as drawn.
+  final chipLabels = <String>{};
+  for (final e in find
+      .descendant(
+          of: find.byWidgetPredicate((w) => w is ChipAttributes),
+          matching: find.byType(Text))
+      .evaluate()) {
+    final text = (e.widget as Text).data ?? '';
+    chipLabels.add(text);
+    final ratio = drawn.of(e);
+    if (ratio != null && ratio < 4.5) {
+      // ignore: avoid_print
+      print('AUDIT $name chip "$text": drawn contrast '
+          '${ratio.toStringAsFixed(2)} < 4.5');
+    }
+  }
   for (final (label, g) in [
     ('tap', androidTapTargetGuideline),
     ('contrast', textContrastGuideline),
@@ -85,16 +102,95 @@ Future<void> audit(WidgetTester tester, String name) async {
     if (r.passed) continue;
     var reason = r.reason ?? '';
     if (label == 'contrast') {
-      // Chips are measured as drawn (above); drop the guideline's
-      // reports for them, which can point at the wrong pixels.
-      reason = reason
-          .split(RegExp(r'(?=SemanticsNode#)'))
-          .where((b) => !chipLabels.any((c) => b.contains('label: "$c"')))
-          .join();
-      if (!reason.contains('SemanticsNode#')) continue;
+      // Flutter's guideline can place a node's text in the wrong spot
+      // (nodes inside scrolled lists, ratio-2 screens: "Mild" on
+      // 04-ayurveda, the date on 03-home-patients). Each report is
+      // checked again on the pixels the text is drawn on; it stays only
+      // if the drawn text is under 4.5:1 too.
+      final kept = <String>[];
+      for (final block in reason.split(RegExp(r'(?=SemanticsNode#)'))) {
+        final m = RegExp(r'label: "([^"]*)"').firstMatch(block);
+        if (m == null) {
+          if (block.contains('SemanticsNode#')) kept.add(block);
+          continue;
+        }
+        final text = m.group(1)!;
+        if (chipLabels.contains(text)) continue;
+        final ratios = [
+          for (final e in find.text(text, findRichText: true).evaluate())
+            if (drawn.of(e) case final v?) v,
+        ];
+        if (ratios.isEmpty) {
+          kept.add(block);
+        } else if (ratios.reduce(math.min) < 4.5) {
+          kept.add('$block(drawn: ${ratios.reduce(math.min).toStringAsFixed(2)})\n');
+        }
+      }
+      if (kept.isEmpty) continue;
+      reason = kept.join();
     }
     // ignore: avoid_print
     print('AUDIT $name $label:\n$reason');
+  }
+}
+
+/// Contrast of text as drawn: the darkest against the lightest pixel in
+/// the text's own painted box on a screenshot (device pixels).
+class _DrawnContrast {
+  final WidgetTester tester;
+  _DrawnContrast(this.tester);
+  ByteData? _data;
+  late int _w, _h;
+  late double _dpr;
+
+  Future<void> capture() async {
+    final view = tester.view;
+    _dpr = view.devicePixelRatio;
+    _w = view.physicalSize.width.toInt();
+    _h = view.physicalSize.height.toInt();
+    final layer = tester.binding.renderViews.first.debugLayer! as OffsetLayer;
+    await tester.runAsync(() async {
+      final image = await layer.toImage(Offset.zero & view.physicalSize);
+      _data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+      image.dispose();
+    });
+  }
+
+  static double _lum(int r, int g, int b) {
+    double c(int v) {
+      final x = v / 255;
+      return x <= 0.03928
+          ? x / 12.92
+          : math.pow((x + 0.055) / 1.055, 2.4) as double;
+    }
+
+    return 0.2126 * c(r) + 0.7152 * c(g) + 0.0722 * c(b);
+  }
+
+  /// Null when [e] is not laid out or not fully on the screen.
+  double? of(Element e) {
+    final data = _data;
+    final box = e.renderObject;
+    if (data == null || box is! RenderBox || !box.hasSize || !box.attached) {
+      return null;
+    }
+    final r = box.localToGlobal(Offset.zero) & box.size;
+    final p = Rect.fromLTRB(
+        r.left * _dpr, r.top * _dpr, r.right * _dpr, r.bottom * _dpr);
+    if (p.top < 0 || p.left < 0 || p.bottom > _h || p.right > _w) return null;
+    if (p.width < 1 || p.height < 1) return null;
+    var lo = 2.0, hi = -1.0;
+    for (var y = p.top.ceil(); y < p.bottom.floor(); y++) {
+      for (var x = p.left.ceil(); x < p.right.floor(); x++) {
+        final i = (y * _w + x) * 4;
+        final l = _lum(data.getUint8(i), data.getUint8(i + 1),
+            data.getUint8(i + 2));
+        if (l < lo) lo = l;
+        if (l > hi) hi = l;
+      }
+    }
+    if (hi < 0) return null;
+    return (hi + 0.05) / (lo + 0.05);
   }
 }
 
@@ -159,61 +255,4 @@ void livelyForGallery() {
   if (!galleryVariant.contains('lively')) return;
   LivelyUi.debugOverride = true;
   addTearDown(() => LivelyUi.debugOverride = null);
-}
-
-/// Flutter's textContrastGuideline maps some semantics nodes to the wrong
-/// place on tall scrolled pages (on 04-ayurveda it measured Agni's "Mild"
-/// chip over a paragraph elsewhere). For chips, measure what is drawn
-/// instead: the darkest and lightest pixels inside each chip label's own
-/// painted box on the screenshot. Labels off the screen are skipped.
-Future<Set<String>> _auditDrawnChips(WidgetTester tester, String name) async {
-  final labels = find.descendant(
-      of: find.byWidgetPredicate((w) => w is ChipAttributes),
-      matching: find.byType(Text));
-  final boxes = [
-    for (final e in labels.evaluate())
-      if (e.renderObject is RenderBox && (e.renderObject as RenderBox).hasSize)
-        ((e.widget as Text).data ?? '',
-            (e.renderObject as RenderBox).localToGlobal(Offset.zero) &
-                (e.renderObject as RenderBox).size),
-  ];
-  if (boxes.isEmpty) return const {};
-  final view = tester.view;
-  final layer = tester.binding.renderViews.first.debugLayer! as OffsetLayer;
-  ByteData? data;
-  await tester.runAsync(() async {
-    final image = await layer.toImage(Offset.zero & view.physicalSize);
-    data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
-    image.dispose();
-  });
-  final w = view.physicalSize.width.toInt(), h = view.physicalSize.height.toInt();
-  double lum(int r, int g, int b) {
-    double c(int v) {
-      final x = v / 255;
-      return x <= 0.03928 ? x / 12.92 : math.pow((x + 0.055) / 1.055, 2.4) as double;
-    }
-
-    return 0.2126 * c(r) + 0.7152 * c(g) + 0.0722 * c(b);
-  }
-
-  for (final (text, r) in boxes) {
-    if (r.top < 0 || r.bottom > h || r.left < 0 || r.right > w) continue;
-    var lo = 2.0, hi = -1.0;
-    for (var y = r.top.ceil(); y < r.bottom.floor(); y++) {
-      for (var x = r.left.ceil(); x < r.right.floor(); x++) {
-        final i = (y * w + x) * 4;
-        final l = lum(data!.getUint8(i), data!.getUint8(i + 1),
-            data!.getUint8(i + 2));
-        if (l < lo) lo = l;
-        if (l > hi) hi = l;
-      }
-    }
-    final ratio = (hi + 0.05) / (lo + 0.05);
-    if (ratio < 4.5) {
-      // ignore: avoid_print
-      print('AUDIT $name chip "$text": drawn contrast '
-          '${ratio.toStringAsFixed(2)} < 4.5');
-    }
-  }
-  return {for (final (t, _) in boxes) t};
 }
