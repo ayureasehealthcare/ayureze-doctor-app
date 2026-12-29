@@ -573,12 +573,18 @@ class AstraFillCompactWidget extends StatelessWidget {
           children: [
             Row(
               children: [
-                AppIcon(AppIcons.autoAwesome, color: purple, size: 18),
+                // The theme's green: the same as before in the light look,
+                // a light green in the dark look (the fixed green was
+                // under 3:1 on the dark card).
+                AppIcon(AppIcons.autoAwesome,
+                    color: AyurezeTheme.healingGreen50, size: 18),
                 SizedBox(width: 8),
                 Text(
                   IntakeStrings.t(context, 'intake_summary'),
                   style: TextStyle(
-                      fontWeight: FontWeight.bold, color: purple, fontSize: 14),
+                      fontWeight: FontWeight.bold,
+                      color: AyurezeTheme.healingGreen50,
+                      fontSize: 14),
                 ),
                 Spacer(),
                 if (severityScore != null)
