@@ -22,6 +22,7 @@ import 'package:doctro/constant/preferences.dart';
 import 'package:doctro/localization/language_localization.dart';
 import 'package:doctro/localization/localization_constant.dart';
 import 'package:doctro/screens/appointment/appointment_history.dart';
+import 'package:doctro/screens/astra/astra_ai_chat_screen.dart';
 import 'package:doctro/screens/auth/SignIn.dart';
 import 'package:doctro/screens/videoCall/video_Call.dart';
 import 'package:doctro/screens/appointment/cancel_appointment.dart';
@@ -136,6 +137,15 @@ void main() {
     t.state<ScaffoldState>(find.byType(Scaffold).first).openDrawer();
     await pumpFor(t, rounds: 6);
   });
+
+  // --- 12. Astra chat: the greeting, the draft banner and the input bar.
+  screen('33-astra-chat', const Size(_w, 844), () => const AstraAIChatScreen(),
+      routes: (method, uri) => uri.host == 'astra.ayureze.in' &&
+              uri.path.endsWith('/brain/health')
+          ? const {
+              'engine_api': {'status': 'online'}
+            }
+          : defaultRoutes(method, uri));
 
   // --- 9. Chat list and a conversation (Firestore faked in memory).
   screen('28-chat-list', const Size(_w, 844), () => HomePage());
@@ -268,6 +278,10 @@ void screen(String name, Size s, Widget Function() build,
       print('GALLERY toast in $name: ${(call.arguments as Map?)?['msg']}');
       return true;
     });
+    // The voice recorder (Astra chat) has no platform here either.
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('com.llfbandit.record/messages'),
+        (call) async => null);
     size(t, s);
     final prefs = await t.runAsync(SharedPreferences.getInstance);
     await t.pumpWidget(MultiProvider(
