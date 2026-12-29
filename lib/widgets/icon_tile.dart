@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:doctro/theme/app_look.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/theme/motion.dart';
 import 'package:doctro/widgets/app_icon.dart';
@@ -249,23 +250,87 @@ class _AnimatedAppIconState extends State<AnimatedAppIcon>
   }
 }
 
-/// An icon on a soft tinted squircle (or circle): the tile colour, the
-/// outline and the two-tone body come from [tone] (default: from what the
-/// icon means, [IconTone.of]). A tap bounces the icon and [selected] turns
-/// an outline icon two-tone (see [AnimatedAppIcon]). It only listens: taps
-/// still reach the row or card around it. Decorative unless
-/// [semanticLabel] is given (the row's text says what it is).
+/// The one shape every icon holder uses: a soft circle. A light diagonal
+/// gradient of the tint (lighter at the top left), a thin 1 px ring in the
+/// icon's colour at low opacity, and, only for raised buttons, a soft
+/// shadow. Selected: the ring turns solid in the icon's colour.
+class IconCircle {
+  IconCircle._();
+
+  /// The ring at rest: [ink] at this opacity.
+  static const double ringAlpha = 0.14;
+
+  /// The solid ring's width when selected.
+  static const double selectedRing = 1.6;
+
+  /// The light gradient's top-left stop: [tint] this much toward the
+  /// surface.
+  static const double sheen = 0.45;
+
+  /// A soft lift for raised buttons (menu, profile, close).
+  static List<BoxShadow> get raisedShadow => [
+        BoxShadow(
+            color: AppLook.pick(
+                const Color(0x1A1D4A36), const Color(0x66000000)),
+            blurRadius: 14,
+            offset: const Offset(0, 5)),
+        BoxShadow(
+            color: AppLook.pick(
+                const Color(0x0F1D4A36), const Color(0x33000000)),
+            blurRadius: 3,
+            offset: const Offset(0, 1)),
+      ];
+
+  /// The circle for an icon drawn in [ink] on [tint].
+  static BoxDecoration decoration({
+    required Color tint,
+    required Color ink,
+    bool selected = false,
+    bool raised = false,
+    Color? sheenTo,
+  }) {
+    // A see-through tint stays as see-through: only its colour lightens.
+    final top = Color.lerp(tint,
+        (sheenTo ?? AyurezeTheme.surface).withValues(alpha: tint.a), sheen)!;
+    return BoxDecoration(
+      shape: BoxShape.circle,
+      gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [top, tint]),
+      border: Border.all(
+          color: selected ? ink : ink.withValues(alpha: ringAlpha),
+          width: selected ? selectedRing : 1),
+      boxShadow: raised ? raisedShadow : null,
+    );
+  }
+
+  /// The circle in [tone]'s colours.
+  static BoxDecoration of(IconTone tone,
+          {bool selected = false, bool raised = false}) =>
+      decoration(
+          tint: tone.tile, ink: tone.ink, selected: selected, raised: raised);
+}
+
+/// An icon on a soft tinted circle ([IconCircle]): the tint, the outline
+/// and the two-tone body come from [tone] (default: from what the icon
+/// means, [IconTone.of]). A tap bounces the icon and [selected] turns an
+/// outline icon two-tone and the ring solid (see [AnimatedAppIcon]). It
+/// only listens: taps still reach the row or card around it. Decorative
+/// unless [semanticLabel] is given (the row's text says what it is).
 class IconTile extends StatefulWidget {
   final IconData icon;
   final IconTone? tone;
 
-  /// The tile's side.
+  /// The circle's diameter.
   final double size;
 
-  /// The icon's size (default: a little over half the tile).
+  /// The icon's size (default: a little over half the circle).
   final double? iconSize;
-  final bool circle;
   final bool selected;
+
+  /// A soft shadow under the circle (raised buttons only).
+  final bool raised;
 
   /// Two-tone at rest (the default); false draws the outline until
   /// [selected].
@@ -278,8 +343,8 @@ class IconTile extends StatefulWidget {
     this.tone,
     this.size = 42,
     this.iconSize,
-    this.circle = false,
     this.selected = false,
+    this.raised = false,
     this.duotone = true,
     this.semanticLabel,
   });
@@ -295,31 +360,20 @@ class _IconTileState extends State<IconTile> {
   Widget build(BuildContext context) {
     final tone = widget.tone ?? IconTone.of(widget.icon);
     final s = widget.size;
-    final tile = tone.tile;
-    // A soft light from the top left: the tile a shade lighter there.
-    final top = Color.lerp(tile, AyurezeTheme.surface, 0.45)!;
-    final shape = widget.circle
-        ? const CircleBorder()
-        : RoundedSuperellipseBorder(
-            borderRadius: BorderRadius.circular(s * 0.34));
     return Listener(
       onPointerUp: (_) => setState(() => _taps++),
-      child: Container(
+      child: AnimatedContainer(
+        duration: MotionPolish.moves(context)
+            ? MotionTokens.press
+            : Duration.zero,
         width: s,
         height: s,
         alignment: Alignment.center,
-        decoration: ShapeDecoration(
-          shape: shape.copyWith(
-              side: BorderSide(
-                  color: tone.ink.withValues(alpha: 0.10), width: 1)),
-          gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [top, tile]),
-        ),
+        decoration: IconCircle.of(tone,
+            selected: widget.selected, raised: widget.raised),
         child: AnimatedAppIcon(
           widget.icon,
-          size: widget.iconSize ?? (s * 0.54).roundToDouble(),
+          size: widget.iconSize ?? (s * 0.52).roundToDouble(),
           color: tone.ink,
           accent: tone.body,
           selected: widget.selected,

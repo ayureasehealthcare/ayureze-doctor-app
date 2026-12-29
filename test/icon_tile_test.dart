@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:doctro/services/core_flags.dart';
 import 'package:doctro/theme/app_look.dart';
 import 'package:doctro/widgets/app_icon.dart';
+import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -118,5 +119,63 @@ void main() {
     )));
     await tester.tap(find.byType(IconTile));
     expect(taps, 1);
+  });
+
+  BoxDecoration circleOf(WidgetTester tester, Finder within) =>
+      tester
+          .widget<Container>(find
+              .descendant(of: within, matching: find.byType(Container))
+              .first)
+          .decoration! as BoxDecoration;
+
+  testWidgets('every holder is a soft circle: gradient, thin ring, no '
+      'shadow at rest; selected turns the ring solid', (tester) async {
+    for (final dark in [false, true]) {
+      AppLook.dark = dark;
+      await tester.pumpWidget(_app(const IconTile(AppIcons.chatBubble)));
+      var d = circleOf(tester, find.byType(IconTile));
+      expect(d.shape, BoxShape.circle);
+      expect(d.borderRadius, isNull);
+      expect(d.gradient, isA<LinearGradient>());
+      expect(d.boxShadow, isNull);
+      final ring = (d.border! as Border).top;
+      expect(ring.width, 1);
+      expect(ring.color.a, closeTo(IconCircle.ringAlpha, 0.01));
+      expect(ring.color.withValues(alpha: 1), IconTone.chat.ink);
+
+      await tester.pumpWidget(
+          _app(const IconTile(AppIcons.chatBubble, selected: true)));
+      await tester.pumpAndSettle();
+      d = circleOf(tester, find.byType(IconTile));
+      final solid = (d.border! as Border).top;
+      expect(solid.color, IconTone.chat.ink);
+      expect(solid.width, IconCircle.selectedRing);
+    }
+  });
+
+  testWidgets('raised buttons are circles with a soft shadow, 48 dp',
+      (tester) async {
+    await tester.pumpWidget(_app(ClayIconButton(
+        icon: AppIcons.menu, tooltip: 'Menu', onTap: () {})));
+    final d = circleOf(tester, find.byType(ClayIconButton));
+    expect(d.shape, BoxShape.circle);
+    expect(d.boxShadow, isNotEmpty);
+    expect(d.boxShadow!.every((s) => s.blurRadius > 0), isTrue);
+    expect(tester.getSize(find.byType(ClayIconButton)), const Size(48, 48));
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+  });
+
+  test('the ink still reads on the circle\'s lighter top-left in every '
+      'tone, light and dark', () {
+    for (final dark in [false, true]) {
+      AppLook.dark = dark;
+      for (final t in IconTone.values) {
+        final g = IconCircle.of(t).gradient! as LinearGradient;
+        for (final c in g.colors) {
+          expect(_contrast(t.ink, c), greaterThanOrEqualTo(4.5),
+              reason: '$t dark=$dark');
+        }
+      }
+    }
   });
 }
