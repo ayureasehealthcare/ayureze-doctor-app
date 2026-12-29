@@ -32,10 +32,8 @@ class OslerAlert extends StatelessWidget {
             if (showIcon) ...[
               Container(
                 padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: _getIconBackgroundColor(),
-                  borderRadius: BorderRadius.circular(12),
-                ),
+                decoration: IconCircle.decoration(
+                    tint: _getIconBackgroundColor(), ink: _getIconColor()),
                 child: AppIcon(_getIcon(),
                     color: _getIconColor(), size: 20, duotone: true),
               ),

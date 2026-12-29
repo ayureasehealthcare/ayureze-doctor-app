@@ -1123,10 +1123,12 @@ class _ProfileScreen extends State<ProfileScreen> {
                                               children: [
                                                 Card(
                                                   color: divider,
-                                                  shape: RoundedRectangleBorder(
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                              45)),
+                                                  shape: CircleBorder(
+                                                      side: BorderSide(
+                                                          color: loginButton
+                                                              .withValues(
+                                                                  alpha: IconCircle
+                                                                      .ringAlpha))),
                                                   child: AppIcon(
                                                       AppIcons.addCircle,
                                                       size: width! * 0.06,
@@ -1394,10 +1396,12 @@ class _ProfileScreen extends State<ProfileScreen> {
                                               children: [
                                                 Card(
                                                   color: divider,
-                                                  shape: RoundedRectangleBorder(
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                              45)),
+                                                  shape: CircleBorder(
+                                                      side: BorderSide(
+                                                          color: loginButton
+                                                              .withValues(
+                                                                  alpha: IconCircle
+                                                                      .ringAlpha))),
                                                   child: AppIcon(
                                                       AppIcons.addCircle,
                                                       size: width! * 0.06,

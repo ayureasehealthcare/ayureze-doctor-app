@@ -309,7 +309,7 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
         title: Row(
           children: [
             const IconTile(AppIcons.psychology,
-                size: 36, iconSize: 20, circle: true),
+                size: 36, iconSize: 20),
             const SizedBox(width: 12),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -507,15 +507,17 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
               onLongPressEnd: (_) => _stopRecording(),
               child: Container(
                 padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: _isRecording
-                      ? AyurezeTheme.remoteRed50
-                      : AyurezeTheme.surfaceMuted,
-                  shape: BoxShape.circle,
-                ),
+                decoration: _isRecording
+                    ? BoxDecoration(
+                        color: AyurezeTheme.remoteRed50,
+                        shape: BoxShape.circle,
+                      )
+                    : IconCircle.of(IconTone.chat),
                 child: AppIcon(
                   _isRecording ? AppIcons.stop : AppIcons.mic,
-                  color: _isRecording ? Colors.white : AyurezeTheme.forestDeep,
+                  color: _isRecording ? Colors.white : IconTone.chat.ink,
+                  accent: _isRecording ? null : IconTone.chat.body,
+                  duotone: !_isRecording,
                   size: 20,
                 ),
               ),

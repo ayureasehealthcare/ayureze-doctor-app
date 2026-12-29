@@ -177,10 +177,11 @@ class _AstraFillDisplayWidgetState extends State<AstraFillDisplayWidget> {
                   children: [
                     Container(
                       padding: EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: purple,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
+                      decoration: IconCircle.decoration(
+                          tint: purple,
+                          ink: Colors.white,
+                          // Only a little lighter: white stays readable.
+                          sheenTo: Color.lerp(purple, Colors.white, 0.3)),
                       child: AppIcon(AppIcons.autoAwesome,
                           color: Colors.white, size: 20),
                     ),
@@ -359,11 +360,11 @@ class _AstraFillDisplayWidgetState extends State<AstraFillDisplayWidget> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: iconColor.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(6),
-            ),
+            padding: EdgeInsets.all(7),
+            decoration: IconCircle.decoration(
+                tint: Color.alphaBlend(
+                    iconColor.withValues(alpha: 0.1), AyurezeTheme.surface),
+                ink: iconColor),
             child: AppIcon(icon, color: iconColor, size: 18, duotone: true),
           ),
           SizedBox(width: 12),

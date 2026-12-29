@@ -110,10 +110,10 @@ class OslerModal extends StatelessWidget {
                     onTap: () => _close(context),
                     child: Container(
                       padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: AyurezeTheme.surfaceMuted,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
+                      decoration: IconCircle.decoration(
+                          tint: AyurezeTheme.surfaceMuted,
+                          ink: AyurezeTheme.textSecondary,
+                          raised: true),
                       child: AppIcon(AppIcons.close,
                           color: AyurezeTheme.textSecondary, size: 20),
                     ),
