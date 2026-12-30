@@ -61,7 +61,14 @@ class OslerDropdown extends StatelessWidget {
         ],
         DropdownButtonFormField<String>(
           value: safeValue,
-          hint: Text(hint, style: TextStyle(color: AyurezeTheme.textSecondary)),
+          // The hint as the text fields' hints (it was drawn in the bold
+          // value style, and wrapped and clipped at large text).
+          hint: Text(hint,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: (Theme.of(context).inputDecorationTheme.hintStyle ??
+                      TextStyle(color: AyurezeTheme.textSecondary))
+                  .copyWith(fontWeight: FontWeight.w400)),
           // Fill and borders come from inputDecorationTheme.
           decoration: InputDecoration(
             prefixIcon: prefixIcon != null

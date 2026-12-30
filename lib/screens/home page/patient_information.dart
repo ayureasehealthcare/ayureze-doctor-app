@@ -18,6 +18,7 @@ import 'package:doctro/retrofit/base_model.dart';
 import 'package:doctro/retrofit/network_api.dart';
 import 'package:doctro/retrofit/server_error.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
+import 'package:doctro/theme/lively.dart';
 import 'package:doctro/widgets/osler_loader.dart';
 import 'package:doctro/widgets/osler_toast.dart';
 import 'package:doctro/widgets/osler_status_badge.dart';
@@ -237,8 +238,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: AppIcon(AppIcons.arrowBackIosNew,
-              color: Clay.deep, size: 20),
+          icon: AppIcon(AppIcons.arrowBackIosNew, color: Clay.deep, size: 20),
           tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           onPressed: () => Navigator.pop(context),
         ),
@@ -325,8 +325,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                               if (_astraPatientId.isNotEmpty)
                                 ClayButton(
                                   key: const ValueKey('patient-history'),
-                                  label: HistoryStrings.t(
-                                      context, 'hist_button'),
+                                  label:
+                                      HistoryStrings.t(context, 'hist_button'),
                                   tone: ClayTone.white,
                                   icon: AppIcons.history,
                                   onPressed: _openHistory,
@@ -374,149 +374,487 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                         animation: _tabController ??
                             const AlwaysStoppedAnimation<double>(0),
                         builder: (context, _) => [
-                            ///tab 1
-                            SingleChildScrollView(
-                              scrollDirection: Axis.vertical,
-                              // The page scrolls as one: no inner scroll.
-                              physics: const NeverScrollableScrollPhysics(),
-                              child: Column(
-                                children: [
-                                  hideButton == false
-                                      ? Column(
-                                          children: [
-                                            Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment
-                                                      .spaceBetween,
-                                              children: [
-                                                Flexible(
-                                                  child: Container(
-                                                    margin: EdgeInsets.only(
-                                                        left: width! * 0.06,
-                                                        top: height * 0.01,
-                                                        right: 8),
-                                                    alignment:
-                                                        AlignmentDirectional
-                                                            .topStart,
-                                                    child: Text(
-                                                      getTranslated(
-                                                              context,
-                                                              AppString
-                                                                  .information_appointment_status)
-                                                          .toString(),
-                                                      style: TextStyle(
-                                                          fontSize: 18,
-                                                          color: AyurezeTheme
-                                                              .textPrimary),
-                                                    ),
+                          ///tab 1
+                          SingleChildScrollView(
+                            scrollDirection: Axis.vertical,
+                            // The page scrolls as one: no inner scroll.
+                            physics: const NeverScrollableScrollPhysics(),
+                            child: Column(
+                              children: [
+                                hideButton == false
+                                    ? Column(
+                                        children: [
+                                          Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Flexible(
+                                                child: Container(
+                                                  margin: EdgeInsets.only(
+                                                      left: width! * 0.06,
+                                                      top: height * 0.01,
+                                                      right: 8),
+                                                  alignment:
+                                                      AlignmentDirectional
+                                                          .topStart,
+                                                  child: Text(
+                                                    getTranslated(
+                                                            context,
+                                                            AppString
+                                                                .information_appointment_status)
+                                                        .toString(),
+                                                    style: TextStyle(
+                                                        fontSize: 18,
+                                                        color: AyurezeTheme
+                                                            .textPrimary),
                                                   ),
                                                 ),
-                                                appointmentStatus == 'approve'
-                                                    ? Flexible(
-                                                        child: Padding(
-                                                          padding:
-                                                              EdgeInsets.only(
-                                                                  right:
-                                                                      width! *
-                                                                          0.06,
-                                                                  top: 5,
-                                                                  left: 8),
-                                                          child: ClayButton(
-                                                            label: getTranslated(
-                                                                    context,
-                                                                    AppString
-                                                                        .information_complete_status)
-                                                                .toString(),
-                                                            icon: Icons
-                                                                .check_rounded,
-                                                            small: true,
-                                                            loading:
-                                                                _statusBusy,
-                                                            onPressed: _statusBusy
-                                                                ? null
-                                                                : () =>
-                                                                    confirmStatusChange(
-                                                                        "complete"),
-                                                          ),
+                                              ),
+                                              appointmentStatus == 'approve'
+                                                  ? Flexible(
+                                                      child: Padding(
+                                                        padding:
+                                                            EdgeInsets.only(
+                                                                right: width! *
+                                                                    0.06,
+                                                                top: 5,
+                                                                left: 8),
+                                                        child: ClayButton(
+                                                          label: getTranslated(
+                                                                  context,
+                                                                  AppString
+                                                                      .information_complete_status)
+                                                              .toString(),
+                                                          icon: Icons
+                                                              .check_rounded,
+                                                          small: true,
+                                                          loading: _statusBusy,
+                                                          onPressed: _statusBusy
+                                                              ? null
+                                                              : () =>
+                                                                  confirmStatusChange(
+                                                                      "complete"),
                                                         ),
-                                                      )
-                                                    : const SizedBox.shrink(),
+                                                      ),
+                                                    )
+                                                  : const SizedBox.shrink(),
+                                            ],
+                                          ),
+                                          Container(
+                                            margin: EdgeInsets.only(
+                                                left: width! * 0.06,
+                                                top: height * 0.001,
+                                                right: width! * 0.06),
+                                            alignment:
+                                                AlignmentDirectional.topStart,
+                                            // The status as a badge, not
+                                            // the server's raw word.
+                                            child: OslerStatusBadge(
+                                              status:
+                                                  OslerStatusBadge.fromString(
+                                                      appointmentStatus ?? ''),
+                                            ),
+                                          ),
+                                        ],
+                                      )
+                                    : StatefulBuilder(
+                                        builder: (context, myState) {
+                                        return Visibility(
+                                          visible: hideButton,
+                                          child: Padding(
+                                            padding: EdgeInsets.fromLTRB(
+                                                width! * 0.06,
+                                                12,
+                                                width! * 0.06,
+                                                4),
+                                            child: Row(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Expanded(
+                                                  child: ClayButton(
+                                                    label: getTranslated(
+                                                            context,
+                                                            AppString
+                                                                .information_approve_status)
+                                                        .toString(),
+                                                    icon: AppIcons.check,
+                                                    expand: true,
+                                                    loading: _statusBusy,
+                                                    onPressed: _statusBusy
+                                                        ? null
+                                                        : () =>
+                                                            confirmStatusChange(
+                                                                "approve"),
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 12),
+                                                Expanded(
+                                                  child: ClayButton(
+                                                    label: getTranslated(
+                                                            context,
+                                                            AppString
+                                                                .information_cancel_status)
+                                                        .toString(),
+                                                    icon: AppIcons.close,
+                                                    tone: ClayTone.danger,
+                                                    expand: true,
+                                                    loading: _statusBusy,
+                                                    onPressed: _statusBusy
+                                                        ? null
+                                                        : () =>
+                                                            confirmStatusChange(
+                                                                "cancel"),
+                                                  ),
+                                                ),
                                               ],
                                             ),
-                                            Container(
-                                              margin: EdgeInsets.only(
-                                                  left: width! * 0.06,
-                                                  top: height * 0.001,
-                                                  right: width! * 0.06),
-                                              alignment:
-                                                  AlignmentDirectional.topStart,
-                                              // The status as a badge, not
-                                              // the server's raw word.
-                                              child: OslerStatusBadge(
-                                                status: OslerStatusBadge
-                                                    .fromString(
-                                                        appointmentStatus ??
-                                                            ''),
-                                              ),
-                                            ),
-                                          ],
-                                        )
-                                      : StatefulBuilder(
-                                          builder: (context, myState) {
-                                          return Visibility(
-                                            visible: hideButton,
-                                            child: Padding(
-                                              padding: EdgeInsets.fromLTRB(
-                                                  width! * 0.06,
-                                                  12,
-                                                  width! * 0.06,
-                                                  4),
-                                              child: Row(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  Expanded(
-                                                    child: ClayButton(
-                                                      label: getTranslated(
-                                                              context,
-                                                              AppString
-                                                                  .information_approve_status)
-                                                          .toString(),
-                                                      icon: AppIcons.check,
-                                                      expand: true,
-                                                      loading: _statusBusy,
-                                                      onPressed: _statusBusy
-                                                          ? null
-                                                          : () =>
-                                                              confirmStatusChange(
-                                                                  "approve"),
-                                                    ),
-                                                  ),
-                                                  const SizedBox(width: 12),
-                                                  Expanded(
-                                                    child: ClayButton(
-                                                      label: getTranslated(
-                                                              context,
-                                                              AppString
-                                                                  .information_cancel_status)
-                                                          .toString(),
-                                                      icon: AppIcons.close,
-                                                      tone: ClayTone.danger,
-                                                      expand: true,
-                                                      loading: _statusBusy,
-                                                      onPressed: _statusBusy
-                                                          ? null
-                                                          : () =>
-                                                              confirmStatusChange(
-                                                                  "cancel"),
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          );
-                                        }),
-                                  Container(
+                                          ),
+                                        );
+                                      }),
+                                Container(
+                                  margin: EdgeInsets.only(
+                                      left: width! * 0.06,
+                                      top: height * 0.01,
+                                      right: width! * 0.06),
+                                  alignment: AlignmentDirectional.topStart,
+                                  child: Text(
+                                    getTranslated(context,
+                                            AppString.information_patient_name)
+                                        .toString(),
+                                    style: TextStyle(
+                                        fontSize: 18,
+                                        color: AyurezeTheme.textPrimary),
+                                  ),
+                                ),
+                                Container(
+                                  margin: EdgeInsets.only(
+                                      left: width! * 0.06,
+                                      top: height * 0.001,
+                                      right: width! * 0.06),
+                                  alignment: AlignmentDirectional.topStart,
+                                  child: Text(
+                                    '$name',
+                                    style: TextStyle(
+                                        fontSize: 15,
+                                        color: AyurezeTheme.textSecondary),
+                                  ),
+                                ),
+                                Container(
+                                  margin: EdgeInsets.only(
+                                      left: width! * 0.06,
+                                      top: height * 0.01,
+                                      right: width! * 0.06),
+                                  alignment: AlignmentDirectional.topStart,
+                                  child: Text(
+                                    getTranslated(context,
+                                            AppString.information_patient_age)
+                                        .toString(),
+                                    style: TextStyle(
+                                        fontSize: 18,
+                                        color: AyurezeTheme.textPrimary),
+                                  ),
+                                ),
+                                Container(
+                                  margin: EdgeInsets.only(
+                                      left: width! * 0.06,
+                                      top: height * 0.001,
+                                      right: width! * 0.06),
+                                  alignment: AlignmentDirectional.topStart,
+                                  child: Text(
+                                    '$age',
+                                    style: TextStyle(
+                                        fontSize: 15,
+                                        color: AyurezeTheme.textSecondary),
+                                  ),
+                                ),
+                                Container(
+                                  margin: EdgeInsets.only(
+                                      left: width! * 0.06,
+                                      top: height * 0.01,
+                                      right: width! * 0.06),
+                                  alignment: AlignmentDirectional.topStart,
+                                  child: Text(
+                                    getTranslated(
+                                            context,
+                                            AppString
+                                                .information_patient_phone_number)
+                                        .toString(),
+                                    style: TextStyle(
+                                        fontSize: 18,
+                                        color: AyurezeTheme.textPrimary),
+                                  ),
+                                ),
+                                Container(
+                                  margin: EdgeInsets.only(
+                                      left: width! * 0.06,
+                                      top: height * 0.001,
+                                      right: width! * 0.06),
+                                  alignment: AlignmentDirectional.topStart,
+                                  child: Text(
+                                    '$phoneNo',
+                                    style: TextStyle(
+                                        fontSize: 15,
+                                        color: AyurezeTheme.textSecondary),
+                                  ),
+                                ),
+                                Container(
+                                  margin: EdgeInsets.only(
+                                      left: width! * 0.06,
+                                      top: height * 0.01,
+                                      right: width! * 0.06),
+                                  alignment: AlignmentDirectional.topStart,
+                                  child: Text(
+                                    getTranslated(context,
+                                            AppString.information_patient_time)
+                                        .toString(),
+                                    style: TextStyle(
+                                        fontSize: 18,
+                                        color: AyurezeTheme.textPrimary),
+                                  ),
+                                ),
+                                Container(
+                                  margin: EdgeInsets.only(
+                                      left: width! * 0.06,
+                                      top: height * 0.001,
+                                      right: width! * 0.06),
+                                  alignment: AlignmentDirectional.topStart,
+                                  child: Text(
+                                    '$time',
+                                    style: TextStyle(
+                                        fontSize: 15,
+                                        color: AyurezeTheme.textSecondary),
+                                  ),
+                                ),
+                                Container(
+                                  margin: EdgeInsets.only(
+                                      left: width! * 0.06,
+                                      top: height * 0.01,
+                                      right: width! * 0.06),
+                                  alignment: AlignmentDirectional.topStart,
+                                  child: Text(
+                                    getTranslated(
+                                            context,
+                                            AppString
+                                                .information_patient_address)
+                                        .toString(),
+                                    style: TextStyle(
+                                        fontSize: 18,
+                                        color: AyurezeTheme.textPrimary),
+                                  ),
+                                ),
+                                Container(
+                                  margin: EdgeInsets.only(
+                                      left: width! * 0.06,
+                                      top: height * 0.001,
+                                      right: width! * 0.06),
+                                  alignment: AlignmentDirectional.topStart,
+                                  child: Text(
+                                    '$patientAddress',
+                                    style: TextStyle(
+                                        fontSize: 15,
+                                        color: AyurezeTheme.textSecondary),
+                                    overflow: TextOverflow.ellipsis,
+                                    maxLines: 2,
+                                  ),
+                                ),
+
+                                ///Patient Insured
+                                isInsured == 0
+                                    ? Container(
+                                        margin: EdgeInsets.only(
+                                            left: width! * 0.06,
+                                            top: height * 0.01,
+                                            right: width! * 0.06),
+                                        alignment:
+                                            AlignmentDirectional.topStart,
+                                        child: Text(
+                                          getTranslated(context,
+                                                  AppString.patientInsured)
+                                              .toString(),
+                                          style: TextStyle(
+                                              fontSize: 18,
+                                              color: AyurezeTheme.textPrimary),
+                                        ),
+                                      )
+                                    : SizedBox(),
+                                isInsured == 0
+                                    ? Container(
+                                        margin: EdgeInsets.only(
+                                            left: width! * 0.06,
+                                            top: height * 0.001,
+                                            right: width! * 0.06),
+                                        alignment:
+                                            AlignmentDirectional.topStart,
+                                        child: Text(
+                                          "${isInsured == 1 ? isInsured : getTranslated(context, AppString.patientIsNotInsured).toString()}",
+                                          style: TextStyle(
+                                              fontSize: 15,
+                                              color:
+                                                  AyurezeTheme.textSecondary),
+                                          overflow: TextOverflow.ellipsis,
+                                          maxLines: 2,
+                                        ),
+                                      )
+                                    : SizedBox(),
+
+                                ///Policy Provider
+                                isInsured == 1
+                                    ? Container(
+                                        margin: EdgeInsets.only(
+                                            left: width! * 0.06,
+                                            top: height * 0.01,
+                                            right: width! * 0.06),
+                                        alignment:
+                                            AlignmentDirectional.topStart,
+                                        child: Text(
+                                          getTranslated(context,
+                                                  AppString.policy_provider)
+                                              .toString(),
+                                          style: TextStyle(
+                                              fontSize: 18,
+                                              color: AyurezeTheme.textPrimary),
+                                        ),
+                                      )
+                                    : SizedBox(),
+                                isInsured == 1
+                                    ? Container(
+                                        margin: EdgeInsets.only(
+                                            left: width! * 0.06,
+                                            top: height * 0.001,
+                                            right: width! * 0.06),
+                                        alignment:
+                                            AlignmentDirectional.topStart,
+                                        child: Text(
+                                          '$policyInsurerName',
+                                          style: TextStyle(
+                                              fontSize: 15,
+                                              color:
+                                                  AyurezeTheme.textSecondary),
+                                          overflow: TextOverflow.ellipsis,
+                                          maxLines: 2,
+                                        ),
+                                      )
+                                    : SizedBox(),
+
+                                ///Policy Number
+                                isInsured == 1
+                                    ? Container(
+                                        margin: EdgeInsets.only(
+                                            left: width! * 0.06,
+                                            top: height * 0.01,
+                                            right: width! * 0.06),
+                                        alignment:
+                                            AlignmentDirectional.topStart,
+                                        child: Text(
+                                          getTranslated(context,
+                                                  AppString.policy_number)
+                                              .toString(),
+                                          style: TextStyle(
+                                              fontSize: 18,
+                                              color: AyurezeTheme.textPrimary),
+                                        ),
+                                      )
+                                    : SizedBox(),
+                                isInsured == 1
+                                    ? Container(
+                                        margin: EdgeInsets.only(
+                                            left: width! * 0.06,
+                                            top: height * 0.001,
+                                            right: width! * 0.06,
+                                            bottom: 20),
+                                        alignment:
+                                            AlignmentDirectional.topStart,
+                                        child: Text(
+                                          '$policyNumber',
+                                          style: TextStyle(
+                                              fontSize: 15,
+                                              color:
+                                                  AyurezeTheme.textSecondary),
+                                          overflow: TextOverflow.ellipsis,
+                                          maxLines: 2,
+                                        ),
+                                      )
+                                    : SizedBox(),
+                              ],
+                            ),
+                          ),
+
+                          ///tab 2
+                          SingleChildScrollView(
+                            scrollDirection: Axis.vertical,
+                            // The page scrolls as one: no inner scroll.
+                            physics: const NeverScrollableScrollPhysics(),
+                            child: Column(
+                              children: [
+                                // NEW: Astra Fill Widget - Shows health intake from patient's app
+                                // Only data resolved by phone (see
+                                // _loadAstraFillData); never loaded by
+                                // the Laravel user id.
+                                if (_astraFillFailed)
+                                  _astraFillErrorCard()
+                                else if (userId != null &&
+                                    _astraFillData != null &&
+                                    _astraFillData!.isNotEmpty)
+                                  AstraFillDisplayWidget(
+                                    key: ValueKey(_astraFillData.hashCode),
+                                    patientId: userId.toString(),
+                                    preloadedData: _astraFillData,
+                                  ),
+                                PreVisitSummaryCard(
+                                  key: ValueKey(_astraFillData.hashCode ^
+                                      (illness ?? '').hashCode),
+                                  notes: previsitNotes(
+                                    age: age,
+                                    visitFor: appointment,
+                                    illness: illness,
+                                    drugEffect: drugEffect,
+                                    note: note,
+                                    intake: _astraFillData,
+                                  ),
+                                ),
+
+                                PatientReadingsCard(
+                                  key: ValueKey('readings-$phoneNo'),
+                                  phone: phoneNo,
+                                ),
+                                SizedBox(height: 8),
+
+                                // Original illness information section
+                                Center(
+                                  child: Container(
+                                    margin: EdgeInsets.only(
+                                        left: width! * 0.06,
+                                        top: height * 0.02,
+                                        right: width! * 0.06),
+                                    alignment: AlignmentDirectional.topStart,
+                                    child: Text(
+                                      getTranslated(
+                                              context,
+                                              AppString
+                                                  .information_patient_illness_information)
+                                          .toString(),
+                                      style: TextStyle(
+                                          fontSize: 18,
+                                          color: AyurezeTheme.textPrimary),
+                                    ),
+                                  ),
+                                ),
+                                Container(
+                                  margin: EdgeInsets.only(
+                                      left: width! * 0.06,
+                                      top: height * 0.01,
+                                      right: width! * 0.06),
+                                  alignment: AlignmentDirectional.topStart,
+                                  child: Text(
+                                    '* ' + '$illness',
+                                    style: TextStyle(
+                                        fontSize: 15,
+                                        color: AyurezeTheme.textSecondary),
+                                  ),
+                                ),
+                                Center(
+                                  child: Container(
                                     margin: EdgeInsets.only(
                                         left: width! * 0.06,
                                         top: height * 0.01,
@@ -526,532 +864,183 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                       getTranslated(
                                               context,
                                               AppString
-                                                  .information_patient_name)
+                                                  .information_side_effect_drug)
                                           .toString(),
                                       style: TextStyle(
                                           fontSize: 18,
                                           color: AyurezeTheme.textPrimary),
                                     ),
                                   ),
-                                  Container(
+                                ),
+                                Center(
+                                  child: Container(
                                     margin: EdgeInsets.only(
                                         left: width! * 0.06,
-                                        top: height * 0.001,
+                                        top: height * 0.01,
                                         right: width! * 0.06),
                                     alignment: AlignmentDirectional.topStart,
                                     child: Text(
-                                      '$name',
+                                      ' *  $drugEffect',
                                       style: TextStyle(
                                           fontSize: 15,
                                           color: AyurezeTheme.textSecondary),
                                     ),
                                   ),
-                                  Container(
+                                ),
+                                Center(
+                                  child: Container(
                                     margin: EdgeInsets.only(
                                         left: width! * 0.06,
-                                        top: height * 0.01,
+                                        top: height * 0.02,
                                         right: width! * 0.06),
                                     alignment: AlignmentDirectional.topStart,
                                     child: Text(
                                       getTranslated(context,
-                                              AppString.information_patient_age)
+                                              AppString.information_note)
                                           .toString(),
                                       style: TextStyle(
                                           fontSize: 18,
                                           color: AyurezeTheme.textPrimary),
                                     ),
                                   ),
-                                  Container(
-                                    margin: EdgeInsets.only(
-                                        left: width! * 0.06,
-                                        top: height * 0.001,
-                                        right: width! * 0.06),
-                                    alignment: AlignmentDirectional.topStart,
-                                    child: Text(
-                                      '$age',
-                                      style: TextStyle(
-                                          fontSize: 15,
-                                          color: AyurezeTheme.textSecondary),
-                                    ),
-                                  ),
-                                  Container(
+                                ),
+                                Center(
+                                  child: Container(
                                     margin: EdgeInsets.only(
                                         left: width! * 0.06,
                                         top: height * 0.01,
                                         right: width! * 0.06),
                                     alignment: AlignmentDirectional.topStart,
                                     child: Text(
-                                      getTranslated(
-                                              context,
-                                              AppString
-                                                  .information_patient_phone_number)
-                                          .toString(),
-                                      style: TextStyle(
-                                          fontSize: 18,
-                                          color: AyurezeTheme.textPrimary),
-                                    ),
-                                  ),
-                                  Container(
-                                    margin: EdgeInsets.only(
-                                        left: width! * 0.06,
-                                        top: height * 0.001,
-                                        right: width! * 0.06),
-                                    alignment: AlignmentDirectional.topStart,
-                                    child: Text(
-                                      '$phoneNo',
+                                      ' * $note',
                                       style: TextStyle(
                                           fontSize: 15,
                                           color: AyurezeTheme.textSecondary),
                                     ),
                                   ),
-                                  Container(
-                                    margin: EdgeInsets.only(
-                                        left: width! * 0.06,
-                                        top: height * 0.01,
-                                        right: width! * 0.06),
-                                    alignment: AlignmentDirectional.topStart,
-                                    child: Text(
-                                      getTranslated(
-                                              context,
-                                              AppString
-                                                  .information_patient_time)
-                                          .toString(),
-                                      style: TextStyle(
-                                          fontSize: 18,
-                                          color: AyurezeTheme.textPrimary),
-                                    ),
-                                  ),
-                                  Container(
-                                    margin: EdgeInsets.only(
-                                        left: width! * 0.06,
-                                        top: height * 0.001,
-                                        right: width! * 0.06),
-                                    alignment: AlignmentDirectional.topStart,
-                                    child: Text(
-                                      '$time',
-                                      style: TextStyle(
-                                          fontSize: 15,
-                                          color: AyurezeTheme.textSecondary),
-                                    ),
-                                  ),
-                                  Container(
-                                    margin: EdgeInsets.only(
-                                        left: width! * 0.06,
-                                        top: height * 0.01,
-                                        right: width! * 0.06),
-                                    alignment: AlignmentDirectional.topStart,
-                                    child: Text(
-                                      getTranslated(
-                                              context,
-                                              AppString
-                                                  .information_patient_address)
-                                          .toString(),
-                                      style: TextStyle(
-                                          fontSize: 18,
-                                          color: AyurezeTheme.textPrimary),
-                                    ),
-                                  ),
-                                  Container(
-                                    margin: EdgeInsets.only(
-                                        left: width! * 0.06,
-                                        top: height * 0.001,
-                                        right: width! * 0.06),
-                                    alignment: AlignmentDirectional.topStart,
-                                    child: Text(
-                                      '$patientAddress',
-                                      style: TextStyle(
-                                          fontSize: 15,
-                                          color: AyurezeTheme.textSecondary),
-                                      overflow: TextOverflow.ellipsis,
-                                      maxLines: 2,
-                                    ),
-                                  ),
-
-                                  ///Patient Insured
-                                  isInsured == 0
-                                      ? Container(
+                                ),
+                                reportImages.length == 0
+                                    ? Container()
+                                    : Center(
+                                        child: Container(
                                           margin: EdgeInsets.only(
                                               left: width! * 0.06,
-                                              top: height * 0.01,
+                                              top: height * 0.02,
                                               right: width! * 0.06),
                                           alignment:
                                               AlignmentDirectional.topStart,
                                           child: Text(
-                                            getTranslated(context,
-                                                    AppString.patientInsured)
+                                            getTranslated(
+                                                    context,
+                                                    AppString
+                                                        .information_report_image_title)
                                                 .toString(),
                                             style: TextStyle(
                                                 fontSize: 18,
                                                 color:
                                                     AyurezeTheme.textPrimary),
-                                          ),
-                                        )
-                                      : SizedBox(),
-                                  isInsured == 0
-                                      ? Container(
-                                          margin: EdgeInsets.only(
-                                              left: width! * 0.06,
-                                              top: height * 0.001,
-                                              right: width! * 0.06),
-                                          alignment:
-                                              AlignmentDirectional.topStart,
-                                          child: Text(
-                                            "${isInsured == 1 ? isInsured : getTranslated(context, AppString.patientIsNotInsured).toString()}",
-                                            style: TextStyle(
-                                                fontSize: 15,
-                                                color:
-                                                    AyurezeTheme.textSecondary),
-                                            overflow: TextOverflow.ellipsis,
-                                            maxLines: 2,
-                                          ),
-                                        )
-                                      : SizedBox(),
-
-                                  ///Policy Provider
-                                  isInsured == 1
-                                      ? Container(
-                                          margin: EdgeInsets.only(
-                                              left: width! * 0.06,
-                                              top: height * 0.01,
-                                              right: width! * 0.06),
-                                          alignment:
-                                              AlignmentDirectional.topStart,
-                                          child: Text(
-                                            getTranslated(context,
-                                                    AppString.policy_provider)
-                                                .toString(),
-                                            style: TextStyle(
-                                                fontSize: 18,
-                                                color:
-                                                    AyurezeTheme.textPrimary),
-                                          ),
-                                        )
-                                      : SizedBox(),
-                                  isInsured == 1
-                                      ? Container(
-                                          margin: EdgeInsets.only(
-                                              left: width! * 0.06,
-                                              top: height * 0.001,
-                                              right: width! * 0.06),
-                                          alignment:
-                                              AlignmentDirectional.topStart,
-                                          child: Text(
-                                            '$policyInsurerName',
-                                            style: TextStyle(
-                                                fontSize: 15,
-                                                color:
-                                                    AyurezeTheme.textSecondary),
-                                            overflow: TextOverflow.ellipsis,
-                                            maxLines: 2,
-                                          ),
-                                        )
-                                      : SizedBox(),
-
-                                  ///Policy Number
-                                  isInsured == 1
-                                      ? Container(
-                                          margin: EdgeInsets.only(
-                                              left: width! * 0.06,
-                                              top: height * 0.01,
-                                              right: width! * 0.06),
-                                          alignment:
-                                              AlignmentDirectional.topStart,
-                                          child: Text(
-                                            getTranslated(context,
-                                                    AppString.policy_number)
-                                                .toString(),
-                                            style: TextStyle(
-                                                fontSize: 18,
-                                                color:
-                                                    AyurezeTheme.textPrimary),
-                                          ),
-                                        )
-                                      : SizedBox(),
-                                  isInsured == 1
-                                      ? Container(
-                                          margin: EdgeInsets.only(
-                                              left: width! * 0.06,
-                                              top: height * 0.001,
-                                              right: width! * 0.06,
-                                              bottom: 20),
-                                          alignment:
-                                              AlignmentDirectional.topStart,
-                                          child: Text(
-                                            '$policyNumber',
-                                            style: TextStyle(
-                                                fontSize: 15,
-                                                color:
-                                                    AyurezeTheme.textSecondary),
-                                            overflow: TextOverflow.ellipsis,
-                                            maxLines: 2,
-                                          ),
-                                        )
-                                      : SizedBox(),
-                                ],
-                              ),
-                            ),
-
-                            ///tab 2
-                            SingleChildScrollView(
-                              scrollDirection: Axis.vertical,
-                              // The page scrolls as one: no inner scroll.
-                              physics: const NeverScrollableScrollPhysics(),
-                              child: Column(
-                                children: [
-                                  // NEW: Astra Fill Widget - Shows health intake from patient's app
-                                  // Only data resolved by phone (see
-                                  // _loadAstraFillData); never loaded by
-                                  // the Laravel user id.
-                                  if (_astraFillFailed)
-                                    _astraFillErrorCard()
-                                  else if (userId != null &&
-                                      _astraFillData != null &&
-                                      _astraFillData!.isNotEmpty)
-                                    AstraFillDisplayWidget(
-                                      key: ValueKey(_astraFillData.hashCode),
-                                      patientId: userId.toString(),
-                                      preloadedData: _astraFillData,
-                                    ),
-                                  PreVisitSummaryCard(
-                                    key: ValueKey(_astraFillData.hashCode ^
-                                        (illness ?? '').hashCode),
-                                    notes: previsitNotes(
-                                      age: age,
-                                      visitFor: appointment,
-                                      illness: illness,
-                                      drugEffect: drugEffect,
-                                      note: note,
-                                      intake: _astraFillData,
-                                    ),
-                                  ),
-
-                                  PatientReadingsCard(
-                                    key: ValueKey('readings-$phoneNo'),
-                                    phone: phoneNo,
-                                  ),
-                                  SizedBox(height: 8),
-
-                                  // Original illness information section
-                                  Center(
-                                    child: Container(
-                                      margin: EdgeInsets.only(
-                                          left: width! * 0.06,
-                                          top: height * 0.02,
-                                          right: width! * 0.06),
-                                      alignment: AlignmentDirectional.topStart,
-                                      child: Text(
-                                        getTranslated(
-                                                context,
-                                                AppString
-                                                    .information_patient_illness_information)
-                                            .toString(),
-                                        style: TextStyle(
-                                            fontSize: 18,
-                                            color: AyurezeTheme.textPrimary),
-                                      ),
-                                    ),
-                                  ),
-                                  Container(
-                                    margin: EdgeInsets.only(
-                                        left: width! * 0.06,
-                                        top: height * 0.01,
-                                        right: width! * 0.06),
-                                    alignment: AlignmentDirectional.topStart,
-                                    child: Text(
-                                      '* ' + '$illness',
-                                      style: TextStyle(
-                                          fontSize: 15,
-                                          color: AyurezeTheme.textSecondary),
-                                    ),
-                                  ),
-                                  Center(
-                                    child: Container(
-                                      margin: EdgeInsets.only(
-                                          left: width! * 0.06,
-                                          top: height * 0.01,
-                                          right: width! * 0.06),
-                                      alignment: AlignmentDirectional.topStart,
-                                      child: Text(
-                                        getTranslated(
-                                                context,
-                                                AppString
-                                                    .information_side_effect_drug)
-                                            .toString(),
-                                        style: TextStyle(
-                                            fontSize: 18,
-                                            color: AyurezeTheme.textPrimary),
-                                      ),
-                                    ),
-                                  ),
-                                  Center(
-                                    child: Container(
-                                      margin: EdgeInsets.only(
-                                          left: width! * 0.06,
-                                          top: height * 0.01,
-                                          right: width! * 0.06),
-                                      alignment: AlignmentDirectional.topStart,
-                                      child: Text(
-                                        ' *  $drugEffect',
-                                        style: TextStyle(
-                                            fontSize: 15,
-                                            color: AyurezeTheme.textSecondary),
-                                      ),
-                                    ),
-                                  ),
-                                  Center(
-                                    child: Container(
-                                      margin: EdgeInsets.only(
-                                          left: width! * 0.06,
-                                          top: height * 0.02,
-                                          right: width! * 0.06),
-                                      alignment: AlignmentDirectional.topStart,
-                                      child: Text(
-                                        getTranslated(context,
-                                                AppString.information_note)
-                                            .toString(),
-                                        style: TextStyle(
-                                            fontSize: 18,
-                                            color: AyurezeTheme.textPrimary),
-                                      ),
-                                    ),
-                                  ),
-                                  Center(
-                                    child: Container(
-                                      margin: EdgeInsets.only(
-                                          left: width! * 0.06,
-                                          top: height * 0.01,
-                                          right: width! * 0.06),
-                                      alignment: AlignmentDirectional.topStart,
-                                      child: Text(
-                                        ' * $note',
-                                        style: TextStyle(
-                                            fontSize: 15,
-                                            color: AyurezeTheme.textSecondary),
-                                      ),
-                                    ),
-                                  ),
-                                  reportImages.length == 0
-                                      ? Container()
-                                      : Center(
-                                          child: Container(
-                                            margin: EdgeInsets.only(
-                                                left: width! * 0.06,
-                                                top: height * 0.02,
-                                                right: width! * 0.06),
-                                            alignment:
-                                                AlignmentDirectional.topStart,
-                                            child: Text(
-                                              getTranslated(
-                                                      context,
-                                                      AppString
-                                                          .information_report_image_title)
-                                                  .toString(),
-                                              style: TextStyle(
-                                                  fontSize: 18,
-                                                  color:
-                                                      AyurezeTheme.textPrimary),
-                                            ),
                                           ),
                                         ),
-                                  Container(
-                                    margin: EdgeInsets.symmetric(
-                                        horizontal: width! * 0.05),
-                                    height: 120,
-                                    width: width,
-                                    child: GridView.builder(
-                                      physics: NeverScrollableScrollPhysics(),
-                                      shrinkWrap: true,
-                                      scrollDirection: Axis.vertical,
-                                      itemCount: reportImages.length,
-                                      gridDelegate:
-                                          SliverGridDelegateWithFixedCrossAxisCount(
-                                        crossAxisCount: 3,
                                       ),
-                                      itemBuilder: (context, index) {
-                                        return Card(
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(10),
-                                          ),
-                                          child: Container(
-                                              height: 100,
-                                              width: 100,
-                                              margin: EdgeInsets.all(5),
-                                              child: FullScreenWidget(
-                                                child: ClipRRect(
-                                                  borderRadius:
-                                                      BorderRadius.circular(10),
-                                                  child: Image.network(
-                                                    reportImages[index],
-                                                    fit: BoxFit.fitWidth,
-                                                  ),
+                                Container(
+                                  margin: EdgeInsets.symmetric(
+                                      horizontal: width! * 0.05),
+                                  height: 120,
+                                  width: width,
+                                  child: GridView.builder(
+                                    physics: NeverScrollableScrollPhysics(),
+                                    shrinkWrap: true,
+                                    scrollDirection: Axis.vertical,
+                                    itemCount: reportImages.length,
+                                    gridDelegate:
+                                        SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount: 3,
+                                    ),
+                                    itemBuilder: (context, index) {
+                                      return Card(
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(10),
+                                        ),
+                                        child: Container(
+                                            height: 100,
+                                            width: 100,
+                                            margin: EdgeInsets.all(5),
+                                            child: FullScreenWidget(
+                                              child: ClipRRect(
+                                                borderRadius:
+                                                    BorderRadius.circular(10),
+                                                child: Image.network(
+                                                  reportImages[index],
+                                                  fit: BoxFit.fitWidth,
                                                 ),
-                                              )),
-                                        );
-                                      },
-                                    ),
+                                              ),
+                                            )),
+                                      );
+                                    },
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
+                          ),
 
-                            ///tab 3
-                            SingleChildScrollView(
-                              scrollDirection: Axis.vertical,
-                              // The page scrolls as one: no inner scroll.
-                              physics: const NeverScrollableScrollPhysics(),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Container(
-                                    width: double.infinity,
-                                    margin: EdgeInsets.symmetric(
-                                      horizontal: width! * 0.06,
-                                      vertical: 12,
-                                    ),
-                                    child: ClayButton(
-                                      label: tr(
-                                          context,
-                                          AppString.info_smart_prescribe,
-                                          'Smart Prescribe'),
-                                      leading:
-                                          const ClayIcon('capsule', size: 24),
-                                      expand: true,
-                                      onPressed: () async {
-                                        final sent = await Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (context) =>
-                                                PrescriptionScreen(
-                                              // The Firebase uid when known (the
-                                              // patient app reads by it), else
-                                              // the AyurEze user id.
-                                              patientId: _astraPatientId,
-                                              patientName: name ?? "Patient",
-                                              patientPhone: phoneNo,
-                                              doctorId: SharedPreferenceHelper
-                                                  .doctorIdOrNull(),
-                                              appointmentId: id?.toString(),
-                                              astraFillData: _astraFillData,
-                                            ),
-                                          ),
-                                        );
-                                        // Offer a care plan from what was sent.
-                                        if (context.mounted) {
-                                          await offerCarePlanAfterPrescription(
-                                              context,
-                                              result: sent,
-                                              patient: _copilotPatient,
-                                              patientName: name ?? 'Patient',
-                                              appointmentId: id?.toString());
-                                        }
-                                      },
-                                    ),
+                          ///tab 3
+                          SingleChildScrollView(
+                            scrollDirection: Axis.vertical,
+                            // The page scrolls as one: no inner scroll.
+                            physics: const NeverScrollableScrollPhysics(),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                  width: double.infinity,
+                                  margin: EdgeInsets.symmetric(
+                                    horizontal: width! * 0.06,
+                                    vertical: 12,
                                   ),
-                                  SizedBox(height: 14),
-                                ],
-                              ),
+                                  child: ClayButton(
+                                    label: tr(
+                                        context,
+                                        AppString.info_smart_prescribe,
+                                        'Smart Prescribe'),
+                                    leading:
+                                        const ClayIcon('capsule', size: 24),
+                                    expand: true,
+                                    onPressed: () async {
+                                      final sent = await Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) =>
+                                              PrescriptionScreen(
+                                            // The Firebase uid when known (the
+                                            // patient app reads by it), else
+                                            // the AyurEze user id.
+                                            patientId: _astraPatientId,
+                                            patientName: name ?? "Patient",
+                                            patientPhone: phoneNo,
+                                            doctorId: SharedPreferenceHelper
+                                                .doctorIdOrNull(),
+                                            appointmentId: id?.toString(),
+                                            astraFillData: _astraFillData,
+                                          ),
+                                        ),
+                                      );
+                                      // Offer a care plan from what was sent.
+                                      if (context.mounted) {
+                                        await offerCarePlanAfterPrescription(
+                                            context,
+                                            result: sent,
+                                            patient: _copilotPatient,
+                                            patientName: name ?? 'Patient',
+                                            appointmentId: id?.toString());
+                                      }
+                                    },
+                                  ),
+                                ),
+                                SizedBox(height: 14),
+                              ],
                             ),
+                          ),
                         ][_tabController?.index ?? 0],
                       ),
                     ],
@@ -1117,28 +1106,34 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                 )));
   }
 
-  Widget _infoTile(String label, String value) {
+  Widget _infoTile(String label, String value, [int block = 0]) {
+    // Lively: each fact on its own calm colour block (AA ink on fill).
+    final lb = LivelyUi.on ? Lively.cycle(block + 2) : null;
     return GlassCard(
       radius: 20,
+      livelyBlock: lb,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(label.toUpperCase(),
-                maxLines: 1, style: Clay.label(color: Clay.muted, size: 11))),
+                maxLines: 1,
+                style: Clay.label(color: lb?.ink ?? Clay.muted, size: 11))),
         const SizedBox(height: 4),
         if (!value.trim().contains(' '))
           FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(value,
                   maxLines: 1,
-                  style: Clay.text(14.5, weight: FontWeight.w700).copyWith(fontFeatures: Clay.tabular)))
+                  style:
+                      Clay.text(14.5, weight: FontWeight.w700, color: lb?.ink)
+                          .copyWith(fontFeatures: Clay.tabular)))
         else
           Text(value,
               textAlign: TextAlign.center,
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
-              style: Clay.text(14.5, weight: FontWeight.w700)
+              style: Clay.text(14.5, weight: FontWeight.w700, color: lb?.ink)
                   .copyWith(fontFeatures: Clay.tabular)),
       ]),
     );
@@ -1166,9 +1161,15 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
       child: Column(children: [
         GlassCard(
           padding: const EdgeInsets.all(16),
+          // Lively: the patient's card is the mint colour block.
+          livelyBlock: LivelyUi.on ? LivelyBlock.mint : null,
           child: Column(children: [
             Row(children: [
-              PersonAvatar(name: name, imageUrl: fullImage, size: 76),
+              PersonAvatar(
+                  name: name,
+                  imageUrl: fullImage,
+                  size: 76,
+                  onBlock: LivelyUi.on),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -1184,13 +1185,18 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                       Text('${name ?? ''}',
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: Clay.heading(26)),
+                          style: Clay.heading(26,
+                              color:
+                                  LivelyUi.on ? LivelyBlock.mint.ink : null)),
                       const SizedBox(height: 2),
                       Text(
                         getTranslated(context, AppString.information_booking_id)
                                 .toString() +
                             '$appointmentId',
-                        style: Clay.text(13.5, color: Clay.muted),
+                        style: Clay.text(13.5,
+                            color: LivelyUi.on
+                                ? LivelyBlock.mint.ink
+                                : Clay.muted),
                       ),
                     ]),
               ),
@@ -1252,7 +1258,8 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                 child: _infoTile(
                     getTranslated(context, AppString.information_date)
                         .toString(),
-                    date)),
+                    date,
+                    1)),
             const SizedBox(width: 10),
             Expanded(
               child: _infoTile(
@@ -1262,6 +1269,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                   _cap(appointmentType ?? '-'),
                   if ((appointment ?? '').isNotEmpty) _cap(appointment!)
                 ].join(' · '),
+                2,
               ),
             ),
           ]),

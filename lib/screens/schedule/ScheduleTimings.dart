@@ -234,10 +234,22 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                         // A day switched off (status 0) reads as off, not
                         // as a working day with its old slots.
                         final dayOff = workingReq[index].status == 0;
+                        // Lively: working days are calm colour blocks with
+                        // their ink (AA or more); a day off stays a white
+                        // card, faded.
+                        final block = LivelyUi.on && !dayOff
+                            ? Lively.cycle(index)
+                            : null;
+                        final ink = block?.ink;
                         return Container(
                           key: ValueKey('schedule-day-$index'),
                           margin: const EdgeInsets.only(bottom: 12),
-                          decoration: AyurezeTheme.panelDecoration(),
+                          decoration: block == null
+                              ? AyurezeTheme.panelDecoration()
+                              : BoxDecoration(
+                                  color: block.fill,
+                                  borderRadius: BorderRadius.circular(
+                                      Lively.radiusTile)),
                           foregroundDecoration: dayOff
                               ? BoxDecoration(
                                   color: AppLook.card.withValues(alpha: 0.4),
@@ -280,7 +292,8 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                           maxLines: 1,
                                           style: TextStyle(
                                               fontWeight: FontWeight.w700,
-                                              color: AyurezeTheme.textPrimary),
+                                              color: ink ??
+                                                  AyurezeTheme.textPrimary),
                                         ),
                                       ],
                                     ),
@@ -313,8 +326,9 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                                 children: [
                                                   Text(startsTime[index],
                                                       style: TextStyle(
-                                                          color: AyurezeTheme
-                                                              .textSecondary,
+                                                          color: ink ??
+                                                              AyurezeTheme
+                                                                  .textSecondary,
                                                           fontSize: 13)),
                                                   const SizedBox(width: 4),
                                                   Text(
@@ -322,14 +336,16 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                                               AppString.to)
                                                           .toString(),
                                                       style: TextStyle(
-                                                          color: AyurezeTheme
-                                                              .textSecondary,
+                                                          color: ink ??
+                                                              AyurezeTheme
+                                                                  .textSecondary,
                                                           fontSize: 12)),
                                                   const SizedBox(width: 4),
                                                   Text(endsTime[index],
                                                       style: TextStyle(
-                                                          color: AyurezeTheme
-                                                              .textSecondary,
+                                                          color: ink ??
+                                                              AyurezeTheme
+                                                                  .textSecondary,
                                                           fontSize: 13)),
                                                 ],
                                               ),
@@ -346,7 +362,7 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                         minWidth: 48, minHeight: 48),
                                     tooltip: tr(context, 'a11y_edit_hours', 'Edit hours'),
                                     icon: AppIcon(AppIcons.editCalendar,
-                                        color: AyurezeTheme.forestDeep,
+                                        color: ink ?? AyurezeTheme.forestDeep,
                                         size: 22),
                                     onPressed: () async {
                                       passIndex = index;

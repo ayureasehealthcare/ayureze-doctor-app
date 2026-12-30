@@ -186,8 +186,10 @@ class _CreateAccountState extends State<CreateAccount> {
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          // The number gets the width: its hint was cut
+                          // ("Enter phone ...") at 1.0x on a 411 dp phone.
                           Expanded(
-                            flex: 2,
+                            flex: 3,
                             child: OslerInput(
                               label: "Code",
                               hint: "+91",
@@ -206,21 +208,18 @@ class _CreateAccountState extends State<CreateAccount> {
                           ),
                           const SizedBox(width: 12),
                           Expanded(
-                            flex: 5,
+                            flex: 10,
                             child: OslerInput(
                               label: getTranslated(
                                       context, AppString.register_phone_no)
                                   .toString(),
-                              hint: "Enter phone number",
+                              hint: "10-digit number",
                               controller: _phone,
                               keyboardType: TextInputType.phone,
                               inputFormatters: [
                                 FilteringTextInputFormatter.digitsOnly,
                                 LengthLimitingTextInputFormatter(10)
                               ],
-                              prefixIcon: AppIcon(AppIcons.phoneIphone,
-                                  size: 20,
-                                  color: AyurezeTheme.healingGreen100),
                               validator: (String? value) {
                                 if (value!.isEmpty)
                                   return getTranslated(context,

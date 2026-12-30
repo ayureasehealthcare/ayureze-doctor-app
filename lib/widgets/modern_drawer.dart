@@ -4,6 +4,7 @@ import 'package:doctro/widgets/clay_ui.dart';
 import 'package:doctro/theme/motion.dart';
 import 'package:flutter/material.dart';
 import 'package:doctro/theme/app_look.dart';
+import 'package:doctro/theme/lively.dart';
 import 'package:provider/provider.dart';
 import 'package:doctro/chat/providers/auth_provider.dart' as chat;
 import 'package:doctro/constant/color_constant.dart';
@@ -27,16 +28,22 @@ class ModernDrawer extends StatelessWidget {
     final String? phone =
         SharedPreferenceHelper.getString(Preferences.phone_no);
 
-    return Drawer(
-      child: Container(
-        color: AyurezeTheme.canvas,
-        child: Column(
+    final lively = LivelyUi.on;
+    var row = 0;
+    // Lively: calm colour blocks down the list, as on the other screens.
+    LivelyBlock? nextBlock() => lively ? Lively.cycle(row++) : null;
+    final column = Column(
           children: [
             Container(
               constraints: const BoxConstraints(minHeight: 260),
               width: double.infinity,
-              padding: const EdgeInsets.only(
-                  top: 54, left: 22, right: 22, bottom: 22),
+              // Lively: a rounded block under the sky, not a full-bleed band.
+              margin: lively
+                  ? EdgeInsets.fromLTRB(
+                      12, MediaQuery.paddingOf(context).top + 12, 12, 0)
+                  : null,
+              padding: EdgeInsets.only(
+                  top: lively ? 22 : 54, left: 22, right: 22, bottom: 22),
               decoration: AyurezeTheme.heroDecoration(),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -60,7 +67,11 @@ class ModernDrawer extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 18),
-                  PersonAvatar(name: dName, imageUrl: dFullImage, size: 76),
+                  PersonAvatar(
+                      name: dName,
+                      imageUrl: dFullImage,
+                      size: 76,
+                      onBlock: true),
                   const SizedBox(height: 16),
                   Text(
                     DeskStrings.doctorDisplayName(
@@ -97,11 +108,13 @@ class ModernDrawer extends StatelessWidget {
                 children: [
                   _drawerItem(
                       context,
+                      block: nextBlock(),
                       AppIcons.home,
                       getTranslated(context, AppString.drawer_home).toString(),
                       () => popToHome(context)),
                   _drawerItem(
                       context,
+                      block: nextBlock(),
                       AppIcons.appointment,
                       getTranslated(context, AppString.drawer_appointments)
                           .toString(),
@@ -109,6 +122,7 @@ class ModernDrawer extends StatelessWidget {
                           context, 'AppointmentHistoryScreen')),
                   _drawerItem(
                       context,
+                      block: nextBlock(),
                       AppIcons.eventBusy,
                       getTranslated(
                               context, AppString.drawer_canceled_appointment)
@@ -117,12 +131,14 @@ class ModernDrawer extends StatelessWidget {
                           context, 'cancelAppoitmentRoutes')),
                   _drawerItem(
                       context,
+                      block: nextBlock(),
                       AppIcons.payment,
                       getTranslated(context, AppString.drawer_payments)
                           .toString(),
                       () => Navigator.popAndPushNamed(context, 'payment')),
                   _drawerItem(
                       context,
+                      block: nextBlock(),
                       AppIcons.star,
                       getTranslated(context, AppString.drawer_review)
                           .toString(),
@@ -130,6 +146,7 @@ class ModernDrawer extends StatelessWidget {
                           context, 'rateAndReviewRoutes')),
                   _drawerItem(
                       context,
+                      block: nextBlock(),
                       AppIcons.notifications,
                       getTranslated(context, AppString.drawer_notification)
                           .toString(),
@@ -137,19 +154,21 @@ class ModernDrawer extends StatelessWidget {
                       tone: IconTone.therapy),
                   _drawerItem(
                       context,
+                      block: nextBlock(),
                       AppIcons.chatBubble,
                       tr(context, AppString.chats, 'Chats'),
                       () => Navigator.popAndPushNamed(context, 'ChatHome'),
                       key: const ValueKey('drawer-messages')),
                   _drawerItem(
                       context,
+                      block: nextBlock(),
                       AppIcons.history,
                       tr(context, AppString.drawer_callHistory, 'Call History'),
                       () => Navigator.popAndPushNamed(
                           context, 'VideoCallHistory'),
                       key: const ValueKey('drawer-call-history'),
                       tone: IconTone.chat),
-                  _drawerItem(context, AppIcons.badge,
+                  _drawerItem(context, block: nextBlock(), AppIcons.badge,
                       DeskStrings.of(context)(DeskStrings.dwProfileReg), () {
                     Navigator.pop(context);
                     Navigator.push(
@@ -160,6 +179,7 @@ class ModernDrawer extends StatelessWidget {
                   }),
                   _drawerItem(
                       context,
+                      block: nextBlock(),
                       AppIcons.clock,
                       getTranslated(context, AppString.drawer_schedule_timing)
                           .toString(),
@@ -167,6 +187,7 @@ class ModernDrawer extends StatelessWidget {
                           context, 'Schedule Timings')),
                   _drawerItem(
                       context,
+                      block: nextBlock(),
                       AppIcons.settings,
                       getTranslated(context, AppString.drawer_setting)
                           .toString(),
@@ -187,29 +208,52 @@ class ModernDrawer extends StatelessWidget {
               ),
             ),
           ],
-        ),
-      ),
+        );
+    return Drawer(
+      backgroundColor: lively ? Lively.cream : null,
+      child: lively
+          ? ClayBackground(child: column)
+          : Container(color: AyurezeTheme.canvas, child: column),
     );
   }
 
   Widget _drawerItem(
       BuildContext context, IconData icon, String label, VoidCallback onTap,
-      {bool isDestructive = false, Key? key, IconTone? tone}) {
+      {bool isDestructive = false,
+      Key? key,
+      IconTone? tone,
+      LivelyBlock? block}) {
+    // Lively rows are colour blocks (never red: logout stays a white card
+    // with red text). Text and icons take the block's ink (AA or more).
+    final b = isDestructive ? null : block;
     return Container(
       key: key,
       margin: const EdgeInsets.only(bottom: 8),
-      decoration: AyurezeTheme.panelDecoration(),
+      decoration: b == null
+          ? AyurezeTheme.panelDecoration()
+          : BoxDecoration(
+              color: b.fill,
+              borderRadius: BorderRadius.circular(Lively.radiusTile)),
       child: ListTile(
-        leading: IconTile(icon,
-            size: 38,
-            iconSize: 20,
-            tone: isDestructive ? IconTone.alerts : tone),
+        leading: b == null
+            ? IconTile(icon,
+                size: 38,
+                iconSize: 20,
+                tone: isDestructive ? IconTone.alerts : tone)
+            : Container(
+                width: 38,
+                height: 38,
+                alignment: Alignment.center,
+                decoration:
+                    BoxDecoration(color: Lively.card, shape: BoxShape.circle),
+                child: AppIcon(icon, size: 20, color: Lively.pineInk),
+              ),
         title: Text(
           label,
           style: TextStyle(
             color: isDestructive
                 ? AyurezeTheme.remoteRed50
-                : AyurezeTheme.textPrimary,
+                : (b?.ink ?? AyurezeTheme.textPrimary),
             fontSize: 14,
             fontWeight: FontWeight.w700,
           ),
@@ -219,7 +263,7 @@ class ModernDrawer extends StatelessWidget {
           size: 21,
           color: isDestructive
               ? AyurezeTheme.remoteRed50.withOpacity(0.7)
-              : AyurezeTheme.textSecondary,
+              : (b?.ink ?? AyurezeTheme.textSecondary),
         ),
         onTap: onTap,
         dense: true,

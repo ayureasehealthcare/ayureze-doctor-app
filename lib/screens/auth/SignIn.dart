@@ -150,53 +150,73 @@ class _SignInState extends State<SignIn> {
                             ),
                           ),
                           const SizedBox(height: 18),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      getTranslated(
-                                              context, AppString.login_heading)
-                                          .toString(),
-                                      style: TextStyle(
-                                          fontFamily: AyurezeTheme.fontSerif,
-                                          fontSize: 32,
-                                          height: 1.1,
-                                          fontWeight: FontWeight.w500,
-                                          color: Colors.white),
-                                    ),
-                                    const SizedBox(height: 10),
-                                    Text(
-                                      DeskStrings.of(context)(
-                                          DeskStrings.siLead),
-                                      style: TextStyle(
-                                          fontSize: 14,
-                                          height: 1.4,
-                                          color:
-                                              Colors.white.withOpacity(0.92)),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              // Decorative: with large text the words need
-                              // the width more than the photo does.
-                              if (MediaQuery.textScalerOf(context).scale(1) <=
-                                  1.3) ...[
-                                const SizedBox(width: 16),
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(24),
-                                  child: Image.asset(
-                                    "assets/images/confident-doctor-half.png",
-                                    height: 150,
-                                    width: 100,
-                                    fit: BoxFit.cover,
+                          LayoutBuilder(builder: (context, box) {
+                            final heading = getTranslated(
+                                    context, AppString.login_heading)
+                                .toString();
+                            final headingStyle = TextStyle(
+                                fontFamily: AyurezeTheme.fontSerif,
+                                fontSize: 32,
+                                height: 1.1,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.white);
+                            final word = signInLongestWordWidth(
+                                heading,
+                                DefaultTextStyle.of(context)
+                                    .style
+                                    .merge(headingStyle),
+                                MediaQuery.textScalerOf(context));
+                            // Decorative: the photo stays only while the
+                            // heading's longest word fits beside it.
+                            final photo = MediaQuery.textScalerOf(context)
+                                        .scale(1) <=
+                                    1.3 &&
+                                word <= box.maxWidth - 116;
+                            final words = Text(heading, style: headingStyle);
+                            return Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      // A word never breaks in two; at the
+                                      // largest sizes the heading shrinks.
+                                      word <= box.maxWidth
+                                          ? words
+                                          : FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              alignment: AlignmentDirectional
+                                                  .centerStart,
+                                              child: words),
+                                      const SizedBox(height: 10),
+                                      Text(
+                                        DeskStrings.of(context)(
+                                            DeskStrings.siLead),
+                                        style: TextStyle(
+                                            fontSize: 14,
+                                            height: 1.4,
+                                            color: Colors.white
+                                                .withOpacity(0.92)),
+                                      ),
+                                    ],
                                   ),
                                 ),
+                                if (photo) ...[
+                                  const SizedBox(width: 16),
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(24),
+                                    child: Image.asset(
+                                      "assets/images/confident-doctor-half.png",
+                                      height: 150,
+                                      width: 100,
+                                      fit: BoxFit.cover,
+                                    ),
+                                  ),
+                                ],
                               ],
-                            ],
-                          ),
+                            );
+                          }),
                         ],
                       ),
                     ),
@@ -715,4 +735,23 @@ class _SignInState extends State<SignIn> {
     }
     return BaseModel()..data = response;
   }
+}
+
+/// The width of the widest word of [text] drawn in [style] at [scaler].
+@visibleForTesting
+double signInLongestWordWidth(
+    String text, TextStyle style, TextScaler scaler) {
+  var widest = 0.0;
+  for (final w in text.split(RegExp(r'\s+'))) {
+    if (w.isEmpty) continue;
+    final tp = TextPainter(
+        text: TextSpan(text: w, style: style),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+        maxLines: 1)
+      ..layout();
+    if (tp.width > widest) widest = tp.width;
+    tp.dispose();
+  }
+  return widest.ceilToDouble();
 }

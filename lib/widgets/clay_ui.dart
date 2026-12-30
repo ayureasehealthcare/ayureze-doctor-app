@@ -938,8 +938,18 @@ class PersonAvatar extends StatelessWidget {
   final String? name;
   final String? imageUrl;
   final double size;
+
+  /// Lively only: the avatar sits on a dark colour block (the drawer
+  /// header), so the badge is a light circle with dark-green initials; a
+  /// name-coloured badge could match the block and only the letters
+  /// would show.
+  final bool onBlock;
   const PersonAvatar(
-      {super.key, required this.name, this.imageUrl, this.size = 48});
+      {super.key,
+      required this.name,
+      this.imageUrl,
+      this.size = 48,
+      this.onBlock = false});
 
   static List<(Color, Color)> get _palette => [
         (
@@ -960,6 +970,10 @@ class PersonAvatar extends StatelessWidget {
         ),
       ];
 
+  /// The light badge on a dark block, in both looks (12:1 ink on fill).
+  static const Color onBlockFill = Color(0xFFF4F7F2);
+  static const Color onBlockInk = Color(0xFF0F3D2E);
+
   @override
   Widget build(BuildContext context) {
     final initials = initialsOf(name);
@@ -970,14 +984,17 @@ class PersonAvatar extends StatelessWidget {
         width: size,
         height: size,
         alignment: Alignment.center,
-        decoration: ShapeDecoration(color: block.fill, shape: livelyFlower),
+        decoration: ShapeDecoration(
+            color: onBlock ? PersonAvatar.onBlockFill : block.fill,
+            shape: livelyFlower),
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Padding(
             padding: const EdgeInsets.all(4),
             child: Text(initials,
                 style: Clay.text(size * 0.36,
-                    color: block.ink, weight: FontWeight.w800)),
+                    color: onBlock ? PersonAvatar.onBlockInk : block.ink,
+                    weight: FontWeight.w800)),
           ),
         ),
       );
