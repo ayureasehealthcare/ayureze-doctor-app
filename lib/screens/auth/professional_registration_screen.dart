@@ -820,11 +820,14 @@ class _ProfessionalRegistrationScreenState
       children: [
         AppIcon(icon, color: AyurezeTheme.healingGreen100, size: 22),
         const SizedBox(width: 10),
-        Text(title,
-            style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: AyurezeTheme.textPrimary)),
+        // Wraps at big text on a narrow phone instead of overflowing.
+        Expanded(
+          child: Text(title,
+              style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: AyurezeTheme.textPrimary)),
+        ),
       ],
     );
   }
@@ -998,8 +1001,13 @@ class _ProfessionalRegistrationScreenState
         const SizedBox(width: 12),
         Text("$label: ",
             style: TextStyle(color: AyurezeTheme.textSecondary, fontSize: 13)),
-        Text(value,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+        // A long value (an email) wraps inside the card instead of running
+        // past the screen edge (phone check, 30 Dec).
+        Expanded(
+          child: Text(value,
+              style:
+                  const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+        ),
       ],
     );
   }
