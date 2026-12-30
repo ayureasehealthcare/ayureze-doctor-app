@@ -92,6 +92,10 @@ class Data {
   String? paypalClientId;
   String? paypalSecretKey;
 
+  /// Backend-managed HTML pages (admin panel). Null or empty: not written.
+  String? privacyPolicy;
+  String? termsAndConditions;
+
   Data(
       {this.id,
       this.businessName,
@@ -160,7 +164,9 @@ class Data {
       this.logo,
       this.favicon,
       this.paypalClientId,
-      this.paypalSecretKey});
+      this.paypalSecretKey,
+      this.privacyPolicy,
+      this.termsAndConditions});
 
   Data.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -231,6 +237,8 @@ class Data {
     favicon = json['favicon'];
     paypalClientId = json['paypal_client_id'];
     paypalSecretKey = json['paypal_secret_key'];
+    privacyPolicy = _text(json['privacy_policy']);
+    termsAndConditions = _text(json['terms_and_conditions']);
   }
 
   Map<String, dynamic> toJson() {
@@ -303,6 +311,11 @@ class Data {
     data['favicon'] = this.favicon;
     data['paypal_client_id'] = this.paypalClientId;
     data['paypal_secret_key'] = this.paypalSecretKey;
+    data['privacy_policy'] = privacyPolicy;
+    data['terms_and_conditions'] = termsAndConditions;
     return data;
   }
+
+  /// A string field, or null when the server sent something else.
+  static String? _text(Object? v) => v is String ? v : null;
 }

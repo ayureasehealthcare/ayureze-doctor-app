@@ -886,6 +886,7 @@
   "scr_dictate_notes": "Dictate notes",
   "scr_google": "Sign in with Google",
   "scr_profile_not_saved": "Your profile wasn't saved. Please try again.",
+  "scr_st_legal_failed": "Couldn't open this page. Check your internet and try again.",
   "copilot_sp_title": "Visit notes for Swastu",
   "copilot_sp_ai_draft": "AI draft from Swastu. Check and edit it; nothing reaches Swastu until you approve it.",
   "copilot_sp_start": "Start from Swastu's summary",

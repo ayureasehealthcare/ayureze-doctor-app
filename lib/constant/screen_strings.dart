@@ -48,6 +48,7 @@ abstract class ScreenStrings {
   static const String stDelReqOpened = 'scr_st_delreq_opened';
   static const String stDelReqNoMail = 'scr_st_delreq_no_mail';
   static const String stDelReqFiled = 'scr_st_delreq_filed';
+  static const String stLegalFailed = 'scr_st_legal_failed';
 
   // Patient page: confirm before changing an appointment's status
   static const String piApproveTitle = 'scr_pi_approve_title';
@@ -254,6 +255,8 @@ abstract class ScreenStrings {
     'scr_dictate_notes': 'Dictate notes',
     'scr_google': 'Sign in with Google',
     'scr_profile_not_saved': "Your profile wasn't saved. Please try again.",
+    'scr_st_legal_failed':
+        "Couldn't open this page. Check your internet and try again.",
   };
 
   static String fallback(String key) => en[key] ?? key;

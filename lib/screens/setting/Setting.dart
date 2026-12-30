@@ -22,15 +22,12 @@ import 'package:doctro/theme/app_look.dart';
 
 import '../../model/UpdateProfile.dart';
 import '../../model/doctor_profile.dart';
+import '../../model/setting.dart';
 import '../../retrofit/api_header.dart';
 import '../../retrofit/network_api.dart';
 import 'ChangePassword.dart';
 import 'changeLanguage.dart';
-
-/// Show the Privacy policy and Terms rows. Off: no published policy or
-/// terms URL is known to the app yet. Turn on once the pages exist and the
-/// rows open them.
-const bool kShowLegalLinks = false;
+import 'legal_page.dart';
 
 class SettingScreen extends StatefulWidget {
   /// Sends the patient video-call setting (1 on, 0 off) and says whether
@@ -40,7 +37,21 @@ class SettingScreen extends StatefulWidget {
   /// Loads the current setting (null: unknown). Tests pass a fake.
   final Future<bool?> Function()? videoCallLoader;
 
-  const SettingScreen({super.key, this.videoCallUpdater, this.videoCallLoader});
+  /// Loads the server's privacy policy and terms HTML (null: couldn't).
+  /// Tests pass a fake; null uses `GET setting`.
+  final Future<LegalTexts?> Function()? legalLoader;
+
+  /// Draws a legal page's HTML; null uses the in-app web view. Tests pass
+  /// a fake (web views don't run in widget tests).
+  final Widget Function(String html)? legalHtmlView;
+
+  const SettingScreen({
+    super.key,
+    this.videoCallUpdater,
+    this.videoCallLoader,
+    this.legalLoader,
+    this.legalHtmlView,
+  });
 
   @override
   _SettingScreenState createState() => _SettingScreenState();
@@ -51,11 +62,15 @@ class _SettingScreenState extends State<SettingScreen> {
   bool isDarkMode = false;
   bool isNotificationEnabled = true;
 
+  /// What the server published; rows for pages it didn't send stay hidden.
+  LegalTexts? _legal;
+
   @override
   void initState() {
     super.initState();
     _loadSettings();
     _loadVideoCalls();
+    _loadLegal();
   }
 
   void _loadSettings() {
@@ -202,9 +217,9 @@ class _SettingScreenState extends State<SettingScreen> {
                   tone: IconTone.chat,
                   onTap: _contactSupport,
                 ),
-                // Hidden until real policy pages exist (see
-                // [kShowLegalLinks]): a row that opens nothing misleads.
-                if (kShowLegalLinks)
+                // Only pages the server published (admin panel HTML); the
+                // app has no policy text of its own.
+                if (_legal?.hasPrivacyPolicy ?? false)
                   _buildNavigationItem(
                     icon: AppIcons.privacyTip,
                     title: getTranslated(
@@ -212,9 +227,13 @@ class _SettingScreenState extends State<SettingScreen> {
                       AppString.settings_privacy_policy,
                     ).toString(),
                     tone: IconTone.neutral,
-                    onTap: () {},
+                    rowKey: const ValueKey('settings-privacy-policy'),
+                    onTap: () => _openLegal(
+                      AppString.settings_privacy_policy,
+                      (t) => t?.privacyPolicy,
+                    ),
                   ),
-                if (kShowLegalLinks)
+                if (_legal?.hasTerms ?? false)
                   _buildNavigationItem(
                     icon: AppIcons.description,
                     title: getTranslated(
@@ -222,7 +241,11 @@ class _SettingScreenState extends State<SettingScreen> {
                       AppString.settings_terms_conditions,
                     ).toString(),
                     tone: IconTone.records,
-                    onTap: () {},
+                    rowKey: const ValueKey('settings-terms'),
+                    onTap: () => _openLegal(
+                      AppString.settings_terms_conditions,
+                      (t) => t?.termsAndConditions,
+                    ),
                   ),
               ],
             ),
@@ -388,8 +411,10 @@ class _SettingScreenState extends State<SettingScreen> {
     required String title,
     required IconTone tone,
     required VoidCallback onTap,
+    Key? rowKey,
   }) {
     return ListTile(
+      key: rowKey,
       onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       leading: OslerTooltip(
@@ -475,6 +500,47 @@ class _SettingScreenState extends State<SettingScreen> {
     if (!mounted || opened) return;
     OslerToast.info(
         context, ScreenStrings.of(context)(ScreenStrings.stContactNoMail));
+  }
+
+  Future<void> _loadLegal() async {
+    LegalTexts? legal;
+    try {
+      legal = await (widget.legalLoader ?? _fetchLegal)();
+    } catch (_) {
+      legal = null;
+    }
+    if (legal != null && mounted) setState(() => _legal = legal);
+  }
+
+  /// Opens one legal page; it fetches the text again so it is current and
+  /// can offer Retry when offline.
+  void _openLegal(String titleKey, String? Function(LegalTexts?) pick) {
+    final loader = widget.legalLoader ?? _fetchLegal;
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => LegalPage(
+          title: getTranslated(context, titleKey).toString(),
+          loader: () async => pick(await loader()),
+          htmlView: widget.legalHtmlView,
+        ),
+      ),
+    );
+  }
+
+  Future<LegalTexts?> _fetchLegal() async {
+    try {
+      final Setting response =
+          await RestClient(await RetroApi().dioData(context)).settingRequest();
+      final d = response.data;
+      if (d == null) return null;
+      return LegalTexts(
+        privacyPolicy: d.privacyPolicy,
+        termsAndConditions: d.termsAndConditions,
+      );
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<void> _loadVideoCalls() async {

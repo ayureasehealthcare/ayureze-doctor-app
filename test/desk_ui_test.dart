@@ -199,7 +199,9 @@ void main() {
       t.view.devicePixelRatio = 1;
       addTearDown(t.view.reset);
       await t.pumpWidget(_app(SettingScreen(
-          videoCallLoader: () async => false, videoCallUpdater: send)));
+          videoCallLoader: () async => false,
+          videoCallUpdater: send,
+          legalLoader: () async => null)));
       await _settle(t);
     }
 
