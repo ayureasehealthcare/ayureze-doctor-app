@@ -217,5 +217,22 @@ void main() {
           throwsA(isA<CoreAuthException>()
               .having((e) => e.rateLimited, 'rateLimited', isTrue)));
     });
+
+    test('a retried sign-up core already made is reconciled, not made twice',
+        () async {
+      final b = FakeBackend((_) => json(
+          {'detail': 'You already have a doctor account. Sign in instead.'},
+          409));
+      final s = CoreDoctorSignUp(gateway: gateway(b), idToken: () async => 'i');
+      expect(await s.register(data), DoctorSignUpResult.alreadyRegistered);
+      expect(b.calls, hasLength(1));
+      // Another account's e-mail (not linked to this sign-in) still refuses.
+      b.answer = (_) => json(
+          {'detail': 'Sign in with your existing account instead.'}, 409);
+      await expectLater(
+          s.register(data),
+          throwsA(isA<CoreAuthException>().having((e) => e.message, 'msg',
+              'Sign in with your existing account instead.')));
+    });
   });
 }

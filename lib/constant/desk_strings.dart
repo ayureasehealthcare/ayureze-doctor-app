@@ -58,6 +58,7 @@ abstract class DeskStrings {
   static const String siGoogleError = 'dk_si_google_error';
   static const String siGoogleCancelled = 'dk_si_google_cancelled';
   static const String siNoAccount = 'dk_si_no_account';
+  static const String siCreateAccount = 'dk_si_create_account';
 
   // Sign-up and its success screen
   static const String suSubtitle = 'dk_su_subtitle';
@@ -74,6 +75,8 @@ abstract class DeskStrings {
   // Professional registration
   static const String prEmailUsed = 'dk_pr_email_used';
   static const String prWeakPassword = 'dk_pr_weak_password';
+  static const String prExistingWrongPassword = 'dk_pr_existing_wrong_password';
+  static const String prResetPassword = 'dk_pr_reset_password';
   static const String prBadEmail = 'dk_pr_bad_email';
   static const String prVerifyTitle = 'dk_pr_verify_title';
   static const String prVerifyBody = 'dk_pr_verify_body';
@@ -164,6 +167,7 @@ abstract class DeskStrings {
     'dk_si_google_cancelled': 'Google sign-in was cancelled.',
     'dk_si_no_account':
         'No AyurEze doctor account uses this sign-in yet. Create one first.',
+    'dk_si_create_account': 'Create account',
     'dk_su_subtitle':
         'Join AyurEze and run your Ayurveda practice in one place.',
     'dk_rs_welcome': 'Welcome, {name}!',
@@ -181,6 +185,9 @@ abstract class DeskStrings {
         'This email already has an account. Please sign in instead.',
     'dk_pr_weak_password':
         'Choose a stronger password (at least 6 characters).',
+    'dk_pr_existing_wrong_password':
+        'This email already has a sign-in. Enter its password, or reset it.',
+    'dk_pr_reset_password': 'Reset password',
     'dk_pr_bad_email': "That email address doesn't look right.",
     'dk_pr_verify_title': 'Verify your email',
     'dk_pr_verify_body':

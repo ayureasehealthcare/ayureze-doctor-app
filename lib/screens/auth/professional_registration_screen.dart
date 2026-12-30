@@ -18,6 +18,7 @@ import 'package:doctro/retrofit/api_header.dart';
 import 'package:doctro/retrofit/network_api.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:doctro/screens/auth/registration_success_screen.dart';
+import 'package:doctro/screens/auth/sign_up_prompts.dart';
 import 'package:doctro/services/supabase_service.dart';
 import 'package:doctro/constant/preferences.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
@@ -401,22 +402,38 @@ class _ProfessionalRegistrationScreenState
       if (user == null ||
           (user.email ?? '').toLowerCase() != email.toLowerCase()) {
         if (user != null) await auth.signOut();
-        try {
-          user = (await auth.createUserWithEmailAndPassword(
-                  email: email, password: '${finalData['password'] ?? ''}'))
-              .user;
-        } on FirebaseAuthException catch (e) {
-          if (!mounted) return;
-          OslerToast.error(
-              context,
-              switch (e.code) {
-                'email-already-in-use' => _d(DeskStrings.prEmailUsed),
-                'weak-password' => _d(DeskStrings.prWeakPassword),
-                'invalid-email' => _d(DeskStrings.prBadEmail),
-                _ => _t(ScreenStrings.rgFailed),
-              });
-          return;
+        final password = '${finalData['password'] ?? ''}';
+        // An e-mail that already has a sign-in (an earlier sign-up that
+        // stopped before the doctor account was made) is opened with the
+        // entered password and the sign-up carries on.
+        final made = await signUpFirebase(
+          create: () => auth.createUserWithEmailAndPassword(
+              email: email, password: password),
+          signIn: () =>
+              auth.signInWithEmailAndPassword(email: email, password: password),
+        );
+        if (!mounted) return;
+        switch (made) {
+          case SignUpFirebaseResult.created:
+          case SignUpFirebaseResult.existing:
+            break;
+          case SignUpFirebaseResult.wrongPassword:
+            await showExistingSignInDialog(context);
+            return;
+          case SignUpFirebaseResult.weakPassword:
+            OslerToast.error(context, _d(DeskStrings.prWeakPassword));
+            return;
+          case SignUpFirebaseResult.badEmail:
+            OslerToast.error(context, _d(DeskStrings.prBadEmail));
+            return;
+          case SignUpFirebaseResult.tooManyTries:
+            OslerToast.error(context, CoreAuthException.waitMessage(null));
+            return;
+          case SignUpFirebaseResult.failed:
+            OslerToast.error(context, _t(ScreenStrings.rgFailed));
+            return;
         }
+        user = auth.currentUser;
       }
       if (user == null) return;
       // Documents go through the gate, which needs a sign-in: send the ones
@@ -424,8 +441,9 @@ class _ProfessionalRegistrationScreenState
       await _uploadMissingDocuments(finalData, combinedData);
       final signUp = CoreDoctorSignUp();
       var sent = false;
-      while (
-          await signUp.register(finalData) == DoctorSignUpResult.verifyEmail) {
+      DoctorSignUpResult result;
+      while ((result = await signUp.register(finalData)) ==
+          DoctorSignUpResult.verifyEmail) {
         if (!sent) {
           await user.sendEmailVerification().catchError((_) {});
           sent = true;
@@ -433,18 +451,22 @@ class _ProfessionalRegistrationScreenState
         if (!mounted || !await _askToVerifyEmail(email)) return;
         await user.reload();
       }
-      try {
-        await _supabaseService.saveDoctorProfile(
-          doctorId: uniqueId,
-          name: combinedData['name'] ?? '',
-          email: email,
-          phone: combinedData['phone'] ?? '',
-          gender: combinedData['gender'] ?? '',
-          dob: combinedData['dob'] ?? '',
-          photoUrl: "",
-        );
-      } catch (e) {
-        debugPrint("Supabase Sync Error: $e");
+      // A retried sign-up whose doctor account core already made: no second
+      // profile copy either, just the same "waiting for approval" screen.
+      if (result == DoctorSignUpResult.created) {
+        try {
+          await _supabaseService.saveDoctorProfile(
+            doctorId: uniqueId,
+            name: combinedData['name'] ?? '',
+            email: email,
+            phone: combinedData['phone'] ?? '',
+            gender: combinedData['gender'] ?? '',
+            dob: combinedData['dob'] ?? '',
+            photoUrl: "",
+          );
+        } catch (e) {
+          debugPrint("Supabase Sync Error: $e");
+        }
       }
       // Not approved yet: nothing to sign in to until the console approves.
       await auth.signOut();

@@ -320,6 +320,72 @@ enum DoctorSignUpResult {
 
   /// Firebase hasn't verified the e-mail yet: verify, then try again.
   verifyEmail,
+
+  /// A sign-up sent before (a retry, or the app closed mid-way) already
+  /// made this doctor account: nothing new is created; it waits for
+  /// approval like [created].
+  alreadyRegistered,
+}
+
+/// Sign-up met an e-mail that already has a Firebase sign-in, or a new one.
+enum SignUpFirebaseResult {
+  /// A new Firebase sign-in was made.
+  created,
+
+  /// The e-mail already had a sign-in and the entered password opened it.
+  existing,
+
+  /// The e-mail already has a sign-in and the entered password didn't open
+  /// it (wrong password, or a Google-only sign-in). Says nothing more.
+  wrongPassword,
+  weakPassword,
+  badEmail,
+  tooManyTries,
+  failed,
+}
+
+/// Makes (or, for an e-mail that already has one, opens with the entered
+/// password) the Firebase sign-in a doctor sign-up needs. An e-mail/password
+/// sign-in with no doctor account yet (an earlier sign-up that stopped
+/// half-way) can then finish its sign-up instead of being sent back and
+/// forth between sign-in and sign-up.
+Future<SignUpFirebaseResult> signUpFirebase({
+  required Future<void> Function() create,
+  required Future<void> Function() signIn,
+}) async {
+  try {
+    await create();
+    return SignUpFirebaseResult.created;
+  } on FirebaseAuthException catch (e) {
+    switch (e.code) {
+      case 'email-already-in-use':
+        break;
+      case 'weak-password':
+        return SignUpFirebaseResult.weakPassword;
+      case 'invalid-email':
+        return SignUpFirebaseResult.badEmail;
+      case 'too-many-requests':
+        return SignUpFirebaseResult.tooManyTries;
+      default:
+        return SignUpFirebaseResult.failed;
+    }
+  }
+  try {
+    await signIn();
+    return SignUpFirebaseResult.existing;
+  } on FirebaseAuthException catch (e) {
+    switch (e.code) {
+      case 'wrong-password':
+      case 'invalid-credential':
+      case 'invalid-login-credentials':
+      case 'INVALID_LOGIN_CREDENTIALS':
+        return SignUpFirebaseResult.wrongPassword;
+      case 'too-many-requests':
+        return SignUpFirebaseResult.tooManyTries;
+      default:
+        return SignUpFirebaseResult.failed;
+    }
+  }
 }
 
 /// G6 doctor sign-up: core's `auth/doctor_register` with the doctor's own
@@ -384,6 +450,11 @@ class CoreDoctorSignUp {
         case 429:
           throw CoreAuthException.rateLimited();
         case 409:
+          // Core already has this doctor account (a retried sign-up): don't
+          // make another, carry on as created (it waits for approval).
+          if (detail.toLowerCase().contains('already have a doctor account')) {
+            return DoctorSignUpResult.alreadyRegistered;
+          }
           throw CoreAuthException.message(detail.isNotEmpty
               ? detail
               : 'This email already has an account. Sign in instead.');

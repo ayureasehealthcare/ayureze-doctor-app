@@ -22,6 +22,7 @@ import 'package:doctro/retrofit/network_api.dart';
 import 'package:doctro/retrofit/server_error.dart';
 import 'package:doctro/screens/auth/signup.dart';
 import 'package:doctro/screens/auth/forgotpassword.dart';
+import 'package:doctro/screens/auth/sign_up_prompts.dart';
 import 'package:doctro/screens/auth/phoneverification.dart';
 import 'package:doctro/screens/home%20page/login_home.dart';
 import 'package:doctro/model/setting.dart';
@@ -598,11 +599,17 @@ class _SignInState extends State<SignIn> {
       await SharedPreferenceHelper.clearDoctroSession();
       await authProvider.handleSignOut();
       if (mounted) {
-        OslerToast.error(
-            context,
-            e.reason == DoctorGoogleRefusal.noAccount || e.message.isEmpty
-                ? DeskStrings.of(context)(DeskStrings.siNoAccount)
-                : e.message);
+        if (e.reason == DoctorGoogleRefusal.noAccount) {
+          // No doctor account uses this sign-in yet: straight to sign-up,
+          // the e-mail filled in.
+          await showNoDoctorAccountDialog(context, email.text);
+        } else {
+          OslerToast.error(
+              context,
+              e.message.isEmpty
+                  ? DeskStrings.of(context)(DeskStrings.siNoAccount)
+                  : e.message);
+        }
       }
     } catch (e) {
       done();
