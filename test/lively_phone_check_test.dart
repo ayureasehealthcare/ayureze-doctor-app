@@ -161,6 +161,31 @@ void main() {
     });
   }
 
+  // Phone check (dark, 2026-12-30): the country code showed "+9'" cut.
+  for (final width in [360.0, 411.0]) {
+    for (final scale in [1.0, 1.3]) {
+      testWidgets('sign-up country code "+971" fits ($width dp, ${scale}x)',
+          (t) async {
+        await t.runAsync(loadFonts);
+        await _pump(t, CreateAccount(), width, scale, height: 2400);
+        final code = find.text('+91');
+        expect(code, findsWidgets);
+        final box = t.getSize(code.first);
+        final style = DefaultTextStyle.of(t.element(code.first)).style.merge(
+            (t.widget(code.first) is EditableText)
+                ? (t.widget(code.first) as EditableText).style
+                : (t.widget(code.first) as Text).style);
+        final painter = TextPainter(
+            text: TextSpan(text: '+971', style: style),
+            textDirection: TextDirection.ltr,
+            textScaler: MediaQuery.textScalerOf(t.element(code.first)))
+          ..layout();
+        expect(painter.width, lessThanOrEqualTo(box.width),
+            reason: 'code field too narrow');
+      });
+    }
+  }
+
   for (final dark in [false, true]) {
     testWidgets('drawer avatar is a light circle on the header (dark: $dark)',
         (t) async {

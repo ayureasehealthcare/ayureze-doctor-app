@@ -189,7 +189,7 @@ class _CreateAccountState extends State<CreateAccount> {
                           // The number gets the width: its hint was cut
                           // ("Enter phone ...") at 1.0x on a 411 dp phone.
                           Expanded(
-                            flex: 3,
+                            flex: 5,
                             child: OslerInput(
                               label: "Code",
                               hint: "+91",
@@ -208,7 +208,7 @@ class _CreateAccountState extends State<CreateAccount> {
                           ),
                           const SizedBox(width: 12),
                           Expanded(
-                            flex: 10,
+                            flex: 9,
                             child: OslerInput(
                               label: getTranslated(
                                       context, AppString.register_phone_no)
@@ -337,8 +337,11 @@ class _CreateAccountState extends State<CreateAccount> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                   decoration: AyurezeTheme.mutedPanelDecoration(),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  // Wraps at big text on small phones instead of running
+                  // past the pill (phone check, 1.3x).
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
                         getTranslated(
