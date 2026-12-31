@@ -20,7 +20,9 @@ class LoginResponse {
     msg = json['msg'];
     token = json['token'];
     refreshToken = json['refresh_token'];
-    expiresIn = json['expires_in'];
+    // astra-payments' doctor-signin sends expires_in as a number (3600);
+    // Laravel sent a string. Either is kept as text.
+    expiresIn = _str(json['expires_in']);
   }
 
   Map<String, dynamic> toJson() {
@@ -82,22 +84,25 @@ class Data {
       this.roles});
 
   Data.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    name = json['name'];
-    email = json['email'];
-    phone = json['phone'];
-    phoneCode = json['phone_code'];
-    verify = json['verify'];
-    otp = json['otp'];
-    image = json['image'];
-    deviceToken = json['device_token'];
-    language = json['language'];
-    createdAt = json['created_at'];
-    updatedAt = json['updated_at'];
-    isFilled = json['is_filled'];
-    subscriptionStatus = json['subscription_status'];
-    token = json['token'];
-    fullImage = json['fullImage'];
+    // Tolerant of numbers vs text: the Firebase sign-in (astra-payments)
+    // sends database values as they are (a phone or language can come back
+    // as a number), and a type mismatch here used to fail the whole sign-in.
+    id = _int(json['id']);
+    name = _str(json['name']);
+    email = _str(json['email']);
+    phone = _str(json['phone']);
+    phoneCode = _str(json['phone_code']);
+    verify = _int(json['verify']);
+    otp = _int(json['otp']);
+    image = _str(json['image']);
+    deviceToken = _str(json['device_token']);
+    language = _str(json['language']);
+    createdAt = _str(json['created_at']);
+    updatedAt = _str(json['updated_at']);
+    isFilled = _int(json['is_filled']);
+    subscriptionStatus = _int(json['subscription_status']);
+    token = _str(json['token']);
+    fullImage = _str(json['fullImage']);
     if (json['roles'] != null) {
       roles = [];
       json['roles'].forEach((v) {
@@ -191,3 +196,8 @@ class Pivot {
     return data;
   }
 }
+
+String? _str(dynamic v) => v == null ? null : '$v';
+
+int? _int(dynamic v) =>
+    v == null ? null : (v is int ? v : (v is num ? v.toInt() : int.tryParse('$v')));
