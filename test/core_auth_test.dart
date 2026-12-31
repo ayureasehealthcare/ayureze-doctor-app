@@ -191,6 +191,8 @@ void main() {
       'education': 'BAMS',
       'language': 'English, Tamil',
       'license_number': 'TN-1',
+      'id_proof':
+          'https://astra.ayureze.in/api/v1/registry/doctor/document/fb-u/id_proof_1_a.jpg',
       'id_proof_path': '/local/file.jpg',
     };
 
@@ -210,7 +212,12 @@ void main() {
         'education': 'BAMS',
         'language': 'English, Tamil',
         'certificate': 'https://x',
+        // kept by core once its columns exist; the local file path never goes
+        'license_number': 'TN-1',
+        'id_proof':
+            'https://astra.ayureze.in/api/v1/registry/doctor/document/fb-u/id_proof_1_a.jpg',
       });
+      expect((b.bodies.single as Map).containsKey('id_proof_path'), isFalse);
       expect(b.headers.single['Authorization'], 'Bearer idt');
     });
 
@@ -239,8 +246,8 @@ void main() {
       expect(await s.register(data), DoctorSignUpResult.alreadyRegistered);
       expect(b.calls, hasLength(1));
       // Another account's e-mail (not linked to this sign-in) still refuses.
-      b.answer = (_) => json(
-          {'detail': 'Sign in with your existing account instead.'}, 409);
+      b.answer = (_) =>
+          json({'detail': 'Sign in with your existing account instead.'}, 409);
       await expectLater(
           s.register(data),
           throwsA(isA<CoreAuthException>().having((e) => e.message, 'msg',

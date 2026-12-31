@@ -393,9 +393,10 @@ Future<SignUpFirebaseResult> signUpFirebase({
 class CoreDoctorSignUp {
   static const path = 'api/v1/core/auth/doctor_register';
 
-  /// The fields core reads; nothing else is sent. The licence number and
-  /// ID proof have no place on the server yet (kept on this phone / in
-  /// document storage only).
+  /// The fields core reads; nothing else is sent. `license_number` and
+  /// `id_proof` (the gate's reference to the doctor's own file in the private
+  /// document store, never a local path or a public link) are kept by core
+  /// once the owner adds their columns; until then core skips them.
   static const fields = {
     'name',
     'phone',
@@ -414,6 +415,8 @@ class CoreDoctorSignUp {
     'education',
     'language',
     'certificate',
+    'license_number',
+    'id_proof',
   };
 
   final Dio _gateway;
