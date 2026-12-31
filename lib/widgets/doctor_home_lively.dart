@@ -3,6 +3,8 @@
 // Doctor New Design: colour-block stat, quick-action and coming-up cards,
 // the next visit on an orange block, patients on calm blocks. Look only.
 
+import 'dart:ui' as ui show TextDirection;
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -52,14 +54,38 @@ class LivelyStatBlock extends StatelessWidget {
                           .copyWith(fontFeatures: Clay.tabular)),
                 ),
                 const SizedBox(height: 4),
-                Padding(
-                  padding: const EdgeInsets.only(right: 34),
-                  child: Text(label,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: Clay.text(13.5,
-                          color: block.ink, weight: FontWeight.w700)),
-                ),
+                // The label keeps clear of the icon (bottom right). When a
+                // word can't fit beside it ("Appointments" on a 360 dp
+                // phone), the label takes the full width and the icon
+                // gets its own row below, instead of "Appointme…".
+                Builder(builder: (context) {
+                  final style = Clay.text(13.5,
+                      color: block.ink, weight: FontWeight.w700);
+                  // Half the home list (16 dp sides, 12 dp gap) less the
+                  // block's padding and the icon's room. (The grid sizes
+                  // rows by intrinsic height, so no LayoutBuilder here.)
+                  final beside =
+                      (MediaQuery.sizeOf(context).width - 44) / 2 - 32 - 34;
+                  final roomy = statLabelFitsBesideIcon(
+                      label,
+                      style,
+                      beside,
+                      MediaQuery.textScalerOf(context),
+                      Directionality.of(context));
+                  return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.only(right: roomy ? 34 : 0),
+                          child: Text(label,
+                              maxLines: roomy ? 2 : 3,
+                              overflow: TextOverflow.ellipsis,
+                              style: style),
+                        ),
+                        if (!roomy) const SizedBox(height: 30),
+                      ]);
+                }),
               ]),
         ),
       ),
@@ -417,4 +443,22 @@ class LivelyPatientCard extends StatelessWidget {
       ]),
     );
   }
+}
+
+/// Whether every word of [label] fits in [width] (the room beside a stat
+/// block's icon), so no word is cut.
+bool statLabelFitsBesideIcon(
+    String label, TextStyle style, double width, TextScaler scaler,
+    [ui.TextDirection direction = ui.TextDirection.ltr]) {
+  for (final word in label.split(RegExp(r'\s+'))) {
+    if (word.isEmpty) continue;
+    final tp = TextPainter(
+        text: TextSpan(text: word, style: style),
+        textDirection: direction,
+        textScaler: scaler,
+        maxLines: 1)
+      ..layout();
+    if (tp.width > width) return false;
+  }
+  return true;
 }

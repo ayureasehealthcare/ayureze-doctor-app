@@ -829,14 +829,18 @@ extension on ClaySegmented {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 10),
+                      // A long label (Tamil "நோயாளிகள்") shrinks a little
+                      // to fit instead of ending in "…" (phone check).
                       child: Center(
-                        child: Text(
-                          labels[i],
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Clay.text(15,
-                              color: i == index ? Colors.white : Lively.ink,
-                              weight: FontWeight.w800),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            labels[i],
+                            maxLines: 1,
+                            style: Clay.text(15,
+                                color: i == index ? Colors.white : Lively.ink,
+                                weight: FontWeight.w800),
+                          ),
                         ),
                       ),
                     ),
