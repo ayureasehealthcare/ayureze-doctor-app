@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import 'app_look.dart';
 import 'lively.dart';
+import 'lively_glyphs.dart';
 
 abstract class LivelyTheme {
   LivelyTheme._();
@@ -77,14 +78,57 @@ abstract class LivelyTheme {
         contentTextStyle: TextStyle(
             fontFamily: 'Manrope', fontSize: 15, height: 1.4, color: muted),
       ),
+      // Small details (owner, 31 Dec): sheet handles, the toast, hairlines,
+      // badges, menus, the time picker and the top bars' back button in
+      // the Lively look. Look only.
       bottomSheetTheme: base.bottomSheetTheme.copyWith(
         backgroundColor: Lively.cream,
         modalBackgroundColor: Lively.cream,
+        dragHandleColor: pineInk.withValues(alpha: 0.35),
+        dragHandleSize: const Size(44, 5),
+        shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(30))),
       ),
       snackBarTheme: base.snackBarTheme.copyWith(
         backgroundColor: pine,
         actionTextColor: LivelyBlock.yellow.fill,
+        behavior: SnackBarBehavior.floating,
+        elevation: 2,
+        insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        contentTextStyle: const TextStyle(
+            fontFamily: 'Manrope',
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+            color: Colors.white),
+        closeIconColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      ),
+      dividerTheme: base.dividerTheme
+          .copyWith(color: Lively.line, thickness: 1, space: 1),
+      badgeTheme: base.badgeTheme.copyWith(
+        backgroundColor: Lively.eyebrow,
+        textColor: AppLook.pick(Colors.white, const Color(0xFF2B0F04)),
+      ),
+      popupMenuTheme: base.popupMenuTheme.copyWith(
+        color: card,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        textStyle: TextStyle(
+            fontFamily: 'Manrope', fontSize: 15, color: ink),
+      ),
+      timePickerTheme: base.timePickerTheme.copyWith(
+        backgroundColor: card,
+        dialHandColor: pine,
+        dialBackgroundColor: Lively.soft,
+        hourMinuteShape:
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      ),
+      actionIconTheme: ActionIconThemeData(
+        backButtonIconBuilder: (_) => LivelyCircleGlyph(LivelyGlyph.back,
+            fill: Lively.soft, ink: pineInk),
+        closeButtonIconBuilder: (_) => LivelyCircleGlyph(LivelyGlyph.close,
+            fill: Lively.soft, ink: pineInk),
       ),
       tabBarTheme: base.tabBarTheme.copyWith(
         labelColor: Colors.white,
@@ -102,6 +146,7 @@ abstract class LivelyTheme {
             s.contains(WidgetState.selected) ? pine : Lively.muted),
       ),
       checkboxTheme: base.checkboxTheme.copyWith(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         fillColor: WidgetStateProperty.resolveWith(
             (s) => s.contains(WidgetState.selected) ? pine : card),
         side: BorderSide(color: muted, width: 1.6),
@@ -111,7 +156,9 @@ abstract class LivelyTheme {
             (s) => s.contains(WidgetState.selected) ? pine : muted),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
-        color: pine,
+        color: pineInk,
+        linearMinHeight: 6,
+        borderRadius: BorderRadius.circular(3),
         linearTrackColor: LivelyBlock.mint.fill,
         circularTrackColor: Colors.transparent,
       ),

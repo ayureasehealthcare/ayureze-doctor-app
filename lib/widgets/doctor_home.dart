@@ -12,6 +12,7 @@ import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:doctro/widgets/doctor_home_lively.dart';
 import 'package:doctro/theme/lively.dart';
+import 'package:doctro/theme/lively_inputs.dart';
 import 'package:flutter/material.dart';
 import 'package:doctro/theme/app_look.dart';
 import 'package:intl/intl.dart';
@@ -1326,6 +1327,22 @@ class _PatientsTabState extends State<PatientsTab> {
         Text(tr(context, AppString.home_your_patients, 'Your patients'),
             style: Clay.heading(32)),
         const SizedBox(height: 14),
+        // Lively: the shared Lively search pill (flag off: as before).
+        if (LivelyUi.on)
+          LivelySearchField(
+            key: const ValueKey('patients-search-lively'),
+            controller: _search,
+            onChanged: (_) => setState(() {}),
+            textCapitalization: TextCapitalization.words,
+            hint: tr(context, AppString.home_search_patients,
+                'Search patients'),
+            moreHints: [
+              tr(context, 'lively_try_patient_name', 'Try a patient’s name'),
+              tr(context, 'lively_try_patient_phone', 'Try a phone number'),
+            ],
+            clearLabel: tr(context, 'lively_clear_search', 'Clear search'),
+          )
+        else
         Container(
           decoration: LivelyUi.on
               ? BoxDecoration(

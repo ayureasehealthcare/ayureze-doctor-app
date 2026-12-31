@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../theme/lively.dart' show LivelyUi;
+import '../theme/lively_glyphs.dart' show LivelyGlyphIcon, livelyGlyphForIcon;
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:doctro/constant/app_icons.dart';
@@ -289,6 +291,16 @@ class AppIcon extends StatelessWidget {
     final ayur = icon == null ? null : ayurIconFor(icon!);
     if (ayur == null) {
       return Icon(icon, size: size, color: color, semanticLabel: semanticLabel);
+    }
+    // Lively (flag doctor_lively_ui_enabled): the small chrome icons are
+    // the Lively rounded-stroke glyphs. Filled or two-tone icons and every
+    // other icon keep their picture; flag off: as before.
+    if (!filled && !duotone && LivelyUi.on) {
+      final glyph = livelyGlyphForIcon(ayur.name);
+      if (glyph != null) {
+        return LivelyGlyphIcon(glyph,
+            size: size, color: color, semanticLabel: semanticLabel);
+      }
     }
     return AyurIconView(ayur,
         size: size,

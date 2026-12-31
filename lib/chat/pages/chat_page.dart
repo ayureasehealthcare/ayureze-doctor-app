@@ -19,6 +19,8 @@ import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:doctro/widgets/osler_toast.dart';
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/lively.dart';
+import 'package:doctro/theme/lively_inputs.dart';
 import 'package:doctro/theme/app_look.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -715,6 +717,32 @@ class ChatPageState extends State<ChatPage> {
   /// The photo button, a text field that grows to five lines, and send. No
   /// fixed height, so large text and long messages fit.
   Widget buildInput() {
+    // Lively: the shared Lively composer, the photo as its attach (+);
+    // grows to five lines (flag off: as before).
+    if (LivelyUi.on) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
+        child: LivelyComposer(
+          key: const ValueKey('chat-composer-lively'),
+          fieldKey: const ValueKey('chat-input'),
+          sendKey: const ValueKey('chat-send'),
+          controller: textEditingController,
+          focusNode: focusNode,
+          hint: tr(context, AppString.type_message, 'Type your message...'),
+          textInputAction: TextInputAction.send,
+          onSubmitted: (_) =>
+              onSendMessage(textEditingController.text, TypeMessage.text),
+          leading: LivelyComposerButton(
+            glyph: LivelyGlyph.attach,
+            label: tr(context, 'a11y_send_photo', 'Send a photo'),
+            onTap: _modalBottomSheetMenu,
+          ),
+          onSend: () =>
+              onSendMessage(textEditingController.text, TypeMessage.text),
+          sendLabel: tr(context, 'a11y_send', 'Send'),
+        ),
+      );
+    }
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(6, 6, 6, 6),

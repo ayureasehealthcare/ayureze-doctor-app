@@ -2,9 +2,12 @@ import 'package:doctro/constant/copilot_strings.dart';
 import 'package:doctro/theme/motion.dart';
 import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/constant/screen_strings.dart';
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:doctro/theme/lively.dart';
+import 'package:doctro/theme/lively_inputs.dart';
+import 'package:doctro/localization/localization_constant.dart';
 import 'package:record/record.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:doctro/services/astra_api_service.dart';
@@ -32,6 +35,12 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
   final AudioRecorder _audioRecorder = AudioRecorder();
   bool _isRecording = false;
   String? _recordingPath;
+
+  // Lively (flag doctor_lively_ui_enabled): the microphone level for the
+  // composer's live ring, and a hold slid left to cancel.
+  final ValueNotifier<double> _level = ValueNotifier(0);
+  StreamSubscription<Amplitude>? _amplitude;
+  bool _cancelArmed = false;
 
   bool _isLoading = false;
   bool _isBrainOnline = true;
@@ -76,6 +85,8 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
   void dispose() {
     _messageController.dispose();
     _scrollController.dispose();
+    _amplitude?.cancel();
+    _level.dispose();
     _audioRecorder.dispose();
     super.dispose();
   }
@@ -258,7 +269,15 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
         await _audioRecorder.start(const RecordConfig(), path: _recordingPath!);
         setState(() {
           _isRecording = true;
+          _cancelArmed = false;
         });
+        if (LivelyUi.on) {
+          _amplitude?.cancel();
+          _amplitude = _audioRecorder
+              .onAmplitudeChanged(const Duration(milliseconds: 120))
+              .listen((a) =>
+                  _level.value = ((a.current + 45) / 40).clamp(0.0, 1.0));
+        }
       }
     } catch (e) {
       ScaffoldMessenger.of(context).showPolishedSnackBar(
@@ -269,7 +288,31 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
     }
   }
 
+  void _quiet() {
+    _amplitude?.cancel();
+    _amplitude = null;
+    _level.value = 0;
+  }
+
+  /// Lively: a hold slid left drops the recording; nothing is sent.
+  Future<void> _cancelRecording() async {
+    _quiet();
+    if (!_isRecording) return;
+    try {
+      await _audioRecorder.cancel();
+    } catch (_) {}
+    if (!mounted) return;
+    setState(() {
+      _isRecording = false;
+      _cancelArmed = false;
+    });
+    ScaffoldMessenger.of(context).showPolishedSnackBar(SnackBar(
+        content: Text(tr(context, 'lively_recording_cancelled',
+            'Recording cancelled'))));
+  }
+
   Future<void> _stopRecording() async {
+    _quiet();
     try {
       if (!_isRecording) return;
       final path = await _audioRecorder.stop();
@@ -530,6 +573,47 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
   }
 
   Widget _buildInputArea() {
+    // Lively: the shared Lively composer. Hold the mic to dictate (a live
+    // level ring), release to send, slide left to cancel; with text the
+    // mic becomes send (flag off: the bar below, as before).
+    if (LivelyUi.on) {
+      return SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+          child: LivelyComposer(
+            key: const ValueKey('astra-composer-lively'),
+            controller: _messageController,
+            hint: _t(ScreenStrings.axHint),
+            textInputAction: TextInputAction.send,
+            onSubmitted: (_) => _sendMessage(),
+            onSend: () => _sendMessage(),
+            sendLabel: tr(context, 'a11y_send', 'Send'),
+            sending: _isLoading,
+            onMic: () => ScaffoldMessenger.of(context).showPolishedSnackBar(
+                SnackBar(
+                    content: Text(tr(context, 'lively_hold_to_dictate',
+                        'Hold to dictate')))),
+            micLabel: tr(context, 'lively_hold_to_dictate', 'Hold to dictate'),
+            micGlyph: _isRecording ? LivelyGlyph.stop : LivelyGlyph.mic,
+            micColor: _isRecording
+                ? (_cancelArmed ? Lively.muted : AyurezeTheme.remoteRed50)
+                : null,
+            listening: _isRecording,
+            level: _level,
+            listeningNote: tr(context, 'lively_release_to_send',
+                'Release to send · slide left to cancel'),
+            onMicHoldStart: (_) => _startRecording(),
+            onMicHoldMove: (d) {
+              final armed = d.offsetFromOrigin.dx < -72;
+              if (armed != _cancelArmed) setState(() => _cancelArmed = armed);
+            },
+            onMicHoldEnd: (_) =>
+                _cancelArmed ? _cancelRecording() : _stopRecording(),
+          ),
+        ),
+      );
+    }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
       decoration: BoxDecoration(

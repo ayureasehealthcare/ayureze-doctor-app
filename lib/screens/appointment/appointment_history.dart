@@ -15,6 +15,7 @@ import 'package:doctro/retrofit/server_error.dart';
 import 'package:doctro/helpers/appointment_filters.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/theme/lively.dart';
+import 'package:doctro/theme/lively_inputs.dart';
 import 'package:doctro/widgets/modern_drawer.dart';
 import 'package:doctro/widgets/osler_card.dart';
 import 'package:doctro/widgets/osler_status_badge.dart';
@@ -268,6 +269,20 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
   }
 
   Widget _buildSearchCard() {
+    // Lively: the shared Lively search pill (flag off: as before).
+    if (LivelyUi.on) {
+      return LivelySearchField(
+        key: const ValueKey('appointments-search-lively'),
+        controller: _search,
+        onChanged: onSearchTextChanged,
+        hint: getTranslated(context, AppString.search_appointment_history)
+            .toString(),
+        moreHints: [
+          tr(context, 'lively_try_appointment', 'Try a patient name or date'),
+        ],
+        clearLabel: tr(context, 'lively_clear_search', 'Clear search'),
+      );
+    }
     return OslerCard(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: Row(

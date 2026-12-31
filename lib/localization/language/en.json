@@ -1084,5 +1084,12 @@
   "dk_ch_empty": "No patient chats yet. Patients who book a visit with you appear here.",
   "dk_ch_search": "Search your patients",
   "dk_ch_no_match": "None of your patients match that name.",
-  "dk_ch_not_ready": "This patient hasn't set up chat yet."
+  "dk_ch_not_ready": "This patient hasn't set up chat yet.",
+  "lively_clear_search": "Clear search",
+  "lively_try_patient_name": "Try a patient’s name",
+  "lively_try_patient_phone": "Try a phone number",
+  "lively_try_appointment": "Try a patient name or date",
+  "lively_release_to_send": "Release to send · slide left to cancel",
+  "lively_hold_to_dictate": "Hold to dictate",
+  "lively_recording_cancelled": "Recording cancelled"
 }

@@ -9,6 +9,7 @@ import 'package:doctro/screens/home%20page/login_home.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:doctro/theme/lively.dart';
+import 'package:doctro/theme/lively_inputs.dart';
 
 import '../widgets/widgets.dart';
 import 'pages.dart';
@@ -164,6 +165,25 @@ class HomePageState extends State<HomePage> {
                 }
                 final shown = filterChatContacts(all, _search.text);
                 return Column(children: [
+                  if (LivelyUi.on)
+                    // Lively: the shared Lively search pill (flag off: the
+                    // glass card below, as before).
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
+                      child: LivelySearchField(
+                        fieldKey: const ValueKey('chat-search'),
+                        controller: _search,
+                        onChanged: (_) => setState(() {}),
+                        hint: t(DeskStrings.chSearch),
+                        moreHints: [
+                          tr(context, 'lively_try_patient_name',
+                              'Try a patient’s name'),
+                        ],
+                        clearLabel: tr(
+                            context, 'lively_clear_search', 'Clear search'),
+                      ),
+                    )
+                  else
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
                     child: GlassCard(
