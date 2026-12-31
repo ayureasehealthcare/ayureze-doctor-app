@@ -31,6 +31,7 @@ import 'package:doctro/screens/notification/notifications.dart';
 import 'package:doctro/screens/profile/profile.dart';
 import 'package:doctro/screens/schedule/ScheduleTimings.dart';
 import 'package:doctro/screens/setting/Setting.dart';
+import 'package:doctro/screens/setting/legal_page.dart';
 import 'package:doctro/screens/setting/changeLanguage.dart';
 import 'package:doctro/screens/videoCall/videocallhistory.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
@@ -153,6 +154,18 @@ void main() {
 
   // --- 9. Chat list and a conversation (Firestore faked in memory).
   screen('28-chat-list', const Size(_w, 844), () => HomePage());
+  screen('28b-chat-list-empty', const Size(_w, 844), () => HomePage(),
+      routes: only('appointment_history', emptyHistory));
+  screen(
+      '34-privacy-policy',
+      const Size(_w, 844),
+      () => LegalPage(
+          title: 'Privacy Policy',
+          loader: () async => '<h1>Privacy</h1><p>Test text</p>',
+          htmlView: (h) => SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Text('Privacy\n\nHow we use your data, in a test '
+                  'page. Effective [Insert Date].'))));
   screen(
       '29-chat-conversation',
       const Size(_w, 844),

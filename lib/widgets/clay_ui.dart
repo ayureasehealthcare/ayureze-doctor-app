@@ -1210,16 +1210,67 @@ class ClayEmptyState extends StatelessWidget {
   /// failed load).
   final String? actionLabel;
   final VoidCallback? onAction;
+
+  /// The action button's icon (a retry by default).
+  final IconData actionIcon;
   const ClayEmptyState(
       {super.key,
       required this.icon,
       required this.message,
       this.card = true,
       this.actionLabel,
-      this.onAction});
+      this.onAction,
+      this.actionIcon = AppIcons.refresh});
+
+  /// The Lively look: a warm mint block with the picture on a white disc,
+  /// the words bold and the next step as the design's dark green pill.
+  Widget _lively(BuildContext context) {
+    const block = LivelyBlock.mint;
+    final body = Column(mainAxisSize: MainAxisSize.min, children: [
+      Container(
+        width: 92,
+        height: 92,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: Lively.card, shape: BoxShape.circle),
+        child: ClayIcon(icon, size: 56),
+      ),
+      const SizedBox(height: 14),
+      Text(message,
+          textAlign: TextAlign.center,
+          style: Lively.heading(19, color: block.ink)),
+      if (actionLabel != null && onAction != null) ...[
+        const SizedBox(height: 16),
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: FilledButton.icon(
+            key: const ValueKey('empty-state-action'),
+            style: FilledButton.styleFrom(
+              backgroundColor: block.buttonFill,
+              foregroundColor: block.buttonInk,
+              minimumSize: const Size(48, 48),
+              shape: const StadiumBorder(),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+            ),
+            onPressed: onAction,
+            icon: AppIcon(actionIcon, size: 20, color: block.buttonInk),
+            label: Text(actionLabel!,
+                style:
+                    const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+          ),
+        ),
+      ],
+    ]);
+    return LivelyBlockCard(
+      key: const ValueKey('lively-empty-state'),
+      block: block,
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      child: SizedBox(width: double.infinity, child: body),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    if (LivelyUi.on) return _lively(context);
     final body = Column(mainAxisSize: MainAxisSize.min, children: [
       Container(
         width: 84,
@@ -1237,7 +1288,7 @@ class ClayEmptyState extends StatelessWidget {
         ClayButton(
             key: const ValueKey('empty-state-action'),
             label: actionLabel!,
-            icon: AppIcons.refresh,
+            icon: actionIcon,
             small: true,
             onPressed: onAction),
       ],

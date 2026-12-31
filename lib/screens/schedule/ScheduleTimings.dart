@@ -72,8 +72,13 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
     width = MediaQuery.of(context).size.width;
     height = MediaQuery.of(context).size.height;
 
+    final lively = LivelyUi.on;
     return Scaffold(
+      // Lively: the day sky and hills behind the week (no bare white page).
+      backgroundColor: lively ? Lively.cream : null,
+      extendBodyBehindAppBar: lively,
       appBar: AppBar(
+        backgroundColor: lively ? Colors.transparent : null,
         leading: IconButton(
           tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           icon: AppIcon(AppIcons.arrowBackIosNew,
@@ -87,9 +92,12 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
           ),
         ),
       ),
-      body: SingleChildScrollView(
+      body: _scene(SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: AyurezeTheme.screenPadding,
+        padding: lively
+            ? AyurezeTheme.screenPadding.add(EdgeInsets.only(
+                top: MediaQuery.paddingOf(context).top + kToolbarHeight))
+            : AyurezeTheme.screenPadding,
         child: FutureBuilder(
             future: workingHours,
             builder: (context, snapshot) {
@@ -139,12 +147,14 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                           const SizedBox(height: 14),
                           Text(
                             DeskStrings.of(context)(DeskStrings.scHeadline),
-                            style: TextStyle(
-                                fontFamily: AyurezeTheme.fontSerif,
-                                color: Colors.white,
-                                fontSize: 26,
-                                height: 1.1,
-                                fontWeight: FontWeight.w500),
+                            style: lively
+                                ? Lively.heading(26, color: Colors.white)
+                                : TextStyle(
+                                    fontFamily: AyurezeTheme.fontSerif,
+                                    color: Colors.white,
+                                    fontSize: 26,
+                                    height: 1.1,
+                                    fontWeight: FontWeight.w500),
                           ),
                           const SizedBox(height: 8),
                           Text(
@@ -161,7 +171,13 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                     Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 16, vertical: 12),
-                      decoration: AyurezeTheme.mutedPanelDecoration(),
+                      decoration: lively
+                          ? BoxDecoration(
+                              color: Lively.card,
+                              borderRadius:
+                                  BorderRadius.circular(Lively.radiusTile),
+                              boxShadow: Lively.lift)
+                          : AyurezeTheme.mutedPanelDecoration(),
                       // Same columns as the day rows below (4 / 8 / 2).
                       child: Row(
                         children: [
@@ -218,6 +234,18 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                       ),
                     ),
                     const SizedBox(height: 12),
+                    // Lively: no days from the server yet: a warm empty
+                    // state instead of a blank page.
+                    if (lively && workingReq.isEmpty)
+                      ClayEmptyState(
+                        key: const ValueKey('schedule-empty'),
+                        icon: 'calendar',
+                        message: DeskStrings.of(context)(DeskStrings.scLead),
+                        actionLabel: tr(context, 'load_retry', 'Try again'),
+                        onAction: () => setState(() {
+                          workingHours = doctorWorkingHoursFunction();
+                        }),
+                      ),
                     ListView.builder(
                       itemCount: workingReq.length,
                       shrinkWrap: true,
@@ -789,9 +817,13 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                 );
               }
             }),
-      ),
+      )),
     );
   }
+
+  /// Lively: the day sky and hills behind the page; otherwise as it was.
+  Widget _scene(Widget child) =>
+      LivelyUi.on ? LivelyBackdrop(header: 260, child: child) : child;
 
   Future<BaseModel<Workinghours>> doctorWorkingHoursFunction() async {
     Workinghours response;

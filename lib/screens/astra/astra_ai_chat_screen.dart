@@ -304,13 +304,21 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final lively = LivelyUi.on;
     return Scaffold(
+      // Lively: the cream page with the day sky behind the chat.
+      backgroundColor: lively ? Lively.cream : null,
       appBar: AppBar(
         elevation: 0,
+        backgroundColor: lively ? LivelyBlock.yellow.fill : null,
+        shape: lively
+            ? const RoundedRectangleBorder(
+                borderRadius:
+                    BorderRadius.vertical(bottom: Radius.circular(24)))
+            : null,
         title: Row(
           children: [
-            const IconTile(AppIcons.psychology,
-                size: 36, iconSize: 20),
+            const IconTile(AppIcons.psychology, size: 36, iconSize: 20),
             const SizedBox(width: 12),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -352,7 +360,7 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
           onPressed: () => Navigator.pop(context),
         ),
       ),
-      body: Column(
+      body: _scene(Column(
         children: [
           // Always on screen: Astra's replies are drafts for the doctor.
           Semantics(
@@ -362,24 +370,42 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
             child: Container(
               key: const ValueKey('astra-draft-banner'),
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              // Lively: a rounded block of its own, larger words.
+              margin: lively
+                  ? const EdgeInsets.fromLTRB(16, 10, 16, 0)
+                  : EdgeInsets.zero,
+              decoration: lively
+                  ? BoxDecoration(
+                      color: LivelyBlock.yellow.fill,
+                      borderRadius: BorderRadius.circular(Lively.radiusTile),
+                      border:
+                          Border.all(color: LivelyBlock.yellow.ink, width: 1.5),
+                    )
+                  : null,
+              padding: EdgeInsets.symmetric(
+                  horizontal: lively ? 16 : 20, vertical: lively ? 12 : 10),
               // Lively: a solid yellow block, so the label never sits
               // on the sky.
-              color: LivelyUi.on
-                  ? LivelyBlock.yellow.fill
-                  : AyurezeTheme.warning.withValues(alpha: 0.12),
+              color:
+                  lively ? null : AyurezeTheme.warning.withValues(alpha: 0.12),
               child: Row(
                 children: [
                   AppIcon(AppIcons.info,
-                      color: AyurezeTheme.textPrimary, size: 18),
+                      color: lively
+                          ? LivelyBlock.yellow.ink
+                          : AyurezeTheme.textPrimary,
+                      size: lively ? 22 : 18),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       _t(ScreenStrings.axDraftBanner),
                       style: TextStyle(
-                          color: AyurezeTheme.textPrimary,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600),
+                          color: lively
+                              ? LivelyBlock.yellow.ink
+                              : AyurezeTheme.textPrimary,
+                          fontSize: lively ? 15 : 13,
+                          fontWeight:
+                              lively ? FontWeight.w800 : FontWeight.w600),
                     ),
                   ),
                 ],
@@ -415,9 +441,13 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
             ),
           _buildInputArea(),
         ],
-      ),
+      )),
     );
   }
+
+  /// Lively: the day sky behind the conversation; otherwise as it was.
+  Widget _scene(Widget child) =>
+      LivelyUi.on ? LivelyBackdrop(header: 240, child: child) : child;
 
   Widget _buildMessageBubble(ChatMessage message) {
     return Align(
@@ -428,13 +458,17 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
             BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
+          // Lively: the doctor's words on pine, Astra's on white cards,
+          // notes on mint.
           color: message.isError
               ? AyurezeTheme.danger.withOpacity(0.1)
               : (message.isSystem
-                  ? AyurezeTheme.lightGreenSoft
+                  ? (LivelyUi.on
+                      ? LivelyBlock.mint.fill
+                      : AyurezeTheme.lightGreenSoft)
                   : (message.isMe
-                      ? AyurezeTheme.forestDeep
-                      : AyurezeTheme.surface)),
+                      ? (LivelyUi.on ? Lively.pine : AyurezeTheme.forestDeep)
+                      : (LivelyUi.on ? Lively.card : AyurezeTheme.surface))),
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(20),
             topRight: const Radius.circular(20),
@@ -470,11 +504,14 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
                 color: message.isError
                     ? AyurezeTheme.remoteRed50
                     : (message.isSystem
-                        ? AyurezeTheme.forestDeep
+                        ? (LivelyUi.on
+                            ? LivelyBlock.mint.ink
+                            : AyurezeTheme.forestDeep)
                         : (message.isMe
                             ? Colors.white
                             : AyurezeTheme.textPrimary)),
-                fontSize: 14,
+                fontSize: LivelyUi.on ? 15 : 14,
+                height: LivelyUi.on ? 1.4 : null,
               ),
             ),
             const SizedBox(height: 5),
@@ -496,7 +533,10 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
       decoration: BoxDecoration(
-        color: AyurezeTheme.surface,
+        color: LivelyUi.on ? Lively.card : AyurezeTheme.surface,
+        borderRadius: LivelyUi.on
+            ? const BorderRadius.vertical(top: Radius.circular(26))
+            : null,
         boxShadow: [
           BoxShadow(
               color: Colors.black.withOpacity(0.05),

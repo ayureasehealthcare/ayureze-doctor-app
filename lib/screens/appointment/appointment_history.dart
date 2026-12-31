@@ -236,8 +236,8 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
                     AyurezeTheme.healingGreen10),
                 const SizedBox(width: 8),
                 _buildPill(
-                    DeskStrings.count(
-                        pastCount, DeskStrings.ahPastOne, DeskStrings.ahPast, t),
+                    DeskStrings.count(pastCount, DeskStrings.ahPastOne,
+                        DeskStrings.ahPast, t),
                     const Color(0x2E000000)),
               ],
             ),
@@ -321,8 +321,8 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
     final list =
         _search.text.isNotEmpty ? _searchResult : upcomingAppointmentReq;
     if (list.isEmpty) {
-      return _buildEmptyState(
-          DeskStrings.of(context)(DeskStrings.ahNoUpcoming));
+      return _buildEmptyState(DeskStrings.of(context)(DeskStrings.ahNoUpcoming),
+          nextStep: _search.text.isEmpty);
     }
     // First load only (once a run): 50 ms apart. Not on the past tab or
     // on search results after it: tabs and typing stay still.
@@ -357,7 +357,24 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
     );
   }
 
-  Widget _buildEmptyState(String text) {
+  /// [nextStep]: no upcoming visits at all; the Lively look offers to set
+  /// the open hours patients book.
+  Widget _buildEmptyState(String text, {bool nextStep = false}) {
+    if (LivelyUi.on) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: ClayEmptyState(
+          icon: 'calendar',
+          message: text,
+          actionLabel: nextStep
+              ? tr(
+                  context, AppString.drawer_schedule_timing, 'Schedule Timings')
+              : null,
+          actionIcon: AppIcons.clock,
+          onAction: () => Navigator.pushNamed(context, 'Schedule Timings'),
+        ),
+      );
+    }
     return SizedBox(
       height: height * 0.35,
       child: Center(
@@ -430,7 +447,8 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
             ),
             child: Row(
               children: [
-                AppIcon(AppIcons.clock, size: 14, color: AyurezeTheme.forestDeep),
+                AppIcon(AppIcons.clock,
+                    size: 14, color: AyurezeTheme.forestDeep),
                 const SizedBox(width: 6),
                 // The doctor's own name isn't repeated on every card of
                 // their own list; the date reads like the home screen's.
@@ -541,7 +559,8 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
             ),
             child: Row(
               children: [
-                AppIcon(AppIcons.clock, size: 14, color: AyurezeTheme.forestDeep),
+                AppIcon(AppIcons.clock,
+                    size: 14, color: AyurezeTheme.forestDeep),
                 const SizedBox(width: 6),
                 // The doctor's own name isn't repeated on every card of
                 // their own list; the date reads like the home screen's.

@@ -1381,6 +1381,17 @@ class _PatientsTabState extends State<PatientsTab> {
             actionLabel: tr(context, 'load_retry', 'Try again'),
             onAction: widget.onRetry,
           )
+        else if (list.isEmpty && LivelyUi.on && q.isEmpty)
+          // Lively: a warm empty state with the next step.
+          ClayEmptyState(
+            key: const ValueKey('patients-empty'),
+            icon: 'records',
+            message: tr(context, AppString.home_no_patients, 'No patients yet'),
+            actionLabel: tr(
+                context, AppString.drawer_schedule_timing, 'Schedule Timings'),
+            actionIcon: AppIcons.clock,
+            onAction: () => Navigator.pushNamed(context, 'Schedule Timings'),
+          )
         else if (list.isEmpty)
           GlassCard(
             child: Row(children: [

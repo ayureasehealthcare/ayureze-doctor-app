@@ -1,6 +1,7 @@
 import 'package:doctro/constant/desk_strings.dart';
 import 'package:doctro/constant/screen_strings.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
+import 'package:doctro/theme/lively.dart';
 import 'package:doctro/widgets/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -83,6 +84,7 @@ class _LegalPageState extends State<LegalPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: LivelyUi.on ? Lively.cream : null,
       appBar: AppBar(
         leading: IconButton(
           tooltip: MaterialLocalizations.of(context).backButtonTooltip,
@@ -90,12 +92,25 @@ class _LegalPageState extends State<LegalPage> {
               AppIcon(AppIcons.back, color: AyurezeTheme.forestDeep, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(
-          widget.title,
-          style: TextStyle(color: AyurezeTheme.textPrimary),
-        ),
+        // Lively: the page's name is on the reading layout's block (or
+        // over the spinner), not repeated in the bar.
+        title: LivelyUi.on && (_loading || _html != null)
+            ? null
+            : Text(
+                widget.title,
+                style: TextStyle(color: AyurezeTheme.textPrimary),
+              ),
+        backgroundColor: LivelyUi.on ? Colors.transparent : null,
       ),
-      body: SafeArea(top: false, child: _body(context)),
+      extendBodyBehindAppBar: LivelyUi.on,
+      body: LivelyUi.on
+          ? LivelyBackdrop(
+              header: 220,
+              child: SafeArea(
+                  child: Padding(
+                      padding: const EdgeInsets.only(top: kToolbarHeight),
+                      child: _body(context))))
+          : SafeArea(top: false, child: _body(context)),
     );
   }
 
@@ -162,7 +177,39 @@ class _LegalPageState extends State<LegalPage> {
         ),
       );
     }
-    return (widget.htmlView ?? (h) => LegalHtmlView(html: h))(html);
+    final page = (widget.htmlView ?? (h) => LegalHtmlView(html: h))(html);
+    if (!LivelyUi.on) return page;
+    // Lively: a reading layout: the page's name on a colour block, the
+    // text on a white sheet with room around it.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LivelyBlockCard(
+          key: const ValueKey('legal-reading-title'),
+          block: LivelyBlock.paleBlue,
+          margin: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+          child: Semantics(
+            header: true,
+            child: Text(widget.title,
+                style: Lively.heading(24, color: LivelyBlock.paleBlue.ink)),
+          ),
+        ),
+        Expanded(
+          child: Container(
+            key: const ValueKey('legal-reading-sheet'),
+            margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+            decoration: BoxDecoration(
+              color: AyurezeTheme.surface,
+              borderRadius: BorderRadius.circular(Lively.radiusCard),
+              boxShadow: Lively.lift,
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: page,
+          ),
+        ),
+      ],
+    );
   }
 }
 

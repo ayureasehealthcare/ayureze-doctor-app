@@ -8,6 +8,7 @@ import 'package:doctro/localization/localization_constant.dart';
 import 'package:doctro/screens/home%20page/login_home.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:doctro/theme/lively.dart';
 
 import '../widgets/widgets.dart';
 import 'pages.dart';
@@ -21,8 +22,7 @@ class HomePage extends StatefulWidget {
   /// own; the app asks the server for the visit's details).
   final ChatIdResolver? resolveChatId;
 
-  HomePage({Key? key, this.loadContacts, this.resolveChatId})
-      : super(key: key);
+  HomePage({Key? key, this.loadContacts, this.resolveChatId}) : super(key: key);
 
   @override
   State createState() => HomePageState();
@@ -73,7 +73,8 @@ class HomePageState extends State<HomePage> {
     if (peerId == null) {
       setState(() => isLoading = true);
       try {
-        peerId = await (widget.resolveChatId ?? resolveChatId)(context, contact);
+        peerId =
+            await (widget.resolveChatId ?? resolveChatId)(context, contact);
       } catch (_) {
         peerId = null;
       }
@@ -149,7 +150,15 @@ class HomePageState extends State<HomePage> {
                       child: ClayEmptyState(
                           key: const ValueKey('chat-list-empty'),
                           icon: 'chat',
-                          message: t(DeskStrings.chEmpty)),
+                          message: t(DeskStrings.chEmpty),
+                          // Lively: the next step (patients book open hours).
+                          actionLabel: LivelyUi.on
+                              ? tr(context, AppString.drawer_schedule_timing,
+                                  'Schedule Timings')
+                              : null,
+                          actionIcon: AppIcons.clock,
+                          onAction: () =>
+                              Navigator.pushNamed(context, 'Schedule Timings')),
                     ),
                   );
                 }
@@ -223,7 +232,8 @@ class HomePageState extends State<HomePage> {
       onTap: () => _open(contact),
       child: Row(
         children: <Widget>[
-          PersonAvatar(name: contact.name, imageUrl: contact.imageUrl, size: 50),
+          PersonAvatar(
+              name: contact.name, imageUrl: contact.imageUrl, size: 50),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
