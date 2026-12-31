@@ -29,11 +29,16 @@ class LegalPage extends StatefulWidget {
   final Future<String?> Function() loader;
   final Widget Function(String html)? htmlView;
 
+  /// The text Settings already has: shown at once, while [loader] fetches
+  /// the current one.
+  final String? initial;
+
   const LegalPage({
     super.key,
     required this.title,
     required this.loader,
     this.htmlView,
+    this.initial,
   });
 
   @override
@@ -41,20 +46,25 @@ class LegalPage extends StatefulWidget {
 }
 
 class _LegalPageState extends State<LegalPage> {
-  bool _loading = true;
-  String? _html;
+  late String? _html =
+      (widget.initial ?? '').trim().isEmpty ? null : widget.initial;
+  late bool _loading = _html == null;
 
   @override
   void initState() {
     super.initState();
-    _load();
+    _load(quiet: _html != null);
   }
 
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _html = null;
-    });
+  /// [quiet]: the text already showing stays while the current one comes,
+  /// and stays if it can't be fetched.
+  Future<void> _load({bool quiet = false}) async {
+    if (!quiet) {
+      setState(() {
+        _loading = true;
+        _html = null;
+      });
+    }
     String? html;
     try {
       html = await widget.loader();
@@ -62,9 +72,11 @@ class _LegalPageState extends State<LegalPage> {
       html = null;
     }
     if (!mounted) return;
+    final fresh = (html ?? '').trim().isEmpty ? null : html;
+    if (quiet && (fresh == null || fresh == _html)) return;
     setState(() {
       _loading = false;
-      _html = (html ?? '').trim().isEmpty ? null : html;
+      _html = fresh;
     });
   }
 
@@ -74,7 +86,8 @@ class _LegalPageState extends State<LegalPage> {
       appBar: AppBar(
         leading: IconButton(
           tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-          icon: AppIcon(AppIcons.back, color: AyurezeTheme.forestDeep, size: 20),
+          icon:
+              AppIcon(AppIcons.back, color: AyurezeTheme.forestDeep, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -88,12 +101,29 @@ class _LegalPageState extends State<LegalPage> {
 
   Widget _body(BuildContext context) {
     if (_loading) {
-      return Center(
-        child: CircularProgressIndicator(
-          key: const ValueKey('legal-loading'),
-          semanticsLabel: widget.title,
-          color: AyurezeTheme.forestDeep,
-        ),
+      // The page's name at once, the spinner under it.
+      return ListView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
+        children: [
+          Text(
+            widget.title,
+            key: const ValueKey('legal-loading-title'),
+            style: TextStyle(
+              fontSize: 22,
+              height: 1.3,
+              fontWeight: FontWeight.w700,
+              color: AyurezeTheme.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 32),
+          Center(
+            child: CircularProgressIndicator(
+              key: const ValueKey('legal-loading'),
+              semanticsLabel: widget.title,
+              color: AyurezeTheme.forestDeep,
+            ),
+          ),
+        ],
       );
     }
     final html = _html;
@@ -119,7 +149,7 @@ class _LegalPageState extends State<LegalPage> {
                 constraints: const BoxConstraints(minHeight: 48, minWidth: 120),
                 child: OutlinedButton(
                   key: const ValueKey('legal-retry'),
-                  onPressed: _load,
+                  onPressed: () => _load(),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AyurezeTheme.textPrimary,
                     minimumSize: const Size(120, 48),

@@ -124,6 +124,9 @@ class _LoginHomeScreenState extends State<LoginHomeScreen>
   }
 
   void _initializeData() {
+    // The stored name at once (prefs are read before the app starts), so the
+    // greeting doesn't show "Doctor" first.
+    dName = SharedPreferenceHelper.getString(Preferences.name);
     _initializeAuthAndMessage();
   }
 
@@ -141,10 +144,13 @@ class _LoginHomeScreenState extends State<LoginHomeScreen>
             RestClient(await RetroApi().dioData(context)).doctorProfile());
       }
 
-      dName = SharedPreferenceHelper.getString(Preferences.name);
-      dFullImage = SharedPreferenceHelper.getString(Preferences.image);
-      isFilled = SharedPreferenceHelper.getInt(Preferences.is_filled);
-      phone = SharedPreferenceHelper.getString(Preferences.phone_no);
+      if (!mounted) return;
+      setState(() {
+        dName = SharedPreferenceHelper.getString(Preferences.name);
+        dFullImage = SharedPreferenceHelper.getString(Preferences.image);
+        isFilled = SharedPreferenceHelper.getInt(Preferences.is_filled);
+        phone = SharedPreferenceHelper.getString(Preferences.phone_no);
+      });
     });
 
     Future.delayed(const Duration(seconds: 5), () {
@@ -339,9 +345,7 @@ class _LoginHomeScreenState extends State<LoginHomeScreen>
           today: today,
           comingUp: comingUp,
           patients: patients,
-          earnings: _earningsFailed
-              ? '—'
-              : "$currency${totalEarnings.toInt()}",
+          earnings: _earningsFailed ? '—' : "$currency${totalEarnings.toInt()}",
           patientCount: patientCount,
           reviewCount: _reviewsFailed ? null : reviewCount,
           loadFailed: _loadFailed,
@@ -417,10 +421,7 @@ class _LoginHomeScreenState extends State<LoginHomeScreen>
             .paymentRequest()
             .then<Payment?>((p) => p)
             .catchError((_) => null),
-        client
-            .reviewRequest()
-            .then<Review?>((r) => r)
-            .catchError((_) => null),
+        client.reviewRequest().then<Review?>((r) => r).catchError((_) => null),
         // Carries each visit's status (the list above doesn't), so cancelled
         // visits can be dropped; and the past visits for the Patients tab.
         client
@@ -616,8 +617,8 @@ class _LoginHomeScreenState extends State<LoginHomeScreen>
         if (SharedPreferenceHelper.getBoolean(Preferences.is_logged_in) ==
             true) {
           // Payment secret keys never stay on the phone (B1/M-8): any kept
-        // from an older build are removed.
-        SharedPreferenceHelper.forgetPaymentSecrets();
+          // from an older build are removed.
+          SharedPreferenceHelper.forgetPaymentSecrets();
 
           if (response.data!.currencySymbol != null) {
             SharedPreferenceHelper.setString(

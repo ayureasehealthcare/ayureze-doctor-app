@@ -132,6 +132,21 @@ String greetingFor(BuildContext context, DateTime now) {
   return tr(context, AppString.home_good_evening, 'Good evening');
 }
 
+/// The home's greeting: "Good morning, Dr Meena". Before the stored name is
+/// read ([name] null) the greeting alone, so "Good morning, Doctor" does not
+/// flash before the doctor's own name.
+String homeGreeting(BuildContext context, DateTime now, String? name) {
+  final hello = greetingFor(context, now);
+  if (name == null) return hello;
+  return '$hello, ${doctorShortName(name).replaceFirst(' ', '\u00A0')}';
+}
+
+/// Room under the home's lists: the last tiles end above the Astra button
+/// (56, pulsing to 1.15x, 16 above the edge) and the phone's navigation
+/// bar, whose inset the home does not take (SafeArea bottom: false).
+double homeListBottom(BuildContext context) =>
+    110 + MediaQuery.paddingOf(context).bottom;
+
 /// "Dr Meena" from the stored name ("Meena Rao", "Dr. Meena Rao").
 String doctorShortName(String? name) {
   final cleaned = (name ?? '')
@@ -268,10 +283,10 @@ class DoctorHomeView extends StatelessWidget {
     final next = nextVisitOf(today, now);
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
+      padding: EdgeInsets.fromLTRB(16, 8, 16, homeListBottom(context)),
       children: [
         Text(
-          '${greetingFor(context, now)}, ${doctorShortName(doctorName).replaceFirst(' ', '\u00A0')}',
+          homeGreeting(context, now, doctorName),
           textAlign: TextAlign.center,
           style: Clay.heading(30),
         ),
@@ -284,8 +299,7 @@ class DoctorHomeView extends StatelessWidget {
             ClayChip(DateFormat('EEE d MMM').format(now),
                 icon: AppIcons.calendarToday),
             if (!loadFailed)
-              ClayChip('${today.length} $visitsLabel',
-                  icon: AppIcons.schedule),
+              ClayChip('${today.length} $visitsLabel', icon: AppIcons.schedule),
           ],
         ),
         const SizedBox(height: 6),
@@ -403,14 +417,14 @@ class DoctorHomeView extends StatelessWidget {
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 6, 16, 110),
+      padding: EdgeInsets.fromLTRB(16, 6, 16, homeListBottom(context)),
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Semantics(
             header: true,
             child: Text(
-              '${greetingFor(context, now)}, ${doctorShortName(doctorName).replaceFirst(' ', '\u00A0')}',
+              homeGreeting(context, now, doctorName),
               style: Lively.heading(34),
             ),
           ),
@@ -456,8 +470,7 @@ class DoctorHomeView extends StatelessWidget {
             visit: nextVisit,
             now: now,
             onStart: () => onOpenVisit(nextVisit),
-            onJoinCall:
-                nextVisit.isVideo ? () => onJoinCall(nextVisit) : null,
+            onJoinCall: nextVisit.isVideo ? () => onJoinCall(nextVisit) : null,
           ),
         const SizedBox(height: 14),
         swastuNoticed,
@@ -474,8 +487,8 @@ class DoctorHomeView extends StatelessWidget {
                 block: LivelyBlock.indigo,
                 icon: AppIcons.wallet,
                 value: earnings,
-                label: tr(
-                    context, AppString.dashboard_total_revenue, 'Earnings')),
+                label:
+                    tr(context, AppString.dashboard_total_revenue, 'Earnings')),
             LivelyStatBlock(
                 block: LivelyBlock.blue,
                 icon: AppIcons.peopleAlt,
@@ -626,7 +639,8 @@ class _StatTile extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Text(value,
-                      style: Clay.text(21, weight: FontWeight.w700).copyWith(fontFeatures: Clay.tabular)),
+                      style: Clay.text(21, weight: FontWeight.w700)
+                          .copyWith(fontFeatures: Clay.tabular)),
                 ),
                 const SizedBox(height: 2),
                 if (!label.trim().contains(' '))
@@ -695,7 +709,8 @@ class _ComingUpRow extends StatelessWidget {
                       ? tr(context, AppString.home_video, 'Video')
                       : tr(context, AppString.home_clinic, 'Clinic'),
               ].where((s) => s.isNotEmpty).join(' · '),
-              style: Clay.text(13, color: Clay.muted).copyWith(fontFeatures: Clay.tabular),
+              style: Clay.text(13, color: Clay.muted)
+                  .copyWith(fontFeatures: Clay.tabular),
             ),
           ]),
         ),
@@ -858,39 +873,48 @@ class VisitRing extends StatelessWidget {
   }
 
   Widget _ringCenter(BuildContext context, int left) {
+    // Small phones and large text: the centre scales down to fit the ring.
     if (visits.isEmpty) {
-      return Column(mainAxisSize: MainAxisSize.min, children: [
-        const ClayIcon('doctor', size: 64),
-        const SizedBox(height: 6),
-        Text(
-            tr(context, AppString.dashboard_no_appointments_today,
-                'No visits today'),
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            style: Clay.text(14, color: Clay.muted, weight: FontWeight.w600)),
-      ]);
+      return FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const ClayIcon('doctor', size: 64),
+            const SizedBox(height: 6),
+            Text(
+                tr(context, AppString.dashboard_no_appointments_today,
+                    'No visits today'),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                style:
+                    Clay.text(14, color: Clay.muted, weight: FontWeight.w600)),
+          ]));
     }
     if (left == 0) {
-      return Column(mainAxisSize: MainAxisSize.min, children: [
-        Container(
-          width: 56,
-          height: 56,
-          decoration: const BoxDecoration(
-              shape: BoxShape.circle, gradient: Clay.greenFace),
-          child: const AppIcon(AppIcons.check, color: Colors.white, size: 32),
-        ),
-        const SizedBox(height: 8),
-        Text(tr(context, AppString.home_all_done, 'All done for today'),
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            style: Clay.text(14, color: Clay.muted, weight: FontWeight.w600)),
-      ]);
+      return FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Container(
+              width: 56,
+              height: 56,
+              decoration: const BoxDecoration(
+                  shape: BoxShape.circle, gradient: Clay.greenFace),
+              child:
+                  const AppIcon(AppIcons.check, color: Colors.white, size: 32),
+            ),
+            const SizedBox(height: 8),
+            Text(tr(context, AppString.home_all_done, 'All done for today'),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                style:
+                    Clay.text(14, color: Clay.muted, weight: FontWeight.w600)),
+          ]));
     }
     return FittedBox(
       fit: BoxFit.scaleDown,
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Text('$left',
-            style: Clay.heading(64, color: Clay.deep).copyWith(fontFeatures: Clay.tabular)),
+            style: Clay.heading(64, color: Clay.deep)
+                .copyWith(fontFeatures: Clay.tabular)),
         Text(tr(context, AppString.home_left_today, 'left today'),
             style: Clay.text(14, color: Clay.muted, weight: FontWeight.w600)),
         // The day's total is in the chip above the ring; not repeated here.
@@ -1078,7 +1102,8 @@ class NextVisitCard extends StatelessWidget {
           Expanded(
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(when, style: Clay.label().copyWith(fontFeatures: Clay.tabular)),
+              Text(when,
+                  style: Clay.label().copyWith(fontFeatures: Clay.tabular)),
               const SizedBox(height: 3),
               Text(visit.name,
                   maxLines: 2,
@@ -1293,7 +1318,7 @@ class _PatientsTabState extends State<PatientsTab> {
             .toList();
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
+      padding: EdgeInsets.fromLTRB(16, 8, 16, homeListBottom(context)),
       children: [
         Text(DateFormat('EEE d MMM').format(widget.now).toUpperCase(),
             style: Clay.label(color: Clay.muted)),
@@ -1308,11 +1333,11 @@ class _PatientsTabState extends State<PatientsTab> {
                   borderRadius: BorderRadius.circular(999),
                   boxShadow: Lively.lift)
               : BoxDecoration(
-            color: AppLook.card.withValues(alpha: 0.85),
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: AppLook.rim(1.0), width: 1.4),
-            boxShadow: Clay.softShadow,
-          ),
+                  color: AppLook.card.withValues(alpha: 0.85),
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: AppLook.rim(1.0), width: 1.4),
+                  boxShadow: Clay.softShadow,
+                ),
           padding: const EdgeInsets.symmetric(horizontal: 18),
           child: Row(children: [
             AppIcon(AppIcons.search, color: Clay.muted),

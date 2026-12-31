@@ -523,6 +523,7 @@ class _SettingScreenState extends State<SettingScreen> {
           title: getTranslated(context, titleKey).toString(),
           loader: () async => pick(await loader()),
           htmlView: widget.legalHtmlView,
+          initial: pick(_legal),
         ),
       ),
     );
