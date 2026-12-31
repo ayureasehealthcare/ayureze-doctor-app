@@ -507,6 +507,10 @@ class LivelyComposer extends StatefulWidget {
   final GestureLongPressEndCallback? onMicHoldEnd;
   final GestureLongPressMoveUpdateCallback? onMicHoldMove;
 
+  /// The hold was taken away without the finger coming up (a system
+  /// dialog cancels the pointer; an accepted long press reports no end).
+  final VoidCallback? onMicHoldCancel;
+
   /// Above the field while listening ("Release to send").
   final String? listeningNote;
 
@@ -543,6 +547,7 @@ class LivelyComposer extends StatefulWidget {
     this.onMicHoldStart,
     this.onMicHoldEnd,
     this.onMicHoldMove,
+    this.onMicHoldCancel,
     this.listeningNote,
     this.textStyle,
   });
@@ -670,7 +675,11 @@ class _LivelyComposerState extends State<LivelyComposer> {
         button: true,
         label: widget.micLabel,
         excludeSemantics: true,
-        child: GestureDetector(
+        child: Listener(
+          onPointerCancel: widget.onMicHoldCancel == null
+              ? null
+              : (_) => widget.onMicHoldCancel!(),
+          child: GestureDetector(
           key: widget.micKey,
           behavior: HitTestBehavior.opaque,
           onTap: widget.onMic,
@@ -710,6 +719,7 @@ class _LivelyComposerState extends State<LivelyComposer> {
               ],
             ),
           ),
+        ),
         ),
       ),
     );

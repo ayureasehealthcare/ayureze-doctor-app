@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart' show DioException;
 import 'package:doctro/constant/desk_strings.dart';
 import 'dart:convert';
 import 'package:doctro/theme/motion.dart';
@@ -105,7 +106,8 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                 return Center(child: CircularProgressIndicator());
               }
               final result = snapshot.data;
-              if (result is BaseModel && result.data == null) {
+              if (snapshot.hasError ||
+                  (result is BaseModel && result.data == null)) {
                 // A failed load is not an empty week.
                 return Padding(
                   padding: const EdgeInsets.only(top: 48),
@@ -254,7 +256,7 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                         endsTime.clear();
                         startsTime.clear();
                         var parseData =
-                            json.decode(workingReq[index].periodList!);
+                            json.decode(workingReq[index].periodList ?? '[]');
                         for (int i = 0; i < parseData.length; i++) {
                           startsTime.add(parseData[i]['start_time']);
                           endsTime.add(parseData[i]['end_time']);
@@ -316,7 +318,7 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                                   fontWeight: FontWeight.w700)),
                                         ),
                                         Text(
-                                          workingReq[index].dayIndex!,
+                                          workingReq[index].dayIndex ?? '',
                                           maxLines: 1,
                                           style: TextStyle(
                                               fontWeight: FontWeight.w700,
@@ -399,7 +401,7 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                       var convertData;
                                       listDynamic.clear();
                                       convertData = json.decode(
-                                          workingReq[index].periodList!);
+                                          workingReq[index].periodList ?? '[]');
                                       startTime = convertData[0]['start_time'];
                                       endTime = convertData[0]['end_time'];
 
@@ -547,7 +549,7 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                                                               String finalTime = dateFormat.format(tempDate);
                                                                               _startTime = finalTime;
 
-                                                                              var decodeData = json.decode(workingReq[passIndex].periodList!);
+                                                                              var decodeData = json.decode(workingReq[passIndex].periodList ?? '[]');
                                                                               for (int i = 0; i < listDynamic.length; i++) {
                                                                                 tempChange.add(decodeData[i]);
                                                                               }
@@ -609,7 +611,7 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                                                               String finalTime = dateFormat.format(tempDate);
                                                                               _endTime = finalTime;
 
-                                                                              var decodeData = json.decode(workingReq[passIndex].periodList!);
+                                                                              var decodeData = json.decode(workingReq[passIndex].periodList ?? '[]');
                                                                               for (int i = 0; i < listDynamic.length; i++) {
                                                                                 tempChange.add(decodeData[i]);
                                                                               }
@@ -692,7 +694,7 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                                             var decodeData = json
                                                                 .decode(workingReq[
                                                                         passIndex]
-                                                                    .periodList!);
+                                                                    .periodList ?? '[]');
                                                             decodeData.add({
                                                               "start_time": getTranslated(
                                                                       context,
@@ -832,14 +834,24 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
       workingReq.clear();
       response =
           await RestClient(await RetroApi().dioData(context)).workinghours();
+      // A refusal is a failed load (with Try again), not an empty week.
+      final days = response.data;
+      if (response.success == false || days == null) {
+        throw StateError(response.msg ?? 'working_hours: no data');
+      }
       if (mounted) {
         setState(() {
-          workingReq.addAll(response.data!);
+          workingReq.addAll(days);
         });
       }
-    } catch (error, stacktrace) {
-      // print("Exception occur: $error stackTrace: $stacktrace");
-      return BaseModel()..setException(ServerError.withError(error: error));
+    } catch (error) {
+      // Only a network error goes through ServerError (it reads Dio's
+      // response; anything else made it throw, and the week showed up
+      // empty with "Try again" instead of as a failed load).
+      if (error is DioException) {
+        return BaseModel()..setException(ServerError.withError(error: error));
+      }
+      return BaseModel();
     }
     return BaseModel()..data = response;
   }

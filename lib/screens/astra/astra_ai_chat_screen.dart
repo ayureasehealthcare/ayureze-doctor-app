@@ -11,6 +11,7 @@ import 'package:doctro/localization/localization_constant.dart';
 import 'package:record/record.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:doctro/services/astra_api_service.dart';
+import 'package:doctro/screens/astra/hold_to_dictate.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/model/astra/ai_response_models.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -35,6 +36,10 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
   final AudioRecorder _audioRecorder = AudioRecorder();
   bool _isRecording = false;
   String? _recordingPath;
+
+  /// Hold to dictate: recording only while the finger is on the mic.
+  final HoldToDictateGate _hold = HoldToDictateGate();
+  bool _starting = false;
 
   // Lively (flag doctor_lively_ui_enabled): the microphone level for the
   // composer's live ring, and a hold slid left to cancel.
@@ -258,15 +263,46 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
     _scrollToBottom();
   }
 
+  /// A long press on the mic began: record while it is held.
+  void _holdStart() {
+    _hold.down();
+    _startRecording();
+  }
+
+  /// The finger came up: send what was recorded (or drop it when slid
+  /// left to cancel).
+  void _holdEnd({bool cancel = false}) {
+    _hold.release();
+    cancel ? _cancelRecording() : _stopRecording();
+  }
+
+  /// The hold was taken away (the permission dialog, the system): nothing
+  /// keeps recording and nothing is sent.
+  void _holdCancelled() {
+    if (!_hold.held) return;
+    _hold.release();
+    _cancelRecording(quietly: true);
+  }
+
   Future<void> _startRecording() async {
+    if (_isRecording || _starting) return;
+    _starting = true;
     try {
-      if (_isRecording) return;
-      if (await _audioRecorder.hasPermission()) {
+      final hold = _hold.hold;
+      if (await _hold.mayStart(_audioRecorder.hasPermission) && mounted) {
         final directory = await getTemporaryDirectory();
+        if (!_hold.stillHeld(hold) || !mounted) return;
         _recordingPath =
             '${directory.path}/astra_voice_${DateTime.now().millisecondsSinceEpoch}.wav';
 
         await _audioRecorder.start(const RecordConfig(), path: _recordingPath!);
+        // Let go while the recorder was starting: drop it, send nothing.
+        if (!_hold.stillHeld(hold) || !mounted) {
+          try {
+            await _audioRecorder.cancel();
+          } catch (_) {}
+          return;
+        }
         setState(() {
           _isRecording = true;
           _cancelArmed = false;
@@ -280,11 +316,15 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
         }
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showPolishedSnackBar(
-        SnackBar(
-            content: Text(CopilotStrings.fill(
-                _t(ScreenStrings.axRecordError), {'error': e}))),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showPolishedSnackBar(
+          SnackBar(
+              content: Text(CopilotStrings.fill(
+                  _t(ScreenStrings.axRecordError), {'error': e}))),
+        );
+      }
+    } finally {
+      _starting = false;
     }
   }
 
@@ -295,7 +335,7 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
   }
 
   /// Lively: a hold slid left drops the recording; nothing is sent.
-  Future<void> _cancelRecording() async {
+  Future<void> _cancelRecording({bool quietly = false}) async {
     _quiet();
     if (!_isRecording) return;
     try {
@@ -306,6 +346,7 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
       _isRecording = false;
       _cancelArmed = false;
     });
+    if (quietly) return;
     ScaffoldMessenger.of(context).showPolishedSnackBar(SnackBar(
         content: Text(tr(context, 'lively_recording_cancelled',
             'Recording cancelled'))));
@@ -603,13 +644,13 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
             level: _level,
             listeningNote: tr(context, 'lively_release_to_send',
                 'Release to send · slide left to cancel'),
-            onMicHoldStart: (_) => _startRecording(),
+            onMicHoldStart: (_) => _holdStart(),
+            onMicHoldCancel: _holdCancelled,
             onMicHoldMove: (d) {
               final armed = d.offsetFromOrigin.dx < -72;
               if (armed != _cancelArmed) setState(() => _cancelArmed = armed);
             },
-            onMicHoldEnd: (_) =>
-                _cancelArmed ? _cancelRecording() : _stopRecording(),
+            onMicHoldEnd: (_) => _holdEnd(cancel: _cancelArmed),
           ),
         ),
       );
@@ -631,9 +672,13 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
       child: SafeArea(
         child: Row(
           children: [
-            GestureDetector(
-              onLongPress: _startRecording,
-              onLongPressEnd: (_) => _stopRecording(),
+            Listener(
+              // A hold taken away (the permission dialog): stop, send
+              // nothing.
+              onPointerCancel: (_) => _holdCancelled(),
+              child: GestureDetector(
+              onLongPressStart: (_) => _holdStart(),
+              onLongPressEnd: (_) => _holdEnd(),
               child: Container(
                 // 14 + 20 + 14 = 48 dp target (was 44).
                 padding: const EdgeInsets.all(14),
@@ -651,6 +696,7 @@ class _AstraAIChatScreenState extends State<AstraAIChatScreen> {
                   size: 20,
                 ),
               ),
+            ),
             ),
             const SizedBox(width: 12),
             Expanded(
