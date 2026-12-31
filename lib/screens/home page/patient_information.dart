@@ -1,7 +1,7 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:doctro/theme/motion.dart';
 import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/chat/providers/home_provider.dart';
+import 'package:doctro/constant/desk_strings.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/care_plan_strings.dart';
 import 'package:doctro/constant/history_strings.dart';
@@ -30,8 +30,6 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../chat/constants/firestore_constants.dart';
-import '../../chat/models/user_chat.dart';
 import '../../chat/pages/chat_page.dart';
 import '../videoCall/video_Call.dart';
 import 'package:doctro/screens/copilot/care_plan_screen.dart';
@@ -216,8 +214,6 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
       ),
     );
   }
-
-  Map<String, String> body = {};
 
   @override
   void dispose() {
@@ -1093,15 +1089,23 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
     );
   }
 
+  /// Opens the chat with this visit's patient, by the chat id the server
+  /// gave with the doctor's own visit (never a lookup in the chat store).
   void _openChat() {
+    final peerId = _userFirebaseUid;
+    if (peerId == null || peerId.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(DeskStrings.of(context)(DeskStrings.chNotReady))));
+      return;
+    }
     Navigator.push(
         context,
         MaterialPageRoute(
             builder: (context) => ChatPage(
-                  peerId: body['peerId'].toString(),
-                  peerAvatar: body['peerAvatar'].toString(),
-                  peerNickname: body['nickName'].toString(),
-                  token: body['token'].toString(),
+                  peerId: peerId,
+                  peerAvatar: fullImage ?? '',
+                  peerNickname: name ?? '',
+                  token: '',
                   isNavigate: 'chatHome',
                 )));
   }
@@ -1223,25 +1227,6 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                 ),
               ),
             ]),
-            // Finds the patient's chat record for Message.
-            StreamBuilder<QuerySnapshot>(
-              stream: homeProvider.getStreamFireStoreSpecificUser(
-                  FirestoreConstants.pathUserCollection, 1, userId.toString()),
-              builder: (BuildContext context,
-                  AsyncSnapshot<QuerySnapshot> snapshot) {
-                if (snapshot.hasData && (snapshot.data?.docs.length ?? 0) > 0) {
-                  UserChat userChat =
-                      UserChat.fromDocument(snapshot.data!.docs[0]);
-                  body = {
-                    "peerId": userChat.id,
-                    "nickName": userChat.nickname,
-                    "peerAvatar": userChat.photoUrl,
-                    "token": userChat.token
-                  };
-                }
-                return const SizedBox.shrink();
-              },
-            ),
           ]),
         ),
         const SizedBox(height: 12),

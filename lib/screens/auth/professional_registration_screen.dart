@@ -661,32 +661,19 @@ class _ProfessionalRegistrationScreenState
                               _buildTextField(_t(ScreenStrings.rgPhone),
                                   _phoneController, AppIcons.phone,
                                   isNumber: true),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        _buildLabel(_t(ScreenStrings.rgGender)),
-                                        _buildGenericDropdown(
-                                            _genders,
-                                            (val) => setState(
-                                                () => _genderSelect = val),
-                                            _genderSelect),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(width: 15),
-                                  Expanded(
-                                      child: _buildTextField(
-                                          _t(ScreenStrings.rgDobLabel),
-                                          _dobController,
-                                          AppIcons.cake,
-                                          isReadOnly: true,
-                                          onTap: () => _selectDate(context))),
-                                ],
-                              ),
+                              // Gender and date of birth each get the full
+                              // width: side by side, "01-01-2000" was cut
+                              // to "01-01-200" (phone check).
+                              _buildLabel(_t(ScreenStrings.rgGender)),
+                              _buildGenericDropdown(
+                                  _genders,
+                                  (val) => setState(() => _genderSelect = val),
+                                  _genderSelect),
+                              _buildTextField(_t(ScreenStrings.rgDobLabel),
+                                  _dobController, AppIcons.cake,
+                                  isReadOnly: true,
+                                  fieldKey: const ValueKey('profile-dob'),
+                                  onTap: () => _selectDate(context)),
                             ],
                           ),
                     const SizedBox(height: 10),
@@ -922,6 +909,7 @@ class _ProfessionalRegistrationScreenState
       {bool isNumber = false,
       int maxLines = 1,
       bool isReadOnly = false,
+      Key? fieldKey,
       VoidCallback? onTap}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
@@ -930,6 +918,7 @@ class _ProfessionalRegistrationScreenState
         children: [
           _buildLabel(label),
           TextFormField(
+            key: fieldKey,
             controller: controller,
             maxLines: maxLines,
             readOnly: isReadOnly,

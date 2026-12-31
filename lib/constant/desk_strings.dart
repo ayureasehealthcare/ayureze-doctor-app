@@ -128,6 +128,10 @@ abstract class DeskStrings {
   static const String chSending = 'dk_ch_sending';
   static const String chPhotoFailed = 'dk_ch_photo_failed';
   static const String chBack = 'dk_ch_back';
+  static const String chEmpty = 'dk_ch_empty';
+  static const String chSearch = 'dk_ch_search';
+  static const String chNoMatch = 'dk_ch_no_match';
+  static const String chNotReady = 'dk_ch_not_ready';
 
   static const Map<String, String> en = {
     'dk_cancel': 'Cancel',
@@ -232,6 +236,14 @@ abstract class DeskStrings {
     'dk_ch_sending': 'Sending…',
     'dk_ch_photo_failed': "Couldn't send the photo. Please try again.",
     'dk_ch_back': 'Back',
+    'dk_ch_empty':
+        'No patient chats yet. Patients who book a visit with you appear here.',
+    'dk_ch_search':
+        'Search your patients',
+    'dk_ch_no_match':
+        'None of your patients match that name.',
+    'dk_ch_not_ready':
+        "This patient hasn't set up chat yet.",
   };
 
   static String fallback(String key) => en[key] ?? key;

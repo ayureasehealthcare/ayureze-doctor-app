@@ -187,6 +187,11 @@ void main() {
       'treatment_id': 1,
       'experience': '',
       'certificate': 'https://x',
+      'desc': 'Panchakarma',
+      'education': 'BAMS',
+      'language': 'English, Tamil',
+      'license_number': 'TN-1',
+      'id_proof_path': '/local/file.jpg',
     };
 
     test('sends only core fields, never the password; no token minted',
@@ -197,8 +202,15 @@ void main() {
       expect(r, DoctorSignUpResult.created);
       expect(b.calls.single,
           'POST astra.ayureze.in/api/v1/core/auth/doctor_register');
-      expect(b.bodies.single,
-          {'name': 'Dr A', 'phone': '9876543210', 'treatment_id': 1});
+      expect(b.bodies.single, {
+        'name': 'Dr A',
+        'phone': '9876543210',
+        'treatment_id': 1,
+        'desc': 'Panchakarma',
+        'education': 'BAMS',
+        'language': 'English, Tamil',
+        'certificate': 'https://x',
+      });
       expect(b.headers.single['Authorization'], 'Bearer idt');
     });
 

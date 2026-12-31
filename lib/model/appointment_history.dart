@@ -175,12 +175,17 @@ class User {
   String? image;
   String? fullImage;
 
-  User({this.id, this.image, this.fullImage});
+  /// The patient's chat id (Firebase uid), when the server has one.
+  String? firebaseUid;
+
+  User({this.id, this.image, this.fullImage, this.firebaseUid});
 
   User.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     image = json['image'];
     fullImage = json['fullImage'];
+    final uid = json['firebase_uid'];
+    firebaseUid = uid is String && uid.trim().isNotEmpty ? uid.trim() : null;
   }
 
   Map<String, dynamic> toJson() {
@@ -188,6 +193,7 @@ class User {
     data['id'] = this.id;
     data['image'] = this.image;
     data['fullImage'] = this.fullImage;
+    if (this.firebaseUid != null) data['firebase_uid'] = this.firebaseUid;
     return data;
   }
 }

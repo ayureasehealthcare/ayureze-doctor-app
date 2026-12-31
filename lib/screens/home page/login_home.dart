@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:doctro/theme/motion.dart';
 import 'package:doctro/widgets/app_icon.dart';
+import 'package:doctro/widgets/astra_home_button.dart';
 
 import 'package:doctro/services/core_flags.dart';
 
@@ -30,7 +31,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:doctro/screens/astra/astra_ai_chat_screen.dart';
-import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/modern_drawer.dart';
 import 'package:doctro/widgets/osler_toast.dart';
 import 'package:provider/provider.dart';
@@ -391,7 +391,7 @@ class _LoginHomeScreenState extends State<LoginHomeScreen>
         ),
         floatingActionButton: ScaleTransition(
           scale: _pulseAnimation,
-          child: FloatingActionButton.extended(
+          child: AstraHomeButton(
             onPressed: () {
               Navigator.push(
                 context,
@@ -399,13 +399,6 @@ class _LoginHomeScreenState extends State<LoginHomeScreen>
                     builder: (context) => const AstraAIChatScreen()),
               );
             },
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-            label: const Text("Astra AI",
-                style: TextStyle(
-                    fontWeight: FontWeight.bold, color: Colors.white)),
-            icon: AppIcon(AppIcons.analytics, color: Colors.white),
-            backgroundColor: AyurezeTheme.clayGreen,
           ),
         ),
       ),

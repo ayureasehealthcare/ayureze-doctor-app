@@ -1080,5 +1080,9 @@
   "dk_ch_not_sent": "Not sent — tap to retry",
   "dk_ch_sending": "Sending…",
   "dk_ch_photo_failed": "Couldn't send the photo. Please try again.",
-  "dk_ch_back": "Back"
+  "dk_ch_back": "Back",
+  "dk_ch_empty": "No patient chats yet. Patients who book a visit with you appear here.",
+  "dk_ch_search": "Search your patients",
+  "dk_ch_no_match": "None of your patients match that name.",
+  "dk_ch_not_ready": "This patient hasn't set up chat yet."
 }

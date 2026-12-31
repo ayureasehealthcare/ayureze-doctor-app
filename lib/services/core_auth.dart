@@ -393,7 +393,9 @@ Future<SignUpFirebaseResult> signUpFirebase({
 class CoreDoctorSignUp {
   static const path = 'api/v1/core/auth/doctor_register';
 
-  /// The fields core reads; nothing else is sent.
+  /// The fields core reads; nothing else is sent. The licence number and
+  /// ID proof have no place on the server yet (kept on this phone / in
+  /// document storage only).
   static const fields = {
     'name',
     'phone',
@@ -406,6 +408,12 @@ class CoreDoctorSignUp {
     'experience',
     'appointment_fees',
     'video_appointment_fees',
+    // What the doctor typed beyond the basics: bio, education, languages
+    // and the uploaded certificate's link.
+    'desc',
+    'education',
+    'language',
+    'certificate',
   };
 
   final Dio _gateway;
