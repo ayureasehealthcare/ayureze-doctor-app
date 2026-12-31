@@ -13,6 +13,8 @@ import 'package:doctro/retrofit/server_error.dart';
 import 'package:flutter/material.dart';
 import 'package:doctro/widgets/modern_drawer.dart';
 import 'package:doctro/widgets/clay_ui.dart';
+import 'package:doctro/theme/lively.dart';
+import 'package:doctro/theme/lively_inputs.dart';
 import 'package:intl/intl.dart';
 
 class CancelAppointmentScreen extends StatefulWidget {
@@ -127,17 +129,35 @@ class _CancelAppointmentScreen extends State<CancelAppointmentScreen> {
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                     children: [
-                      TextField(
-                        controller: _search,
-                        onChanged: onSearchTextChanged,
-                        decoration: InputDecoration(
-                          hintText: getTranslated(
+                      // Lively: the shared Lively search pill, as on
+                      // Appointment History (flag off: as before).
+                      if (LivelyUi.on)
+                        LivelySearchField(
+                          key: const ValueKey('cancelled-search-lively'),
+                          controller: _search,
+                          onChanged: onSearchTextChanged,
+                          hint: getTranslated(
                                   context, AppString.search_cancel_appointment)
                               .toString(),
-                          prefixIcon:
-                              const AppIcon(AppIcons.search, size: 21),
+                          moreHints: [
+                            tr(context, 'lively_try_patient_name',
+                                'Try a patient’s name'),
+                          ],
+                          clearLabel: tr(
+                              context, 'lively_clear_search', 'Clear search'),
+                        )
+                      else
+                        TextField(
+                          controller: _search,
+                          onChanged: onSearchTextChanged,
+                          decoration: InputDecoration(
+                            hintText: getTranslated(context,
+                                    AppString.search_cancel_appointment)
+                                .toString(),
+                            prefixIcon:
+                                const AppIcon(AppIcons.search, size: 21),
+                          ),
                         ),
-                      ),
                       const SizedBox(height: 14),
                       if (cancelAppointmentReq.isEmpty)
                         ClayEmptyState(
@@ -162,7 +182,8 @@ class _CancelAppointmentScreen extends State<CancelAppointmentScreen> {
                                       context, AppString.result_not_found)
                                   .toString())
                         else
-                          for (final item in list) _buildRow(item),
+                          for (final (i, item) in list.indexed)
+                            _buildRow(item, i),
                       ],
                     ],
                   ),
@@ -174,10 +195,16 @@ class _CancelAppointmentScreen extends State<CancelAppointmentScreen> {
   }
 
   /// One cancelled visit: who, when, where, and the amount.
-  Widget _buildRow(AppointmentCancel item) {
+  Widget _buildRow(AppointmentCancel item, [int index = 0]) {
+    // Lively: each visit on a calm colour block with its own ink, as on
+    // Appointment History (flag off: the white card as before).
+    final block = LivelyUi.on ? Lively.cycle(index) : null;
+    final muted = block?.ink ?? Clay.muted;
     return GlassCard(
+      key: ValueKey('cancelled-row-$index'),
+      livelyBlock: block,
       margin: const EdgeInsets.only(bottom: 12),
-      radius: 22,
+      radius: block != null ? Lively.radiusTile : 22,
       padding: const EdgeInsets.all(14),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -192,18 +219,19 @@ class _CancelAppointmentScreen extends State<CancelAppointmentScreen> {
                 Text(item.patientName ?? '',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: Clay.text(15.5, weight: FontWeight.w700)),
+                    style: Clay.text(15.5,
+                        weight: FontWeight.w700, color: block?.ink)),
                 const SizedBox(height: 3),
                 Text(
                     getTranslated(context, AppString.home_age_data).toString() +
                         ": " +
                         item.age.toString(),
-                    style: Clay.text(13, color: Clay.muted)),
+                    style: Clay.text(13, color: muted)),
                 if ((item.patientAddress ?? '').isNotEmpty)
                   Text(item.patientAddress!,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: Clay.text(13, color: Clay.muted)),
+                      style: Clay.text(13, color: muted)),
                 const SizedBox(height: 8),
                 Wrap(spacing: 8, runSpacing: 6, children: [
                   IntrinsicWidth(
@@ -213,8 +241,7 @@ class _CancelAppointmentScreen extends State<CancelAppointmentScreen> {
                   ),
                   if (item.time != null)
                     IntrinsicWidth(
-                        child:
-                            ClayChip(item.time!, icon: AppIcons.schedule)),
+                        child: ClayChip(item.time!, icon: AppIcons.schedule)),
                 ]),
               ],
             ),
@@ -223,7 +250,8 @@ class _CancelAppointmentScreen extends State<CancelAppointmentScreen> {
           Text(
             SharedPreferenceHelper.getString(Preferences.currency_symbol) +
                 item.amount.toString(),
-            style: Clay.text(15.5, color: Clay.deep, weight: FontWeight.w700),
+            style: Clay.text(15.5,
+                color: block?.ink ?? Clay.deep, weight: FontWeight.w700),
           ),
         ],
       ),

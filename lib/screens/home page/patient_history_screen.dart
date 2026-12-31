@@ -38,6 +38,20 @@ class PatientHistoryScreen extends StatelessWidget {
           title: Text(t('hist_title', {'name': patientName}),
               style: Clay.heading(20)),
           bottom: TabBar(
+            // Large text or long words: the tabs scroll instead of cutting
+            // their labels ("Prescriptio", "Docum" at 1.3x / 2x).
+            isScrollable: !_tabsFit(context, [
+              t('hist_tab_rx'),
+              t('hist_tab_docs'),
+              t('hist_tab_intake'),
+            ]),
+            tabAlignment: _tabsFit(context, [
+              t('hist_tab_rx'),
+              t('hist_tab_docs'),
+              t('hist_tab_intake'),
+            ])
+                ? null
+                : TabAlignment.start,
             labelStyle: Clay.text(13, weight: FontWeight.w700),
             unselectedLabelStyle: Clay.text(13, weight: FontWeight.w600),
             tabs: [
@@ -71,6 +85,25 @@ class PatientHistoryScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Whether each tab label fits a third of the screen at the phone's text
+/// size (with the tab's own padding).
+bool _tabsFit(BuildContext context, List<String> labels) {
+  final scaler = MediaQuery.textScalerOf(context);
+  final share = MediaQuery.sizeOf(context).width / labels.length - 24;
+  for (final l in labels) {
+    final p = TextPainter(
+        text: TextSpan(text: l, style: Clay.text(13, weight: FontWeight.w700)),
+        textDirection: Directionality.of(context),
+        textScaler: scaler,
+        maxLines: 1)
+      ..layout();
+    final w = p.width;
+    p.dispose();
+    if (w > share) return false;
+  }
+  return true;
 }
 
 String historyDate(String? iso) {
@@ -412,36 +445,55 @@ class _DocCardState extends State<_DocCard> {
     }
   }
 
-  void _say(String m) =>
-      ScaffoldMessenger.of(context).showPolishedSnackBar(SnackBar(content: Text(m)));
+  void _say(String m) => ScaffoldMessenger.of(context)
+      .showPolishedSnackBar(SnackBar(content: Text(m)));
 
   @override
   Widget build(BuildContext context) {
     final d = widget.doc;
+    // Large text: Open goes under the title, so the title keeps the
+    // card's width (beside it, words broke mid-word at 2x).
+    final big = MediaQuery.textScalerOf(context).scale(10) > 13.5;
+    final about =
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(d.title, style: Clay.text(15, weight: FontWeight.w700)),
+      Text(
+          [
+            if (d.docType != null) d.docType!.replaceAll('_', ' '),
+            historyDate(d.createdAt),
+          ].where((s) => s.isNotEmpty).join(' · '),
+          style: Clay.text(13, color: Clay.muted)),
+    ]);
+    final open = ClayButton(
+      key: ValueKey('hist-doc-open-${d.id}'),
+      label: HistoryStrings.t(context, 'hist_doc_open'),
+      small: true,
+      tone: ClayTone.white,
+      onPressed: _opening ? null : _open,
+    );
+    if (big) {
+      return GlassCard(
+        key: ValueKey('hist-doc-${d.id}'),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Padding(
+                padding: EdgeInsets.only(top: 4),
+                child: AppIcon(AppIcons.description)),
+            const SizedBox(width: 12),
+            Expanded(child: about),
+          ]),
+          const SizedBox(height: 10),
+          open,
+        ]),
+      );
+    }
     return GlassCard(
       key: ValueKey('hist-doc-${d.id}'),
       child: Row(children: [
         const AppIcon(AppIcons.description),
         const SizedBox(width: 12),
-        Expanded(
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(d.title, style: Clay.text(15, weight: FontWeight.w700)),
-            Text(
-                [
-                  if (d.docType != null) d.docType!.replaceAll('_', ' '),
-                  historyDate(d.createdAt),
-                ].where((s) => s.isNotEmpty).join(' · '),
-                style: Clay.text(13, color: Clay.muted)),
-          ]),
-        ),
-        ClayButton(
-          key: ValueKey('hist-doc-open-${d.id}'),
-          label: HistoryStrings.t(context, 'hist_doc_open'),
-          small: true,
-          tone: ClayTone.white,
-          onPressed: _opening ? null : _open,
-        ),
+        Expanded(child: about),
+        open,
       ]),
     );
   }

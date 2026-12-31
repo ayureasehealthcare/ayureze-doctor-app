@@ -9,6 +9,7 @@ import 'package:doctro/screens/home%20page/login_home.dart';
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:doctro/theme/lively.dart';
+import 'package:doctro/theme/motion.dart' show SkeletonLines;
 import 'package:doctro/theme/lively_inputs.dart';
 
 import '../widgets/widgets.dart';
@@ -139,6 +140,9 @@ class HomePageState extends State<HomePage> {
                   );
                 }
                 if (snapshot.connectionState != ConnectionState.done) {
+                  // Lively: rows shaped like the chats, shimmering (still
+                  // under reduce motion); flag off: the spinner as before.
+                  if (LivelyUi.on) return const ChatListSkeleton();
                   return Center(
                     child: CircularProgressIndicator(color: Clay.deep),
                   );
@@ -179,39 +183,39 @@ class HomePageState extends State<HomePage> {
                           tr(context, 'lively_try_patient_name',
                               'Try a patient’s name'),
                         ],
-                        clearLabel: tr(
-                            context, 'lively_clear_search', 'Clear search'),
+                        clearLabel:
+                            tr(context, 'lively_clear_search', 'Clear search'),
                       ),
                     )
                   else
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
-                    child: GlassCard(
-                      radius: 22,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 2),
-                      child: Row(children: [
-                        AppIcon(AppIcons.search, size: 18, color: Clay.muted),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: TextField(
-                            key: const ValueKey('chat-search'),
-                            controller: _search,
-                            onChanged: (_) => setState(() {}),
-                            style: Clay.text(15),
-                            decoration: InputDecoration(
-                              border: InputBorder.none,
-                              enabledBorder: InputBorder.none,
-                              focusedBorder: InputBorder.none,
-                              filled: false,
-                              hintText: t(DeskStrings.chSearch),
-                              hintStyle: Clay.text(14, color: Clay.muted),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
+                      child: GlassCard(
+                        radius: 22,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 2),
+                        child: Row(children: [
+                          AppIcon(AppIcons.search, size: 18, color: Clay.muted),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: TextField(
+                              key: const ValueKey('chat-search'),
+                              controller: _search,
+                              onChanged: (_) => setState(() {}),
+                              style: Clay.text(15),
+                              decoration: InputDecoration(
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                                filled: false,
+                                hintText: t(DeskStrings.chSearch),
+                                hintStyle: Clay.text(14, color: Clay.muted),
+                              ),
                             ),
                           ),
-                        ),
-                      ]),
+                        ]),
+                      ),
                     ),
-                  ),
                   Expanded(
                     child: shown.isEmpty
                         ? Center(
@@ -278,6 +282,56 @@ class HomePageState extends State<HomePage> {
             ),
           ),
           AppIcon(AppIcons.chevronRight, color: Clay.muted),
+        ],
+      ),
+    );
+  }
+}
+
+/// The chats list while it loads (Lively look): a few rows shaped like the
+/// patient rows (a round photo and two lines), with the app's skeleton
+/// shimmer. Read once to the screen reader as loading.
+class ChatListSkeleton extends StatelessWidget {
+  final int rows;
+  const ChatListSkeleton({super.key, this.rows = 6});
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final base = dark ? const Color(0xFF2E3833) : const Color(0xFFE3E8E1);
+    return Semantics(
+      label: MaterialLocalizations.of(context).refreshIndicatorSemanticLabel,
+      child: ListView(
+        key: const ValueKey('chat-list-skeleton'),
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(0, 10, 0, 10),
+        children: [
+          // Where the search pill will be.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+            child: Container(
+              height: 48,
+              decoration: BoxDecoration(
+                  color: base.withValues(alpha: 0.6),
+                  borderRadius: BorderRadius.circular(24)),
+            ),
+          ),
+          for (var i = 0; i < rows; i++)
+            GlassCard(
+              margin: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+              radius: 22,
+              padding: const EdgeInsets.all(14),
+              child: Row(children: [
+                Container(
+                  width: 50,
+                  height: 50,
+                  decoration:
+                      BoxDecoration(color: base, shape: BoxShape.circle),
+                ),
+                const SizedBox(width: 12),
+                Expanded(child: SkeletonLines(lines: 2, base: base)),
+              ]),
+            ),
         ],
       ),
     );

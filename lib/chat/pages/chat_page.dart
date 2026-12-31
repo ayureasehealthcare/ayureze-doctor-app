@@ -160,7 +160,8 @@ class ChatPageState extends State<ChatPage> {
             height: 150,
             width: 200,
             decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20), color: AyurezeTheme.surface),
+                borderRadius: BorderRadius.circular(20),
+                color: AyurezeTheme.surface),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 5, 0, 0),
               child: Column(
@@ -237,8 +238,7 @@ class ChatPageState extends State<ChatPage> {
       _deliver(message);
       if (listScrollController.hasClients) {
         listScrollController.animateTo(0,
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeOut);
+            duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
       }
     } else {
       OslerToast.info(
@@ -252,8 +252,8 @@ class ChatPageState extends State<ChatPage> {
   Future<void> _deliver(_PendingMessage message) async {
     if (message.failed) setState(() => message.failed = false);
     try {
-      await chatProvider.sendMessage(message.content, message.type,
-          groupChatId, currentUserId, peerId,
+      await chatProvider.sendMessage(
+          message.content, message.type, groupChatId, currentUserId, peerId,
           timestamp: message.timestamp);
     } catch (_) {
       if (mounted) setState(() => message.failed = true);
@@ -295,8 +295,7 @@ class ChatPageState extends State<ChatPage> {
       ]),
     );
     final column = Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [bubble, status]);
+        crossAxisAlignment: CrossAxisAlignment.end, children: [bubble, status]);
     return Padding(
       key: ValueKey('chat-pending-${message.timestamp}'),
       padding: const EdgeInsets.only(right: 10, bottom: 10),
@@ -344,10 +343,20 @@ class ChatPageState extends State<ChatPage> {
                     constraints: BoxConstraints(maxWidth: _bubbleMaxWidth),
                     // The doctor's own messages: a clear mint, not a beige
                     // that disappears into the background.
-                    decoration: BoxDecoration(
-                        color: AyurezeTheme.healingGreen10,
-                        border: Border.all(color: Clay.mint),
-                        borderRadius: BorderRadius.circular(18)),
+                    // Lively: a mint speech bubble (no outline), its tail
+                    // corner toward the doctor's side.
+                    decoration: LivelyUi.on
+                        ? BoxDecoration(
+                            color: LivelyBlock.mint.fill,
+                            borderRadius: const BorderRadius.only(
+                                topLeft: Radius.circular(Lively.radiusTile),
+                                topRight: Radius.circular(Lively.radiusTile),
+                                bottomLeft: Radius.circular(Lively.radiusTile),
+                                bottomRight: Radius.circular(6)))
+                        : BoxDecoration(
+                            color: AyurezeTheme.healingGreen10,
+                            border: Border.all(color: Clay.mint),
+                            borderRadius: BorderRadius.circular(18)),
                     margin: EdgeInsets.only(
                         bottom: isLastMessageRight(index) ? 20 : 10, right: 10),
                   )
@@ -468,43 +477,53 @@ class ChatPageState extends State<ChatPage> {
             children: <Widget>[
               Row(
                 children: <Widget>[
-                  isLastMessageLeft(index)
-                      ? Material(
-                          child: Image.network(
-                            peerAvatar,
-                            loadingBuilder: (BuildContext context, Widget child,
-                                ImageChunkEvent? loadingProgress) {
-                              if (loadingProgress == null) return child;
-                              return Center(
-                                child: CircularProgressIndicator(
-                                  color: Clay.deep,
-                                  value: loadingProgress.expectedTotalBytes !=
-                                              null &&
+                  isLastMessageLeft(index) && LivelyUi.on
+                      // Lively: the patient's photo or initials badge (the
+                      // grey person icon before).
+                      ? PersonAvatar(
+                          name: peerNickname, imageUrl: peerAvatar, size: 35)
+                      : isLastMessageLeft(index)
+                          ? Material(
+                              child: Image.network(
+                                peerAvatar,
+                                loadingBuilder: (BuildContext context,
+                                    Widget child,
+                                    ImageChunkEvent? loadingProgress) {
+                                  if (loadingProgress == null) return child;
+                                  return Center(
+                                    child: CircularProgressIndicator(
+                                      color: Clay.deep,
+                                      value:
                                           loadingProgress.expectedTotalBytes !=
-                                              null
-                                      ? loadingProgress.cumulativeBytesLoaded /
-                                          loadingProgress.expectedTotalBytes!
-                                      : null,
-                                ),
-                              );
-                            },
-                            errorBuilder: (context, object, stackTrace) {
-                              return AppIcon(
-                                AppIcons.accountCircle,
-                                size: 35,
-                                color: Clay.muted,
-                              );
-                            },
-                            width: 35,
-                            height: 35,
-                            fit: BoxFit.cover,
-                          ),
-                          borderRadius: const BorderRadius.all(
-                            Radius.circular(18),
-                          ),
-                          clipBehavior: Clip.hardEdge,
-                        )
-                      : Container(width: 35),
+                                                      null &&
+                                                  loadingProgress
+                                                          .expectedTotalBytes !=
+                                                      null
+                                              ? loadingProgress
+                                                      .cumulativeBytesLoaded /
+                                                  loadingProgress
+                                                      .expectedTotalBytes!
+                                              : null,
+                                    ),
+                                  );
+                                },
+                                errorBuilder: (context, object, stackTrace) {
+                                  return AppIcon(
+                                    AppIcons.accountCircle,
+                                    size: 35,
+                                    color: Clay.muted,
+                                  );
+                                },
+                                width: 35,
+                                height: 35,
+                                fit: BoxFit.cover,
+                              ),
+                              borderRadius: const BorderRadius.all(
+                                Radius.circular(18),
+                              ),
+                              clipBehavior: Clip.hardEdge,
+                            )
+                          : Container(width: 35),
                   messageChat.type == TypeMessage.text
                       ? Container(
                           child: Text(
@@ -514,9 +533,20 @@ class ChatPageState extends State<ChatPage> {
                           padding: const EdgeInsets.fromLTRB(15, 10, 15, 10),
                           constraints:
                               BoxConstraints(maxWidth: _bubbleMaxWidth),
+                          // Lively: the pine speech bubble, tail toward
+                          // the patient's photo.
                           decoration: BoxDecoration(
-                              color: Clay.deepFill,
-                              borderRadius: BorderRadius.circular(18)),
+                              color: LivelyUi.on ? Lively.pine : Clay.deepFill,
+                              borderRadius: LivelyUi.on
+                                  ? const BorderRadius.only(
+                                      topLeft:
+                                          Radius.circular(Lively.radiusTile),
+                                      topRight:
+                                          Radius.circular(Lively.radiusTile),
+                                      bottomRight:
+                                          Radius.circular(Lively.radiusTile),
+                                      bottomLeft: Radius.circular(6))
+                                  : BorderRadius.circular(18)),
                           margin: const EdgeInsets.only(left: 10),
                         )
                       : messageChat.type == TypeMessage.image
@@ -662,8 +692,10 @@ class ChatPageState extends State<ChatPage> {
     if (widget.isNavigate == 'chatHome') {
       Navigator.pop(context);
     } else {
-      Navigator.pushReplacement(context,
-          MaterialPageRoute(builder: (context) => LoginHomeScreen(chat: "chat")));
+      Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+              builder: (context) => LoginHomeScreen(chat: "chat")));
     }
   }
 
@@ -672,12 +704,26 @@ class ChatPageState extends State<ChatPage> {
     return Scaffold(
       appBar: AppBar(
         elevation: 0,
-        title: Text(
-          peerNickname,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: Clay.text(17, color: Clay.ink, weight: FontWeight.w700),
-        ),
+        // Lively: the patient's photo or initials beside their name in the
+        // Lively heading (flag off: the name alone, as before).
+        title: LivelyUi.on
+            ? Row(mainAxisSize: MainAxisSize.min, children: [
+                PersonAvatar(
+                    name: peerNickname, imageUrl: peerAvatar, size: 34),
+                const SizedBox(width: 10),
+                Flexible(
+                  child: Text(peerNickname,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Lively.heading(20)),
+                ),
+              ])
+            : Text(
+                peerNickname,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Clay.text(17, color: Clay.ink, weight: FontWeight.w700),
+              ),
         centerTitle: true,
         leading: IconButton(
           key: const ValueKey('chat-back'),
@@ -786,8 +832,8 @@ class ChatPageState extends State<ChatPage> {
                 focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(22),
                     borderSide: BorderSide(color: Clay.deep)),
-                hintText: tr(context, AppString.type_message,
-                    'Type your message...'),
+                hintText:
+                    tr(context, AppString.type_message, 'Type your message...'),
                 hintStyle: Clay.text(15, color: Clay.muted),
               ),
               focusNode: focusNode,
@@ -832,8 +878,8 @@ class ChatPageState extends State<ChatPage> {
                       child: ClayEmptyState(
                         key: const ValueKey('chat-load-failed'),
                         icon: 'chat',
-                        message: DeskStrings.of(context)(
-                            DeskStrings.chLoadFailed),
+                        message:
+                            DeskStrings.of(context)(DeskStrings.chLoadFailed),
                         actionLabel: DeskStrings.of(context)(DeskStrings.retry),
                         onAction: () => setState(() => _chatStream = null),
                       ),

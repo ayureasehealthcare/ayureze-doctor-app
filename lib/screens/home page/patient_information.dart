@@ -1156,10 +1156,76 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
         (a == a.roundToDouble() ? a.toInt().toString() : a.toStringAsFixed(2));
   }
 
+  /// Amount, date and visit type: side by side, or one under the other
+  /// when a word of them would break in a third of the width (large text,
+  /// a narrow phone; "Clinic · Mys/elf" at 2x before).
+  Widget _facts(BuildContext context) {
+    final tiles = [
+      (
+        getTranslated(context, AppString.information_amount).toString(),
+        _amountText(),
+        0
+      ),
+      (getTranslated(context, AppString.information_date).toString(), date, 1),
+      (
+        getTranslated(context, AppString.information_appointment).toString(),
+        [
+          _cap(appointmentType ?? '-'),
+          if ((appointment ?? '').isNotEmpty) _cap(appointment!)
+        ].join(' · '),
+        2
+      ),
+    ];
+    return LayoutBuilder(builder: (context, box) {
+      final scaler = MediaQuery.textScalerOf(context);
+      final inner = (box.maxWidth - 20) / 3 - 20;
+      final style = Clay.text(14.5, weight: FontWeight.w700);
+      bool fits(String text) {
+        for (final word in text.split(RegExp(r'\s+'))) {
+          if (word.isEmpty) continue;
+          final p = TextPainter(
+              text: TextSpan(text: word, style: style),
+              textDirection: Directionality.of(context),
+              textScaler: scaler,
+              maxLines: 1)
+            ..layout();
+          final w = p.width;
+          p.dispose();
+          if (w > inner) return false;
+        }
+        return true;
+      }
+
+      // One-word values (amount, date) shrink to fit; only words that
+      // would break count.
+      final sideBy = scaler.scale(10) <= 13.5 &&
+          tiles.every((t) => !t.$2.trim().contains(' ') || fits(t.$2));
+      if (!sideBy) {
+        return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, t) in tiles.indexed) ...[
+                if (i > 0) const SizedBox(height: 10),
+                _infoTile(t.$1, t.$2, t.$3),
+              ],
+            ]);
+      }
+      return IntrinsicHeight(
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          for (final (i, t) in tiles.indexed) ...[
+            if (i > 0) const SizedBox(width: 10),
+            Expanded(child: _infoTile(t.$1, t.$2, t.$3)),
+          ],
+        ]),
+      );
+    });
+  }
+
   /// Photo (or initials), name, booking id, Call / Message, and the
   /// amount, date and visit type.
   Widget _header(BuildContext context) {
     final status = (appointmentStatus ?? '').trim();
+    final big = MediaQuery.textScalerOf(context).scale(10) > 13.5;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
       child: Column(children: [
@@ -1168,97 +1234,83 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
           // Lively: the patient's card is the mint colour block.
           livelyBlock: LivelyUi.on ? LivelyBlock.mint : null,
           child: Column(children: [
-            Row(children: [
-              PersonAvatar(
-                  name: name,
-                  imageUrl: fullImage,
-                  size: 76,
-                  onBlock: LivelyUi.on),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // The localized status badge, not the server's word.
-                      if (status.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 4),
-                          child: OslerStatusBadge(
-                              status: OslerStatusBadge.fromString(status)),
-                        ),
-                      Text('${name ?? ''}',
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: Clay.heading(26,
-                              color:
-                                  LivelyUi.on ? LivelyBlock.mint.ink : null)),
-                      const SizedBox(height: 2),
-                      Text(
-                        getTranslated(context, AppString.information_booking_id)
-                                .toString() +
-                            '$appointmentId',
-                        style: Clay.text(13.5,
-                            color: LivelyUi.on
-                                ? LivelyBlock.mint.ink
-                                : Clay.muted),
-                      ),
-                    ]),
-              ),
-            ]),
+            // Large text: the photo above, so the name and booking id get
+            // the card's whole width (beside it, the id broke mid-number).
+            Flex(
+                direction: big ? Axis.vertical : Axis.horizontal,
+                crossAxisAlignment:
+                    big ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+                children: [
+                  PersonAvatar(
+                      name: name,
+                      imageUrl: fullImage,
+                      size: big ? 64 : 76,
+                      onBlock: LivelyUi.on),
+                  const SizedBox(width: 14, height: 10),
+                  (big ? (Widget c) => c : (Widget c) => Expanded(child: c))(
+                    Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // The localized status badge, not the server's word.
+                          if (status.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 4),
+                              child: OslerStatusBadge(
+                                  status: OslerStatusBadge.fromString(status)),
+                            ),
+                          Text('${name ?? ''}',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: Clay.heading(26,
+                                  color: LivelyUi.on
+                                      ? LivelyBlock.mint.ink
+                                      : null)),
+                          const SizedBox(height: 2),
+                          Text(
+                            getTranslated(context,
+                                        AppString.information_booking_id)
+                                    .toString() +
+                                '$appointmentId',
+                            style: Clay.text(13.5,
+                                color: LivelyUi.on
+                                    ? LivelyBlock.mint.ink
+                                    : Clay.muted),
+                          ),
+                        ]),
+                  ),
+                ]),
             const SizedBox(height: 14),
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(
-                child: ClayButton(
-                  label: tr(context, AppString.info_call, 'Call'),
-                  tone: ClayTone.white,
-                  leading: const ClayIcon('call', size: 20),
-                  expand: true,
-                  onPressed: _showCallSheet,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: ClayButton(
-                  label: tr(context, AppString.info_message, 'Message'),
-                  tone: ClayTone.white,
-                  icon: AppIcons.chatBubbleOutline,
-                  expand: true,
-                  onPressed: _openChat,
-                ),
-              ),
-            ]),
+            // Large text: Call and Message one under the other, each in
+            // full (side by side "Message" shrank to half size at 2x).
+            Flex(
+                direction: big ? Axis.vertical : Axis.horizontal,
+                crossAxisAlignment:
+                    big ? CrossAxisAlignment.stretch : CrossAxisAlignment.start,
+                children: [
+                  (big ? (Widget c) => c : (Widget c) => Expanded(child: c))(
+                    ClayButton(
+                      label: tr(context, AppString.info_call, 'Call'),
+                      tone: ClayTone.white,
+                      leading: const ClayIcon('call', size: 20),
+                      expand: true,
+                      onPressed: _showCallSheet,
+                    ),
+                  ),
+                  const SizedBox(width: 12, height: 10),
+                  (big ? (Widget c) => c : (Widget c) => Expanded(child: c))(
+                    ClayButton(
+                      label: tr(context, AppString.info_message, 'Message'),
+                      tone: ClayTone.white,
+                      icon: AppIcons.chatBubbleOutline,
+                      expand: true,
+                      onPressed: _openChat,
+                    ),
+                  ),
+                ]),
           ]),
         ),
         const SizedBox(height: 12),
-        IntrinsicHeight(
-          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Expanded(
-              child: _infoTile(
-                  getTranslated(context, AppString.information_amount)
-                      .toString(),
-                  _amountText()),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-                child: _infoTile(
-                    getTranslated(context, AppString.information_date)
-                        .toString(),
-                    date,
-                    1)),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _infoTile(
-                getTranslated(context, AppString.information_appointment)
-                    .toString(),
-                [
-                  _cap(appointmentType ?? '-'),
-                  if ((appointment ?? '').isNotEmpty) _cap(appointment!)
-                ].join(' · '),
-                2,
-              ),
-            ),
-          ]),
-        ),
+        _facts(context),
       ]),
     );
   }

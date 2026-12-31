@@ -125,8 +125,7 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          AppIcon(AppIcons.editNote,
-              size: 18, color: AyurezeTheme.forestDeep),
+          AppIcon(AppIcons.editNote, size: 18, color: AyurezeTheme.forestDeep),
           const SizedBox(width: 6),
           Expanded(
               child: Text(t(CopilotStrings.briefNotesTitle),
@@ -172,7 +171,8 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
   /// text exactly as sent) and "Swastu notes" (AI-prepared, to be checked
   /// with the patient).
   Widget _intakeSection(PatientIntake intake) {
-    final muted = TextStyle(fontSize: 12, color: AyurezeTheme.lightTextSecondary);
+    final muted =
+        TextStyle(fontSize: 12, color: AyurezeTheme.lightTextSecondary);
     return Container(
       key: const ValueKey('brief-intake'),
       width: double.infinity,
@@ -184,33 +184,50 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          AppIcon(AppIcons.assignment, size: 18, color: AyurezeTheme.forestDeep),
+          AppIcon(AppIcons.assignment,
+              size: 18, color: AyurezeTheme.forestDeep),
           const SizedBox(width: 6),
           Expanded(
               child: Text(t(CopilotStrings.briefIntakeTitle),
                   style: const TextStyle(fontWeight: FontWeight.w700))),
         ]),
         if (intake.day.isNotEmpty)
-          Text(CopilotStrings.fill(t(CopilotStrings.briefIntakeMeta), {'day': intake.day}), style: muted),
+          Text(
+              CopilotStrings.fill(
+                  t(CopilotStrings.briefIntakeMeta), {'day': intake.day}),
+              style: muted),
         Container(
           key: const ValueKey('brief-intake-reported'),
           width: double.infinity,
           margin: const EdgeInsets.only(top: 8),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(t(CopilotStrings.briefIntakeReported),
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AyurezeTheme.forestDeep)),
+                style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: AyurezeTheme.forestDeep)),
             for (final a in intake.reported)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(a.question, style: muted),
-                  // Plain text: whatever the patient typed is shown, never interpreted.
-                  Text(a.skipped ? t(CopilotStrings.briefIntakeSkipped) : a.answer,
-                      style: TextStyle(
-                          fontSize: 14,
-                          fontStyle: a.skipped ? FontStyle.italic : FontStyle.normal,
-                          color: a.skipped ? AyurezeTheme.textSecondary : null)),
-                ]),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(a.question, style: muted),
+                      // Plain text: whatever the patient typed is shown, never interpreted.
+                      Text(
+                          a.skipped
+                              ? t(CopilotStrings.briefIntakeSkipped)
+                              : a.answer,
+                          style: TextStyle(
+                              fontSize: 14,
+                              fontStyle: a.skipped
+                                  ? FontStyle.italic
+                                  : FontStyle.normal,
+                              color: a.skipped
+                                  ? AyurezeTheme.textSecondary
+                                  : null)),
+                    ]),
               ),
           ]),
         ),
@@ -224,9 +241,11 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
               color: AyurezeTheme.sunshineYellow10,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(t(CopilotStrings.briefIntakeNotes),
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                  style: const TextStyle(
+                      fontSize: 13, fontWeight: FontWeight.w700)),
               Text(t(CopilotStrings.briefIntakeAi),
                   key: const ValueKey('brief-intake-ai'), style: muted),
               for (final n in intake.swastuNotes)
@@ -253,7 +272,8 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
           Text(
               tr(context, AyurvedaStrings.briefLabel,
                   AyurvedaStrings.fallback(AyurvedaStrings.briefLabel)),
-              style: Clay.text(13.5, color: Clay.deep, weight: FontWeight.w700)),
+              style:
+                  Clay.text(13.5, color: Clay.deep, weight: FontWeight.w700)),
           Text(
               [a.doctorName, a.confirmedOn ?? '']
                   .where((s) => s.isNotEmpty)
@@ -269,6 +289,40 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
       );
 
   /// The patient's other medicines and the pairs their app flagged.
+  /// One flagged pair: its level, then the line. Large text: the level
+  /// sits above the line, so the line keeps the card's width (beside it,
+  /// words broke mid-word at 2x).
+  Widget _flagLine(BuildContext context, MedicineFlag f) {
+    final badge = Container(
+      margin: const EdgeInsets.only(top: 1, right: 6, bottom: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      decoration: BoxDecoration(
+        color: f.high ? AyurezeTheme.danger : AyurezeTheme.warning,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+          f.high
+              ? t(CopilotStrings.briefHigh)
+              : t(CopilotStrings.briefModerate),
+          style: const TextStyle(
+              fontSize: 12, color: Colors.white, fontWeight: FontWeight.w700)),
+    );
+    final line = Text(
+        '${f.a} + ${f.b}${f.kind == 'duplicate' ? ' ${t(CopilotStrings.briefSameIngredient)}' : ''}: ${f.reason}'
+        '${f.day.isNotEmpty ? ' (${f.day})' : ''}${f.reviewed ? ' · ${t(CopilotStrings.briefReviewedTag)}' : ''}',
+        style: TextStyle(
+            fontSize: 14,
+            color: f.reviewed ? AyurezeTheme.textSecondary : null));
+    if (MediaQuery.textScalerOf(context).scale(10) > 13.5) {
+      return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [badge, line]);
+    }
+    return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [badge, Expanded(child: line)]);
+  }
+
   Widget _medicinesSection(PatientMedicines meds) {
     return Container(
       margin: const EdgeInsets.only(top: 10),
@@ -299,32 +353,7 @@ class _PreVisitBriefCardState extends State<PreVisitBriefCard> {
         for (final f in meds.flags)
           Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Container(
-                margin: const EdgeInsets.only(top: 1, right: 6),
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                decoration: BoxDecoration(
-                  color: f.high ? AyurezeTheme.danger : AyurezeTheme.warning,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                    f.high
-                        ? t(CopilotStrings.briefHigh)
-                        : t(CopilotStrings.briefModerate),
-                    style: const TextStyle(
-                        fontSize: 12,
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700)),
-              ),
-              Expanded(
-                child: Text(
-                    '${f.a} + ${f.b}${f.kind == 'duplicate' ? ' ${t(CopilotStrings.briefSameIngredient)}' : ''}: ${f.reason}'
-                    '${f.day.isNotEmpty ? ' (${f.day})' : ''}${f.reviewed ? ' · ${t(CopilotStrings.briefReviewedTag)}' : ''}',
-                    style: TextStyle(
-                        fontSize: 14,
-                        color: f.reviewed ? AyurezeTheme.textSecondary : null)),
-              ),
-            ]),
+            child: _flagLine(context, f),
           ),
         if (meds.flags.isNotEmpty)
           Padding(
