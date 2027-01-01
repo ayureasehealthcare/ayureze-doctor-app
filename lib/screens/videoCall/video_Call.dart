@@ -1,5 +1,6 @@
 import 'package:doctro/widgets/clay_ui.dart';
 import 'package:doctro/constant/desk_strings.dart';
+import 'dart:async';
 import 'dart:developer';
 import 'package:doctro/widgets/app_icon.dart';
 
@@ -19,6 +20,7 @@ import 'package:doctro/retrofit/network_api.dart';
 import 'package:doctro/retrofit/server_error.dart';
 import 'package:doctro/screens/home page/login_home.dart';
 import 'package:doctro/screens/videoCall/agora_join.dart';
+import 'package:doctro/screens/videoCall/call_rules.dart';
 import 'package:doctro/screens/videoCall/model/doctorAgoraTokenGenerateModel.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/widgets/osler_toast.dart';
@@ -47,7 +49,7 @@ class VideoCall extends StatefulWidget {
   _VideoCallState createState() => _VideoCallState();
 }
 
-class _VideoCallState extends State<VideoCall> {
+class _VideoCallState extends State<VideoCall> with WidgetsBindingObserver {
   int? _remoteUid;
   bool _localUserJoined = false;
   bool muted = false;
@@ -75,13 +77,37 @@ class _VideoCallState extends State<VideoCall> {
   /// callEnd / flag "Cut". It must never set up Agora or join the channel.
   bool get _isDeclined => widget.callEnd || widget.flag == "Cut";
 
+  /// The link as Agora reports it (reconnecting after a network loss).
+  CallLink _link = CallLink.fine;
+
+  /// The patient's connection dropped; waiting [remoteDropGrace] for them.
+  bool _remoteAway = false;
+  Timer? _remoteAwayTimer;
+
+  /// An incoming call whose patient never showed up.
+  Timer? _noShowTimer;
+
+  /// The camera was turned off because the app went to the background.
+  bool _pausedCamera = false;
+  bool _renewing = false;
+
   @override
   void initState() {
     log("Call End : ${widget.callEnd}\tID : ${widget.id}\tFlag : ${widget.flag}");
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     offset = const Offset(20.0, 50.0);
     if (_isDeclined) {
       _declineCall();
+    } else if (!CallScreens.claim(this)) {
+      // Another call screen is already open (a notification tapped twice):
+      // joining again with the same uid would knock that one out.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        OslerToast.info(context,
+            tr(context, 'vc_already_open', 'A video call is already open.'));
+        _leaveScreen();
+      });
     } else {
       settingRequest();
     }
@@ -288,7 +314,83 @@ class _VideoCallState extends State<VideoCall> {
   }
 
   void _onSwitchCamera() {
-    _engine?.switchCamera();
+    _engine?.switchCamera().catchError((Object e) => logger.e(e));
+  }
+
+  /// In the background Android stops the camera, so the patient would see
+  /// a frozen picture: send "camera off" instead, and turn it back on
+  /// (unless the doctor turned it off) when the app is back.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final engine = _engine;
+    if (engine == null || !_localUserJoined) return;
+    if (state == AppLifecycleState.paused && !mutedVideo && !_pausedCamera) {
+      _pausedCamera = true;
+      engine.muteLocalVideoStream(true).catchError((Object e) => logger.e(e));
+    } else if (state == AppLifecycleState.resumed && _pausedCamera) {
+      _pausedCamera = false;
+      engine
+          .muteLocalVideoStream(mutedVideo)
+          .catchError((Object e) => logger.e(e));
+    }
+  }
+
+  /// The pass is about to run out (1 h): ask the server (doctor_profile)
+  /// for a fresh one for the same room and uid. The shared uid-0 token
+  /// can't be renewed.
+  Future<void> _renewToken() async {
+    if (_renewing || _engine == null || uid == 0 || !mounted) return;
+    _renewing = true;
+    try {
+      final response =
+          await RestClient(await RetroApi().dioData(context)).doctorProfile();
+      final data = response.data;
+      final fresh = data == null
+          ? null
+          : renewalToken(
+              channel: channelName,
+              uid: uid,
+              freshChannel: data.channelName,
+              fresh: AgoraJoin.choose(
+                  token: data.agoraToken,
+                  uid: data.uid,
+                  tokenUid: data.tokenUid));
+      final engine = _engine;
+      if (fresh == null || !mounted || engine == null) return;
+      token = fresh;
+      await engine.renewToken(fresh);
+    } catch (e) {
+      logger.e("Renewing the call pass failed: $e");
+    } finally {
+      _renewing = false;
+    }
+  }
+
+  /// Ends the call from this side with a message.
+  void _endWith(String message) {
+    if (!mounted || _closing) return;
+    OslerToast.info(context, message);
+    _onCallEnd(context);
+  }
+
+  /// The line under the avatar while the patient isn't on screen.
+  String _waitingText(BuildContext context) {
+    if (widget.callEnd == true) {
+      return getTranslated(context, AppString.disconnect_call).toString();
+    }
+    if (_link == CallLink.lost) {
+      return tr(context, 'vc_lost', 'Connection lost');
+    }
+    if (_link == CallLink.reconnecting && _localUserJoined) {
+      return tr(context, 'vc_reconnecting', 'Reconnecting...');
+    }
+    if (_remoteAway) {
+      return tr(context, 'vc_patient_away',
+          'Waiting for the patient to reconnect...');
+    }
+    return widget.flag == "OutGoing"
+        ? getTranslated(context, AppString.ringing).toString()
+        : getTranslated(context, AppString.connect_call).toString();
   }
 
   Future<void> initAgora() async {
@@ -337,21 +439,64 @@ class _VideoCallState extends State<VideoCall> {
           onUserJoined: (RtcConnection connection, int remoteUid, int elapsed) {
             log("Remote user uid:$remoteUid joined the channel");
             DateTime now = DateTime.now();
-            callTime = DateFormat('h:mm a').format(now);
-            callDate = DateFormat('yyyy-MM-dd').format(now);
+            // The call started when the patient first joined (a reconnect
+            // keeps the start time, so history shows one call).
+            if (callTime == "") {
+              callTime = DateFormat('h:mm a').format(now);
+              callDate = DateFormat('yyyy-MM-dd').format(now);
+            }
+            _noShowTimer?.cancel();
+            _remoteAwayTimer?.cancel();
             if (!mounted) return;
             setState(() {
               _remoteUid = remoteUid;
+              _remoteAway = false;
             });
           },
           onUserOffline: (RtcConnection connection, int remoteUid,
               UserOfflineReasonType reason) {
+            if (!mounted) {
+              _engine?.leaveChannel();
+              return;
+            }
+            if (!remoteLeftOnPurpose(reason)) {
+              // Their network dropped: keep the room open for them a while.
+              setState(() {
+                _remoteUid = null;
+                _remoteAway = true;
+              });
+              _remoteAwayTimer?.cancel();
+              _remoteAwayTimer = Timer(remoteDropGrace, () {
+                if (mounted && _remoteAway) {
+                  _endWith(tr(context, 'vc_patient_lost',
+                      "The patient's connection was lost. Call ended."));
+                }
+              });
+              return;
+            }
             _engine?.leaveChannel();
-            if (!mounted) return;
             setState(() {
               _remoteUid = null;
+              _remoteAway = false;
             });
             OslerToast.info(context, "Call Ended");
+          },
+          onConnectionStateChanged: (RtcConnection connection,
+              ConnectionStateType state, ConnectionChangedReasonType reason) {
+            log("Call connection: $state ($reason)");
+            if (!mounted) return;
+            final link = linkFor(state);
+            if (link != _link) setState(() => _link = link);
+            if (connectionEndsCall(state, reason)) {
+              _endWith(tr(context, 'vc_connection_lost',
+                  'The call connection was lost. Please call again.'));
+            }
+          },
+          onTokenPrivilegeWillExpire: (RtcConnection connection, String _) {
+            _renewToken();
+          },
+          onRequestToken: (RtcConnection connection) {
+            _renewToken();
           },
           onLeaveChannel: (RtcConnection connection, RtcStats details) {
             callDuration = details.duration;
@@ -379,17 +524,30 @@ class _VideoCallState extends State<VideoCall> {
           },
         ),
       );
-      if (token != null &&
-          channelName != null &&
-          token!.isNotEmpty &&
-          channelName!.isNotEmpty) {
+      if (canJoin(channelName, AgoraJoin(token ?? '', uid))) {
         await engine.startPreview();
+        if (!mounted) return;
         await engine.joinChannel(
           token: '$token',
           channelId: '$channelName',
           uid: uid,
           options: options,
         );
+        if (widget.flag != "OutGoing" && mounted) {
+          // The patient rang, then gave up: don't wait in an empty room.
+          _noShowTimer = Timer(incomingNoShowWait, () {
+            if (mounted && _remoteUid == null && !_remoteAway) {
+              _endWith(tr(context, 'vc_patient_left',
+                  'The patient has left the call.'));
+            }
+          });
+        }
+      } else {
+        // No call on the profile any more (it ended before it was opened):
+        // say so instead of waiting on "Connecting" for ever.
+        if (!mounted) return;
+        _showSetupError(tr(context, 'vc_no_call',
+            'This call has ended or could not be started.'));
       }
     } catch (e) {
       logger.e(e);
@@ -404,6 +562,10 @@ class _VideoCallState extends State<VideoCall> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    CallScreens.release(this);
+    _remoteAwayTimer?.cancel();
+    _noShowTimer?.cancel();
     final engine = _engine;
     _engine = null;
     if (engine != null) {
@@ -696,13 +858,7 @@ class _VideoCallState extends State<VideoCall> {
               ),
               const SizedBox(height: 25),
               ScalingText(
-                widget.callEnd == true
-                    ? getTranslated(context, AppString.disconnect_call)
-                        .toString()
-                    : widget.flag == "OutGoing"
-                        ? getTranslated(context, AppString.ringing).toString()
-                        : getTranslated(context, AppString.connect_call)
-                            .toString(),
+                _waitingText(context),
                 style: TextStyle(
                     fontSize: 18,
                     color: AyurezeTheme.darkTextPrimary,

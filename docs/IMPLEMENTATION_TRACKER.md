@@ -152,3 +152,17 @@ Clinical (L1) keys whose existing Tamil and Hindi need a clinician-fluent review
 - Astra hold-to-dictate: recording now starts only while the finger is still on the mic after the microphone permission check. When the system permission dialog had to be shown, nothing starts (the dialog cancels the touch, and an accepted long press reports no end, so before this recording could start by itself after the permission was given). A hold taken away by the system stops and sends nothing. New `lib/screens/astra/hold_to_dictate.dart`; `LivelyComposer` gained `onMicHoldCancel`; the plain (flag off) mic button gets the same gate.
 - Schedule Timings: the week is read as the server sends it (numbers as text, the period list as text or a list; a row that is not a day is skipped). A refusal (`success: false` or no data) shows the load-failed state with Try again. A reply the app cannot read no longer makes the error handler throw, which left the week empty with "Try again" instead of the failed state. If an account still sees the failed state, the server's answer to the working-hours request is the cause.
 - Tests: `test/hold_to_dictate_test.dart` (6: already allowed + held records; dialog shown → nothing starts; finger up during the check; a new hold; no hold; the composer reports a cancel and no end), `test/schedule_load_test.dart` (4, all fail on the old code). `flutter analyze` 0 errors; `flutter test` all pass (542, 3 skipped). Not checked on a phone.
+
+## 2027-01-01 — Video call hardening
+- Status: implemented and tested (automated, no Agora engine in tests). Not checked on a phone.
+- `lib/screens/videoCall/video_Call.dart`, new `lib/screens/videoCall/call_rules.dart` (the same rules as the patient app):
+  - The other side's network dropping no longer ends the call at once: "Waiting for the patient to reconnect..." for 60 s, then it ends with a message. A real hang-up ends as before.
+  - "Reconnecting..." while the connection recovers; a failed connection (or the same account joining elsewhere) ends the call with a message.
+  - The 1 h call pass is renewed before it runs out (from the profile, same room and own uid only).
+  - Camera sent as off while the app is in the background, back on return (unless the doctor turned it off).
+  - Only one call screen at a time: a second one (a notification tapped twice) closes itself.
+  - An incoming call with no call on the profile says so instead of waiting on "Connecting" for ever; an incoming call whose caller is gone ends after 60 s.
+  - The first join time is kept over a reconnect, so call history shows one call.
+- New text keys `vc_already_open`, `vc_lost`, `vc_reconnecting`, `vc_patient_away`, `vc_patient_lost`, `vc_connection_lost`, `vc_patient_left`, `vc_no_call` in en / hi / ta (DRAFT, native review needed).
+- Tests: `test/video_call_rules_test.dart` (5). `flutter analyze` 0 errors (no new warnings in touched files); full `flutter test` 561 passed, 2 skipped.
+- Needs a two-phone check (drop and return, background, a call over an hour, a second notification tap).
