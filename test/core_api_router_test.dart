@@ -182,6 +182,35 @@ void main() {
       expect(adapter.calls.last, 'GET ${Apis.baseUrl}treatment');
     });
 
+    test('form-encoded app: writes go to core as JSON, Laravel retry as form',
+        () async {
+      dio.options.headers['Content-Type'] =
+          'application/x-www-form-urlencoded';
+      String? coreType, laravelType;
+      adapter.core = (o) {
+        coreType = o.contentType;
+        return json({'success': true, 'msg': 'Timming updated'});
+      };
+      final r = await RestClient(dio).updateTimingRequest({
+        'id': '7',
+        'period_list': [
+          {'start_time': '10:00 am', 'end_time': '11:30 am'}
+        ],
+        'status': 1
+      });
+      expect(r.msg, 'Timming updated');
+      expect(coreType, startsWith('application/json'));
+      adapter.calls.clear();
+      adapter.core = (o) => throw DioException.connectionError(
+          requestOptions: o, reason: 'no route');
+      adapter.laravel = (o) {
+        laravelType = o.contentType;
+        return json({'success': true, 'msg': 'l'});
+      };
+      await RestClient(dio).updatePatientVcallRequest({'patient_vcall': 1});
+      expect(laravelType, 'application/x-www-form-urlencoded');
+    });
+
     test('profile group off: Laravel', () async {
       only({CoreGroup.catalog});
       adapter.laravel = (o) => json({'success': true, 'msg': 'l'});

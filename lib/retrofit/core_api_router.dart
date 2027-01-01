@@ -39,6 +39,7 @@ class CoreApiRouter extends Interceptor {
 
   static const _original = 'coreOriginalUrl';
   static const _fellBack = 'coreFellBack';
+  static const _originalType = 'coreOriginalContentType';
 
   /// The Laravel endpoints answered by core, by group.
   static final List<CoreRoute> routes = [
@@ -162,6 +163,14 @@ class CoreApiRouter extends Interceptor {
     options.extra[_original] =
         '${original.scheme}://${original.authority}${original.path}';
     options.extra['coreReadOnly'] = route.readOnly;
+    // Core reads JSON; the app's default is Laravel's form encoding, which
+    // core refused before it read anything (TestMu 2027-01-01: hours never
+    // saved). A Map body goes to core as JSON; a Laravel retry gets the
+    // original encoding back.
+    if (options.data is Map) {
+      options.extra[_originalType] = options.contentType;
+      options.contentType = Headers.jsonContentType;
+    }
     // An absolute path replaces the base URL; the query parameters stay.
     options.path = '$coreBase$path';
     handler.next(options);
@@ -207,6 +216,9 @@ class CoreApiRouter extends Interceptor {
     try {
       final retried = await _dio.fetch(options.copyWith(
         path: original,
+        contentType: options.extra.containsKey(_originalType)
+            ? options.extra[_originalType] as String?
+            : options.contentType,
         extra: {...options.extra, _fellBack: true},
       ));
       return handler.resolve(retried);
