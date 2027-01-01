@@ -49,11 +49,11 @@ class DoctorAccountDeletion {
 
   /// An email to AyurEze support (Settings, Contact Support). Only the
   /// app version goes in; the doctor writes the rest.
-  static Uri supportRequest({String? appVersion}) => Uri(
+  static Uri supportRequest({String? appVersion, String? subject}) => Uri(
         scheme: 'mailto',
         path: DoctorAccountDeletion.supportEmail,
         query: _encode({
-          'subject': 'AyurEze Doctor app: support',
+          'subject': subject ?? 'AyurEze Doctor app: support',
           if (appVersion != null && appVersion.isNotEmpty)
             'body': '\n\nApp version: $appVersion\n',
         }),
@@ -70,7 +70,8 @@ class DoctorAccountDeletion {
   /// Files the request with the gate. [token] is the doctor's sign-in.
   static Future<DeletionRequestResult> fileWithGate(String? token,
       {Dio? dio}) async {
-    if (token == null || token.isEmpty) return DeletionRequestResult.unavailable;
+    if (token == null || token.isEmpty)
+      return DeletionRequestResult.unavailable;
     try {
       final client = dio ?? Dio(BaseOptions(baseUrl: Apis.astraBaseUrl));
       final res = await client.post<dynamic>(requestPath,

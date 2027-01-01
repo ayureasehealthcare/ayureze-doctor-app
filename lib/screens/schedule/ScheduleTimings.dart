@@ -23,6 +23,8 @@ import 'package:doctro/widgets/osler_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:doctro/theme/app_look.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:doctro/helpers/account_deletion.dart';
 
 class ScheduleTimings extends StatefulWidget {
   const ScheduleTimings({Key? key}) : super(key: key);
@@ -45,6 +47,21 @@ List endsTime = [];
 class _ScheduleTimingsState extends State<ScheduleTimings> {
   //Set Loader
   Future? workingHours;
+
+  /// The server sent no days at all (a doctor who signed up through the new
+  /// sign-up, before the server adds the week). The 7 days show, off, but
+  /// can't be saved: update_time only edits a day the server has.
+  bool _weekNotOpen = false;
+
+  static const _weekDays = [
+    'Sunday',
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday'
+  ];
 
   List<Map<String, dynamic>> listDynamic = [];
 
@@ -127,7 +144,8 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                   children: [
                     Container(
                       padding: const EdgeInsets.all(18),
-                      decoration: AyurezeTheme.heroDecoration(lively: LivelyBlock.blue),
+                      decoration:
+                          AyurezeTheme.heroDecoration(lively: LivelyBlock.blue),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -236,17 +254,26 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    // Lively: no days from the server yet: a warm empty
-                    // state instead of a blank page.
-                    if (lively && workingReq.isEmpty)
+                    // No days from the server yet. This is not a failed
+                    // load (that one has Try again above): the 7 days show
+                    // below, off, and the note says why they can't be saved
+                    // yet (update_time edits an existing day; the server
+                    // adds the week for new doctors) with the one real next
+                    // step (TestMu phone check 1 Jan: "Try again" here).
+                    if (_weekNotOpen)
                       ClayEmptyState(
                         key: const ValueKey('schedule-empty'),
                         icon: 'calendar',
-                        message: DeskStrings.of(context)(DeskStrings.scLead),
-                        actionLabel: tr(context, 'load_retry', 'Try again'),
-                        onAction: () => setState(() {
-                          workingHours = doctorWorkingHoursFunction();
-                        }),
+                        message: tr(
+                            context,
+                            'schedule_no_week',
+                            "Your week isn't open yet, so these days can't be "
+                                'saved. Ask AyurEze support to open your week; '
+                                'then switch a day on and add its times here.'),
+                        actionLabel: tr(context, 'schedule_ask_support',
+                            'Ask support to set up my week'),
+                        actionIcon: AppIcons.mail,
+                        onAction: _askSupportForWeek,
                       ),
                     ListView.builder(
                       itemCount: workingReq.length,
@@ -267,9 +294,8 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                         // Lively: working days are calm colour blocks with
                         // their ink (AA or more); a day off stays a white
                         // card, faded.
-                        final block = LivelyUi.on && !dayOff
-                            ? Lively.cycle(index)
-                            : null;
+                        final block =
+                            LivelyUi.on && !dayOff ? Lively.cycle(index) : null;
                         final ink = block?.ink;
                         return Container(
                           key: ValueKey('schedule-day-$index'),
@@ -278,8 +304,8 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                               ? AyurezeTheme.panelDecoration()
                               : BoxDecoration(
                                   color: block.fill,
-                                  borderRadius: BorderRadius.circular(
-                                      Lively.radiusTile)),
+                                  borderRadius:
+                                      BorderRadius.circular(Lively.radiusTile)),
                           foregroundDecoration: dayOff
                               ? BoxDecoration(
                                   color: AppLook.card.withValues(alpha: 0.4),
@@ -390,11 +416,27 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                     padding: EdgeInsets.zero,
                                     constraints: const BoxConstraints(
                                         minWidth: 48, minHeight: 48),
-                                    tooltip: tr(context, 'a11y_edit_hours', 'Edit hours'),
+                                    tooltip: tr(context, 'a11y_edit_hours',
+                                        'Edit hours'),
                                     icon: AppIcon(AppIcons.editCalendar,
                                         color: ink ?? AyurezeTheme.forestDeep,
                                         size: 22),
                                     onPressed: () async {
+                                      // A day the server doesn't have yet
+                                      // can't be saved (no id to update).
+                                      if (workingReq[index].id == null) {
+                                        OslerToast.info(
+                                            context,
+                                            tr(
+                                                context,
+                                                'schedule_no_week',
+                                                "Your week isn't open yet, so "
+                                                    "these days can't be saved. "
+                                                    'Ask AyurEze support to open '
+                                                    'your week; then switch a day '
+                                                    'on and add its times here.'));
+                                        return;
+                                      }
                                       passIndex = index;
                                       id = workingReq[index].id;
                                       checkStatus = workingReq[index].status;
@@ -402,8 +444,18 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                       listDynamic.clear();
                                       convertData = json.decode(
                                           workingReq[index].periodList ?? '[]');
-                                      startTime = convertData[0]['start_time'];
-                                      endTime = convertData[0]['end_time'];
+                                      // A day with no times yet opens too
+                                      // (it is where times are added; the
+                                      // first slot was read unguarded and
+                                      // the tap did nothing).
+                                      if (convertData is! List) {
+                                        convertData = [];
+                                      }
+                                      if (convertData.isNotEmpty) {
+                                        startTime =
+                                            convertData[0]['start_time'];
+                                        endTime = convertData[0]['end_time'];
+                                      }
 
                                       TextEditingController startController =
                                           TextEditingController();
@@ -649,7 +701,8 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                                                       if (index !=
                                                                           0)
                                                                         IconButton(
-                                                                          tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
+                                                                          tooltip:
+                                                                              MaterialLocalizations.of(context).deleteButtonTooltip,
                                                                           icon: AppIcon(
                                                                               AppIcons.removeCircle,
                                                                               color: AyurezeTheme.danger,
@@ -693,8 +746,9 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
 
                                                             var decodeData = json
                                                                 .decode(workingReq[
-                                                                        passIndex]
-                                                                    .periodList ?? '[]');
+                                                                            passIndex]
+                                                                        .periodList ??
+                                                                    '[]');
                                                             decodeData.add({
                                                               "start_time": getTranslated(
                                                                       context,
@@ -841,7 +895,13 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
       }
       if (mounted) {
         setState(() {
-          workingReq.addAll(days);
+          _weekNotOpen = days.isEmpty;
+          workingReq.addAll(days.isNotEmpty
+              ? days
+              : [
+                  for (final d in _weekDays)
+                    Data(dayIndex: d, periodList: '[]', status: 0)
+                ]);
         });
       }
     } catch (error) {
@@ -854,6 +914,24 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
       return BaseModel();
     }
     return BaseModel()..data = response;
+  }
+
+  /// Opens an email to AyurEze support asking for the week to be set up;
+  /// with no mail app, says where to write instead. Nothing is sent by the
+  /// app itself.
+  Future<void> _askSupportForWeek() async {
+    bool opened = false;
+    try {
+      opened = await launchUrl(
+          DoctorAccountDeletion.supportRequest(
+              subject: 'AyurEze Doctor app: please set up my working week'),
+          mode: LaunchMode.externalApplication);
+    } catch (_) {
+      opened = false;
+    }
+    if (!mounted || opened) return;
+    OslerToast.info(
+        context, ScreenStrings.of(context)(ScreenStrings.stContactNoMail));
   }
 
   void _saveFailed() => OslerToast.error(
@@ -942,7 +1020,8 @@ class SwitchClass extends State {
     return Column(mainAxisAlignment: MainAxisAlignment.center, children: [
       Row(
         children: [
-          Container(
+          // Wraps instead of pushing the switch off the dialog.
+          Flexible(
             child: Text(getTranslated(context, AppString.schedule_day_status)
                 .toString()),
           ),

@@ -87,9 +87,17 @@ class _CancelAppointmentScreen extends State<CancelAppointmentScreen> {
               onPressed: () => _scaffoldKey.currentState!.openDrawer(),
               icon: const AppIcon(AppIcons.menu, size: 22),
             ),
-            title: Text(
-              getTranslated(context, AppString.cancel_appointment_heading)
-                  .toString(),
+            // The whole title, shrunk to fit rather than cut
+            // ("Canceled Appointme…" on a phone, TestMu check 1 Jan).
+            title: FittedBox(
+              key: const ValueKey('cancelled-title'),
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                getTranslated(context, AppString.cancel_appointment_heading)
+                    .toString(),
+                maxLines: 1,
+              ),
             ),
           ),
           body: FutureBuilder(
@@ -164,7 +172,7 @@ class _CancelAppointmentScreen extends State<CancelAppointmentScreen> {
                             icon: 'calendar',
                             message: getTranslated(context,
                                     AppString.cancel_appointment_empty) ??
-                                'No canceled appointments.')
+                                'No cancelled appointments.')
                       else ...[
                         ClaySectionTitle(
                           getTranslated(

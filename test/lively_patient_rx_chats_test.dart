@@ -257,6 +257,36 @@ void main() {
         });
       }
     }
+
+    // TestMu phone check 1 Jan: the title was cut ("Canceled Appointme…").
+    for (final scale in [1.0, 1.3, 2.0]) {
+      testWidgets('x$scale: the title is whole and spelt "Cancelled"',
+          (t) async {
+        LivelyUi.debugOverride = true;
+        await t.runAsync(loadFonts);
+        rootBundle.clear();
+        _phone(t, scale, height: 1600);
+        await t.pumpWidget(_app(CancelAppointmentScreen()));
+        await _settle(t);
+        expect(t.takeException(), isNull);
+        final title = find.descendant(
+            of: find.byKey(const ValueKey('cancelled-title')),
+            matching: find.text('Cancelled Appointments'));
+        expect(title, findsOneWidget);
+        final p = t.renderObject<RenderParagraph>(title);
+        expect(p.didExceedMaxLines, isFalse);
+        expect(
+            p.size.width,
+            greaterThanOrEqualTo(
+                p.getMaxIntrinsicWidth(double.infinity) - 0.5));
+        final r = t.getRect(title);
+        expect(r.left, greaterThanOrEqualTo(0));
+        expect(r.right, lessThanOrEqualTo(360));
+        expect(find.textContaining('Canceled'), findsNothing);
+        await t.pumpWidget(const SizedBox());
+        await t.pump(const Duration(seconds: 1));
+      });
+    }
   });
 
   group('Chats while loading', () {

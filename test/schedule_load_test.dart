@@ -131,6 +131,101 @@ void main() {
       t.takeException();
       expect(
           find.byKey(const ValueKey('schedule-load-failed')), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
+      expect(find.byKey(const ValueKey('schedule-empty')), findsNothing);
+    });
+
+    // TestMu phone check 1 Jan: an empty week showed the "Add time slots"
+    // line with a "Try again" button (a failure's button on an empty week).
+    testWidgets('an empty week: no Try again, the real next step instead',
+        (t) async {
+      await open(t, () => {'success': true, 'data': []});
+      t.takeException();
+      expect(find.byKey(const ValueKey('schedule-load-failed')), findsNothing);
+      final empty = find.byKey(const ValueKey('schedule-empty'));
+      expect(empty, findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
+      expect(
+          find.descendant(
+              of: empty, matching: find.text('Ask support to set up my week')),
+          findsOneWidget);
+      expect(
+          find.descendant(
+              of: empty, matching: find.textContaining("isn't open yet")),
+          findsOneWidget);
+      // The 7 days show, off (they can be switched on once the server has
+      // them; it now adds the week for a doctor with none).
+      for (var i = 0; i < 7; i++) {
+        expect(find.byKey(ValueKey('schedule-day-$i'), skipOffstage: false),
+            findsOneWidget);
+        expect(find.byKey(ValueKey('schedule-day-off-$i'), skipOffstage: false),
+            findsOneWidget);
+      }
+      for (final d in ['Sunday', 'Wednesday', 'Saturday']) {
+        expect(find.text(d, skipOffstage: false), findsWidgets);
+      }
+      // A day the server doesn't have can't be saved: no editor, a note.
+      await t.tap(find.byTooltip('Edit hours').first);
+      await settle(t);
+      expect(t.takeException(), isNull);
+      expect(find.byType(AlertDialog), findsNothing);
+    });
+
+    testWidgets('the week the server adds (7 days, off, with ids) opens',
+        (t) async {
+      await open(
+          t,
+          () => {
+                'success': true,
+                'data': [
+                  for (final (i, day) in [
+                    'Sunday',
+                    'Monday',
+                    'Tuesday',
+                    'Wednesday',
+                    'Thursday',
+                    'Friday',
+                    'Saturday'
+                  ].indexed)
+                    {
+                      'id': 100 + i,
+                      'doctor_id': 3,
+                      'day_index': day,
+                      'period_list': '[]',
+                      'status': 0,
+                    }
+                ],
+              });
+      t.takeException();
+      expect(find.byKey(const ValueKey('schedule-empty')), findsNothing);
+      expect(find.byKey(const ValueKey('schedule-day-off-0')), findsOneWidget);
+      await t.tap(find.byTooltip('Edit hours').first);
+      await settle(t);
+      expect(t.takeException(), isNull);
+      expect(find.byType(AlertDialog), findsOneWidget);
+    });
+
+    testWidgets('a day with no times yet opens for adding times', (t) async {
+      await open(
+          t,
+          () => {
+                'success': true,
+                'data': [
+                  {
+                    'id': '9',
+                    'doctor_id': '3',
+                    'day_index': 'Monday',
+                    'period_list': [],
+                    'status': '1',
+                  }
+                ],
+              });
+      t.takeException();
+      expect(find.byKey(const ValueKey('schedule-day-0')), findsOneWidget);
+      await t.tap(find.byTooltip('Edit hours'));
+      await settle(t);
+      expect(t.takeException(), isNull);
+      expect(find.byType(AlertDialog), findsOneWidget);
     });
   });
 }

@@ -166,3 +166,11 @@ Clinical (L1) keys whose existing Tamil and Hindi need a clinician-fluent review
 - New text keys `vc_already_open`, `vc_lost`, `vc_reconnecting`, `vc_patient_away`, `vc_patient_lost`, `vc_connection_lost`, `vc_patient_left`, `vc_no_call` in en / hi / ta (DRAFT, native review needed).
 - Tests: `test/video_call_rules_test.dart` (5). `flutter analyze` 0 errors (no new warnings in touched files); full `flutter test` 561 passed, 2 skipped.
 - Needs a two-phone check (drop and return, background, a call over an hour, a second notification tap).
+
+## 2027-01-01 — Phone check: Schedule with no days, Cancelled title
+- Status: implemented and tested (automated). Not checked on a phone. Behind `doctor_lively_ui_enabled` where it is a look change; the Schedule fix applies in both looks.
+- Schedule: when the server sends no days at all, the page no longer shows "Try again" (only a real load failure does). The 7 days show, off, with a note that they can't be saved until the week is open on the server, and "Ask support to set up my week" (opens an email; nothing is sent by the app). Editing such a day shows the note instead of an editor that could not save (`update_time` only edits a day the server has). The server side (adding the week for doctors who have none) and a one-time data fix are tracked in the patient repository; they need the owner to apply them.
+- A day with no times yet now opens its editor (the first time slot was read without a check and the tap did nothing). The dialog's switch row wraps instead of overflowing.
+- Cancelled appointments: the title is whole at 1.0x / 1.3x / 2.0x (shrinks to fit) and spelt "Cancelled" throughout English.
+- New text keys `schedule_no_week`, `schedule_ask_support` in en / hi / ta (DRAFT, native review needed).
+- Tests: `test/schedule_load_test.dart` (+4: no days → 7 days off with the note, no Try again, no editor; the server's 7 off days open the editor; a day with no times opens; a refusal keeps Try again), `test/lively_patient_rx_chats_test.dart` (+3: Cancelled title at 1.0x / 1.3x / 2.0x).
