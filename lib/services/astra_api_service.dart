@@ -1064,6 +1064,11 @@ class AstraApiService {
         final data = error.response?.data;
         if (data is Map && data.containsKey('detail')) {
           message = data['detail'].toString();
+          // Astra sometimes passes its database's error on as the detail;
+          // that is never shown as it is.
+          if (isRawServerError(message)) message = astraRawErrorMessage;
+        } else if (data != null && isRawServerError('$data')) {
+          message = astraRawErrorMessage;
         } else if (error.response?.statusCode == 401) {
           message = 'Unauthorized. Please login again.';
         } else if (error.response?.statusCode == 403) {
@@ -1229,6 +1234,28 @@ class AstraApiService {
 }
 
 /// Custom exception for Astra API errors
+/// Shown instead of a raw server or database error from Astra.
+const String astraRawErrorMessage =
+    "Astra couldn't complete this. Try again, or tell the AyurEze team.";
+
+/// True when [text] is a database's or server's raw error (PostgREST's
+/// `{'message': ..., 'code': '23503', ...}`, "violates foreign key
+/// constraint", a stack trace), not a sentence meant for the doctor.
+bool isRawServerError(String text) {
+  final t = text
+      .toLowerCase()
+      .replaceFirst(RegExp(r'^\s*\w*exception:\s*'), '');
+  return RegExp(r'violates [a-z -]*constraint').hasMatch(t) ||
+      t.contains('duplicate key value') ||
+      t.contains('null value in column') ||
+      t.contains('invalid input syntax') ||
+      t.contains('traceback (most recent call last)') ||
+      RegExp(r'pgrst\d{3}').hasMatch(t) ||
+      RegExp(r"""['"]code['"]\s*:\s*['"]?\d{2}[0-9a-z]{3}\b""").hasMatch(t) ||
+      RegExp(r"""^\s*\{\s*['"](message|code|details|hint|error)['"]\s*:""")
+          .hasMatch(t);
+}
+
 class AstraApiException implements Exception {
   final String message;
   final int? statusCode;

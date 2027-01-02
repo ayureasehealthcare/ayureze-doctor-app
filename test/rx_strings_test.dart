@@ -151,6 +151,20 @@ void main() {
               AstraApiException(RxStrings.fallback(RxStrings.errBusy), 409),
               t: t),
           hi[RxStrings.errBusy]);
+      expect(
+          prescriptionSubmitErrorMessage(
+              AstraApiException(
+                  "{'message': 'insert or update on table violates foreign key constraint', 'code': '23503'}",
+                  500),
+              t: t),
+          hi[RxStrings.errNotSaved],
+          reason: 'a raw database error is never shown');
+      expect(
+          prescriptionSubmitErrorMessage(
+              AstraApiException(RxStrings.fallback(RxStrings.errNotSaved), 502),
+              t: t),
+          hi[RxStrings.errNotSaved],
+          reason: "the gate's plain 502 in the doctor's language");
 
       final body = buildCreatePrescriptionBody(
         patientId: 'p',

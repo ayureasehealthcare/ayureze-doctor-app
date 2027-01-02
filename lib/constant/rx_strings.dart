@@ -122,6 +122,7 @@ abstract class RxStrings {
   static const String errFailed = 'rx_err_failed';
   static const String errBusy = 'rx_err_busy';
   static const String errNoId = 'rx_err_no_id';
+  static const String errNotSaved = 'rx_err_not_saved';
 
   // Delivery status
   static const String stCreated = 'rx_st_created';
@@ -273,6 +274,8 @@ abstract class RxStrings {
     errFailed: 'Submission failed. Please try again.',
     errBusy: 'This prescription is already being sent.',
     errNoId: 'Astra did not return a prescription id. Please try again.',
+    errNotSaved:
+        "Astra couldn't save this prescription. Nothing was sent to the patient. Try again, or tell the AyurEze team.",
     stCreated: 'Prescription created in Astra ({id})',
     stConfirmed: 'You confirmed it{when}',
     stProcessed: 'Astra processed it{when}',

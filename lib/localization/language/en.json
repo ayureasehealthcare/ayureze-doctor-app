@@ -576,6 +576,7 @@
     "rx_err_failed":  "Submission failed. Please try again.",
     "rx_err_busy":  "This prescription is already being sent.",
     "rx_err_no_id":  "Astra did not return a prescription id. Please try again.",
+    "rx_err_not_saved":  "Astra couldn't save this prescription. Nothing was sent to the patient. Try again, or tell the AyurEze team.",
     "rx_st_created":  "Prescription created in Astra ({id})",
     "rx_st_confirmed":  "You confirmed it{when}",
     "rx_st_processed":  "Astra processed it{when}",

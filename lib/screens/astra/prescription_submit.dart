@@ -49,8 +49,12 @@ Map<String, dynamic> createPrescriptionMedicine(Map medicine) {
   };
 }
 
-/// Body for POST api/v1/api/prescriptions/create. The appointment goes in
-/// `consultation_id`, Astra's field for it. `auto_process` is off because
+/// Body for POST api/v1/api/prescriptions/create. The Doctro appointment
+/// goes in `appointment_id`, which the gate keeps with its record of the
+/// prescription and doesn't pass on. Never in Astra's `consultation_id`:
+/// that is a link to Astra's own consultations table, which Doctro visits
+/// aren't in, and Astra's database refused the prescription (TestMu run
+/// 13, foreign key 23503). `auto_process` is off because
 /// the workflow call that follows does the PDF, reminders and order;
 /// leaving it on would make reminders and a cart twice.
 Map<String, dynamic> buildCreatePrescriptionBody({
@@ -73,7 +77,7 @@ Map<String, dynamic> buildCreatePrescriptionBody({
     'patient_name': patientName,
     if (phone.isNotEmpty) 'patient_phone': phone,
     'doctor_id': doctorId,
-    if (appointment.isNotEmpty) 'consultation_id': appointment,
+    if (appointment.isNotEmpty) 'appointment_id': appointment,
     'diagnosis': diagnosis,
     'medicines': [for (final m in medicines) createPrescriptionMedicine(m)],
     if (advice.isNotEmpty) 'lifestyle_advice': advice,
@@ -451,10 +455,15 @@ RxSendResult? rxSendFailureKind(AstraApiException e) {
 
 /// What to tell the doctor when sending a prescription fails, in the
 /// language of [t]. Astra's own error text is shown as Astra sent it; only
-/// the app's own messages are translated.
+/// the app's own messages are translated, and a raw database error is never
+/// shown: the doctor gets "Astra couldn't save this prescription" instead.
 String prescriptionSubmitErrorMessage(Object error,
     {RxTr t = RxStrings.fallback}) {
   final String err = error.toString();
+  final raw = error is AstraApiException ? error.message : err;
+  if (raw.contains(astraRawErrorMessage) || isRawServerError(raw)) {
+    return t(RxStrings.errNotSaved);
+  }
   if (err.contains(astraPrivilegesRefusal)) {
     return t(RxStrings.errNotEnabled);
   }
@@ -487,8 +496,13 @@ String prescriptionSubmitErrorMessage(Object error,
           .replaceFirst('AstraApiException: ', '')
           .trim();
   if (message.isEmpty) return t(RxStrings.errFailed);
-  // The submitter's own messages (not Astra's).
-  for (final key in const [RxStrings.errBusy, RxStrings.errNoId]) {
+  // The submitter's own messages (not Astra's), and the gate's for a
+  // prescription Astra couldn't save (the same words as the app's).
+  for (final key in const [
+    RxStrings.errBusy,
+    RxStrings.errNoId,
+    RxStrings.errNotSaved
+  ]) {
     if (message == RxStrings.fallback(key)) return t(key);
   }
   return message;

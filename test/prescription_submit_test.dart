@@ -34,7 +34,9 @@ void main() {
       expect(body['patient_id'], '81');
       expect(body['patient_name'], 'Test Patient');
       expect(body['doctor_id'], '27');
-      expect(body['consultation_id'], '52', reason: 'the appointment goes in consultation_id');
+      expect(body['appointment_id'], '52', reason: 'the Doctro visit, kept by the gate');
+      expect(body.containsKey('consultation_id'), isFalse,
+          reason: "Astra's consultation_id links its own table; a Doctro id there fails (23503)");
       expect(body['diagnosis'], 'Knee stiffness');
       expect(body['lifestyle_advice'], 'Rest and hydration');
       expect(body['auto_process'], false,
@@ -53,7 +55,7 @@ void main() {
       ]);
     });
 
-    test('no appointment, no consultation_id', () {
+    test('no appointment, no appointment_id or consultation_id', () {
       final body = buildCreatePrescriptionBody(
         patientId: 'p',
         patientName: 'n',
@@ -62,6 +64,7 @@ void main() {
         medicines: const [],
       );
       expect(body.containsKey('consultation_id'), isFalse);
+      expect(body.containsKey('appointment_id'), isFalse);
     });
   });
 
@@ -351,6 +354,44 @@ void main() {
       expect(prescriptionSubmitErrorMessage(AstraApiException('Connection timeout. Please check your internet.', null)),
           'Astra server unreachable. Check internet/VPN and retry.');
       expect(prescriptionSubmitErrorMessage(AstraApiException('', 500)), 'Submission failed. Please try again.');
+    });
+
+    const notSaved =
+        "Astra couldn't save this prescription. Nothing was sent to the patient. Try again, or tell the AyurEze team.";
+    // Astra's answer in TestMu run 13 (the create with a Doctro id in consultation_id).
+    const fk = "{'message': 'insert or update on table \"prescription_records\" violates foreign key constraint "
+        "\"prescription_records_consultation_id_fkey\"', 'code': '23503', 'hint': None, "
+        "'details': 'Key (consultation_id)=(63) is not present in table \"consultations\".'}";
+
+    test('a raw database error is never shown to the doctor', () {
+      for (final raw in [
+        fk,
+        '{"message": "x", "code": "PGRST204", "details": null}',
+        'duplicate key value violates unique constraint "prescription_records_pkey"',
+        'null value in column "diagnosis" violates not-null constraint',
+        'Traceback (most recent call last): File "app.py"',
+        "{'code': '42P01', 'message': 'relation does not exist'}",
+      ]) {
+        expect(prescriptionSubmitErrorMessage(AstraApiException(raw, 500)), notSaved, reason: raw);
+        expect(prescriptionSubmitErrorMessage(Exception(raw)), notSaved, reason: raw);
+        expect(isRawServerError(raw), isTrue, reason: raw);
+      }
+      expect(prescriptionSubmitErrorMessage(AstraApiException(astraRawErrorMessage, 500)), notSaved,
+          reason: "the API service's stand-in for a raw error");
+      // The gate's own plain 502 for the same failure passes through as it is.
+      expect(prescriptionSubmitErrorMessage(AstraApiException(notSaved, 502)), notSaved);
+    });
+
+    test("people's sentences are not mistaken for database errors", () {
+      for (final text in [
+        'Prescription not found',
+        'Doctor privileges required',
+        'You can prescribe only for patients with a visit with you in the last 180 days or coming up.',
+        'Review the prescription and confirm it before it is sent.',
+        'Code 12345 is not a valid coupon',
+      ]) {
+        expect(isRawServerError(text), isFalse, reason: text);
+      }
     });
   });
 }
