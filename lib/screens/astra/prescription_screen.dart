@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:doctro/theme/motion.dart';
 import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/theme/app_look.dart';
@@ -12,6 +14,7 @@ import 'package:doctro/constant/preferences.dart';
 import 'package:doctro/widgets/astra_fill_display.dart';
 import 'package:doctro/screens/astra/prescription_submit.dart';
 import 'package:doctro/screens/astra/prescription_delivery.dart';
+import 'package:doctro/screens/astra/medicine_search.dart';
 import 'dart:async';
 import 'dart:typed_data';
 import 'dart:convert';
@@ -54,6 +57,11 @@ class PrescriptionScreen extends StatefulWidget {
   final Future<Map<String, dynamic>> Function(String id)? loadDelivery;
   final Future<Map<String, dynamic>> Function(String id)? retryWhatsApp;
 
+  /// Whether Astra lets this doctor prescribe (null: it didn't say);
+  /// defaults to Astra's doctor sign-in role. Checked when the screen
+  /// opens so a doctor without the role learns it before filling the form.
+  final Future<bool?> Function()? prescribingCheck;
+
   const PrescriptionScreen({
     Key? key,
     required this.patientId,
@@ -72,6 +80,7 @@ class PrescriptionScreen extends StatefulWidget {
     this.executeCall,
     this.loadDelivery,
     this.retryWhatsApp,
+    this.prescribingCheck,
   }) : super(key: key);
 
   @override
@@ -118,6 +127,10 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
 
   List<Map<String, dynamic>> _medicines = [];
   bool _isLoading = false;
+
+  /// Astra doesn't let this doctor prescribe yet (its role check, or a
+  /// refusal remembered from an earlier send): said at the top up front.
+  bool _notEnabled = false;
   Map<String, dynamic>? _patientData;
   Uint8List? _signatureBytes;
 
@@ -156,6 +169,45 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
     final diagnosis = widget.initialDiagnosis?.trim() ?? '';
     if (diagnosis.isNotEmpty) _diagnosisController.text = diagnosis;
     _loadOpenSends();
+    _checkPrescribing();
+  }
+
+  /// The doctor id sends go out with, or null when there is no real one.
+  String? get _doctorId =>
+      SharedPreferenceHelper.isUsableDoctorId(widget.doctorId)
+          ? widget.doctorId!.trim()
+          : SharedPreferenceHelper.doctorIdOrNull();
+
+  Future<void> _checkPrescribing() async {
+    final doctorId = _doctorId;
+    if (doctorId != null && await PrescribingRefusals.isRefused(doctorId)) {
+      if (mounted) setState(() => _notEnabled = true);
+    }
+    bool? allowed;
+    try {
+      allowed = await (widget.prescribingCheck ?? _askAstraRole)();
+    } catch (_) {
+      allowed = null; // unknown: keep what Send last learnt
+    }
+    if (allowed == null || !mounted) return;
+    setState(() => _notEnabled = !allowed!);
+    if (doctorId != null) await PrescribingRefusals.remember(doctorId, !allowed);
+  }
+
+  Future<bool?> _askAstraRole() async {
+    try {
+      // Astra's sign-in reads the Firebase sign-in; without one (or without
+      // Firebase at all) there is nothing to ask, and Send still says it.
+      if (Firebase.apps.isEmpty || FirebaseAuth.instance.currentUser == null) {
+        return null;
+      }
+      final answer = await _astraApiService
+          .login()
+          .timeout(const Duration(seconds: 15));
+      return prescribingAllowedByRole(answer);
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<void> _loadOpenSends() async {
@@ -222,7 +274,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
         medicine['id'] ??
         firstVariant?['id'];
 
-    final dynamic variantPrice = medicine['price'] ?? firstVariant?['price'];
+    final dynamic variantPrice = medicinePrice(medicine);
 
     setState(() {
       _medicines.add({
@@ -454,10 +506,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
       return;
     }
     // "0" / "N_A" / empty are placeholders, never a real doctor id.
-    final String? doctorId =
-        SharedPreferenceHelper.isUsableDoctorId(widget.doctorId)
-            ? widget.doctorId!.trim()
-            : SharedPreferenceHelper.doctorIdOrNull();
+    final String? doctorId = _doctorId;
     if (doctorId == null) {
       _say(prescriptionSubmitErrorMessage(
           Exception("Doctor ID missing. Please re-login once."),
@@ -521,11 +570,21 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
       setState(() => _confirmedFingerprint = null);
       _say(_t(RxStrings.notConfirmed));
     } catch (e) {
+      if (isPrescribingRefusal(e)) {
+        // Said at the top from now on, and when the screen opens next time.
+        if (mounted) setState(() => _notEnabled = true);
+        PrescribingRefusals.remember(doctorId, true);
+      }
       _say(prescriptionSubmitErrorMessage(e, t: _tr));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
     if (outcome == null || !mounted) return;
+    if (outcome.result == RxSendResult.sent) {
+      // Astra took it: prescribing works for this doctor now.
+      if (_notEnabled) setState(() => _notEnabled = false);
+      PrescribingRefusals.remember(doctorId, false);
+    }
 
     if (outcome.result == RxSendResult.unknown) {
       final again = await showPolishedDialog<bool>(
@@ -640,6 +699,17 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (_notEnabled)
+                    Card(
+                      key: const Key('rx-not-enabled-banner'),
+                      color: AyurezeTheme.warning.withValues(alpha: 0.12),
+                      child: ListTile(
+                        leading: AppIcon(AppIcons.info,
+                            color: AyurezeTheme.warning),
+                        title: Text(t(RxStrings.errNotEnabled),
+                            style: Clay.text(14, color: Clay.deep, height: 1.35)),
+                      ),
+                    ),
                   if (_patientData != null &&
                       _patientData!['latest_astra_fill'] != null)
                     AstraFillCompactWidget(
@@ -799,8 +869,9 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                                         _updateMedicineQuantity(idx, val!),
                                   ),
                                   Spacer(),
-                                  if (med['price'] != null)
-                                    Text("₹ ${med['price']}",
+                                  if (formatRupees(med['price'])
+                                      case final String price)
+                                    Text(price,
                                         style: TextStyle(
                                             color: AyurezeTheme.forestDeep,
                                             fontWeight: FontWeight.bold)),
@@ -1090,7 +1161,16 @@ Future<bool?> showPrescriptionReview(BuildContext context,
 
 class SearchMedicineSheet extends StatefulWidget {
   final Function(Map<String, dynamic>) onSelect;
-  const SearchMedicineSheet({Key? key, required this.onSelect})
+
+  /// The catalogue shown on open and searched as the doctor types;
+  /// defaults to Astra's available medicines. Tests pass their own.
+  final Future<List<dynamic>> Function()? loadCatalogue;
+
+  /// Astra's product search, for names the catalogue doesn't hold.
+  final Future<List<dynamic>> Function(String query)? searchServer;
+
+  const SearchMedicineSheet(
+      {Key? key, required this.onSelect, this.loadCatalogue, this.searchServer})
       : super(key: key);
 
   @override
@@ -1098,11 +1178,21 @@ class SearchMedicineSheet extends StatefulWidget {
 }
 
 class _SearchMedicineSheetState extends State<SearchMedicineSheet> {
+  /// How long typing must pause before Astra is asked.
+  static const Duration searchDebounce = Duration(milliseconds: 300);
+
   final _searchController = TextEditingController();
   final AstraApiService _astraApiService = AstraApiService();
-  List _results = [];
-  bool _isLoading = false;
+
+  /// The catalogue loaded on open: typing filters it at once, on the phone.
+  List _catalogue = [];
+  List<Map> _results = [];
+  bool _loadingCatalogue = false;
+  bool _searching = false;
   Timer? _debounce;
+
+  /// Only the latest query's answer is shown; a slower, older one is not.
+  final LatestRequest _latest = LatestRequest();
 
   String _t(String key) => RxStrings.of(context)(key);
 
@@ -1110,6 +1200,7 @@ class _SearchMedicineSheetState extends State<SearchMedicineSheet> {
   void dispose() {
     _searchController.dispose();
     _debounce?.cancel();
+    _latest.cancelAll();
     super.dispose();
   }
 
@@ -1120,51 +1211,64 @@ class _SearchMedicineSheetState extends State<SearchMedicineSheet> {
   }
 
   Future<void> _loadAvailableMedicines() async {
-    setState(() => _isLoading = true);
+    setState(() => _loadingCatalogue = true);
     try {
-      final List results = await _astraApiService.getAvailableMedicines();
-      if (mounted) {
-        setState(() => _results = results);
-      }
+      final List results = await (widget.loadCatalogue ??
+          _astraApiService.getAvailableMedicines)();
+      if (!mounted) return;
+      setState(() {
+        _catalogue = results;
+        // The doctor may have typed while it loaded.
+        _results = filterMedicines(_catalogue, _searchController.text);
+      });
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showPolishedSnackBar(
             SnackBar(content: Text(_t(RxStrings.loadMedicinesFailed))));
       }
     } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) setState(() => _loadingCatalogue = false);
     }
   }
 
   void _onSearchChanged(String query) {
-    if (_debounce?.isActive ?? false) _debounce!.cancel();
-    _debounce = Timer(const Duration(milliseconds: 500), () {
-      if (query.isNotEmpty) {
-        _performSearch(query);
-      } else {
-        _loadAvailableMedicines();
-      }
+    _debounce?.cancel();
+    _latest.cancelAll(); // an answer for an earlier query is now stale
+    // The loaded catalogue answers at once, whatever Astra's search does.
+    setState(() {
+      _results = filterMedicines(_catalogue, query);
+      _searching = false;
     });
+    if (query.trim().length < 2) return;
+    _debounce = Timer(searchDebounce, () => _performSearch(query));
   }
 
   Future<void> _performSearch(String query) async {
-    setState(() => _isLoading = true);
+    final id = _latest.start();
+    setState(() => _searching = true);
     try {
-      final results = await _astraApiService.searchMedicineProducts(query);
-      if (mounted) {
-        setState(() => _results = results);
-      }
+      final results = await (widget.searchServer ??
+          _astraApiService.searchMedicineProducts)(query.trim());
+      if (!mounted || !_latest.isLatest(id)) return;
+      setState(() {
+        _results = mergeMedicineResults(
+            filterMedicines(_catalogue, query), results, _catalogue);
+      });
     } catch (e) {
-      if (mounted)
+      if (mounted && _latest.isLatest(id) && _results.isEmpty) {
         ScaffoldMessenger.of(context).showPolishedSnackBar(
             SnackBar(content: Text(_t(RxStrings.searchFailed))));
+      }
     } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted && _latest.isLatest(id)) setState(() => _searching = false);
     }
   }
 
+  void _select(Map item) => widget.onSelect(Map<String, dynamic>.from(item));
+
   @override
   Widget build(BuildContext context) {
+    final busy = _loadingCatalogue || _searching;
     return Container(
       height: MediaQuery.of(context).size.height * 0.7,
       padding: EdgeInsets.all(16),
@@ -1179,6 +1283,7 @@ class _SearchMedicineSheetState extends State<SearchMedicineSheet> {
           ),
           SizedBox(height: 10),
           TextField(
+            key: const Key('rx-medicine-search'),
             controller: _searchController,
             decoration: InputDecoration(
               hintText: _t(RxStrings.searchHint),
@@ -1188,22 +1293,35 @@ class _SearchMedicineSheetState extends State<SearchMedicineSheet> {
             ),
             onChanged: _onSearchChanged,
           ),
-          SizedBox(height: 10),
+          SizedBox(height: 4),
+          // Results already found stay in view while Astra still searches.
+          SizedBox(
+              height: 3,
+              child: busy && _results.isNotEmpty
+                  ? LinearProgressIndicator()
+                  : null),
+          SizedBox(height: 6),
           Expanded(
-            child: _isLoading
+            child: busy && _results.isEmpty
                 ? Center(child: CircularProgressIndicator())
                 : ListView.builder(
                     itemCount: _results.length,
                     itemBuilder: (context, index) {
                       final item = _results[index];
+                      final price = formatRupees(medicinePrice(item));
+                      final name = medicineTitle(item);
                       return ListTile(
-                        title: Text(item['medicine_name'] ??
-                            item['title'] ??
-                            _t(RxStrings.unknownMedicine)),
-                        subtitle: Text("₹ ${item['price'] ?? '0'}"),
-                        trailing: AppIcon(AppIcons.addCircle,
-                            color: AyurezeTheme.clayGreen),
-                        onTap: () => widget.onSelect(item),
+                        title: Text(
+                            name.isEmpty ? _t(RxStrings.unknownMedicine) : name),
+                        subtitle: price == null ? null : Text(price),
+                        trailing: IconButton(
+                          key: Key('rx-search-add-$index'),
+                          tooltip: _t(RxStrings.addMedicine),
+                          icon: AppIcon(AppIcons.addCircle,
+                              color: AyurezeTheme.clayGreen),
+                          onPressed: () => _select(item),
+                        ),
+                        onTap: () => _select(item),
                       );
                     },
                   ),

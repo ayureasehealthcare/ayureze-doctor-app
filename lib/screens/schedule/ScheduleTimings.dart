@@ -22,7 +22,6 @@ import 'package:doctro/widgets/osler_loader.dart';
 import 'package:doctro/widgets/osler_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:doctro/theme/app_look.dart';
-import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:doctro/helpers/account_deletion.dart';
 
@@ -41,8 +40,49 @@ int? checkStatus;
 
 List<Data> workingReq = [];
 int passIndex = 0;
-List startsTime = [];
-List endsTime = [];
+
+/// The slots of a day's period_list (JSON text): start and end as the
+/// server keeps them, wall-clock text such as "10:00 am" (India time as the
+/// doctor wrote it, never converted by the phone's time zone). Anything
+/// unreadable is no slots.
+List<Map<String, String>> slotsOf(String? periodList) {
+  Object? data;
+  try {
+    data = json.decode(periodList ?? '[]');
+  } catch (_) {
+    return [];
+  }
+  if (data is! List) return [];
+  return [
+    for (final s in data)
+      if (s is Map)
+        {
+          'start_time': '${s['start_time'] ?? ''}',
+          'end_time': '${s['end_time'] ?? ''}',
+        }
+  ];
+}
+
+/// A picked time as the schedule keeps it: "hh:mm AM" in English (the
+/// server stores it lower-cased), whatever the app language or zone.
+String formatSlotTime(int hour, int minute) {
+  final h12 = hour % 12 == 0 ? 12 : hour % 12;
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${two(h12)}:${two(minute)} ${hour < 12 ? 'AM' : 'PM'}';
+}
+
+/// "10:00 am" / "03:30 PM" back to a time of day for the picker; null for
+/// a placeholder such as "Start Time".
+TimeOfDay? parseSlotTime(Object? text) {
+  final m = RegExp(r'^\s*(\d{1,2}):(\d{2})\s*([ap])\.?m?\.?\s*$',
+          caseSensitive: false)
+      .firstMatch('${text ?? ''}');
+  if (m == null) return null;
+  final h = int.parse(m.group(1)!), min = int.parse(m.group(2)!);
+  if (h < 1 || h > 12 || min > 59) return null;
+  final pm = m.group(3)!.toLowerCase() == 'p';
+  return TimeOfDay(hour: h % 12 + (pm ? 12 : 0), minute: min);
+}
 
 class _ScheduleTimingsState extends State<ScheduleTimings> {
   //Set Loader
@@ -280,14 +320,20 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemBuilder: (context, index) {
-                        endsTime.clear();
-                        startsTime.clear();
-                        var parseData =
-                            json.decode(workingReq[index].periodList ?? '[]');
-                        for (int i = 0; i < parseData.length; i++) {
-                          startsTime.add(parseData[i]['start_time']);
-                          endsTime.add(parseData[i]['end_time']);
-                        }
+                        // This row's own times. They were kept in lists
+                        // shared by every row: a rebuild after a save built
+                        // all rows first, then laid each out with the last
+                        // row's times, and a day with more slots than that
+                        // one failed to draw (a tall grey box) until the
+                        // screen was opened again.
+                        final slots =
+                            slotsOf(workingReq[index].periodList);
+                        final startsTime = [
+                          for (final s in slots) s['start_time'] ?? ''
+                        ];
+                        final endsTime = [
+                          for (final s in slots) s['end_time'] ?? ''
+                        ];
                         // A day switched off (status 0) reads as off, not
                         // as a working day with its old slots.
                         final dayOff = workingReq[index].status == 0;
@@ -335,10 +381,12 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                           child: Text(
                                               workingReq
                                                   .map((d) => d.dayIndex ?? '')
-                                                  .reduce((a, b) =>
-                                                      b.length > a.length
-                                                          ? b
-                                                          : a),
+                                                  .fold<String>(
+                                                      '',
+                                                      (a, b) =>
+                                                          b.length > a.length
+                                                              ? b
+                                                              : a),
                                               maxLines: 1,
                                               style: const TextStyle(
                                                   fontWeight: FontWeight.w700)),
@@ -440,40 +488,22 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                       passIndex = index;
                                       id = workingReq[index].id;
                                       checkStatus = workingReq[index].status;
-                                      var convertData;
-                                      listDynamic.clear();
-                                      convertData = json.decode(
-                                          workingReq[index].periodList ?? '[]');
-                                      // A day with no times yet opens too
-                                      // (it is where times are added; the
-                                      // first slot was read unguarded and
-                                      // the tap did nothing).
-                                      if (convertData is! List) {
-                                        convertData = [];
-                                      }
-                                      if (convertData.isNotEmpty) {
-                                        startTime =
-                                            convertData[0]['start_time'];
-                                        endTime = convertData[0]['end_time'];
-                                      }
-
-                                      TextEditingController startController =
-                                          TextEditingController();
-                                      TextEditingController endController =
-                                          TextEditingController();
-
-                                      for (int k = 0;
-                                          k < convertData.length;
-                                          k++) {
-                                        startController.text =
-                                            convertData[k]['start_time'];
-                                        endController.text =
-                                            convertData[k]['end_time'];
-
-                                        listDynamic.add({
-                                          "start_time": startController.text,
-                                          "end_time": endController.text,
-                                        });
+                                      // The dialog edits its own copy of
+                                      // the day's times (listDynamic); the
+                                      // week shows what the server has and
+                                      // is reloaded after a save. A day with
+                                      // no times yet opens too.
+                                      listDynamic = [
+                                        for (final s in slotsOf(
+                                            workingReq[index].periodList))
+                                          {
+                                            "start_time": s['start_time'] ?? '',
+                                            "end_time": s['end_time'] ?? '',
+                                          }
+                                      ];
+                                      if (listDynamic.isNotEmpty) {
+                                        startTime = listDynamic[0]['start_time'];
+                                        endTime = listDynamic[0]['end_time'];
                                       }
 
                                       showPolishedDialog(
@@ -483,6 +513,10 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                           return StatefulBuilder(
                                             builder: (context, myState) {
                                               return AlertDialog(
+                                                // The times and Add More
+                                                // scroll (small screens, large
+                                                // text); Ok and Cancel stay.
+                                                scrollable: true,
                                                 shape: RoundedRectangleBorder(
                                                     borderRadius:
                                                         BorderRadius.circular(
@@ -507,18 +541,18 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                                     SwitchScreen(checkStatus)
                                                   ],
                                                 ),
-                                                content: Container(
-                                                  height: height * 0.4,
+                                                content: SizedBox(
                                                   width: width * 0.9,
                                                   child: Column(
+                                                    mainAxisSize:
+                                                        MainAxisSize.min,
                                                     children: [
-                                                      Flexible(
-                                                        child: ListView.builder(
-                                                          itemCount: listDynamic
-                                                              .length,
-                                                          itemBuilder:
-                                                              (context, index) {
+                                                      ...List.generate(
+                                                          listDynamic.length,
+                                                          (index) {
                                                             return Container(
+                                                              key: ValueKey(
+                                                                  'schedule-slot-$index'),
                                                               margin:
                                                                   const EdgeInsets
                                                                       .only(
@@ -546,7 +580,8 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                                                         MainAxisAlignment
                                                                             .spaceBetween,
                                                                     children: [
-                                                                      Text(
+                                                                      Flexible(
+                                                                          child: Text(
                                                                         getTranslated(context,
                                                                                 AppString.schedule_start_time)
                                                                             .toString(),
@@ -556,8 +591,9 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                                                             fontWeight:
                                                                                 FontWeight.w700,
                                                                             color: AyurezeTheme.textSecondary),
-                                                                      ),
-                                                                      Text(
+                                                                      )),
+                                                                      Flexible(
+                                                                          child: Text(
                                                                         getTranslated(context,
                                                                                 AppString.schedule_end_time)
                                                                             .toString(),
@@ -567,7 +603,7 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                                                             fontWeight:
                                                                                 FontWeight.w700,
                                                                             color: AyurezeTheme.textSecondary),
-                                                                      ),
+                                                                      )),
                                                                       const SizedBox(
                                                                           width:
                                                                               24),
@@ -581,44 +617,26 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                                                         MainAxisAlignment
                                                                             .spaceBetween,
                                                                     children: [
-                                                                      InkWell(
+                                                                      // Shrinks to fit a narrow phone or large text.
+                                                                      Flexible(
+                                                                          child: InkWell(
                                                                         onTap:
                                                                             () async {
-                                                                          List
-                                                                              tempChange =
-                                                                              [];
                                                                           final TimeOfDay? result = await showTimePicker(
                                                                               context: context,
-                                                                              initialTime: TimeOfDay.now(),
+                                                                              initialTime: parseSlotTime(listDynamic[index]['start_time']) ?? TimeOfDay.now(),
                                                                               builder: (context, child) {
                                                                                 return MediaQuery(data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: false), child: child!);
                                                                               });
-                                                                          if (result !=
-                                                                              null) {
-                                                                            myState(() {
-                                                                              DateTime tempDate = DateFormat("hh:mm").parse(result.hour.toString() + ":" + result.minute.toString());
-                                                                              var dateFormat = DateFormat("hh:mm a");
-                                                                              String finalTime = dateFormat.format(tempDate);
-                                                                              _startTime = finalTime;
-
-                                                                              var decodeData = json.decode(workingReq[passIndex].periodList ?? '[]');
-                                                                              for (int i = 0; i < listDynamic.length; i++) {
-                                                                                tempChange.add(decodeData[i]);
-                                                                              }
-                                                                              tempChange[index] = {
-                                                                                "start_time": _startTime,
-                                                                                "end_time": listDynamic[index]["end_time"]
-                                                                              };
-                                                                              listDynamic[index] = {
-                                                                                "start_time": _startTime,
-                                                                                "end_time": listDynamic[index]["end_time"]
-                                                                              };
-                                                                            });
-                                                                          }
-                                                                          setState(
-                                                                              () {
-                                                                            workingReq[passIndex].periodList =
-                                                                                JsonEncoder().convert(tempChange);
+                                                                          // Cancelled: nothing changes.
+                                                                          if (result == null || index >= listDynamic.length) return;
+                                                                          myState(() {
+                                                                            // Wall-clock text ("10:00 am"), as the doctor picked it: no time zone.
+                                                                            _startTime = formatSlotTime(result.hour, result.minute);
+                                                                            listDynamic[index] = {
+                                                                              ...listDynamic[index],
+                                                                              "start_time": _startTime,
+                                                                            };
                                                                           });
                                                                         },
                                                                         child:
@@ -631,11 +649,19 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                                                               color: AyurezeTheme.surface,
                                                                               borderRadius: BorderRadius.circular(10),
                                                                               border: Border.all(color: AyurezeTheme.border)),
-                                                                          child: Text(
-                                                                              listDynamic[index]['start_time'].toString(),
-                                                                              style: const TextStyle(fontWeight: FontWeight.w700)),
+                                                                          child: FittedBox(
+
+                                                                              fit: BoxFit.scaleDown,
+
+                                                                              child: Text(
+
+                                                                                  listDynamic[index]['start_time'].toString(),
+
+                                                                                  maxLines: 1,
+
+                                                                                  style: const TextStyle(fontWeight: FontWeight.w700))),
                                                                         ),
-                                                                      ),
+                                                                      )),
                                                                       AppIcon(
                                                                           Icons
                                                                               .arrow_forward_rounded,
@@ -643,44 +669,26 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                                                               16,
                                                                           color:
                                                                               AyurezeTheme.border),
-                                                                      InkWell(
+                                                                      // Shrinks to fit a narrow phone or large text.
+                                                                      Flexible(
+                                                                          child: InkWell(
                                                                         onTap:
                                                                             () async {
-                                                                          List
-                                                                              tempChange =
-                                                                              [];
                                                                           final TimeOfDay? result = await showTimePicker(
                                                                               context: context,
-                                                                              initialTime: TimeOfDay.now(),
+                                                                              initialTime: parseSlotTime(listDynamic[index]['end_time']) ?? TimeOfDay.now(),
                                                                               builder: (context, child) {
                                                                                 return MediaQuery(data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: false), child: child!);
                                                                               });
-                                                                          if (result !=
-                                                                              null) {
-                                                                            myState(() {
-                                                                              DateTime tempDate = DateFormat("hh:mm").parse(result.hour.toString() + ":" + result.minute.toString());
-                                                                              var dateFormat = DateFormat("hh:mm a");
-                                                                              String finalTime = dateFormat.format(tempDate);
-                                                                              _endTime = finalTime;
-
-                                                                              var decodeData = json.decode(workingReq[passIndex].periodList ?? '[]');
-                                                                              for (int i = 0; i < listDynamic.length; i++) {
-                                                                                tempChange.add(decodeData[i]);
-                                                                              }
-                                                                              tempChange[index] = {
-                                                                                "start_time": listDynamic[index]["start_time"],
-                                                                                "end_time": _endTime
-                                                                              };
-                                                                              listDynamic[index] = {
-                                                                                "start_time": listDynamic[index]["start_time"],
-                                                                                "end_time": _endTime
-                                                                              };
-                                                                            });
-                                                                          }
-                                                                          setState(
-                                                                              () {
-                                                                            workingReq[passIndex].periodList =
-                                                                                JsonEncoder().convert(tempChange);
+                                                                          // Cancelled: nothing changes.
+                                                                          if (result == null || index >= listDynamic.length) return;
+                                                                          myState(() {
+                                                                            // Wall-clock text ("10:00 am"), as the doctor picked it: no time zone.
+                                                                            _endTime = formatSlotTime(result.hour, result.minute);
+                                                                            listDynamic[index] = {
+                                                                              ...listDynamic[index],
+                                                                              "end_time": _endTime,
+                                                                            };
                                                                           });
                                                                         },
                                                                         child:
@@ -693,11 +701,19 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                                                               color: AyurezeTheme.surface,
                                                                               borderRadius: BorderRadius.circular(10),
                                                                               border: Border.all(color: AyurezeTheme.border)),
-                                                                          child: Text(
-                                                                              listDynamic[index]['end_time'].toString(),
-                                                                              style: const TextStyle(fontWeight: FontWeight.w700)),
+                                                                          child: FittedBox(
+
+                                                                              fit: BoxFit.scaleDown,
+
+                                                                              child: Text(
+
+                                                                                  listDynamic[index]['end_time'].toString(),
+
+                                                                                  maxLines: 1,
+
+                                                                                  style: const TextStyle(fontWeight: FontWeight.w700))),
                                                                         ),
-                                                                      ),
+                                                                      )),
                                                                       if (index !=
                                                                           0)
                                                                         IconButton(
@@ -723,11 +739,9 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                                                 ],
                                                               ),
                                                             );
-                                                          },
-                                                        ),
-                                                      ),
+                                                          }),
                                                       const SizedBox(
-                                                          height: 16),
+                                                          height: 4),
                                                       OutlinedButton.icon(
                                                         onPressed: () {
                                                           myState(() {
@@ -744,28 +758,6 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                                                   .toString(),
                                                             });
 
-                                                            var decodeData = json
-                                                                .decode(workingReq[
-                                                                            passIndex]
-                                                                        .periodList ??
-                                                                    '[]');
-                                                            decodeData.add({
-                                                              "start_time": getTranslated(
-                                                                      context,
-                                                                      AppString
-                                                                          .schedule_start_time)
-                                                                  .toString(),
-                                                              "end_time": getTranslated(
-                                                                      context,
-                                                                      AppString
-                                                                          .schedule_end_time)
-                                                                  .toString(),
-                                                            });
-                                                            workingReq[passIndex]
-                                                                    .periodList =
-                                                                JsonEncoder()
-                                                                    .convert(
-                                                                        decodeData);
                                                           });
                                                         },
                                                         icon: const AppIcon(
@@ -838,11 +830,8 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                                       }
 
                                                       if (isOk == true) {
-                                                        myState(() {
-                                                          updateHours();
-                                                          Navigator.pop(
-                                                              context);
-                                                        });
+                                                        Navigator.pop(context);
+                                                        updateHours();
                                                       } else {
                                                         OslerToast.warning(
                                                             context,
@@ -875,6 +864,30 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
             }),
       )),
     );
+  }
+
+  /// Reads the week again after a save, keeping the days on screen while it
+  /// loads (the list is only swapped when the new week has arrived).
+  Future<void> _reloadWeek() async {
+    try {
+      final response =
+          await RestClient(await RetroApi().dioData(context)).workinghours();
+      final days = response.data;
+      if (!mounted || response.success == false || days == null) return;
+      setState(() {
+        _weekNotOpen = days.isEmpty;
+        workingReq
+          ..clear()
+          ..addAll(days.isNotEmpty
+              ? days
+              : [
+                  for (final d in _weekDays)
+                    Data(dayIndex: d, periodList: '[]', status: 0)
+                ]);
+      });
+    } catch (_) {
+      // The saved day shows when the screen is opened again.
+    }
   }
 
   /// Lively: the day sky and hills behind the page; otherwise as it was.
@@ -965,13 +978,11 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
         _saveFailed();
         return BaseModel()..data = response;
       }
-      doctorWorkingHoursFunction();
-      final msg = response.msg ?? '';
+      // The app's own words, in the app language (the server's message is
+      // English with a typo: "Timming updated").
       OslerToast.success(
-          context,
-          msg.isNotEmpty
-              ? msg
-              : tr(context, 'schedule_saved', 'Your hours are saved.'));
+          context, tr(context, 'schedule_saved', 'Your hours are saved.'));
+      await _reloadWeek();
     } catch (error, stacktrace) {
       // print("Exception occur: $error stackTrace: $stacktrace");
       if (mounted) _saveFailed();

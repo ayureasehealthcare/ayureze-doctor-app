@@ -374,5 +374,23 @@ void main() {
       await tester.tap(find.byKey(const Key('rx-status-done')));
       await tester.pumpAndSettle();
     });
+
+    // TestMu run 9 (2 Jan 2027): the doctor only learnt at Send that their
+    // account can't prescribe. After Astra's 403 the screen says so at the
+    // top (and, remembered, the next time it opens), besides the snackbar.
+    testWidgets('a 403 at Send is said at the top too', (tester) async {
+      await open(tester);
+      expect(find.byKey(const Key('rx-not-enabled-banner')), findsNothing);
+      await fillEverything(tester);
+      astra.executeErrors.add(AstraApiException('Doctor privileges required', 403));
+      await tapSend(tester);
+      await tester.tap(find.byKey(const Key('rx-review-tick')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('rx-review-confirm')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('rx-not-enabled-banner'), skipOffstage: false),
+          findsOneWidget);
+      await clearSnack(tester);
+    });
   });
 }

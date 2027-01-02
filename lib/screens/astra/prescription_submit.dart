@@ -499,3 +499,56 @@ class PrescriptionSent {
   const PrescriptionSent(
       {this.prescriptionId, this.medicines = const [], this.aiPlanNote = ''});
 }
+
+/// Whether Astra's answer to its doctor sign-in (GET api/v1/auth/login,
+/// `user.role`, the role its prescription endpoints check) lets this
+/// sign-in prescribe: true for doctor / admin / superadmin, false for
+/// patient (Astra's role when the doctor isn't in its doctors table yet),
+/// null when the answer doesn't say.
+bool? prescribingAllowedByRole(Object? answer) {
+  Object? role;
+  if (answer is Map) {
+    final user = answer['user'] ??
+        (answer['data'] is Map ? (answer['data'] as Map)['user'] : null);
+    role = user is Map ? user['role'] : answer['role'];
+  }
+  final value = '${role ?? ''}'.trim().toLowerCase();
+  if (const {'doctor', 'admin', 'superadmin'}.contains(value)) return true;
+  if (value == 'patient') return false;
+  return null;
+}
+
+/// True when [error] is Astra refusing the doctor role (403 "Doctor
+/// privileges required").
+bool isPrescribingRefusal(Object error) =>
+    (error is AstraApiException && error.statusCode == 403) ||
+    error.toString().contains('Doctor privileges required');
+
+/// Remembers, per doctor, that Astra refused to let them prescribe, so
+/// Smart Prescribe says so when it opens next time, not only at Send.
+class PrescribingRefusals {
+  static const _key = 'astra_rx_not_enabled_v1';
+
+  static Future<Set<String>> _all(SharedPreferences prefs) async =>
+      (prefs.getStringList(_key) ?? const <String>[]).toSet();
+
+  static Future<bool> isRefused(String doctorId) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return (await _all(prefs)).contains(doctorId);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<void> remember(String doctorId, bool refused) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final all = await _all(prefs);
+      final changed = refused ? all.add(doctorId) : all.remove(doctorId);
+      if (changed) await prefs.setStringList(_key, all.toList());
+    } catch (_) {
+      // Storage unavailable: the send-time message still says it.
+    }
+  }
+}
