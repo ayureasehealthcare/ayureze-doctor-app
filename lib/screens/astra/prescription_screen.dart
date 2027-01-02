@@ -696,7 +696,17 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
   @override
   Widget build(BuildContext context) {
     final t = _tr;
+    // The keyboard's height. The form keeps its full height under the
+    // keyboard and scrolls by this much more instead: on a Galaxy S21 Ultra
+    // (Android 13) closing the keyboard with Back left this inset at the
+    // keyboard's height until a field was tapped, so a form that shrank for
+    // the keyboard stayed short and everything under it (follow-up,
+    // signature, Send) was not drawn.
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    // A field brings itself into view this far above the keyboard.
+    final fieldPadding = EdgeInsets.fromLTRB(20, 20, 20, 20 + keyboard);
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       appBar: AppBar(
         title: Text(
             RxStrings.fill(t(RxStrings.title), {'name': widget.patientName}),
@@ -708,7 +718,8 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
       body: _isLoading && _patientData == null
           ? Center(child: CircularProgressIndicator())
           : SingleChildScrollView(
-              padding: EdgeInsets.all(16),
+              key: const Key('rx-form-scroll'),
+              padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + keyboard),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -751,6 +762,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                       style: Clay.text(14, color: Clay.muted, height: 1.35)),
                   SizedBox(height: 16),
                   TextField(
+                    scrollPadding: fieldPadding,
                     controller: _diagnosisController,
                     onChanged: (_) => setState(() {}),
                     decoration: InputDecoration(
@@ -915,6 +927,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                   _sectionTitle(t(RxStrings.sectionAdvice)),
                   SizedBox(height: 10),
                   TextField(
+                    scrollPadding: fieldPadding,
                     key: const Key('rx-instructions'),
                     controller: _instructionsController,
                     maxLines: 3,
@@ -926,6 +939,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                   ),
                   SizedBox(height: 12),
                   TextField(
+                    scrollPadding: fieldPadding,
                     key: const Key('rx-pathya'),
                     controller: _pathyaController,
                     maxLines: 3,
@@ -937,6 +951,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                   ),
                   SizedBox(height: 12),
                   TextField(
+                    scrollPadding: fieldPadding,
                     key: const Key('rx-apathya'),
                     controller: _apathyaController,
                     maxLines: 3,
