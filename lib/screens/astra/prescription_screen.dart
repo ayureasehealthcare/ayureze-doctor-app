@@ -57,8 +57,8 @@ class PrescriptionScreen extends StatefulWidget {
   final Future<Map<String, dynamic>> Function(String id)? loadDelivery;
   final Future<Map<String, dynamic>> Function(String id)? retryWhatsApp;
 
-  /// Whether Astra lets this doctor prescribe (null: it didn't say);
-  /// defaults to Astra's doctor sign-in role. Checked when the screen
+  /// Whether a send would pass the account checks (null: unknown);
+  /// defaults to the gate's GET api/v1/doctor/prescribing. Checked when the screen
   /// opens so a doctor without the role learns it before filling the form.
   final Future<bool?> Function()? prescribingCheck;
 
@@ -128,8 +128,9 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
   List<Map<String, dynamic>> _medicines = [];
   bool _isLoading = false;
 
-  /// Astra doesn't let this doctor prescribe yet (its role check, or a
-  /// refusal remembered from an earlier send): said at the top up front.
+  /// The doctor's account can't prescribe yet (the gate's answer to the
+  /// send's own checks, or a refusal remembered from an earlier send):
+  /// said at the top up front.
   bool _notEnabled = false;
   Map<String, dynamic>? _patientData;
   Uint8List? _signatureBytes;
@@ -185,7 +186,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
     }
     bool? allowed;
     try {
-      allowed = await (widget.prescribingCheck ?? _askAstraRole)();
+      allowed = await (widget.prescribingCheck ?? _askPrescribing)();
     } catch (_) {
       allowed = null; // unknown: keep what Send last learnt
     }
@@ -194,17 +195,29 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
     if (doctorId != null) await PrescribingRefusals.remember(doctorId, !allowed);
   }
 
-  Future<bool?> _askAstraRole() async {
+  /// Asks the gate whether a send would pass the account checks it meets
+  /// (GET api/v1/doctor/prescribing). Only that answer can clear the
+  /// banner; while the gate doesn't have the address (404), Astra's sign-in
+  /// role can only say "no" (patient), never "yes".
+  Future<bool?> _askPrescribing() async {
     try {
-      // Astra's sign-in reads the Firebase sign-in; without one (or without
+      // The gate reads the Firebase sign-in; without one (or without
       // Firebase at all) there is nothing to ask, and Send still says it.
       if (Firebase.apps.isEmpty || FirebaseAuth.instance.currentUser == null) {
         return null;
       }
+      try {
+        final gate = await _astraApiService
+            .getPrescribingStatus()
+            .timeout(const Duration(seconds: 15));
+        return prescribingUpFront(gate: gate, gateAnswered: true);
+      } on AstraApiException catch (e) {
+        if (e.statusCode != 404) return null;
+      }
       final answer = await _astraApiService
           .login()
           .timeout(const Duration(seconds: 15));
-      return prescribingAllowedByRole(answer);
+      return prescribingUpFront(loginRole: answer);
     } catch (_) {
       return null;
     }

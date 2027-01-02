@@ -314,10 +314,33 @@ void main() {
   });
 
   group('error message', () {
-    test('403 / Doctor privileges required', () {
-      expect(prescriptionSubmitErrorMessage(AstraApiException('Forbidden', 403)), prescribingNotEnabledMessage);
+    test('Doctor privileges required', () {
+      expect(prescriptionSubmitErrorMessage(AstraApiException('Doctor privileges required', 403)),
+          prescribingNotEnabledMessage);
       expect(prescriptionSubmitErrorMessage(AstraApiException('Doctor privileges required', null)),
           prescribingNotEnabledMessage);
+    });
+
+    // TestMu run 11: every 403 read "isn't enabled for prescribing", so the
+    // doctor and admin couldn't tell which server check refused the send.
+    test("the gate's doctor check: the same advice with the gate's words", () {
+      expect(prescriptionSubmitErrorMessage(AstraApiException('Only doctors can do this.', 403)),
+          '$prescribingNotEnabledMessage\nOnly doctors can do this.');
+      expect(
+          prescriptionSubmitErrorMessage(AstraApiException(
+              'Prescribing was turned off for your account in the admin console.', 403)),
+          startsWith(prescribingNotEnabledMessage));
+    });
+
+    test('any other 403 is said as the server sent it', () {
+      const visit = 'You can prescribe only for patients with a visit with you in the last 180 days '
+          'or coming up.';
+      expect(prescriptionSubmitErrorMessage(AstraApiException(visit, 403)), visit);
+      expect(prescriptionSubmitErrorMessage(AstraApiException('Another doctor confirmed this prescription.', 403)),
+          'Another doctor confirmed this prescription.');
+      expect(prescriptionSubmitErrorMessage(AstraApiException('The server refused this request (403).', 403)),
+          'The server refused this request (403).');
+      expect(prescriptionSubmitErrorMessage(AstraApiException('Forbidden', 403)), 'Forbidden');
     });
 
     test('other failures keep their message', () {

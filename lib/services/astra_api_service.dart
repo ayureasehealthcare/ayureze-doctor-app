@@ -148,6 +148,19 @@ class AstraApiService {
     }
   }
 
+  /// Whether a prescription send would pass the account checks it meets
+  /// (the gate's doctor check and Astra's doctor role):
+  /// `{"allowed": true|false|null, "reason", "detail"}` from the gate's
+  /// GET api/v1/doctor/prescribing.
+  Future<Map<String, dynamic>> getPrescribingStatus() async {
+    try {
+      final response = await _dio.get(Apis.astra_prescribing_status);
+      return Map<String, dynamic>.from(response.data as Map);
+    } catch (e) {
+      throw _handleError(e);
+    }
+  }
+
   /// Create a session for the authenticated user
   Future<Map<String, dynamic>> createSession(Map<String, dynamic> data) async {
     try {
@@ -1053,6 +1066,8 @@ class AstraApiService {
           message = data['detail'].toString();
         } else if (error.response?.statusCode == 401) {
           message = 'Unauthorized. Please login again.';
+        } else if (error.response?.statusCode == 403) {
+          message = 'The server refused this request (403).';
         } else if (error.response?.statusCode == 404) {
           message = 'Resource not found.';
         } else if (error.response?.statusCode == 500) {

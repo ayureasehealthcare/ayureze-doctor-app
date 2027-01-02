@@ -392,5 +392,25 @@ void main() {
           findsOneWidget);
       await clearSnack(tester);
     });
+
+    // TestMu run 11: a 403 that isn't about the account (here the gate's
+    // visit check) is said in the server's words and raises no banner.
+    testWidgets('another 403 at Send: its own reason, no banner',
+        (tester) async {
+      await open(tester);
+      await fillEverything(tester);
+      const visit = 'You can prescribe only for patients with a visit with '
+          'you in the last 180 days or coming up.';
+      astra.executeErrors.add(AstraApiException(visit, 403));
+      await tapSend(tester);
+      await tester.tap(find.byKey(const Key('rx-review-tick')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('rx-review-confirm')));
+      await tester.pumpAndSettle();
+      expect(find.text(visit), findsOneWidget);
+      expect(find.byKey(const Key('rx-not-enabled-banner'), skipOffstage: false),
+          findsNothing);
+      await clearSnack(tester);
+    });
   });
 }

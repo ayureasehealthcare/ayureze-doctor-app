@@ -14,6 +14,7 @@ import 'package:doctro/retrofit/base_model.dart';
 import 'package:doctro/retrofit/network_api.dart';
 import 'package:doctro/retrofit/server_error.dart';
 import 'package:doctro/helpers/appointment_filters.dart';
+import 'package:doctro/screens/home%20page/patient_information.dart';
 import 'package:doctro/theme/ayureze_theme.dart';
 import 'package:doctro/theme/lively.dart';
 import 'package:doctro/theme/lively_inputs.dart';
@@ -26,6 +27,14 @@ import 'package:intl/intl.dart';
 import 'package:flutter/material.dart';
 
 class AppointmentHistoryScreen extends StatefulWidget {
+  /// Opens a visit from its row (tests); defaults to the visit page the
+  /// Patients list opens (patientDetailsScreen), where a pending visit has
+  /// Approve and a cancelled one is read-only.
+  final Future<void> Function(BuildContext context, int appointmentId)?
+      openVisit;
+
+  const AppointmentHistoryScreen({super.key, this.openVisit});
+
   @override
   _AppointmentHistoryScreenState createState() =>
       _AppointmentHistoryScreenState();
@@ -90,6 +99,22 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
       dName = SharedPreferenceHelper.getString(Preferences.name);
       dFullImage = SharedPreferenceHelper.getString(Preferences.image);
       phone = SharedPreferenceHelper.getString(Preferences.phone_no);
+    });
+  }
+
+  /// A row opens the visit page; the list is loaded again on the way back,
+  /// since the doctor may have approved (or the visit changed) there.
+  Future<void> _openVisit(int? id) async {
+    if (id == null) return;
+    final open = widget.openVisit ??
+        (BuildContext context, int id) => Navigator.push(
+            context,
+            MaterialPageRoute(
+                builder: (context) => patientDetailsScreen(id: id)));
+    await open(context, id);
+    if (!mounted) return;
+    setState(() {
+      appointment = appointmentHistoryScreen();
     });
   }
 
@@ -408,7 +433,8 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
     final String status = (appt.appointmentStatus ?? "pending").toLowerCase();
 
     return OslerCard(
-      onTap: () {},
+      key: ValueKey('appt-upcoming-${appt.id}'),
+      onTap: () => _openVisit(appt.id),
       // Lively: calm colour blocks down the list.
       backgroundColor: LivelyUi.on ? Lively.cycle(index).fill : null,
       showBorder: !LivelyUi.on,
@@ -528,7 +554,8 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
     final String status = (appt.appointmentStatus ?? "complete").toLowerCase();
 
     return OslerCard(
-      onTap: () {},
+      key: ValueKey('appt-past-${appt.id}'),
+      onTap: () => _openVisit(appt.id),
       // Lively: calm colour blocks down the list.
       backgroundColor: LivelyUi.on ? Lively.cycle(index).fill : null,
       showBorder: !LivelyUi.on,

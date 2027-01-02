@@ -136,7 +136,8 @@ void main() {
               t: t),
           ['निदान', 'पथ्य (क्या पालन करें)']);
       expect(
-          prescriptionSubmitErrorMessage(AstraApiException('Forbidden', 403),
+          prescriptionSubmitErrorMessage(
+              AstraApiException('Doctor privileges required', 403),
               t: t),
           hi[RxStrings.errNotEnabled]);
       expect(

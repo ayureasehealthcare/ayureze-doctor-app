@@ -201,10 +201,39 @@ void main() {
       expect(prescribingAllowedByRole(null), isNull);
     });
 
-    test('a 403 is the refusal', () {
-      expect(isPrescribingRefusal(AstraApiException('Forbidden', 403)), isTrue);
+    test("only refusals of the account itself, not every 403", () {
+      expect(isPrescribingRefusal(AstraApiException('Doctor privileges required', 403)), isTrue);
       expect(isPrescribingRefusal(Exception('Doctor privileges required')), isTrue);
+      expect(isPrescribingRefusal(AstraApiException('Only doctors can do this.', 403)), isTrue);
+      expect(
+          isPrescribingRefusal(AstraApiException(
+              'Prescribing was turned off for your account in the admin console.', 403)),
+          isTrue);
+      expect(isPrescribingRefusal(AstraApiException('Forbidden', 403)), isFalse);
+      expect(
+          isPrescribingRefusal(AstraApiException(
+              'You can prescribe only for patients with a visit with you in the last 180 days or coming up.',
+              403)),
+          isFalse);
       expect(isPrescribingRefusal(AstraApiException('Bad', 400)), isFalse);
+    });
+
+    // TestMu run 11: Astra's sign-in role said doctor (no banner), but the
+    // send was refused. Only the gate's answer (the send's own checks) may
+    // say "allowed"; the sign-in role can only say "no".
+    test("up front: the gate's answer, else the role only as a no", () {
+      expect(prescribingAllowedByGate({'allowed': true, 'reason': 'ok'}), isTrue);
+      expect(prescribingAllowedByGate({'allowed': false, 'reason': 'astra_role'}), isFalse);
+      expect(prescribingAllowedByGate({'allowed': null}), isNull);
+      expect(prescribingAllowedByGate('x'), isNull);
+      expect(prescribingUpFront(gate: {'allowed': true}, gateAnswered: true), isTrue);
+      expect(prescribingUpFront(gate: {'allowed': false}, gateAnswered: true), isFalse);
+      expect(prescribingUpFront(gate: {'allowed': null}, gateAnswered: true), isNull);
+      expect(
+          prescribingUpFront(loginRole: {'user': {'role': 'doctor'}}), isNull,
+          reason: "the sign-in role isn't what the send checks");
+      expect(prescribingUpFront(loginRole: {'user': {'role': 'patient'}}), isFalse);
+      expect(prescribingUpFront(), isNull);
     });
 
     Widget screen(Future<bool?> Function() check) => MaterialApp(

@@ -5,9 +5,9 @@ import 'package:doctro/constant/rx_strings.dart';
 import 'package:doctro/services/astra_api_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Shown when Astra answers 403 "Doctor privileges required": the doctor's
-/// Astra account doesn't carry the doctor role yet, which only an admin
-/// can grant.
+/// Shown when the doctor's account itself is refused: Astra's 403 "Doctor
+/// privileges required" (its doctor role, which only an admin can grant)
+/// or the gate's doctor check. Other 403s show the server's reason.
 const String prescribingNotEnabledMessage =
     "Your account isn't enabled for prescribing yet. Ask the AyurEze admin "
     "to enable prescribing for you, then send this again.";
@@ -455,13 +455,21 @@ RxSendResult? rxSendFailureKind(AstraApiException e) {
 String prescriptionSubmitErrorMessage(Object error,
     {RxTr t = RxStrings.fallback}) {
   final String err = error.toString();
-  if (error is AstraApiException &&
-      (error.statusCode == 403 ||
-          error.message.contains('Doctor privileges required'))) {
+  if (err.contains(astraPrivilegesRefusal)) {
     return t(RxStrings.errNotEnabled);
   }
-  if (err.contains('Doctor privileges required')) {
-    return t(RxStrings.errNotEnabled);
+  if (isPrescribingRefusal(error)) {
+    // The gate's doctor check refused the account: the same advice, with
+    // the gate's own words so the admin knows which check it was.
+    final detail =
+        error is AstraApiException ? error.message.trim() : err.trim();
+    return '${t(RxStrings.errNotEnabled)}\n$detail';
+  }
+  if (error is AstraApiException && error.statusCode == 403) {
+    // Any other refusal (e.g. no visit with this patient): the server's
+    // reason as it sent it, never "not enabled".
+    final detail = error.message.trim();
+    return detail.isEmpty ? t(RxStrings.errFailed) : detail;
   }
   if (err.contains('Doctor ID missing')) {
     return t(RxStrings.errSession);
@@ -518,11 +526,46 @@ bool? prescribingAllowedByRole(Object? answer) {
   return null;
 }
 
-/// True when [error] is Astra refusing the doctor role (403 "Doctor
-/// privileges required").
-bool isPrescribingRefusal(Object error) =>
-    (error is AstraApiException && error.statusCode == 403) ||
-    error.toString().contains('Doctor privileges required');
+/// Astra's refusal on create when its role for the sign-in isn't doctor.
+const String astraPrivilegesRefusal = 'Doctor privileges required';
+
+/// The gate's refusals of the account itself on the prescription addresses
+/// (tools/astra-guard: the doctor-only check, and a doctor whose
+/// prescribing staff revoked in the console).
+const List<String> gatePrescribingRefusals = [
+  'Only doctors can do this',
+  'Prescribing was turned off for your account',
+];
+
+/// True when [error] refuses the doctor's account itself, whoever the
+/// patient is: Astra's 403 "Doctor privileges required" or the gate's
+/// doctor check. Other 403s (no visit with this patient, another doctor's
+/// prescription) are not: they are said as the server sent them.
+bool isPrescribingRefusal(Object error) {
+  final text = error is AstraApiException ? error.message : error.toString();
+  if (text.contains(astraPrivilegesRefusal)) return true;
+  final forbidden = error is! AstraApiException || error.statusCode == 403;
+  return forbidden && gatePrescribingRefusals.any(text.contains);
+}
+
+/// The gate's GET api/v1/doctor/prescribing answer (`allowed`: the same
+/// account checks a send meets): true, false, or null when it can't say.
+bool? prescribingAllowedByGate(Object? answer) {
+  if (answer is! Map) return null;
+  final allowed = answer['allowed'];
+  return allowed is bool ? allowed : null;
+}
+
+/// The up-front answer for Smart Prescribe's banner. Only the gate's
+/// answer ([gate], the send's own checks) can say "allowed". Astra's
+/// sign-in role ([loginRole], GET api/v1/auth/login) is only a fallback
+/// while the gate doesn't have that address: "patient" means Astra will
+/// refuse, but "doctor" doesn't mean the gate's check passes, so it is
+/// unknown, not allowed.
+bool? prescribingUpFront({Object? gate, bool gateAnswered = false, Object? loginRole}) {
+  if (gateAnswered) return prescribingAllowedByGate(gate);
+  return prescribingAllowedByRole(loginRole) == false ? false : null;
+}
 
 /// Remembers, per doctor, that Astra refused to let them prescribe, so
 /// Smart Prescribe says so when it opens next time, not only at Send.

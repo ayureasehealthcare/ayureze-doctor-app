@@ -46,6 +46,8 @@ class Apis {
 
   // Authentication
   static const String astra_login = "api/v1/auth/login";
+  /// The gate's answer to "may this sign-in prescribe?" (the send's checks).
+  static const String astra_prescribing_status = "api/v1/doctor/prescribing";
   static const String astra_session = "api/v1/auth/session";
   static const String astra_user_info = "api/v1/auth/user";
   static const String astra_logout = "api/v1/auth/logout";
