@@ -1,4 +1,5 @@
 import 'package:doctro/constant/desk_strings.dart';
+import 'package:doctro/constant/copilot_strings.dart';
 import 'dart:async';
 import 'package:doctro/theme/motion.dart';
 import 'package:doctro/widgets/app_icon.dart';
@@ -513,7 +514,15 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
   Widget _buildPastCard(PastAppointment appt, [int index = 0]) {
     final String name = appt.patientName ?? "Patient";
     final String? image = appt.user?.fullImage;
-    final String treatment = appt.treatment ?? "";
+    final t = DeskStrings.of(context);
+    final note = PastCardNote.of(appt);
+    final String treatment = switch (note.kind) {
+      PastCardNoteKind.none => "",
+      PastCardNoteKind.treatment => note.text,
+      PastCardNoteKind.reason => CopilotStrings.fill(
+          t(DeskStrings.ahCancelReason), {'reason': note.text}),
+      PastCardNoteKind.automatic => t(DeskStrings.ahCancelAuto),
+    };
     final String date = appt.date ?? "";
     final String time = appt.time ?? "";
     final String status = (appt.appointmentStatus ?? "complete").toLowerCase();
@@ -552,7 +561,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen>
                           fontSize: 12,
                           color: AyurezeTheme.textSecondary,
                         ),
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ],

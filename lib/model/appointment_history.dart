@@ -113,6 +113,18 @@ class UpcomingAppointment {
 
 class PastAppointment {
   int? id;
+
+  /// Why the visit was cancelled, when the server sends it (core's history
+  /// does not yet; see [hasCancelInfo]).
+  String? cancelReason;
+
+  /// Who cancelled it ("user" / "doctor"); null with [hasCancelInfo] means
+  /// nobody did: the server's automatic cancel.
+  String? cancelBy;
+
+  /// Whether the reply carried `cancel_by` at all. Without it the app can't
+  /// tell an automatic cancel from a server that doesn't say.
+  bool hasCancelInfo = false;
   String? date;
   String? time;
   int? userId;
@@ -144,6 +156,11 @@ class PastAppointment {
     review = json['review'];
     user = json['user'] != null ? new User.fromJson(json['user']) : null;
     hospital = json['hospital'] != null ? new Hospital.fromJson(json['hospital']) : null;
+    final reason = json['cancel_reason'];
+    cancelReason = reason is String && reason.trim().isNotEmpty ? reason.trim() : null;
+    hasCancelInfo = json.containsKey('cancel_by');
+    final by = json['cancel_by'];
+    cancelBy = by is String && by.trim().isNotEmpty ? by.trim() : null;
   }
 
   Map<String, dynamic> toJson() {
@@ -160,6 +177,8 @@ class PastAppointment {
     data['doctor_name'] = this.doctorName;
     data['rate'] = this.rate;
     data['review'] = this.review;
+    if (this.cancelReason != null) data['cancel_reason'] = this.cancelReason;
+    if (this.hasCancelInfo) data['cancel_by'] = this.cancelBy;
     if (this.user != null) {
       data['user'] = this.user!.toJson();
     }

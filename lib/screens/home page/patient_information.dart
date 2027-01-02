@@ -2,6 +2,7 @@ import 'package:doctro/theme/motion.dart';
 import 'package:doctro/widgets/app_icon.dart';
 import 'package:doctro/chat/providers/home_provider.dart';
 import 'package:doctro/constant/desk_strings.dart';
+import 'package:doctro/helpers/appointment_filters.dart';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/care_plan_strings.dart';
 import 'package:doctro/constant/history_strings.dart';
@@ -297,7 +298,9 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                           child: Align(
                             alignment: Alignment.centerLeft,
                             child: Wrap(spacing: 10, runSpacing: 10, children: [
-                              // Swastu drafts the note from the dictation.
+                              // Swastu drafts the note from the dictation
+                              // (not on a cancelled visit: read-only).
+                              if (!isCancelledStatus(appointmentStatus))
                               ClayButton(
                                 label: tr(context, AppString.info_dictate_notes,
                                     'Dictate notes'),
@@ -988,6 +991,23 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
+                                // A cancelled visit opens read-only: no
+                                // prescription is written against it.
+                                if (isCancelledStatus(appointmentStatus))
+                                  Container(
+                                    key: const ValueKey('rx-off-cancelled'),
+                                    width: double.infinity,
+                                    margin: EdgeInsets.symmetric(
+                                      horizontal: width! * 0.06,
+                                      vertical: 12,
+                                    ),
+                                    child: Text(
+                                      DeskStrings.of(context)(
+                                          DeskStrings.ptRxOffCancelled),
+                                      style: Clay.text(15, color: Clay.muted),
+                                    ),
+                                  )
+                                else
                                 Container(
                                   width: double.infinity,
                                   margin: EdgeInsets.symmetric(

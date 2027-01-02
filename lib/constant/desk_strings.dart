@@ -110,6 +110,10 @@ abstract class DeskStrings {
   static const String ahPast = 'dk_ah_past';
   static const String ahNoUpcoming = 'dk_ah_no_upcoming';
   static const String ahNoPast = 'dk_ah_no_past';
+  static const String ahCancelReason = 'dk_ah_cancel_reason';
+  static const String ahCancelAuto = 'dk_ah_cancel_auto';
+  static const String ptVisitCancelled = 'dk_pt_visit_cancelled';
+  static const String ptRxOffCancelled = 'dk_pt_rx_off_cancelled';
 
   // Home follow-ups
   static const String moreOne = 'dk_more_one';
@@ -221,6 +225,11 @@ abstract class DeskStrings {
     'dk_ah_past': '{n} past',
     'dk_ah_no_upcoming': 'No upcoming appointments.',
     'dk_ah_no_past': 'No past appointments.',
+    'dk_ah_cancel_reason': 'Reason: {reason}',
+    'dk_ah_cancel_auto': 'Cancelled automatically',
+    'dk_pt_visit_cancelled': 'Visit cancelled',
+    'dk_pt_rx_off_cancelled':
+        'This visit was cancelled, so it can’t be prescribed on.',
     'dk_more_one': '+{n} more',
     'dk_more': '+{n} more',
     'dk_dw_desk': 'AyurEze Doctor Desk',

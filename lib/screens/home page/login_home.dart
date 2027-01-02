@@ -41,7 +41,7 @@ import 'package:doctro/widgets/doctor_home.dart';
 import 'package:doctro/helpers/appointment_filters.dart';
 import 'package:doctro/helpers/doctor_identity.dart';
 import 'package:doctro/model/appointment_history.dart'
-    show AppointmentHistory, PastAppointment;
+    show AppointmentHistory, PastAppointment, UpcomingAppointment;
 import 'package:doctro/services/copilot_service.dart';
 import 'package:doctro/screens/videoCall/video_Call.dart';
 
@@ -452,10 +452,26 @@ class _LoginHomeScreenState extends State<LoginHomeScreen>
           reviewCount = reviews!.data!.length;
         }
         _cancelledIds = cancelledAppointmentIds(history);
+        // Cancelled visits come along (from either list: older servers keep
+        // them under "upcoming") so a patient whose only visit was cancelled
+        // still has a row; patientsFromVisits never counts them as a visit.
         _pastVisits = [
           for (final a
               in history?.data?.pastAppointment ?? const <PastAppointment>[])
-            if (!isCancelledStatus(a.appointmentStatus))
+            HomeVisit(
+              id: a.id,
+              userId: a.userId,
+              name: (a.patientName ?? '').trim().isEmpty
+                  ? 'Patient'
+                  : a.patientName!,
+              photo: a.user?.fullImage,
+              date: a.date,
+              time: a.time,
+              status: a.appointmentStatus,
+            ),
+          for (final a in history?.data?.upcomingAppointment ??
+              const <UpcomingAppointment>[])
+            if (isCancelledStatus(a.appointmentStatus))
               HomeVisit(
                 id: a.id,
                 userId: a.userId,

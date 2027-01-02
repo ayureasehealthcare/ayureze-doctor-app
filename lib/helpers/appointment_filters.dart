@@ -40,3 +40,36 @@ List<T> withoutCancelled<T>(
         item,
   ];
 }
+
+/// What a past visit's card shows under the patient's name.
+///
+/// The history's `treatment` is the doctor's own speciality (core puts the
+/// same name on every row), so on a cancelled visit it read like the
+/// reason ("Skin Biopsy"). A cancelled visit shows its real reason
+/// ([PastCardNote.reason]), "Cancelled automatically" when the server says
+/// nobody cancelled it ([PastCardNote.automatic]), else nothing; any other
+/// visit keeps the treatment line as before.
+enum PastCardNoteKind { none, treatment, reason, automatic }
+
+class PastCardNote {
+  final PastCardNoteKind kind;
+  final String text;
+  const PastCardNote(this.kind, [this.text = '']);
+
+  static PastCardNote of(PastAppointment a) {
+    if (isCancelledStatus(a.appointmentStatus)) {
+      final reason = (a.cancelReason ?? '').trim();
+      if (reason.isNotEmpty) {
+        return PastCardNote(PastCardNoteKind.reason, reason);
+      }
+      if (a.hasCancelInfo && a.cancelBy == null) {
+        return const PastCardNote(PastCardNoteKind.automatic);
+      }
+      return const PastCardNote(PastCardNoteKind.none);
+    }
+    final treatment = (a.treatment ?? '').trim();
+    return treatment.isEmpty
+        ? const PastCardNote(PastCardNoteKind.none)
+        : PastCardNote(PastCardNoteKind.treatment, treatment);
+  }
+}

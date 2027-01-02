@@ -124,10 +124,52 @@ void main() {
     expect(old.appointmentId, 7);
   });
 
-  test('cancelled visits never make a patient row', () {
-    expect(
-        patientsFromVisits([v(1, 'Gone', '10:00 AM', status: 'cancel')], now),
-        isEmpty);
+  test('a patient whose only visit was cancelled keeps a read-only row', () {
+    final rows =
+        patientsFromVisits([v(1, 'Gone', '10:00 AM', status: 'cancel')], now);
+    expect(rows.map((p) => p.name), ['Gone']);
+    final gone = rows.single;
+    expect(gone.onlyCancelled, isTrue);
+    expect(gone.cancelledVisit, DateTime(2026, 11, 28, 10));
+    expect(gone.appointmentId, 1);
+    expect(gone.nextVisit, isNull);
+    expect(gone.lastVisit, isNull);
+  });
+
+  test('cancelled visits never count as a next or last visit', () {
+    final rows = patientsFromVisits([
+      v(1, 'Asha Rao', '09:30 AM', status: 'complete', userId: 7),
+      v(2, 'Asha Rao', '10:00 AM',
+          date: '2026-12-01', status: 'cancel', userId: 7),
+      v(3, 'Old', '10:00 AM', date: '2026-11-01', status: 'cancel', userId: 8),
+      v(4, 'Old', '10:00 AM', date: '2026-11-20', status: 'rejected', userId: 8),
+    ], now);
+    expect(rows.map((p) => p.name), ['Asha Rao', 'Old']);
+    final asha = rows.first;
+    expect(asha.onlyCancelled, isFalse);
+    expect(asha.appointmentId, 1);
+    expect(asha.nextVisit, isNull);
+    final old = rows.last;
+    expect(old.onlyCancelled, isTrue);
+    expect(old.appointmentId, 4, reason: 'the latest cancelled visit');
+  });
+
+  testWidgets('a cancelled-only patient card says the visit was cancelled',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: PatientListCard(
+          patient: HomePatient(
+              name: 'Gone',
+              userId: 9,
+              appointmentId: 1,
+              cancelledVisit: DateTime(2026, 11, 28, 10)),
+          now: now,
+          onTap: () {},
+        ),
+      ),
+    ));
+    expect(find.text('Visit cancelled 28 Nov'), findsOneWidget);
   });
 
   test('next visit skips the finished ones', () {

@@ -3,6 +3,7 @@
 // Doctor New Design: colour-block stat, quick-action and coming-up cards,
 // the next visit on an orange block, patients on calm blocks. Look only.
 
+import 'package:doctro/constant/desk_strings.dart';
 import 'dart:ui' as ui show TextDirection;
 
 import 'package:flutter/material.dart';
@@ -380,6 +381,9 @@ class LivelyPatientCard extends StatelessWidget {
     } else if (patient.lastVisit != null) {
       whenLabel = tr(context, AppString.home_last_visit, 'Last visit');
       when = DateFormat('d MMM').format(patient.lastVisit!);
+    } else if (patient.cancelledVisit != null) {
+      whenLabel = DeskStrings.of(context)(DeskStrings.ptVisitCancelled);
+      when = DateFormat('d MMM').format(patient.cancelledVisit!);
     } else {
       whenLabel = null;
       when = null;

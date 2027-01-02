@@ -65,6 +65,12 @@ class HomePatient {
   final DateTime? nextVisit;
   final DateTime? lastVisit;
 
+  /// Set only when every visit of this patient was cancelled: when the
+  /// latest one was booked for. The row stays so the doctor still finds the
+  /// patient; [appointmentId] is then that cancelled visit, which opens
+  /// read-only (no prescribing on a cancelled visit).
+  final DateTime? cancelledVisit;
+
   const HomePatient({
     required this.name,
     this.userId,
@@ -73,23 +79,42 @@ class HomePatient {
     this.appointmentId,
     this.nextVisit,
     this.lastVisit,
+    this.cancelledVisit,
   });
+
+  bool get onlyCancelled => cancelledVisit != null;
 
   /// The patient for the co-pilot (programme, brief).
   String? get copilotRef => copilotPatientRef(userId: userId);
 }
 
 /// Patients from visits, one row each (by user id, else by name): the next
-/// visit to come, else the latest one. Sorted by name.
+/// visit to come, else the latest one. Cancelled visits never count as the
+/// next or last visit; a patient whose visits were all cancelled keeps a
+/// row marked [HomePatient.cancelledVisit]. Sorted by name.
 List<HomePatient> patientsFromVisits(Iterable<HomeVisit> visits, DateTime now) {
   final groups = <String, List<HomeVisit>>{};
+  final cancelledOnly = <String, List<HomeVisit>>{};
   for (final v in visits) {
-    if (v.cancelled) continue;
     final key =
         v.userId != null ? 'u${v.userId}' : 'n${v.name.trim().toLowerCase()}';
-    groups.putIfAbsent(key, () => []).add(v);
+    (v.cancelled ? cancelledOnly : groups).putIfAbsent(key, () => []).add(v);
   }
+  cancelledOnly.removeWhere((key, _) => groups.containsKey(key));
   final out = <HomePatient>[];
+  for (final list in cancelledOnly.values) {
+    list.sort((a, b) => a.at.compareTo(b.at));
+    final pick = list.last;
+    out.add(HomePatient(
+      name: pick.name,
+      userId: pick.userId,
+      photo: list.lastWhere((v) => isRealPhoto(v.photo), orElse: () => pick)
+          .photo,
+      age: list.lastWhere((v) => v.age != null, orElse: () => pick).age,
+      appointmentId: pick.id,
+      cancelledVisit: pick.at,
+    ));
+  }
   for (final list in groups.values) {
     list.sort((a, b) => a.at.compareTo(b.at));
     final upcoming = list
@@ -1473,7 +1498,9 @@ class PatientListCard extends StatelessWidget {
       if (patient.nextVisit != null)
         '${tr(context, AppString.home_next, 'Next')} ${fmt.format(patient.nextVisit!)}'
       else if (patient.lastVisit != null)
-        '${tr(context, AppString.home_last_visit, 'Last visit')} ${DateFormat('d MMM').format(patient.lastVisit!)}',
+        '${tr(context, AppString.home_last_visit, 'Last visit')} ${DateFormat('d MMM').format(patient.lastVisit!)}'
+      else if (patient.cancelledVisit != null)
+        '${DeskStrings.of(context)(DeskStrings.ptVisitCancelled)} ${DateFormat('d MMM').format(patient.cancelledVisit!)}',
     ].join(' · ');
     final ref = patient.copilotRef;
     return GlassCard(
